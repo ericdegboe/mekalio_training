@@ -1,0 +1,116 @@
+<% content_for :title, "#{@model.name} · Meka Lab" %>
+<% content_for :breadcrumb, "Modèles / #{@model.code}" %>
+
+<div class="page-header">
+  <div>
+    <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px">
+      <%= status_badge(@model.status, @model.status_label) %>
+      <span class="mono text-subtle"><%= @model.code %> · <%= @model.architecture %> · ~<%= @model.quantized_ram_gb %> Go Q4</span>
+    </div>
+    <h1 class="page-title"><%= @model.name %></h1>
+    <div class="page-subtitle"><%= @model.decision_rationale %></div>
+  </div>
+  <%= link_to "← Tous les modèles", admin_models_path, class: "btn btn-sm" %>
+</div>
+
+<% if @score_duel %>
+  <p>Évaluation de référence · <%= link_to @model.metrics_summary["score_protocol"], admin_duel_path(@score_duel, reveal: "1") %></p>
+<% end %>
+<div class="kpi-strip">
+  <div class="kpi-cell">
+    <div class="kpi-label">Réussite stricte</div>
+    <div class="kpi-value"><%= @model.strict_pass_rate ? "#{@model.strict_pass_rate}%" : "—" %></div>
+    <div class="kpi-delta text-muted mono"><%= @model.strict_passed ? "#{@model.strict_passed}/#{@model.strict_total} réussis" : "—" %></div>
+  </div>
+  <div class="kpi-cell">
+    <div class="kpi-label">Paires contrastées</div>
+    <div class="kpi-value"><%= @model.pairs_passed ? "#{@model.pairs_passed}/#{@model.pairs_total}" : "—" %></div>
+    <div class="kpi-delta text-muted">Même scène, gestes différents</div>
+  </div>
+  <div class="kpi-cell">
+    <div class="kpi-label">Prise en compte geste</div>
+    <div class="kpi-value"><%= @model.geste_score ? "#{@model.geste_score}%" : "—" %></div>
+    <div class="kpi-delta text-muted">Faux mode toucher sur 12 gestes déplacés · <%= @model.false_touch_rate ? "#{@model.false_touch_rate} %" : "Non mesuré" %></div>
+  </div>
+  <div class="kpi-cell">
+    <div class="kpi-label">Lignée (Dataset &amp; Run)</div>
+    <div style="display: flex; flex-direction: column; gap: 4px; margin-top: 4px; font-size: 12px" class="mono">
+      <span>Dataset : <%= @model.dataset_version ? link_to(@model.dataset_version.code, admin_dataset_path(@model.dataset_version)) : "Aucun (Base)" %></span>
+      <span>Run : <%= @model.training_run ? link_to(@model.training_run.code, admin_training_run_path(@model.training_run)) : "—" %></span>
+    </div>
+  </div>
+</div>
+
+<% if current_user.admin? %>
+  <section class="card">
+    <h2 class="card-title">Enregistrer une décision sur ce modèle (Admin uniquement)</h2>
+    <%= form_with url: decide_admin_model_path(@model), method: :post, local: true, style: "display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;margin-top:12px" do %>
+      <div style="flex: 0 0 210px">
+        <label class="field-label" for="status">Nouveau statut</label>
+        <select id="status" name="status" class="select">
+          <% ModelVersion::STATUSES.each do |st| %>
+            <option value="<%= st %>" <%= "selected" if @model.status == st %>><%= st.humanize %></option>
+          <% end %>
+        </select>
+      </div>
+      <div style="flex: 1 1 320px">
+        <label class="field-label" for="decision_rationale">Motif de la décision</label>
+        <input id="decision_rationale" name="decision_rationale" class="input" value="<%= @model.decision_rationale %>" placeholder="Expliquer pourquoi ce modèle est retenu, mis en revue ou rejeté">
+      </div>
+      <button type="submit" class="btn btn-primary">Valider la décision</button>
+    <% end %>
+  </section>
+<% end %>
+
+<section class="card-flush">
+  <div class="card-head-padded">
+    <div>
+      <h2 class="card-title">Réponses générées par <%= @model.code %> (<%= @predictions.size %>)</h2>
+      <div class="card-sub">Clique sur un cas pour remonter jusqu’à l’exercice et à sa lignée complète</div>
+    </div>
+    <div class="tab-group">
+      <%= link_to "Tous (#{@benchmark_counts.values.sum})", admin_model_path(@model), class: "tab-btn #{@benchmark.nil? ? 'is-active' : ''}" %>
+      <% @benchmark_counts.each do |bname, cnt| %>
+        <%= link_to "#{bname} (#{cnt})", admin_model_path(@model, benchmark: bname), class: "tab-btn #{@benchmark == bname ? 'is-active' : ''}" %>
+      <% end %>
+    </div>
+  </div>
+
+  <% if @predictions.any? %>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Cas</th>
+            <th>Benchmark</th>
+            <th>Outil choisi</th>
+            <th>Message enfant</th>
+            <th>Constat geste &amp; Obstacle</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @predictions.each do |p| %>
+            <tr data-searchable data-search="<%= "#{p.case_code} #{p.benchmark_name} #{p.outil} #{p.message_enfant} #{p.constat_geste}" %>">
+              <td class="mono" style="font-weight: 600">
+                <%= p.exercise ? link_to(p.case_code, admin_exercise_path(p.exercise)) : p.case_code %>
+              </td>
+              <td><span class="badge badge-muted mono"><%= p.benchmark_name %></span></td>
+              <td class="mono" style="font-size: 12px; color: var(--accent-soft)"><%= p.outil || "—" %></td>
+              <td style="max-width: 340px">
+                <div>« <%= p.message_enfant.presence || truncate(p.raw_output.to_s, length: 140) %> »</div>
+              </td>
+              <td class="text-subtle" style="font-size: 12px; max-width: 280px">
+                <div><%= truncate(p.constat_geste.to_s, length: 120) %></div>
+                <% if p.obstacle.present? %>
+                  <div class="mono" style="font-size: 12px; margin-top: 2px">obstacle : <%= p.obstacle %></div>
+                <% end %>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% else %>
+    <div style="padding: 18px" class="text-subtle">Aucune prédiction brute importée pour ce modèle (voir les duels aveugles liés).</div>
+  <% end %>
+</section>

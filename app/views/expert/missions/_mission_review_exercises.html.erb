@@ -1,0 +1,115 @@
+<% ex = @content.fetch("exercise") %>
+<% p = @review.payload || {} %>
+
+<div style="flex: 999 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+  <section class="card">
+    <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 10px">
+      <span class="badge badge-iris mono"><%= ex["code"] %></span>
+      <span class="badge badge-muted"><%= ex["sub_notion"] %></span>
+      <span class="text-subtle" style="font-size: 12px">Version v<%= ex["current_version_number"] %></span>
+    </div>
+    <h1 class="page-title" style="font-size: 19px"><%= ex["title"] %></h1>
+
+    <% if ex["capture_scene"].present? %>
+      <%= render "shared/review_capture", uri: ex["capture_scene"], label: "Capture de la scène" %>
+    <% elsif ex["scene_key"].present? %>
+      <div style="margin-top: 14px">
+        <div class="text-subtle" style="font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 6px">Illustration de l’exercice</div>
+        <div class="scene-frame" data-scene-key="<%= ex["scene_key"] %>"></div>
+      </div>
+    <% else %>
+      <p>Illustration indisponible pour cette version.</p>
+    <% end %>
+
+    <div class="mini-stat" style="margin-top: 14px">
+      <div class="text-subtle" style="font-size: 12px; text-transform: uppercase">Consigne lue à l’enfant</div>
+      <div style="font-size: 15px; font-weight: 500; margin-top: 4px">« <%= ex["prompt_text"] %> »</div>
+      <%= render "listen", text: ex["prompt_text"] %>
+    </div>
+
+    <% if ex["expected_answer"].present? %>
+      <div class="mini-stat" style="margin-top: 10px">
+        <div class="text-subtle" style="font-size: 12px; text-transform: uppercase">Réponse attendue</div>
+        <div style="margin-top: 4px"><%= ex["expected_answer"] %></div>
+      </div>
+    <% end %>
+
+    <% if ex["pedagogical_intent"].present? %>
+      <div class="mini-stat" style="margin-top: 10px">
+        <div class="text-subtle" style="font-size: 12px; text-transform: uppercase">Ce que l’exercice vérifie</div>
+        <div class="text-secondary" style="margin-top: 4px"><%= ex["pedagogical_intent"] %></div>
+      </div>
+    <% end %>
+  </section>
+</div>
+
+<% if @review.submitted? %>
+  <%= render "recorded_review" %>
+<% else %>
+<aside class="card" style="flex: 1 1 380px; min-width: 0; position: sticky; top: 72px">
+  <h2 class="card-title">Ton avis d’enseignant CI</h2>
+  <div class="card-sub">La consigne est-elle claire, le dessin sans ambiguïté, la difficulté adaptée ?</div>
+
+  <%= form_with url: submit_review_expert_mission_path(@mission), method: :post, local: true, style: "display:flex;flex-direction:column;gap:14px;margin-top:14px" do %>
+    <%= hidden_field_tag :review_token, @review_token %>
+      <input type="hidden" name="index" value="<%= @index %>">
+    <input type="hidden" name="duration_seconds" value="0">
+
+    <div>
+      <label class="field-label" for="clarity">Clarté de la consigne (1 = confus · 5 = limpide)</label>
+      <select id="clarity" name="clarity" class="select" required>
+        <option value="">Choisis une note</option>
+        <% [5, 4, 3, 2, 1].each do |n| %>
+          <option value="<%= n %>" <%= "selected" if p["clarity"].to_i == n %>><%= n %> / 5</option>
+        <% end %>
+      </select>
+    </div>
+
+    <div>
+      <label class="field-label" for="drawing">Qualité du dessin (pas de piège visuel)</label>
+      <select id="drawing" name="drawing" class="select" required>
+        <option value="">Choisis une note</option>
+        <% [5, 4, 3, 2, 1].each do |n| %>
+          <option value="<%= n %>" <%= "selected" if p["drawing"].to_i == n %>><%= n %> / 5</option>
+        <% end %>
+        <option value="non_observable" <%= "selected" if p["drawing"] == "non_observable" %>>Dessin impossible à évaluer</option>
+      </select>
+    </div>
+
+    <div>
+      <label class="field-label" for="difficulty">Difficulté pour un élève de CI (6 ans)</label>
+      <select id="difficulty" name="difficulty" class="select" required>
+        <option value="">Choisis la difficulté</option>
+        <% [["trop_facile", "Trop facile"], ["juste", "Juste ce qu’il faut"], ["trop_difficile", "Trop difficile"]].each do |val, lbl| %>
+          <option value="<%= val %>" <%= "selected" if p["difficulty"] == val %>><%= lbl %></option>
+        <% end %>
+      </select>
+    </div>
+
+    <div>
+      <label class="field-label" for="verdict">Verdict global sur cet exercice</label>
+      <select id="verdict" name="verdict" class="select" required>
+        <option value="">Choisis ton verdict</option>
+        <% [["valide", "Validé tel quel"], ["a_corriger", "À reformuler / ajuster"], ["a_remplacer", "Induit en erreur · à remplacer"]].each do |val, lbl| %>
+          <option value="<%= val %>" <%= "selected" if p["verdict"] == val %>><%= lbl %></option>
+        <% end %>
+      </select>
+    </div>
+
+    <div>
+      <label class="field-label" for="comment">Remarque ou reformulation proposée</label>
+      <textarea id="comment" name="comment" rows="3" class="textarea" placeholder="Ex. Plusieurs réponses possibles ? Mot trop compliqué ?"><%= p["comment"] %></textarea>
+    </div>
+
+    <div style="display: flex; gap: 8px; justify-content: space-between; align-items: center">
+      <% if @index + 1 < @items.size %>
+        <%= link_to "Passer", expert_mission_path(@mission, index: @index + 1), class: "btn btn-ghost" %>
+      <% else %>
+        <span></span>
+      <% end %>
+      <button type="submit" class="btn btn-primary">Valider &amp; suivant →</button>
+    </div>
+  <% end %>
+</aside>
+
+<% end %>

@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <title><%= content_for(:title) || "Meka Lab · Admin" %></title>
+  <%= render "layouts/head_common" %>
+</head>
+<body>
+  <div class="app-shell">
+    <nav class="sidebar" aria-label="Navigation Admin">
+      <div class="brand-row">
+        <%= render "layouts/wordmark" %>
+        <span class="env-pill">v1</span>
+      </div>
+
+      <% if current_user.admin? %>
+        <div class="mode-switch">
+          <%= link_to "Admin", admin_root_path, class: "is-active" %>
+          <%= link_to "Enseignant", expert_root_path %>
+        </div>
+      <% else %>
+        <div class="mode-switch">
+          <span class="is-active">Observateur · Lecture seule</span>
+        </div>
+      <% end %>
+
+      <div class="nav-group">
+        <div class="nav-section-title">Pilotage &amp; Modèles</div>
+        <%= link_to admin_root_path, class: nav_link_class(controller_name == "overview") do %>
+          <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></svg>
+          Vue d’ensemble
+        <% end %>
+        <%= link_to admin_catalogue_path, class: nav_link_class(controller_name.in?(%w[catalogue notions])) do %>
+          <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2.5 3.5h5a2 2 0 0 1 2 2v8a1.5 1.5 0 0 0-1.5-1.5h-5.5zM13.5 3.5h-5a2 2 0 0 0-2 2v8a1.5 1.5 0 0 1 1.5-1.5h5.5z"/></svg>
+          Catalogue
+          <span class="nav-badge"><%= sidebar_counts[:notions] %></span>
+        <% end %>
+        <%= link_to admin_exercises_path(group: "student"), class: nav_link_class(controller_name == "exercises" && @group != "ai") do %>
+          <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2.5" y="2" width="11" height="12" rx="1.5"/><path d="M5 6h6M5 9h6M5 12h4"/></svg>
+          Exercices élève
+          <span class="nav-badge"><%= sidebar_counts[:student_exercises] %></span>
+        <% end %>
+        <%= link_to admin_exercises_path(group: "ai"), class: nav_link_class(controller_name == "exercises" && @group == "ai") do %>
+          <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 2 14 5.5v5L8 14l-6-3.5v-5z"/><circle cx="8" cy="8" r="2"/></svg>
+          Examens IA réservés
+          <span class="nav-badge"><%= sidebar_counts[:ai_benchmarks] %></span>
+        <% end %>
+        <%= link_to admin_dialogues_path, class: nav_link_class(controller_name == "dialogues") do %>
+          <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2.5 3.5h11v7.5H6l-3.5 2.5z"/></svg>
+          Dialogues Flash/Pro
+          <span class="nav-badge"><%= sidebar_counts[:dialogues] %></span>
+        <% end %>
+        <%= link_to admin_datasets_path, class: nav_link_class(controller_name == "datasets") do %>
+          <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><ellipse cx="8" cy="4" rx="5.5" ry="2"/><path d="M2.5 4v8c0 1.1 2.5 2 5.5 2s5.5-.9 5.5-2V4M2.5 8c0 1.1 2.5 2 5.5 2s5.5-.9 5.5-2"/></svg>
+          Datasets figés
+          <span class="nav-badge"><%= sidebar_counts[:datasets] %></span>
+        <% end %>
+        <%= link_to admin_training_runs_path, class: nav_link_class(controller_name == "training_runs") do %>
+          <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 13h12M3 10l3-4 3 2 4-5"/></svg>
+          Entraînements
+          <span class="nav-dot-green" title="Runs importés"></span>
+        <% end %>
+        <%= link_to admin_models_path, class: nav_link_class(controller_name == "models") do %>
+          <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 1.5 14 5v6l-6 3.5L2 11V5z"/><path d="M2 5l6 3.5L14 5M8 8.5v6"/></svg>
+          Modèles LoRA
+          <span class="nav-badge"><%= sidebar_counts[:models] %></span>
+        <% end %>
+        <%= link_to admin_duels_path, class: nav_link_class(controller_name == "duels") do %>
+          <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1.5" y="3" width="5.5" height="10" rx="1"/><rect x="9" y="3" width="5.5" height="10" rx="1"/></svg>
+          Duels aveugles
+          <span class="nav-badge"><%= sidebar_counts[:duels] %></span>
+        <% end %>
+
+        <div class="nav-section-title">Données Humaines &amp; Sync</div>
+        <%= link_to admin_missions_path, class: nav_link_class(controller_name == "missions") do %>
+          <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 3.5h12M2 8h12M2 12.5h8"/></svg>
+          Missions
+          <span class="nav-badge"><%= sidebar_counts[:missions] %></span>
+        <% end %>
+        <%= link_to admin_experts_path, class: nav_link_class(controller_name == "experts") do %>
+          <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="6" cy="5.5" r="2.5"/><path d="M1.5 14c0-2.5 2-4 4.5-4s4.5 1.5 4.5 4M11 3.5a2.3 2.3 0 0 1 0 4.5M12.5 10c1.3.5 2 1.8 2 4"/></svg>
+          Enseignants &amp; Accès
+          <span class="nav-badge"><%= sidebar_counts[:experts] %></span>
+        <% end %>
+        <%= link_to admin_sync_path, class: nav_link_class(controller_name == "sync") do %>
+          <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 8a5 5 0 0 1 8.5-3.5M13 8a5 5 0 0 1-8.5 3.5"/><path d="M11.5 2v2.8H8.7M4.5 14v-2.8h2.8"/></svg>
+          Imports &amp; API Sync
+        <% end %>
+      </div>
+
+      <div class="sidebar-footer">
+        <%= render "layouts/account_menu", account_label: current_user.role_label, avatar_class: (current_user.viewer? ? "avatar-green" : "") %>
+      </div>
+    </nav>
+
+    <div class="content-col">
+      <header class="topbar">
+        <div class="breadcrumb">
+          <span>Meka Lab</span>
+          <span class="sep">/</span>
+          <span class="current"><%= content_for(:breadcrumb) || "Vue d’ensemble" %></span>
+        </div>
+
+        <div class="topbar-right">
+          <label class="search-box">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3.5 3.5"/></svg>
+            <input type="search" data-global-search data-filter-input data-filter-target="[data-searchable]" placeholder="Filtrer cette vue…" aria-label="Filtrer">
+            <span class="kbd">⌘K</span>
+          </label>
+          <% if current_user.viewer? %>
+            <span class="badge badge-green">Lecture seule</span>
+          <% else %>
+            <%= link_to "Importer bundle", admin_sync_path, class: "btn btn-sm" %>
+            <%= link_to "+ Mission", admin_missions_path, class: "btn btn-sm btn-primary" %>
+          <% end %>
+        </div>
+      </header>
+
+      <main class="page-main">
+        <% if flash[:notice] %>
+          <div class="flash-banner flash-notice"><%= flash[:notice] %></div>
+        <% end %>
+        <% if flash[:alert] %>
+          <div class="flash-banner flash-alert"><%= flash[:alert] %></div>
+        <% end %>
+        <%= yield %>
+      </main>
+    </div>
+  </div>
+</body>
+</html>

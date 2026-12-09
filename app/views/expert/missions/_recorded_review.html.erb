@@ -1,0 +1,23 @@
+<aside class="card" style="flex:1 1 340px">
+  <h2 class="card-title">Ton avis enregistré</h2>
+  <% p = @review.payload %>
+  <% case @review.review_type %>
+  <% when "exercise_review" %>
+    <p>Clarté <%= p["clarity"] %>/5 · Dessin <%= p["drawing"] == "non_observable" ? "non observable" : "#{p['drawing']}/5" %></p>
+    <p><%= p["difficulty"].to_s.humanize %> · <%= p["verdict"].to_s.humanize %></p>
+  <% when "spontaneous_help" %>
+    <p><%= p["decision"].to_s.humanize %></p>
+    <p><%= p["revised_message"] %></p>
+  <% when "blind_duel" %>
+    <p>Préférence <strong><%= { "tie" => "Égalité", "none" => "Aucune" }.fetch(p["preference"], p["preference"]) %></strong></p>
+    <% %w[a b].each do |side| %>
+      <p>Coach <%= side.upcase %> · <% p.fetch("scores_#{side}", {}).each do |criterion, score| %><%= criterion %> <%= score %>/5 · <% end %></p>
+    <% end %>
+    <p><%= p["blind_note"] %></p>
+  <% end %>
+  <p><%= p["comment"] %></p>
+  <% unless @review.reviewed_content.present? %>
+    <p>Ancien avis. La version exacte présentée n’a pas été enregistrée.</p>
+  <% end %>
+  <%= link_to "Retour aux missions", expert_root_path, class: "btn btn-sm" %>
+</aside>

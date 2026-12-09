@@ -1,0 +1,79 @@
+<% is_ai = (@group == "ai") %>
+<% content_for :title, (is_ai ? "Examens IA réservés" : "Exercices élève") + " · Meka Lab" %>
+<% content_for :breadcrumb, is_ai ? "Examens IA réservés" : "Exercices élève" %>
+
+<%
+  section_explanation = if is_ai
+    case @split
+    when "diag_24"
+      "Contrôle technique rapide passé juste après chaque entraînement LoRA sur 24 cas piégeux (12 déplacements réussis mais mal placés + 12 blocages moteurs). Il vérifie que le modèle ne déclenche plus passer_en_mode_toucher à tort et respecte exactement le format JSON 6 clés."
+    when "holdout_res3"
+      "Première moitié de l’examen final aveugle : 20 situations aux décors inédits (ex. toboggan, tabouret) jamais vus pendant l’entraînement. Ce lot mesure si le coach a vraiment compris la pédagogie spatiale au lieu de réciter par cœur."
+    when "holdout_duel2"
+      "Deuxième moitié de l’examen final aveugle : 20 situations construites par paires contrastées (même scène, deux gestes différents de l’enfant) pour vérifier que le coach adapte vraiment son outil et ses mots au geste exact observé. Avec RES3 (20), cela forme les 40 cas du classement officiel."
+    else
+      "Batteries de test strictement tenues hors entraînement pour mesurer la vraie généralisation du coach : le contrôle technique Diagnostic IA (24) et l’examen aveugle officiel de 40 cas (20 Scènes neuves RES3 + 20 Paires contrastées DUEL2) qui calcule le score du classement."
+    end
+  else
+    case @split
+    when "train"
+      "Les 12 exercices clés du niveau N01 sur lesquels l’enfant de CI s’entraîne avec l’aide du coach Mekalio. Leurs scènes SVG servent aussi de base aux dialogues simulés d’apprentissage du modèle et sont relues en priorité par les enseignants."
+    when "bilan"
+      "Le mini-test de passage en fin de niveau N01 : 13 exercices neufs que l’enfant doit réussir seul, sans aide du coach, pour prouver qu’il maîtrise vraiment la notion avant de passer au niveau suivant."
+    else
+      "Les vrais exercices du programme enfant avec scènes SVG exactes, historique des passes de validation et avis enseignants : 12 exercices d’entraînement guidé et 13 exercices de bilan autonome de fin de niveau."
+    end
+  end
+
+  section_title = case @split
+                  when "diag_24" then "Diagnostic IA (24 cas)"
+                  when "holdout_res3" then "Réserve RES3 · Scènes neuves (#{@exercises.size} cas)"
+                  when "holdout_duel2" then "Réserve DUEL2 · Paires contrastées (#{@exercises.size} cas)"
+                  when "train" then "Exercices d’entraînement (#{@exercises.size})"
+                  when "bilan" then "Bilan de fin de niveau (#{@exercises.size})"
+                  else is_ai ? "Tous les examens IA réservés (#{@exercises.size} cas)" : "Tous les exercices élève (#{@exercises.size})"
+                  end
+%>
+
+<div class="page-header">
+  <div>
+    <% if is_ai %>
+      <h1 class="page-title">Examens IA réservés (<%= @ai_count %>)</h1>
+      <div class="page-subtitle">Batteries de test jamais montrées au modèle pendant l’entraînement</div>
+    <% else %>
+      <h1 class="page-title">Exercices élève (<%= @student_count %>)</h1>
+      <div class="page-subtitle">Programme enfant CI / CP1 : séances d’entraînement guidé et bilan autonome de fin de niveau</div>
+    <% end %>
+  </div>
+</div>
+
+<!-- Dedicated filters for the current section ONLY -->
+<div class="tab-group">
+  <% if is_ai %>
+    <%= link_to "Tous (#{@ai_count})", admin_exercises_path(group: "ai"), class: "tab-btn #{@split.nil? ? 'is-active' : ''}" %>
+    <%= link_to "Diagnostic IA (#{@split_counts['diag_24'].to_i})", admin_exercises_path(group: "ai", split: "diag_24"), class: "tab-btn #{@split == 'diag_24' ? 'is-active' : ''}" %>
+    <%= link_to "Scènes neuves RES3 (#{@split_counts['holdout_res3'].to_i})", admin_exercises_path(group: "ai", split: "holdout_res3"), class: "tab-btn #{@split == 'holdout_res3' ? 'is-active' : ''}" %>
+    <%= link_to "Paires contrastées DUEL2 (#{@split_counts['holdout_duel2'].to_i})", admin_exercises_path(group: "ai", split: "holdout_duel2"), class: "tab-btn #{@split == 'holdout_duel2' ? 'is-active' : ''}" %>
+  <% else %>
+    <%= link_to "Tous (#{@student_count})", admin_exercises_path(group: "student"), class: "tab-btn #{@split.nil? ? 'is-active' : ''}" %>
+    <%= link_to "Entraînement (#{@split_counts['train'].to_i})", admin_exercises_path(group: "student", split: "train"), class: "tab-btn #{@split == 'train' ? 'is-active' : ''}" %>
+    <%= link_to "Bilan fin niveau (#{@split_counts['bilan'].to_i})", admin_exercises_path(group: "student", split: "bilan"), class: "tab-btn #{@split == 'bilan' ? 'is-active' : ''}" %>
+  <% end %>
+</div>
+
+<section class="card-flush">
+  <div class="card-head-padded" style="background: var(--bg-surface-alt); border-bottom: 1px solid var(--border-default)">
+    <div style="max-width: 920px">
+      <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap">
+        <span class="badge <%= is_ai ? 'badge-iris' : 'badge-green' %>">
+          <%= is_ai ? "Hors entraînement · Évaluation IA" : "Programme enfant · CI / CP1" %>
+        </span>
+        <h2 class="card-title"><%= section_title %></h2>
+      </div>
+      <div class="text-secondary" style="font-size: 12.5px; margin-top: 6px; line-height: 1.55">
+        <%= section_explanation %>
+      </div>
+    </div>
+  </div>
+  <%= render "admin/exercises/table", exercises: @exercises, is_ai: is_ai %>
+</section>

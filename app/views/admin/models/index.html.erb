@@ -1,0 +1,78 @@
+<% content_for :title, "Modèles LoRA & Décisions · Meka Lab" %>
+<% content_for :breadcrumb, "Modèles LoRA" %>
+
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Modèles LoRA &amp; Décisions de promotion</h1>
+    <div class="page-subtitle">Résultats sur scènes réservées. La colonne de réussite précise le protocole de chaque modèle.</div>
+  </div>
+</div>
+
+<% if @champion %>
+  <section class="card card-accent" style="display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between">
+    <div style="flex: 1 1 420px; min-width: 0">
+      <div style="display: flex; align-items: center; gap: 8px">
+        <span class="badge badge-green">Champion V1 actif</span>
+        <span class="mono text-subtle"><%= @champion.code %> · <%= @champion.dataset_version&.code %> · ~<%= @champion.quantized_ram_gb %> Go Q4</span>
+      </div>
+      <h2 style="margin: 8px 0 4px; font-size: 18px"><%= @champion.name %></h2>
+      <p class="text-secondary" style="margin: 0; line-height: 1.55"><%= @champion.decision_rationale %></p>
+    </div>
+    <div style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap">
+      <div class="mini-stat" style="text-align: center; min-width: 100px">
+        <div class="text-subtle" style="font-size: 12px">Réussite stricte · <%= @champion.metrics_summary["score_protocol"] %></div>
+        <div class="mono text-green" style="font-size: 20px; font-weight: 700"><%= @champion.strict_pass_rate %>%</div>
+        <div class="mono text-subtle" style="font-size: 12px"><%= @champion.strict_passed %>/<%= @champion.strict_total %></div>
+      </div>
+      <div class="mini-stat" style="text-align: center; min-width: 96px">
+        <div class="text-subtle" style="font-size: 12px">Paires</div>
+        <div class="mono" style="font-size: 20px; font-weight: 700"><%= @champion.pairs_passed %>/<%= @champion.pairs_total %></div>
+        <div class="mono text-subtle" style="font-size: 12px">Geste <%= @champion.geste_score %>%</div>
+      </div>
+      <%= link_to "Inspecter →", admin_model_path(@champion), class: "btn btn-primary" %>
+    </div>
+  </section>
+<% end %>
+
+<section class="card-flush">
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Modèle</th>
+          <th>Dataset</th>
+          <th>Statut</th>
+          <th style="text-align: right">Strict 40</th>
+          <th style="text-align: right">Paires</th>
+          <th style="text-align: right">Geste</th>
+          <th style="text-align: right">RAM Q4</th>
+          <th>Décision / Motif</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @models.each_with_index do |m, idx| %>
+          <tr data-searchable data-search="<%= "#{m.code} #{m.name} #{m.architecture} #{m.status} #{m.decision_rationale}" %>">
+            <td class="mono text-subtle"><%= idx + 1 %></td>
+            <td>
+              <%= link_to m.name, admin_model_path(m), style: "font-weight:600" %>
+              <div class="mono text-subtle" style="font-size: 12px"><%= m.code %> · <%= m.architecture %></div>
+            </td>
+            <td class="mono"><%= m.dataset_version ? link_to(m.dataset_version.code, admin_dataset_path(m.dataset_version)) : "Base" %></td>
+            <td><%= status_badge(m.status, m.status_label) %></td>
+            <td class="mono" style="text-align: right; font-weight: 600">
+              <%= m.strict_pass_rate ? "#{format('%.1f', m.strict_pass_rate)}%" : "—" %>
+              <% if m.strict_passed %>
+                <div class="text-subtle" style="font-size: 12px; font-weight: 500"><%= m.strict_passed %>/<%= m.strict_total %><br><%= m.metrics_summary["score_protocol"] %></div>
+              <% end %>
+            </td>
+            <td class="mono" style="text-align: right"><%= m.pairs_passed ? "#{m.pairs_passed}/#{m.pairs_total}" : "—" %></td>
+            <td class="mono" style="text-align: right"><%= m.geste_score ? "#{format('%.1f', m.geste_score)}%" : "—" %></td>
+            <td class="mono text-muted" style="text-align: right"><%= m.quantized_ram_gb ? "#{m.quantized_ram_gb} Go" : "—" %></td>
+            <td class="text-secondary" style="font-size: 12px; max-width: 300px"><%= truncate(m.decision_rationale.to_s, length: 130) %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+</section>

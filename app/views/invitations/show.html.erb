@@ -1,0 +1,32 @@
+<% content_for :title, "Accepter l’invitation · Meka Lab" %>
+
+<div class="auth-card">
+  <div class="auth-brand-header">
+    <div>
+      <%= render "layouts/wordmark" %>
+      <h1 class="card-title">Activer votre compte</h1>
+      <p class="text-subtle"><%= @invited_user.name %> · <%= @invited_user.role_label %></p>
+    </div>
+    <%= render "layouts/theme_button" %>
+  </div>
+
+  <% if flash[:alert] %>
+    <div class="flash-banner flash-alert" style="margin-bottom: 14px"><%= flash[:alert] %></div>
+  <% end %>
+
+  <p class="text-muted" style="margin: 0 0 16px">
+    Vous êtes invité(e) avec l’adresse <strong class="mono"><%= @invited_user.email %></strong>. Choisissez un mot de passe pour accéder à vos missions.
+  </p>
+
+  <%= form_with url: invitation_path(@invited_user.invitation_token), method: :patch, local: true, style: "display:flex;flex-direction:column;gap:14px" do %>
+    <div>
+      <label class="field-label" for="password">Nouveau mot de passe (8 caractères min.)</label>
+      <input id="password" name="password" type="password" required minlength="8" autofocus class="input">
+    </div>
+    <div>
+      <label class="field-label" for="password_confirmation">Confirmer le mot de passe</label>
+      <input id="password_confirmation" name="password_confirmation" type="password" required minlength="8" class="input">
+    </div>
+    <button type="submit" class="btn btn-primary btn-lg" style="width: 100%">Activer mon accès</button>
+  <% end %>
+</div>

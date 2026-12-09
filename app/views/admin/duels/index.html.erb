@@ -1,0 +1,29 @@
+<% content_for :title, "Duels aveugles · Meka Lab" %>
+<% content_for :breadcrumb, "Duels aveugles" %>
+
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Duels aveugles &amp; Dépouillements</h1>
+    <div class="page-subtitle">Comparaisons strictement anonymisées (IA aveugle &amp; enseignants CI) avant levée du sceau</div>
+  </div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 14px">
+  <% @duels.each do |duel| %>
+    <section class="card" data-searchable data-search="<%= "#{duel.code} #{duel.title}" %>">
+      <div class="card-head">
+        <div>
+          <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 4px; flex-wrap: wrap">
+            <span class="badge badge-iris mono"><%= duel.code %></span>
+            <%= status_badge(duel.status, duel.status == "open" ? "Ouvert (enseignants)" : "Dépouillé") %>
+            <span class="badge badge-muted"><%= duel.evaluator_type == "teacher_blind" ? "Évaluateurs humains" : "Évaluateur IA aveugle" %></span>
+            <span class="mono text-subtle"><%= duel.blind_duel_items.size %> cas</span>
+          </div>
+          <%= link_to duel.title, admin_duel_path(duel), class: "card-title", style: "font-size:16px" %>
+        </div>
+        <%= link_to "Ouvrir le dépouillement →", admin_duel_path(duel), class: "btn btn-sm" %>
+      </div>
+
+    </section>
+  <% end %>
+</div>

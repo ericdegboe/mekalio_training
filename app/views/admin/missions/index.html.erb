@@ -1,0 +1,139 @@
+<% content_for :title, "Missions enseignants · Meka Lab" %>
+<% content_for :breadcrumb, "Missions" %>
+
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Missions de relecture enseignants</h1>
+    <div class="page-subtitle">Attribution des 3 types de missions courtes (Relire exercice · Aider un enfant · Comparer deux coachs à l’aveugle)</div>
+  </div>
+  <%= link_to "Exporter tous les avis (JSON)", export_reviews_admin_missions_path, class: "btn btn-sm" if current_user.admin? %>
+</div>
+
+<% if current_user.admin? %>
+  <section class="card">
+    <h2 class="card-title">Créer &amp; assigner une nouvelle mission</h2>
+    <%= form_with url: admin_missions_path, method: :post, local: true, style: "display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:12px;align-items:end" do %>
+      <div>
+        <label class="field-label" for="title">Titre de la mission</label>
+        <input id="title" name="title" class="input" required placeholder="Ex. Relire les 12 exercices N01">
+      </div>
+      <div>
+        <label class="field-label" for="mission_type">Type de mission</label>
+        <select id="mission_type" name="mission_type" class="select">
+          <option value="review_exercises">1. Relire un exercice</option>
+          <option value="spontaneous_help">2. Comment aiderais-tu cet enfant ?</option>
+          <option value="blind_duel">3. Comparer deux coachs (aveugle)</option>
+        </select>
+      </div>
+      <div>
+        <label class="field-label" for="notion_id">Notion</label>
+        <select id="notion_id" name="notion_id" class="select">
+          <% @notions.each do |n| %>
+            <option value="<%= n.id %>"><%= n.code %> — <%= n.name %></option>
+          <% end %>
+        </select>
+      </div>
+      <div>
+        <label class="field-label" for="blind_duel_id">Duel lié (si type 3)</label>
+        <select id="blind_duel_id" name="blind_duel_id" class="select">
+          <% @duels.each do |d| %>
+            <option value="<%= d.id %>"><%= d.code %></option>
+          <% end %>
+        </select>
+      </div>
+      <div>
+        <label class="field-label" for="teacher_ids">Assigner à</label>
+        <select id="teacher_ids" name="teacher_ids[]" multiple class="select" style="height: 36px">
+          <% @teachers.each do |t| %>
+            <option value="<%= t.id %>"><%= t.name %> (<%= t.code %>)</option>
+          <% end %>
+        </select>
+      </div>
+      <div>
+        <button type="submit" class="btn btn-primary" style="width: 100%">+ Créer la mission</button>
+      </div>
+    <% end %>
+  </section>
+<% end %>
+
+<div style="display: flex; flex-direction: column; gap: 14px">
+  <% @missions.each do |mission| %>
+    <section class="card" data-searchable data-search="<%= "#{mission.code} #{mission.title} #{mission.mission_type}" %>">
+      <div class="card-head">
+        <div>
+          <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 5px; flex-wrap: wrap">
+            <span class="badge <%= mission.type_badge_class %>"><%= mission.type_label %></span>
+            <span class="mono text-subtle"><%= mission.code %> · <%= mission.notion.code %> · <%= mission.item_count %> items · ~<%= mission.estimated_minutes %> min</span>
+          </div>
+          <h2 class="card-title" style="font-size: 16px"><%= mission.title %></h2>
+          <div class="card-sub"><%= mission.description %></div>
+        </div>
+        <% if current_user.admin? %>
+          <%= form_with url: assign_admin_mission_path(mission), method: :post, local: true, style: "display:flex;gap:6px;align-items:center" do %>
+            <select name="user_id" class="select" style="width: 180px; height: 32px; padding: 4px 8px">
+              <% @teachers.each do |t| %>
+                <option value="<%= t.id %>"><%= t.name %></option>
+              <% end %>
+            </select>
+            <button type="submit" class="btn btn-sm">Assigner</button>
+          <% end %>
+        <% end %>
+      </div>
+
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin-top: 14px">
+        <% mission.mission_assignments.each do |ma| %>
+          <div class="mini-stat" style="border: 1px solid var(--border-subtle)">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px">
+              <strong><%= ma.user.name %><%= " · Démonstration" if ma.user.demo_account? %></strong>
+              <%= status_badge(ma.status) %>
+            </div>
+            <div class="bar-track" style="margin-top: 8px">
+              <div class="bar-fill <%= ma.status == 'completed' ? 'bar-fill-green' : '' %>" style="width: <%= ma.progress_percent %>%"></div>
+            </div>
+            <div class="mono text-subtle" style="font-size: 12px; margin-top: 5px">
+              <%= ma.completed_items_count %> / <%= ma.total_items_count %> complétés (<%= ma.progress_percent %>%)
+            </div>
+          </div>
+        <% end %>
+      </div>
+    </section>
+  <% end %>
+</div>
+
+<section class="card-flush">
+  <div class="card-head-padded">
+    <h2 class="card-title">Derniers avis soumis par les enseignants (<%= @recent_reviews.size %>)</h2>
+  </div>
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Enseignant</th>
+          <th>Mission</th>
+          <th>Type</th>
+          <th>Résumé de l’avis</th>
+          <th style="text-align: right">Soumis le</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @recent_reviews.each do |r| %>
+          <tr>
+            <td><strong><%= r.user.name %></strong> <span class="mono text-subtle">(<%= r.user.code %>)</span></td>
+            <td class="mono" style="font-size: 12px"><%= r.mission.code %></td>
+            <td><span class="badge badge-muted"><%= r.review_type %></span></td>
+            <td style="font-size: 12px; max-width: 420px">
+              <% if r.review_type == "blind_duel" %>
+                Préférence : <strong><%= r.payload["preference"] %></strong> · <%= truncate(r.payload["blind_note"].to_s, length: 100) %>
+              <% elsif r.review_type == "spontaneous_help" %>
+                Décision : <strong><%= r.payload["decision"] %></strong> · Spontané : « <%= truncate(r.payload["spontaneous_message"].to_s, length: 85) %> »
+              <% else %>
+                Verdict : <strong><%= r.payload["verdict"] %></strong> · Clarté <%= r.payload["clarity"] %>/5 · Dessin <%= r.payload["drawing"] %>/5
+              <% end %>
+            </td>
+            <td class="text-subtle" style="text-align: right"><%= short_date(r.submitted_at) %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+</section>

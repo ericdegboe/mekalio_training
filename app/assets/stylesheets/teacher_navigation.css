@@ -1,0 +1,163 @@
+/* The teacher navigation is also available in the focused mission workspace. */
+.teacher-space .teacher-menu-button,
+.teacher-drawer:not([open]) {
+  display: none;
+}
+
+.teacher-account { position: relative; }
+.teacher-account summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 46px;
+  padding: 5px 8px;
+  border-radius: 8px;
+  color: var(--text-body);
+  cursor: pointer;
+  list-style: none;
+}
+.teacher-account summary::-webkit-details-marker { display: none; }
+.teacher-account summary:hover,
+.teacher-account[open] summary { background: var(--bg-active); }
+.teacher-account-identity { flex: 1; min-width: 0; }
+.teacher-account-identity > * { display: block; overflow-wrap: anywhere; }
+.teacher-account-identity .mono { font-size: 12px; }
+.teacher-account-chevron { flex: none; }
+.teacher-account[open] .teacher-account-chevron { transform: rotate(180deg); }
+.teacher-account-actions {
+  margin-top: 4px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px;
+  border: 1px solid var(--border-default);
+  border-radius: 10px 10px 0 0;
+  background: var(--bg-surface);
+}
+.teacher-account-actions form { margin: 0; flex: 1; }
+.btn.teacher-theme-button {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+}
+.teacher-account-actions .teacher-logout { min-height: 44px; width: 100%; }
+.teacher-theme-moon,
+[data-theme="light"] .teacher-theme-sun { display: none; }
+[data-theme="light"] .teacher-theme-moon { display: block; }
+.teacher-account summary:focus-visible,
+.teacher-space .btn:focus-visible,
+.teacher-item-links .tick:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.teacher-header-account { margin-left: auto; }
+.teacher-header-account .teacher-account-actions {
+  position: absolute;
+  right: 0;
+  width: max(160px, 100%);
+  box-shadow: 0 4px 14px #0002;
+}
+.teacher-mission-timer { display: flex; align-items: center; gap: 6px; }
+.focused-header .teacher-item-links {
+  flex: 1 1 180px;
+  max-width: 300px;
+  margin-left: auto;
+}
+.focused-header .teacher-item-links .tick > span { display: none; }
+
+.teacher-space [data-read-aloud][hidden] { display: none; }
+
+@media (max-width: 900px) {
+  .teacher-space .focused-main { padding: 14px 16px 32px; }
+  .teacher-space .btn[data-read-aloud] {
+    max-width: 100%;
+    min-height: 44px;
+    height: auto;
+    white-space: normal;
+  }
+
+  .teacher-space .app-shell > .teacher-sidebar,
+  .teacher-space .topbar-right,
+  .teacher-space .focused-header .teacher-item-links,
+  .teacher-space .teacher-desktop-return,
+  .teacher-space .teacher-mission-code,
+  .teacher-space .teacher-header-account,
+  .teacher-space .teacher-mission-timer,
+  .teacher-space .focused-header-inner > .badge {
+    display: none;
+  }
+
+  .teacher-space .topbar,
+  .teacher-space .focused-header-inner {
+    flex-wrap: nowrap;
+    gap: 10px;
+    padding: 4px 12px;
+    min-height: 52px;
+  }
+  .teacher-space .teacher-menu-button,
+  .teacher-space .teacher-close {
+    display: inline-flex;
+    width: 44px;
+    height: 44px;
+    flex: 0 0 44px;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+  }
+  .teacher-mission-title { overflow-wrap: anywhere; line-height: 1.25; }
+  .teacher-drawer {
+    position: fixed;
+    inset: 0 auto 0 0;
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    width: min(320px, calc(100% - 44px));
+    height: 100%;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    overflow: auto;
+    overscroll-behavior: contain;
+    color: var(--text-primary);
+    background: var(--bg-chrome);
+  }
+  .teacher-drawer::backdrop { background: rgba(0, 0, 0, .55); }
+  html:has(.teacher-drawer[open]) { overflow: hidden; }
+  .teacher-drawer .teacher-sidebar {
+    min-height: 100%;
+    width: 100%;
+    height: auto;
+    position: static;
+    overflow: visible;
+    padding: max(8px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom));
+    border: 0;
+  }
+  .teacher-close { margin-left: auto; }
+  .teacher-drawer .nav-link { min-height: 44px; }
+  .teacher-drawer-items h2 { margin: 0 0 8px; font-size: 13px; }
+  .teacher-drawer .teacher-item-links {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
+    gap: 6px;
+  }
+  .teacher-drawer .tick {
+    display: grid;
+    place-items: center;
+    height: 44px;
+    border: 1px solid var(--border-strong);
+    border-radius: 6px;
+    background: var(--bg-surface);
+    color: var(--text-primary);
+  }
+  .teacher-drawer .tick.is-done {
+    border-color: var(--accent);
+    background: var(--accent-bg);
+    color: var(--accent-soft);
+  }
+  .teacher-drawer .tick.is-current {
+    border-color: var(--amber);
+    background: var(--amber-bg);
+    color: var(--amber-soft);
+  }
+}

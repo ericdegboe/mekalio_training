@@ -1,0 +1,219 @@
+<% item = @content.fetch("duel_item") %>
+<% ex = @content.fetch("exercise", {}) %>
+<% scene = ex.fetch("scene", {}) %>
+<% p = @review.payload || {} %>
+<% scores_a = p["scores_a"] || {} %>
+<% scores_b = p["scores_b"] || {} %>
+<% flags_a = Array(p["flags_a"]) %>
+<% flags_b = Array(p["flags_b"]) %>
+<% pref = p["preference"].to_s %>
+
+<% criteria = [
+  ["geste", "Tient compte du geste", "Réagit exactement à ce que l’enfant vient de faire"],
+  ["realisable", "Réalisable à l’écran", "Outil et consigne cohérents avec la scène"],
+  ["cherche", "Laisse l’enfant chercher", "N’abandonne pas et ne souffle pas la réponse"]
+] %>
+
+<!-- Left Column: Scene + Prompt + Side-by-side Response A & B (100% blind) -->
+<div class="duel-context" style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+  <section class="card">
+    <div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start">
+      <div style="flex: 1 1 300px; min-width: 0">
+        <div class="duel-case-heading">
+          <span class="text-subtle" style="font-size: 12px; letter-spacing: 0.04em; text-transform: uppercase">SITUATION ENFANT</span>
+          <span class="badge badge-muted mono"><%= item["sub_notion"] %></span>
+          <span class="mono text-subtle" style="font-size: 12px"><%= item["case_code"] %></span>
+        </div>
+        <div style="font-size: 15px; font-weight: 500; line-height: 1.5"><%= item["prompt_text"] %></div>
+        <%= render "listen", text: item["prompt_text"] %>
+        <div class="mini-stat" style="margin-top: 10px">
+          <div class="text-subtle" style="font-size: 12px; text-transform: uppercase">Dernier geste observé par l’app</div>
+          <div style="margin-top: 3px; font-weight: 500"><%= item["child_gesture_summary"] %></div>
+        </div>
+        <% if Array(item["available_tools"]).any? %>
+          <div class="text-subtle" style="font-size: 12px; margin-top: 8px">
+            Outils disponibles : <span class="mono"><%= item["available_tools"].join(" · ") %></span>
+          </div>
+        <% end %>
+      </div>
+
+      <div style="flex: 1 1 300px; min-width: 0" class="mini-stat">
+        <strong>Scène et geste</strong>
+        <% if ex["capture_scene"].present? %>
+          <%= render "shared/review_capture", uri: ex["capture_scene"], label: "Scène avant le geste" %>
+        <% end %>
+        <% if item["capture_geste"].present? %>
+          <%= render "shared/review_capture", uri: item["capture_geste"], label: "Dernier geste enregistré" %>
+        <% elsif @content["replay"] %>
+          <%= render "case_replay", replay: @content["replay"], candidate: nil %>
+        <% elsif ex["capture_scene"].blank? && (scene_key = item["scene_key"].presence || ex["scene_key"].presence) %>
+          <div class="scene-frame" data-scene-key="<%= scene_key %>"></div>
+        <% end %>
+        <% description = scene["scene_description"].presence || scene["etat_visuel_courant"].presence %>
+        <p><%= description || "Description de la scène indisponible." %></p>
+        <% if scene["historique_avant_duel"].present? || scene["etat_visuel_courant"].present? %>
+          <details><summary>État et aides avant ce geste</summary>
+            <p><%= scene["etat_visuel_courant"] %></p>
+            <% Array(scene["historique_avant_duel"]).each do |event| %>
+              <% if event.is_a?(Hash) %><p><%= event["fait_observe"] || event["message_enfant"] %> <%= event["effet_reel_app"] %></p><% end %>
+            <% end %>
+          </details>
+        <% end %>
+      </div>
+    </div>
+  </section>
+
+  <details class="duel-evidence" open data-controller="duel-evidence" data-duel-evidence-readonly-value="<%= @review.submitted? %>">
+    <summary>Consulter les aides et leurs effets<%= " · Signaler un problème" unless @review.submitted? %></summary>
+    <div style="display: flex; flex-wrap: wrap; gap: 16px">
+      <% [["A", "a", flags_a], ["B", "b", flags_b]].each do |letter, side, active_flags| %>
+        <% cand = @blind_candidates[letter] || {} %>
+        <section class="response-card <%= pref.include?(letter) ? "is-preferred-#{side}" : "" %>" data-response-card="<%= letter %>">
+          <div style="display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--border-subtle)">
+            <span class="letter-chip letter-chip-<%= side %>"><%= letter %></span>
+            <span style="font-weight: 600">Coach <%= letter %></span>
+            <span class="mono text-subtle" style="margin-left: auto; font-size: 12px"><%= cand["message_enfant"].to_s.split.size %> mots</span>
+          </div>
+
+          <div style="padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; flex: 1">
+            <div class="mini-stat" style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
+              <span class="text-subtle" style="font-size: 12px">Outil choisi</span>
+              <span class="mono" style="font-weight: 600; font-size: 12px; color: <%= side == 'a' ? 'var(--accent-soft)' : 'var(--amber-soft)' %>">
+                <%= tool_label(cand["outil"]) %>
+              </span>
+            </div>
+            <% if cand["parametres_outil"].present? %>
+              <div class="mono text-subtle" style="font-size: 12px">Paramètre : <%= cand["parametres_outil"] %></div>
+            <% end %>
+            <p style="margin: 2px 0 0; font-size: 14.5px; line-height: 1.65; color: var(--text-body)">
+              « <%= cand["message_enfant"] %> »
+            </p>
+            <%= render "listen", text: cand["message_enfant"] %>
+            <% if cand["capture_effet"].present? %>
+              <%= render "shared/review_capture", uri: cand["capture_effet"], label: "Capture après l’outil du coach #{letter}" %>
+            <% end %>
+            <% if cand["effet_reel_app"].present? %>
+              <p><strong>Effet consigné par l’application</strong><br><%= cand["effet_reel_app"] %></p>
+            <% elsif cand["executable_auto"] == false || (item["available_tools"].present? && !item["available_tools"].include?(cand["outil"])) %>
+              <p>Outil non exécutable dans cette situation.</p>
+            <% else %>
+              <p><strong>Fonction de l’outil proposé</strong><br><%= pedagogical_tool_effect(cand["outil"]) %></p>
+              <% if cand["capture_effet"].blank? && @content["replay"] && cand["executable_auto"] == true %>
+                <details><summary>Voir l’effet prévu sur le schéma</summary><%= render "case_replay", replay: @content["replay"], candidate: cand %></details>
+              <% end %>
+            <% end %>
+          </div>
+
+          <div style="padding: 12px 16px; border-top: 1px solid var(--border-subtle); display: flex; flex-wrap: wrap; gap: 6px; align-items: center">
+            <span class="text-subtle" style="font-size: 12px; margin-right: 4px">Signaler</span>
+            <% @blind_flags.each do |fcode, flabel| %>
+              <% is_on = active_flags.include?(fcode) %>
+              <button type="button"
+                      class="flag-pill <%= is_on ? 'is-flagged' : '' %>"
+                      aria-label="Coach <%= letter %> · <%= flabel %>"
+                      <%= "disabled" if @review.submitted? %>
+                      aria-pressed="<%= is_on ? 'true' : 'false' %>"
+                      data-flag-btn data-side="<%= side %>" data-flag-code="<%= fcode %>">
+                <%= flabel %>
+              </button>
+            <% end %>
+          </div>
+        </section>
+      <% end %>
+    </div>
+  </details>
+</div>
+
+<!-- Right Sticky Scoring Panel -->
+<% if @review.submitted? %>
+  <%= render "recorded_review" %>
+<% else %>
+<aside class="card duel-scoring" aria-label="Grille d’évaluation aveugle">
+  <div class="duel-scoring-heading">
+    <h2 class="card-title">Noter chaque coach</h2>
+    <span class="text-subtle" style="font-size: 12px">1 insuffisant · 5 excellent</span>
+  </div>
+
+  <dl class="duel-comparison">
+    <% %w[A B].each do |letter| %>
+      <% candidate = @blind_candidates[letter] || {} %>
+      <div>
+        <dt><span aria-hidden="true" class="letter-chip letter-chip-<%= letter.downcase %>"><%= letter %></span> Coach <%= letter %></dt>
+        <dd>
+          <p><%= candidate["message_enfant"].presence || "Aucune phrase consignée." %></p>
+          <small>Outil · <%= tool_label(candidate["outil"]) %></small>
+        </dd>
+      </div>
+    <% end %>
+  </dl>
+
+  <%= form_with url: submit_review_expert_mission_path(@mission), method: :post, local: true, html: { "data-blind-review-form": "true" }, style: "display:flex;flex-direction:column;gap:15px" do %>
+    <%= hidden_field_tag :review_token, @review_token %>
+    <input type="hidden" name="index" value="<%= @index %>">
+    <input type="hidden" name="duration_seconds" value="0">
+
+    <!-- Hidden checkboxes synced by flag pill buttons -->
+    <div style="display: none">
+      <% %w[a b].each do |side| %>
+        <% active_flags = side == "a" ? flags_a : flags_b %>
+        <% @blind_flags.each do |fcode, _| %>
+          <input type="checkbox" name="flags_<%= side %>[]" value="<%= fcode %>" <%= "checked" if active_flags.include?(fcode) %>>
+        <% end %>
+      <% end %>
+    </div>
+
+    <% criteria.each do |ckey, cname, cdesc| %>
+      <div class="duel-criterion">
+        <div class="duel-criterion-heading">
+          <span id="criterion_<%= ckey %>"><%= cname %></span>
+          <span id="description_<%= ckey %>" class="text-subtle"><%= cdesc %></span>
+        </div>
+        <div class="grid-2" style="gap: 10px">
+          <% { "a" => scores_a, "b" => scores_b }.each do |side, scores| %>
+            <% target = "score_#{side}_#{ckey}" %>
+            <input type="hidden" name="<%= target %>" value="<%= scores[ckey] %>" data-required-score="true">
+            <div class="duel-score-row" role="group" aria-labelledby="criterion_<%= ckey %> label_<%= target %>" aria-describedby="description_<%= ckey %>">
+              <span id="label_<%= target %>" class="duel-score-side duel-score-side-<%= side %>"><%= side.upcase %></span>
+              <div class="score-rail">
+                <% (1..5).each do |n| %>
+                  <% on = scores[ckey].to_s == n.to_s %>
+                  <button type="button" class="score-btn <%= "is-active-#{side}" if on %>" aria-label="<%= cname %> · Coach <%= side.upcase %> · <%= n %> sur 5"
+                          aria-pressed="<%= on %>" data-score-btn data-side="<%= side %>" data-target="<%= target %>" data-value="<%= n %>"><%= n %></button>
+                <% end %>
+              </div>
+            </div>
+          <% end %>
+        </div>
+      </div>
+    <% end %>
+
+    <div style="border-top: 1px solid var(--border-subtle); padding-top: 14px; display: flex; flex-direction: column; gap: 8px">
+      <div style="font-weight: 500">Préférence globale</div>
+      <input type="hidden" name="preference" value="<%= pref %>">
+      <div class="pref-rail" role="radiogroup" aria-label="Préférence globale">
+        <% [["A", "A"], ["tie", "Égalité"], ["B", "B"], ["none", "Aucune"]].each do |pid, plbl| %>
+          <% on = pref == pid %>
+          <button type="button" role="radio" aria-checked="<%= on %>" class="pref-btn <%= on ? 'is-selected' : '' %>" data-pref-btn data-value="<%= pid %>"><%= plbl %></button>
+        <% end %>
+      </div>
+    </div>
+
+    <div>
+      <label class="field-label" for="blind_note">Note aveugle</label>
+      <div class="text-subtle" style="font-size: 12px; margin-bottom: 6px">Transmise à l’équipe modèle sans exposer les identités</div>
+      <textarea id="blind_note" name="blind_note" rows="3" class="textarea" placeholder="Explique brièvement pourquoi A ou B aide mieux un enfant de 6 ans…"><%= p["blind_note"] %></textarea>
+    </div>
+
+    <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px">
+      <div style="flex: 1 1 130px; font-size: 12px" role="status" data-blind-status class="text-amber">Complète les critères</div>
+      <% if @index + 1 < @items.size %>
+        <%= link_to "Passer", expert_mission_path(@mission, index: @index + 1), class: "btn btn-ghost" %>
+      <% end %>
+      <button type="submit" class="btn btn-primary" data-blind-submit disabled>
+        Valider &amp; suivant <span aria-hidden="true" class="mono duel-shortcut" style="font-size: 12px">⌘↵</span>
+      </button>
+    </div>
+  <% end %>
+</aside>
+
+<% end %>

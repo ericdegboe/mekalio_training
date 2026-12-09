@@ -1,0 +1,45 @@
+<% content_for :title, "Dialogues simulés Flash / Pro · Meka Lab" %>
+<% content_for :breadcrumb, "Dialogues simulés" %>
+
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Dialogues simulés (Flash &amp; V4 Pro)</h1>
+    <div class="page-subtitle">Les 27 trajectoires complètes avec erreurs simulées de l’enfant, contrôle déterministe et relecture V4 Pro</div>
+  </div>
+</div>
+
+<section class="card-flush">
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Sous-notion</th>
+          <th>Erreur enfant simulée</th>
+          <th>Générateur</th>
+          <th>Contrôle code</th>
+          <th>Avis V4 Pro</th>
+          <th style="text-align: right">Tours</th>
+          <th style="text-align: right">Exemples SFT</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @dialogues.each do |d| %>
+          <tr data-searchable data-search="<%= "#{d.code} #{d.sub_notion} #{d.family} #{d.simulated_error_summary} #{d.initial_prompt}" %>">
+            <td class="mono" style="white-space: nowrap"><%= link_to d.code, admin_dialogue_path(d), style: "font-weight:600;display:inline-block;padding:2px 4px" %></td>
+            <td class="mono" style="font-size: 12px"><%= d.sub_notion %></td>
+            <td>
+              <div style="font-weight: 500"><%= truncate(d.simulated_error_summary.to_s, length: 90) %></div>
+              <div class="text-subtle" style="font-size: 12px"><%= truncate(d.initial_prompt.to_s, length: 85) %></div>
+            </td>
+            <td class="mono text-subtle" style="font-size: 12px"><%= d.generator_model %></td>
+            <td><%= status_badge(d.deterministic_verdict) %></td>
+            <td><%= status_badge(d.final_status) %></td>
+            <td class="mono" style="text-align: right"><%= Array(d.turns).size %></td>
+            <td class="mono" style="text-align: right"><%= d.training_examples.size %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+</section>

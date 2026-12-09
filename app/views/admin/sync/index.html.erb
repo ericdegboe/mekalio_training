@@ -1,0 +1,118 @@
+<% content_for :title, "Imports & Sync Local/En ligne · Meka Lab" %>
+<% content_for :breadcrumb, "Imports & API Sync" %>
+
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Synchronisation Hybride (Local ↔ Rails)</h1>
+    <div class="page-subtitle">Retrouve les exercices, les données et les résultats de tes expériences locales dans le laboratoire partagé.</div>
+  </div>
+</div>
+
+<% if current_user.admin? %>
+  <div class="flex-split">
+    <section class="card col-half">
+      <h2 class="card-title">Uploader un bundle JSON local</h2>
+      <div class="card-sub">Le lot relie les versions des exercices, les dialogues, les exemples train et validation, les entraînements, les prédictions et les cas de duel.</div>
+      <%= form_with url: admin_sync_upload_path, method: :post, multipart: true, local: true, style: "display:flex;flex-direction:column;gap:12px;margin-top:12px" do %>
+        <div>
+          <label class="field-label" for="bundle_file">Fichier JSON (.json)</label>
+          <input id="bundle_file" name="bundle_file" type="file" accept=".json,application/json" class="input">
+        </div>
+        <div>
+          <label class="field-label" for="bundle_json">Ou coller un JSON directement</label>
+          <textarea id="bundle_json" name="bundle_json" rows="5" class="textarea mono" placeholder='{"bundle_name": "EXP-11", "notion_code": "N01", "training_runs": [...]}'></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary">Importer le bundle</button>
+      <% end %>
+    </section>
+
+    <section class="card col-half">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">Jeton API Sync (CLI Python)</h2>
+          <div class="card-sub">Authentification Bearer pour <code>POST /api/v1/sync/import</code> et <code>GET /api/v1/sync/export_reviews</code></div>
+        </div>
+        <%= button_to "Régénérer jeton", admin_sync_rotate_token_path, method: :post, class: "btn btn-sm" %>
+      </div>
+
+      <% if @new_raw_token.present? %>
+        <div class="flash-banner flash-notice" style="margin-top: 12px">
+          <div>Nouveau jeton (à copier immédiatement) :</div>
+          <div class="mono" style="margin-top: 4px; word-break: break-all"><%= @new_raw_token %></div>
+        </div>
+      <% end %>
+
+      <div style="display: flex; flex-direction: column; gap: 6px; margin-top: 12px">
+        <% @tokens.each do |t| %>
+          <div class="mini-stat" style="display: flex; justify-content: space-between; align-items: center; gap: 8px">
+            <div>
+              <strong><%= t.name %></strong> · <span class="mono text-subtle"><%= t.token_prefix %>…</span>
+            </div>
+            <%= status_badge(t.active? ? "active" : "archived", t.active? ? "Actif" : "Révoqué") %>
+          </div>
+        <% end %>
+      </div>
+
+      <div style="margin-top: 14px">
+        <div class="text-subtle" style="font-size: 12px; margin-bottom: 6px">Dans ta copie Rails locale, exporte une notion, puis envoie le fichier au serveur choisi.</div>
+        <pre class="code-block">NOTION=N01 bin/rails mekalio:export_bundle &gt; bundle.json
+python3 scripts/sync_local.py push --url http://127.0.0.1:3000 --token "$(cat tmp/dev_api_token.txt)" --file bundle.json
+python3 scripts/sync_local.py pull-reviews --url http://127.0.0.1:3000 --token "$(cat tmp/dev_api_token.txt)" --out reviews.json</pre>
+      </div>
+    </section>
+  </div>
+<% end %>
+
+<section class="card-flush">
+  <div class="card-head-padded">
+    <h2 class="card-title">Historique des imports (<%= @batches.size %>)</h2>
+  </div>
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Lot</th>
+          <th>Source</th>
+          <th>Statut</th>
+          <th>Compteurs</th>
+          <th>SHA-256</th>
+          <th style="text-align: right">Importé le</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @batches.each do |b| %>
+          <tr id="import_<%= b.id %>">
+            <td>
+              <div style="font-weight: 500"><%= b.bundle_name %></div>
+              <div class="text-subtle" style="font-size: 12px"><%= truncate(b.log_summary.to_s, length: 120) %></div>
+            </td>
+            <td><span class="badge badge-muted mono"><%= b.source %></span></td>
+            <td><%= status_badge(b.status) %></td>
+            <td class="text-secondary">
+              <% if b.sync_report.present? %>
+                <details>
+                  <summary>Voir le reçu</summary>
+                  <table class="data-table">
+                    <thead><tr><th>Catégorie</th><th>Envoyés</th><th>Enregistrés</th><th>Rejetés</th></tr></thead>
+                    <tbody>
+                      <% b.sync_report.fetch("sections").each do |section, counts| %>
+                        <tr><td><%= section %></td><td><%= counts["sent"] %></td><td><%= counts["stored"] %></td><td><%= counts["rejected"] %></td></tr>
+                      <% end %>
+                    </tbody>
+                  </table>
+                </details>
+                <% if (first_path = b.first_record_path) %>
+                  <%= link_to "Ouvrir #{b.sync_report.dig("first_record", "code")}", first_path %>
+                <% end %>
+              <% else %>
+                <%= b.counts.map { |k, v| "#{k} · #{v}" }.join(", ") %>
+              <% end %>
+            </td>
+            <td class="mono text-subtle" style="font-size: 12px"><%= b.payload_sha256.to_s.first(12) %></td>
+            <td class="text-subtle" style="text-align: right"><%= short_date(b.imported_at) %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+</section>

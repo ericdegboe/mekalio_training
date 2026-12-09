@@ -1,0 +1,108 @@
+<% content_for :title, "#{@duel.code} · Duel aveugle · Meka Lab" %>
+<% content_for :breadcrumb, "Duels / #{@duel.code}" %>
+
+<div class="page-header">
+  <div>
+    <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px">
+      <span class="badge badge-iris mono"><%= @duel.code %></span>
+      <%= status_badge(@duel.status) %>
+      <span class="mono text-subtle"><%= @duel.blind_duel_items.size %> cas</span>
+    </div>
+    <h1 class="page-title"><%= @duel.title %></h1>
+    <% if @revealed %><div class="page-subtitle"><%= @duel.conclusion %></div><% end %>
+  </div>
+  <div style="display: flex; gap: 8px">
+    <% if @revealed %>
+      <%= link_to "Masquer les modèles (mode aveugle)", admin_duel_path(@duel, reveal: "0"), class: "btn btn-sm" %>
+    <% elsif @can_reveal %>
+      <%= link_to "Lever le sceau (révéler les modèles)", admin_duel_path(@duel, reveal: "1"), class: "btn btn-sm btn-primary" %>
+    <% end %>
+    <% if current_user.admin? && @duel.ready_to_close? %>
+      <%= button_to "Clore le duel", complete_admin_duel_path(@duel), class: "btn btn-sm",
+            form: { data: { turbo_confirm: "Clore la collecte pour ce duel ? Les enseignants ne pourront plus envoyer d’avis." } } %>
+    <% end %>
+    <%= link_to "← Tous les duels", admin_duels_path, class: "btn btn-sm btn-ghost" %>
+  </div>
+</div>
+
+<% if @revealed && @duel.summary_stats.present? %>
+  <section class="card">
+    <h2 class="card-title">Synthèse du dépouillement</h2>
+    <% if (scores = @duel.summary_stats["combine_40"]).is_a?(Hash) && scores.values.all? { |row| row.is_a?(Hash) && row.key?("total_reussis_40") } %>
+      <div class="table-wrap"><table class="data-table">
+        <thead><tr><th>Modèle dans le protocole</th><th>Cas réussis</th><th>Paires réussies</th><th>Geste compris</th></tr></thead>
+        <tbody><% scores.each do |name, row| %>
+          <tr><td><%= name %></td><td><%= row["total_reussis_40"] %>/40</td><td><%= row["paires_reussies_16"] %>/16</td><td><%= row["geste_40"] %>/40</td></tr>
+        <% end %></tbody>
+      </table></div>
+      <% if @duel.summary_stats["preferences_40"].present? %>
+        <p><strong>Préférences</strong> · <%= @duel.summary_stats["preferences_40"].map { |key, n| "#{key} (#{n})" }.join(" · ") %></p>
+      <% end %>
+      <details><summary>Sources et dépouillement détaillé</summary><pre class="code-block"><%= JSON.pretty_generate(@duel.summary_stats) %></pre></details>
+    <% else %>
+      <pre class="code-block"><%= JSON.pretty_generate(@duel.summary_stats) %></pre>
+    <% end %>
+  </section>
+<% end %>
+
+<section class="card-flush">
+  <div class="card-head-padded">
+    <h2 class="card-title">Détail cas par cas (<%= @duel.blind_duel_items.size %>)</h2>
+    <span class="badge <%= @revealed ? 'badge-amber' : 'badge-iris' %>">
+      <%= @revealed ? "Sceau levé (vue Admin / Observateur)" : "Mode aveugle actif" %>
+    </span>
+  </div>
+  <div style="display: flex; flex-direction: column">
+    <% @duel.blind_duel_items.each do |item| %>
+      <% reviews = @revealed ? item.teacher_reviews.authentic.submitted : [] %>
+      <div id="<%= dom_id(item) %>" style="padding: 16px 18px; border-top: 1px solid var(--border-subtle)" data-searchable data-search="<%= "#{item.case_code} #{item.sub_notion} #{item.prompt_text} #{item.child_gesture_summary}" %>">
+        <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px">
+          <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap">
+            <span class="mono" style="font-weight: 600"><%= item.exercise ? link_to(item.case_code, admin_exercise_path(item.exercise)) : item.case_code %></span>
+            <span class="badge badge-muted mono"><%= item.sub_notion %></span>
+            <% if @revealed && item.ai_preference.present? %>
+              <span class="badge badge-green">Préf. IA : <%= item.ai_preference %></span>
+            <% end %>
+            <% if reviews.any? %>
+              <span class="badge badge-iris"><%= reviews.size %> avis enseignant(s)</span>
+            <% end %>
+          </div>
+        </div>
+
+        <div style="font-weight: 500"><%= item.prompt_text %></div>
+        <div class="text-muted" style="font-size: 12px; margin-top: 3px"><strong>Geste enfant :</strong> <%= item.child_gesture_summary %></div>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; margin-top: 12px">
+          <% item.candidate_payloads.each do |letter, payload| %>
+            <% revealed_model = @revealed ? (@models_by_id[item.sealed_mapping[letter].to_i] || item.revealed_model_for(letter)) : nil %>
+            <div class="mini-stat" style="border: 1px solid var(--border-default)">
+              <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 6px">
+                <span class="badge <%= letter.in?(%w[A C1]) ? 'badge-iris' : 'badge-amber' %> mono">Candidat <%= letter %></span>
+                <% if @revealed && revealed_model %>
+                  <%= link_to revealed_model.code, admin_model_path(revealed_model), class: "mono", style: "font-size:12px;font-weight:600" %>
+                <% elsif !@revealed %>
+                  <span class="mono text-subtle" style="font-size: 12px">Modèle masqué</span>
+                <% end %>
+              </div>
+              <div class="mono text-iris" style="font-size: 12px">Outil : <%= payload["outil"] || "—" %></div>
+              <div style="margin-top: 5px; line-height: 1.5">« <%= payload["message_enfant"] %> »</div>
+              <% if @revealed && (score = item.ai_scores[letter]).present? %>
+                <details><summary>Notation de l’évaluateur IA</summary><pre class="code-block"><%= JSON.pretty_generate(score) %></pre></details>
+              <% end %>
+            </div>
+          <% end %>
+        </div>
+
+        <% if @revealed && item.ai_notes.present? %>
+          <div class="text-subtle" style="font-size: 12px; margin-top: 8px"><strong>Note évaluateur :</strong> <%= item.ai_notes %></div>
+        <% end %>
+        <% reviews.each do |tr| %>
+          <div class="mini-stat" style="margin-top: 8px">
+            <strong><%= tr.user.name %></strong> (<span class="mono"><%= tr.user.code %></span>) · Préférence : <strong><%= tr.payload["preference"] %></strong>
+            <% if tr.payload["blind_note"].present? %> — <%= tr.payload["blind_note"] %><% end %>
+          </div>
+        <% end %>
+      </div>
+    <% end %>
+  </div>
+</section>

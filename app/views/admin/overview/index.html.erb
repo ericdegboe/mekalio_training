@@ -1,0 +1,201 @@
+<% content_for :title, "Vue d’ensemble · Meka Lab" %>
+<% content_for :breadcrumb, "Vue d’ensemble" %>
+
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Vue d’ensemble</h1>
+    <div class="page-subtitle">Traçabilité complète du programme CI, des dialogues Flash/Pro, des entraînements LoRA et des relectures enseignants</div>
+  </div>
+  <div class="status-inline">
+    <span class="dot-live"></span>
+    Base PostgreSQL active · dernier import <%= @latest_import ? short_date(@latest_import.imported_at) : "—" %>
+  </div>
+</div>
+
+<!-- 5-card KPI Strip -->
+<div class="kpi-strip">
+  <% @kpis.each do |k| %>
+    <div class="kpi-cell">
+      <div class="kpi-label"><%= k[:label] %></div>
+      <div class="kpi-row">
+        <div class="kpi-value"><%= k[:value] %></div>
+      </div>
+      <div class="kpi-delta <%= k[:tone] %>"><%= k[:delta] %></div>
+    </div>
+  <% end %>
+</div>
+
+<!-- Leaderboard + Featured Epoch Loss Curve -->
+<div class="flex-split">
+  <section class="card col-half">
+    <div class="card-head">
+      <div>
+        <h2 class="card-title">Scores stricts par modèle et par protocole</h2>
+        <div class="card-sub">Pour comparer deux modèles, ouvrir les résultats du même duel.</div>
+      </div>
+      <%= link_to "Tous les modèles →", admin_models_path, style: "font-size:12px" %>
+    </div>
+
+    <div style="margin-top: 10px">
+      <% @leaderboard.each do |m| %>
+        <% pct = m.strict_pass_rate.to_f.clamp(0, 100) %>
+        <div class="lb-row" data-searchable data-search="<%= "#{m.code} #{m.name} #{m.architecture} #{m.status}" %>">
+
+          <div style="width: 148px; min-width: 0">
+            <%= link_to m.code, admin_model_path(m), class: "mono", style: "font-weight:600;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" %>
+            <div class="text-subtle" style="font-size: 12px">
+              <% if (duel = @score_duels[m.metrics_summary["score_duel_code"]]) %>
+                <%= link_to m.metrics_summary["score_protocol"].presence || duel.code, admin_duel_path(duel, reveal: "1") %>
+              <% else %>
+                <%= m.metrics_summary["score_protocol"].presence || "Protocole non renseigné" %>
+              <% end %>
+            </div>
+          </div>
+          <div class="bar-track">
+            <div class="bar-fill <%= m.status == 'rejected' ? 'bar-fill-red' : (m.status == 'champion' ? 'bar-fill-green' : '') %>" style="width: <%= pct %>%"></div>
+          </div>
+          <div class="mono" style="width: 74px; text-align: right">
+            <%= m.strict_pass_rate ? "#{format('%.1f', m.strict_pass_rate)}%" : "—" %>
+          </div>
+          <div class="mono text-subtle" style="width: 46px; text-align: right; font-size: 12px">
+            <%= m.strict_passed ? "#{m.strict_passed}/#{m.strict_total}" : "—" %>
+          </div>
+          <%= status_badge(m.status, m.status_label) %>
+        </div>
+      <% end %>
+    </div>
+  </section>
+
+  <section class="card col-half">
+    <% if @featured_run %>
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">
+            Run Champion · <%= link_to @featured_run.code, admin_training_run_path(@featured_run), class: "mono" %>
+          </h2>
+          <div class="card-sub">
+            <%= @featured_run.base_model %> · <%= @featured_run.quantization %> · <%= @featured_run.gpu_type %>
+          </div>
+        </div>
+        <div style="display: flex; gap: 12px; font-size: 12px" class="text-secondary">
+          <span style="display: flex; align-items: center; gap: 6px">
+            <svg width="16" height="4" aria-hidden="true"><line x1="0" y1="2" x2="16" y2="2" stroke="var(--amber)" stroke-width="2" stroke-dasharray="4 3"/></svg>Eval loss
+          </span>
+          <% if @featured_run.final_train_loss.present? %>
+            <span class="mono text-subtle">Train finale : <%= format("%.3f", @featured_run.final_train_loss) %></span>
+          <% end %>
+        </div>
+      </div>
+
+      <div style="margin-top: 12px">
+        <%= epoch_svg_chart(@featured_run.epoch_metrics) %>
+      </div>
+
+      <div class="grid-3" style="margin-top: 10px; gap: 10px">
+        <div class="mini-stat">
+          <div class="text-subtle" style="font-size: 12px">Meilleure eval_loss</div>
+          <div class="mono" style="font-size: 15px; font-weight: 600; margin-top: 2px; color: var(--green)"><%= @featured_run.best_eval_loss || "—" %></div>
+        </div>
+        <div class="mini-stat">
+          <div class="text-subtle" style="font-size: 12px">Meilleure époque</div>
+          <div class="mono" style="font-size: 15px; font-weight: 600; margin-top: 2px">Ep <%= @featured_run.best_epoch %> / <%= @featured_run.epochs_completed %></div>
+        </div>
+        <div class="mini-stat">
+          <div class="text-subtle" style="font-size: 12px">Checkpoint retenu</div>
+          <div class="mono" style="font-size: 13px; font-weight: 600; margin-top: 4px; overflow: hidden; text-overflow: ellipsis"><%= @featured_run.best_checkpoint %></div>
+        </div>
+      </div>
+    <% end %>
+  </section>
+</div>
+
+<!-- Human Data Pipeline Funnel + Quality Alerts -->
+<div class="flex-split">
+  <section class="card col-wide">
+    <div class="card-head">
+      <div>
+        <h2 class="card-title">Suivi des données pédagogiques</h2>
+        <div class="card-sub">Du catalogue d’exercices jusqu’aux jeux figés et aux avis enseignants</div>
+      </div>
+      <%= link_to "Ouvrir les missions →", admin_missions_path, style: "font-size:12px" %>
+    </div>
+
+    <div class="funnel-grid">
+      <% @funnel.each do |f| %>
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <div class="funnel-bar-wrap">
+            <div class="funnel-bar" style="height: <%= f[:h] %>%"></div>
+          </div>
+          <div class="text-muted" style="font-size: 12.5px"><%= f[:label] %></div>
+          <div style="display: flex; align-items: baseline; gap: 8px">
+            <span class="mono" style="font-size: 18px; font-weight: 600"><%= f[:value] %></span>
+            <span class="text-subtle" style="font-size: 12px"><%= f[:rate] %></span>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  </section>
+
+  <section class="card col-side">
+    <div class="card-head">
+      <h2 class="card-title">Duels enseignants en cours</h2>
+      <span class="text-muted" style="font-size: 12px"><%= @alerts.size %> ouverts</span>
+    </div>
+    <div style="margin-top: 8px">
+      <% @alerts.each do |a| %>
+        <div style="display: flex; gap: 10px; padding: 10px 0; border-top: 1px solid var(--border-subtle)">
+          <span class="badge <%= a[:badge] %>" style="height: 20px; flex: 0 0 auto"><%= a[:level] %></span>
+          <div style="min-width: 0">
+            <div style="font-weight: 500"><%= a[:title] %></div>
+            <div class="text-subtle" style="font-size: 12px; margin-top: 2px"><%= a[:detail] %></div>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  </section>
+</div>
+
+<!-- Frozen Training Datasets Table -->
+<section class="card-flush">
+  <div class="card-head-padded">
+    <div>
+      <h2 class="card-title">Jeux de données figés (lignée complète)</h2>
+      <div class="card-sub">Empreintes disponibles et modèles associés à chaque version</div>
+    </div>
+    <div style="display: flex; gap: 6px">
+      <%= link_to "Tous les datasets", admin_datasets_path, class: "btn btn-sm" %>
+      <%= link_to "Exporter avis enseignants (JSON)", export_reviews_admin_missions_path, class: "btn btn-sm btn-ghost" if current_user.admin? %>
+    </div>
+  </div>
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Dataset</th>
+          <th>Statut</th>
+          <th style="text-align: right">Train / Val</th>
+          <th>SHA-256 (train)</th>
+          <th>Utilisé par</th>
+          <th style="text-align: right">Figé le</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @datasets.each do |ds| %>
+          <tr data-searchable data-search="<%= "#{ds.code} #{ds.name} #{ds.train_sha256}" %>">
+            <td>
+              <%= link_to ds.name, admin_dataset_path(ds), style: "font-weight:600" %>
+              <div class="mono text-subtle" style="font-size: 12px"><%= ds.code %> · <%= ds.notion.code %></div>
+            </td>
+            <td><%= status_badge(ds.status) %></td>
+            <td class="mono" style="text-align: right"><%= ds.train_count %> / <%= ds.val_count %></td>
+            <td class="mono text-muted" style="font-size: 12px"><%= ds.short_sha %></td>
+            <td class="mono text-secondary" style="font-size: 12px">
+              <%= ds.model_versions.map(&:code).join(", ").presence || "—" %>
+            </td>
+            <td class="text-subtle" style="text-align: right"><%= short_date(ds.frozen_at) %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+</section>

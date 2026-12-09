@@ -1,0 +1,146 @@
+.duel-case-heading,
+.duel-scoring-heading,
+.duel-criterion-heading {
+  display: flex;
+  gap: 8px;
+}
+
+.duel-case-heading {
+  flex-wrap: wrap;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+.duel-evidence > summary,
+.duel-comparison {
+  display: none;
+}
+
+.duel-scoring {
+  flex: 1 1 410px;
+  min-width: 0;
+  position: sticky;
+  top: 72px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.duel-scoring-heading,
+.duel-criterion-heading {
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.duel-criterion {
+  display: grid;
+  gap: 7px;
+}
+
+.duel-criterion-heading > :first-child {
+  font-weight: 500;
+}
+
+.duel-criterion-heading > :last-child {
+  font-size: 12px;
+  text-align: right;
+}
+
+.duel-score-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.duel-score-side {
+  flex: 0 0 12px;
+  font-weight: 700;
+}
+
+.duel-score-side-a { color: var(--accent-hover); }
+.duel-score-side-b { color: var(--amber); }
+
+@media (max-width: 900px) {
+  .duel-context,
+  .duel-scoring {
+    overflow-wrap: anywhere;
+  }
+
+  .duel-case-heading .badge {
+    max-width: 100%;
+    white-space: normal;
+  }
+
+  .duel-evidence > summary {
+    display: list-item;
+    padding: 12px 14px;
+    min-height: 44px;
+    color: var(--text-primary);
+    background: var(--bg-surface);
+    border: 1px solid var(--border-default);
+    border-radius: 10px 10px 0 0;
+    cursor: pointer;
+    font-weight: 500;
+  }
+  .duel-evidence[open] > summary {
+    margin-bottom: 12px;
+  }
+
+  .duel-scoring {
+    position: static;
+  }
+
+  .duel-scoring-heading {
+    flex-wrap: wrap;
+  }
+
+  .duel-comparison {
+    display: grid;
+    gap: 10px;
+    margin: 0;
+  }
+
+  .duel-comparison > div {
+    padding: 10px 12px;
+    background: var(--bg-surface-alt);
+    border: 1px solid var(--border-subtle);
+    border-radius: 8px 8px 0 0;
+  }
+
+  .duel-comparison dt {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 600;
+  }
+
+  .duel-comparison dd { margin: 0; }
+  .duel-comparison p { margin: 6px 0 4px; line-height: 1.5; }
+  .duel-comparison small { color: var(--text-muted); }
+
+  .duel-criterion {
+    padding-top: 12px;
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  .duel-criterion-heading {
+    display: grid;
+    gap: 2px;
+  }
+
+  .duel-criterion-heading > :last-child { text-align: left; }
+
+  .duel-scoring .score-btn,
+  .duel-scoring .pref-btn,
+  .duel-scoring .btn,
+  .duel-context .flag-pill {
+    min-height: 44px;
+  }
+
+  .duel-scoring .textarea {
+    font-size: 16px;
+  }
+
+  .duel-shortcut { display: none; }
+}

@@ -1,0 +1,95 @@
+<% content_for :title, "#{@dataset.code} · Dataset · Meka Lab" %>
+<% content_for :breadcrumb, "Datasets / #{@dataset.code}" %>
+
+<div class="page-header">
+  <div>
+    <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px">
+      <span class="badge badge-iris mono"><%= @dataset.code %></span>
+      <%= status_badge(@dataset.status) %>
+    </div>
+    <h1 class="page-title"><%= @dataset.name %></h1>
+    <div class="page-subtitle"><%= @dataset.description %></div>
+  </div>
+  <%= link_to "← Tous les datasets", admin_datasets_path, class: "btn btn-sm" %>
+</div>
+
+<div class="kpi-strip">
+  <div class="kpi-cell">
+    <div class="kpi-label">Exemples Train</div>
+    <div class="kpi-value"><%= @dataset.train_count %></div>
+  </div>
+  <div class="kpi-cell">
+    <div class="kpi-label">Exemples Validation</div>
+    <div class="kpi-value"><%= @dataset.val_count %></div>
+  </div>
+  <div class="kpi-cell">
+    <div class="kpi-label">SHA-256 train et validation</div>
+    <div class="mono" style="font-size: 12.5px; word-break: break-all; margin-top: 4px"><%= @dataset.train_sha256.presence || "—" %></div>
+    <div class="mono" style="font-size: 12.5px; word-break: break-all"><%= @dataset.val_sha256.presence || "—" %></div>
+  </div>
+  <div class="kpi-cell">
+    <div class="kpi-label">Modèles entraînés dessus</div>
+    <div style="display: flex; flex-wrap: wrap; gap: 5px; margin-top: 4px">
+      <% @dataset.model_versions.each do |m| %>
+        <%= link_to m.code, admin_model_path(m), class: "badge badge-iris mono" %>
+      <% end %>
+    </div>
+  </div>
+</div>
+
+<div class="tab-group">
+  <%= link_to "Tous (#{@dataset.training_examples.count})", admin_dataset_path(@dataset), class: "tab-btn #{@split.nil? ? 'is-active' : ''}" %>
+  <%= link_to "Train (#{@dataset.training_examples.train_split.count})", admin_dataset_path(@dataset, split: "train"), class: "tab-btn #{@split == 'train' ? 'is-active' : ''}" %>
+  <%= link_to "Val (#{@dataset.training_examples.val_split.count})", admin_dataset_path(@dataset, split: "val"), class: "tab-btn #{@split == 'val' ? 'is-active' : ''}" %>
+</div>
+
+<section class="card-flush">
+  <div class="card-head-padded">
+    <h2 class="card-title">Exemples SFT (<%= @examples.size %> affichés)</h2>
+  </div>
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>ID &amp; Split</th>
+          <th>Provenance / Dialogue</th>
+          <th>Outil cible</th>
+          <th>Constat geste &amp; Obstacle</th>
+          <th>Message enfant</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @examples.each do |ex| %>
+          <tr data-searchable data-search="<%= "#{ex.code} #{ex.sub_notion} #{ex.target_outil} #{ex.target_message_enfant} #{ex.target_constat_geste} #{ex.provenance}" %>">
+            <td>
+              <div class="mono" style="font-weight: 600; font-size: 12px"><%= ex.code %></div>
+              <div style="display: flex; gap: 4px; margin-top: 4px">
+                <span class="badge badge-muted mono"><%= ex.split %></span>
+                <span class="mono text-subtle" style="font-size: 12px"><%= ex.sub_notion %></span>
+              </div>
+            </td>
+            <td style="font-size: 12px">
+              <%= status_badge(ex.review_status, ex.provenance_label) %>
+              <% if ex.simulated_dialogue %>
+                <div style="margin-top: 4px"><%= link_to "Dialogue #{ex.simulated_dialogue.code} →", admin_dialogue_path(ex.simulated_dialogue), class: "mono", style: "font-size:12px" %></div>
+              <% end %>
+            </td>
+            <td class="mono" style="font-size: 12px; color: var(--accent-soft)"><%= ex.target_outil || "—" %></td>
+            <td style="font-size: 12px; max-width: 280px">
+              <div><%= truncate(ex.target_constat_geste.to_s, length: 130) %></div>
+              <% if ex.target_obstacle.present? %>
+                <div class="mono text-subtle" style="font-size: 12px; margin-top: 3px">obstacle : <%= ex.target_obstacle %></div>
+              <% end %>
+            </td>
+            <td style="max-width: 320px">
+              <div style="font-weight: 500">« <%= ex.target_message_enfant %> »</div>
+              <% if ex.target_action_attendue.present? %>
+                <div class="text-subtle" style="font-size: 12px; margin-top: 3px">Action : <%= ex.target_action_attendue %></div>
+              <% end %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+</section>

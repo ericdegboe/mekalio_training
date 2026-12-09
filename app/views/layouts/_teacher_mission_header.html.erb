@@ -1,0 +1,33 @@
+<header class="focused-header">
+  <div class="focused-header-inner">
+    <%= render "layouts/teacher_menu_button" %>
+    <%= link_to expert_root_path, class: "btn btn-sm btn-ghost teacher-desktop-return", style: "width:36px;height:36px;padding:0", aria: { label: "Retour aux missions" } do %>
+      <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M10 3 5 8l5 5"/></svg>
+    <% end %>
+
+    <div class="teacher-mission-title" style="min-width: 0">
+      <div style="font-weight: 600"><%= @mission.title %></div>
+      <div class="text-subtle" style="font-size: 12px; margin-top: 1px">
+        <span class="teacher-mission-code"><span class="mono"><%= @mission.code %></span> · </span><%= @mission.notion.code %> · item <%= @index + 1 %> sur <%= @items.size %>
+      </div>
+    </div>
+
+    <%= render "expert/missions/item_links" %>
+
+    <div class="teacher-mission-timer mono text-secondary">
+      <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="8" cy="9" r="5.5"/><path d="M8 6v3l2 1M6 1.5h4"/></svg>
+      <span data-review-timer>00:00</span>
+    </div>
+
+    <% if @mission.mission_type == "blind_duel" %>
+      <span class="badge badge-iris" style="padding: 5px 10px; font-size: 12px">
+        <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="7" width="10" height="7" rx="1.5"/><path d="M5 7V5a3 3 0 0 1 6 0v2"/></svg>
+        Aveugle · modèles masqués
+      </span>
+    <% else %>
+      <span class="badge <%= @mission.type_badge_class %>" style="padding: 5px 10px; font-size: 12px"><%= @mission.type_label %></span>
+    <% end %>
+
+    <div class="teacher-header-account"><%= render "layouts/teacher_account" %></div>
+  </div>
+</header>

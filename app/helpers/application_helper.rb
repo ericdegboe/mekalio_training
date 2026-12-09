@@ -1,0 +1,112 @@
+module ApplicationHelper
+  def status_badge(status, label = nil)
+    css = case status.to_s
+          when "champion", "validated", "approved", "ACCEPTE", "PASS", "completed", "frozen", "active"
+            "badge-green"
+          when "in_review", "pilot", "in_progress", "open", "blind_duel"
+            "badge-iris"
+          when "revision_needed", "pending", "revised", "review_exercises", "draft"
+            "badge-amber"
+          when "rejected", "REJETE", "FAIL", "flagged", "failed"
+            "badge-red"
+          else
+            "badge-muted"
+          end
+    content_tag(:span, label || status.to_s.humanize, class: "badge #{css}")
+  end
+
+  def nav_link_class(active)
+    active ? "nav-link is-active" : "nav-link"
+  end
+
+  def epoch_svg_chart(epoch_metrics, width: 680, height: 190)
+    points = Array(epoch_metrics).select { |e| e["eval_loss"].present? || e["train_loss"].present? }
+    return content_tag(:div, "Aucune courbe d’époque enregistrée.", class: "text-subtle") if points.empty?
+
+    vals = points.flat_map { |p| [ p["eval_loss"]&.to_f, p["train_loss"]&.to_f ].compact }
+    min_v = [ (vals.min - 0.08).floor(1), 0.0 ].max
+    max_v = (vals.max + 0.08).ceil(1)
+    max_v = min_v + 0.5 if max_v <= min_v
+
+    # Horizontal point positions are percentages so the plot can resize without scaling text.
+    min_width = [ width / 2.0, 98 + points.size * 44 ].max.ceil
+    top = 26.0
+    bottom = height - 28.0
+    span_y = bottom - top
+
+    map_x = ->(idx) { points.one? ? 50.0 : (100.0 * idx / (points.size - 1)) }
+    map_y = ->(v) { bottom - ((v - min_v) / (max_v - min_v)) * span_y }
+
+    eval_pts = []
+    train_pts = []
+    points.each_with_index do |p, idx|
+      x = map_x.call(idx).round(1)
+      eval_pts << [ x, map_y.call(p["eval_loss"].to_f).round(1), p ] if p["eval_loss"].present?
+      train_pts << [ x, map_y.call(p["train_loss"].to_f).round(1), p ] if p["train_loss"].present?
+    end
+
+    grid_lines = (0..3).map do |i|
+      v = min_v + (i.to_f / 3.0) * (max_v - min_v)
+      y = map_y.call(v).round(1)
+      %(<line x1="0" y1="#{y}" x2="100%" y2="#{y}" stroke="var(--border-subtle)"/>) +
+        %(<text x="-12" y="#{y + 4}" fill="var(--text-subtle)" text-anchor="end">#{format('%.2f', v)}</text>)
+    end.join
+
+    x_labels = points.each_with_index.map do |p, idx|
+      x = map_x.call(idx).round(1)
+      %(<text x="#{x}%" y="#{height - 6}" fill="var(--text-subtle)" text-anchor="middle">Ep #{p['epoch'] || (idx + 1)}</text>)
+    end.join
+
+    eval_poly = eval_pts.size > 1 ? %(<polyline fill="none" stroke="var(--amber)" stroke-width="2.2" stroke-dasharray="5 3" stroke-linejoin="round" vector-effect="non-scaling-stroke" points="#{eval_pts.map { |x, y, _| "#{x},#{y}" }.join(' ')}"/>) : ""
+    train_poly = train_pts.size > 1 ? %(<polyline fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linejoin="round" vector-effect="non-scaling-stroke" points="#{train_pts.map { |x, y, _| "#{x},#{y}" }.join(' ')}"/>) : ""
+
+    eval_dots = eval_pts.each_with_index.map do |(x, y, p), idx|
+      r = p["is_best"] ? 5.2 : 3.6
+      ring = p["is_best"] ? %(<circle cx="#{x}%" cy="#{y}" r="8.5" fill="none" stroke="var(--green)" stroke-width="1.5"/>) : ""
+      lbl = %(<text x="#{x}%" y="#{y - 11}" fill="#{p['is_best'] ? 'var(--green)' : 'var(--text-muted)'}" font-weight="#{p['is_best'] ? '700' : '500'}" text-anchor="#{idx == 0 ? 'start' : 'middle'}">#{format('%.3f', p['eval_loss'].to_f)}</text>)
+      "#{ring}<circle cx=\"#{x}%\" cy=\"#{y}\" r=\"#{r}\" fill=\"var(--amber)\" stroke=\"var(--bg-surface)\" stroke-width=\"2\"/>#{lbl}"
+    end.join
+
+    train_dots = train_pts.map do |x, y, _|
+      %(<circle cx="#{x}%" cy="#{y}" r="3.4" fill="var(--accent)" stroke="var(--bg-surface)" stroke-width="1.8"/>)
+    end.join
+
+    raw(<<~SVG)
+      <div class="epoch-chart">
+        <div class="epoch-plot" style="min-width:#{min_width}px">
+          <svg width="100%" height="#{height}" role="img" aria-label="Courbe des pertes par époque" font-size="12" font-weight="500">
+            #{grid_lines}
+            <line x1="0" y1="#{bottom}" x2="100%" y2="#{bottom}" stroke="var(--border-strong)"/>
+            #{x_labels}
+            <svg width="100%" height="#{height}" viewBox="0 0 100 #{height}" preserveAspectRatio="none">
+              #{train_poly}
+              #{eval_poly}
+            </svg>
+            #{train_dots}
+            #{eval_dots}
+          </svg>
+        </div>
+      </div>
+    SVG
+  end
+
+  def sparkline_svg(points_str, tone: "var(--accent)")
+    raw(%(<svg width="72" height="24" viewBox="0 0 72 24" aria-hidden="true"><polyline fill="none" stroke="#{tone}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" points="#{points_str}"/></svg>))
+  end
+
+  def short_date(dt)
+    return "—" if dt.blank?
+    dt.strftime("%d/%m/%Y %H:%M")
+  end
+
+  def tool_label(code)
+    case code.to_s
+    when "aucun_outil" then "Parole seule (aucun_outil)"
+    when "surligner_zone" then "Surligner une zone"
+    when "tracer_fleche" then "Tracer une flèche"
+    when "afficher_aplomb_support" then "Afficher l’aplomb du support"
+    when "passer_en_mode_toucher", "activer_mode_toucher_cible" then "Passer en mode toucher"
+    else code.to_s.presence || "—"
+    end
+  end
+end

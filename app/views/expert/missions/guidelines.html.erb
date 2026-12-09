@@ -1,0 +1,44 @@
+<% content_for :title, "Guide pédagogique N01 · Meka Lab" %>
+<% content_for :breadcrumb, "Guide pédagogique" %>
+
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Guide de relecture — <%= @notion.code %> (<%= @notion.name %>)</h1>
+    <div class="page-subtitle">Les outils disponibles pour chaque situation sont précisés dans la mission.</div>
+  </div>
+</div>
+
+<div class="flex-split">
+  <section class="card col-wide">
+    <h2 class="card-title">Les 5 règles impératives du coach</h2>
+    <ul style="margin: 12px 0 0; padding-left: 18px; display: flex; flex-direction: column; gap: 10px; color: var(--text-body); line-height: 1.55">
+      <% Array(@notion.imperative_rules).each do |rule| %>
+        <li><%= rule %></li>
+      <% end %>
+    </ul>
+
+    <h2 class="card-title" style="margin-top: 22px">Les 9 invariants spatiaux de N01</h2>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin-top: 10px">
+      <% Array(@notion.invariants).each do |inv| %>
+        <div class="mini-stat">
+          <span class="badge badge-iris mono"><%= inv["code"] %></span>
+          <strong style="margin-left: 6px"><%= inv["name"] %></strong>
+          <div class="text-subtle" style="font-size: 12px; margin-top: 4px"><%= inv["description"] %></div>
+        </div>
+      <% end %>
+    </div>
+  </section>
+
+  <section class="card col-side">
+    <h2 class="card-title">Exemples d’outils</h2>
+    <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 12px">
+      <% Array(@notion.available_tools).each do |t| %>
+        <div class="mini-stat">
+          <div class="mono text-iris" style="font-weight: 600; font-size: 12px"><%= t["code"] %></div>
+          <div style="font-weight: 500; margin-top: 2px"><%= t["label"] %></div>
+          <div class="text-subtle" style="font-size: 12px; margin-top: 2px"><%= t["desc"] %></div>
+        </div>
+      <% end %>
+    </div>
+  </section>
+</div>

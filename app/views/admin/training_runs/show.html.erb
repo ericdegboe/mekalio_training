@@ -1,0 +1,99 @@
+<% content_for :title, "#{@run.code} · Entraînement · Meka Lab" %>
+<% content_for :breadcrumb, "Entraînements / #{@run.code}" %>
+
+<div class="page-header">
+  <div>
+    <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px">
+      <span class="badge badge-iris mono"><%= @run.experiment_group %></span>
+      <%= status_badge(@run.status) %>
+      <% if @run.reload_verified? %>
+        <span class="badge badge-green">Rechargement vérifié (processus neuf)</span>
+      <% end %>
+    </div>
+    <h1 class="page-title"><%= @run.title %></h1>
+    <div class="page-subtitle mono"><%= @run.base_model %> · <%= @run.quantization %> · <%= @run.gpu_type %> · <%= short_date(@run.started_at || @run.completed_at) %></div>
+  </div>
+  <%= link_to "← Tous les runs", admin_training_runs_path, class: "btn btn-sm" %>
+</div>
+
+<div class="flex-split">
+  <section class="card col-wide">
+    <div class="card-head">
+      <div>
+        <h2 class="card-title">Courbe des pertes époque par époque</h2>
+        <div class="card-sub">Point entouré en vert = meilleur checkpoint sélectionné (<span class="mono"><%= @run.best_checkpoint %></span>)</div>
+      </div>
+      <div style="display: flex; gap: 12px; font-size: 12px" class="text-secondary">
+        <span style="display: flex; align-items: center; gap: 6px">
+          <svg width="16" height="4"><line x1="0" y1="2" x2="16" y2="2" stroke="var(--accent)" stroke-width="2"/></svg>Train
+        </span>
+        <span style="display: flex; align-items: center; gap: 6px">
+          <svg width="16" height="4"><line x1="0" y1="2" x2="16" y2="2" stroke="var(--amber)" stroke-width="2" stroke-dasharray="4 3"/></svg>Eval
+        </span>
+      </div>
+    </div>
+    <div style="margin-top: 14px">
+      <%= epoch_svg_chart(@run.epoch_metrics) %>
+    </div>
+
+    <div class="table-wrap" style="margin-top: 14px">
+      <table class="data-table" style="min-width: 420px">
+        <thead>
+          <tr>
+            <th>Époque</th>
+            <th style="text-align: right">Train loss</th>
+            <th style="text-align: right">Eval loss</th>
+            <th>Retenu</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% Array(@run.epoch_metrics).each do |ep| %>
+            <tr>
+              <td class="mono">Époque <%= ep["epoch"] %></td>
+              <td class="mono" style="text-align: right"><%= ep["train_loss"] ? format("%.4f", ep["train_loss"].to_f) : "—" %></td>
+              <td class="mono" style="text-align: right; font-weight: 600"><%= ep["eval_loss"] ? format("%.4f", ep["eval_loss"].to_f) : "—" %></td>
+              <td><%= ep["is_best"] ? content_tag(:span, "Checkpoint retenu", class: "badge badge-green") : "—" %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <div class="col-side" style="display: flex; flex-direction: column; gap: 16px">
+    <section class="card">
+      <h2 class="card-title">Traçabilité &amp; Artefacts</h2>
+      <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 10px; font-size: 12.5px">
+        <div class="mini-stat">
+          <div class="text-subtle">Dataset figé</div>
+          <div style="margin-top: 2px"><%= @run.dataset_version ? link_to("#{@run.dataset_version.code} (#{@run.dataset_version.train_count}/#{@run.dataset_version.val_count})", admin_dataset_path(@run.dataset_version), class: "mono") : "—" %></div>
+        </div>
+        <div class="mini-stat">
+          <div class="text-subtle">Modèle produit</div>
+          <div style="margin-top: 2px">
+            <% @run.model_versions.each do |mv| %>
+              <%= link_to mv.name, admin_model_path(mv) %> <%= status_badge(mv.status, mv.status_label) %>
+            <% end %>
+          </div>
+        </div>
+        <div class="mini-stat">
+          <div class="text-subtle">SHA-256 des poids de l’adaptateur</div>
+          <div class="mono" style="font-size: 12px; word-break: break-all; margin-top: 2px"><%= @run.adapter_sha256.presence || "—" %></div>
+        </div>
+        <div class="mini-stat">
+          <div class="text-subtle">Emplacement local / Drive</div>
+          <div class="mono" style="font-size: 12px; word-break: break-all; margin-top: 2px"><%= @run.artifact_location %></div>
+        </div>
+        <div class="mini-stat">
+          <div class="text-subtle">Arrêt &amp; Durée</div>
+          <div class="mono" style="font-size: 12px; margin-top: 2px"><%= @run.stop_reason %> · <%= @run.duration_human %></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 class="card-title">Hyperparamètres</h2>
+      <pre class="code-block" style="margin: 10px 0 0"><%= JSON.pretty_generate(@run.hyperparameters) %></pre>
+    </section>
+  </div>
+</div>

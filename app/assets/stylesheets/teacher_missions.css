@@ -1,0 +1,36 @@
+.teacher-mission-list {
+  container-type: inline-size;
+}
+
+.teacher-mission-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) 72px auto auto;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 18px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.teacher-mission-row:first-of-type { background: var(--bg-row-highlight); }
+.teacher-mission-row h3 { margin: 0 0 4px; font-size: 14px; line-height: 1.4; overflow-wrap: anywhere; }
+.teacher-mission-row .mission-type { justify-self: start; }
+.teacher-mission-row .mission-description, .teacher-mission-row .mission-status { font-size: 12px; }
+.teacher-mission-row .mission-progress .bar-track { margin-bottom: 4px; }
+.teacher-mission-row .mission-progress { font-size: 12px; }
+
+@container (max-width: 620px) {
+  .teacher-mission-row {
+    grid-template-columns: minmax(0, 1fr) minmax(110px, auto);
+    grid-template-areas: "type type" "description description" "progress action" "status action";
+    gap: 8px 16px;
+    padding: 16px;
+  }
+  .teacher-mission-row .mission-type { grid-area: type; }
+  .teacher-mission-row .mission-description { grid-area: description; }
+  .teacher-mission-row h3 { font-size: 16px; }
+  .teacher-mission-row .mission-progress { grid-area: progress; max-width: 120px; }
+  .teacher-mission-row .mission-status { grid-area: status; }
+  .teacher-mission-row .mission-action { grid-area: action; min-height: 44px; }
+  .teacher-mission-list .tab-group { flex-wrap: wrap; }
+  .teacher-mission-list .tab-btn { min-height: 44px; }
+}

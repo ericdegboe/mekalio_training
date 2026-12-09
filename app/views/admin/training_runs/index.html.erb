@@ -1,0 +1,66 @@
+<% content_for :title, "Entraînements LoRA · Meka Lab" %>
+<% content_for :breadcrumb, "Entraînements" %>
+
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Historique des entraînements LoRA</h1>
+    <div class="page-subtitle">Chronologie EXP-05 → EXP-10 : base, dataset figé, courbes par époque, checkpoint retenu et SHA-256 des poids</div>
+  </div>
+</div>
+
+<section class="card-flush">
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Run</th>
+          <th>Date</th>
+          <th>Décision LoRA</th>
+          <th>Modèle de base</th>
+          <th>Dataset</th>
+          <th>Quantif. / GPU</th>
+          <th style="text-align: right">Meilleure ép.</th>
+          <th style="text-align: right">Best eval_loss</th>
+          <th style="text-align: right">Durée</th>
+          <th>SHA adaptateur</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @runs.each do |r| %>
+          <% mv = r.model_versions.first %>
+          <tr data-searchable data-search="<%= "#{r.code} #{r.title} #{r.base_model} #{r.dataset_version&.code} #{r.adapter_sha256} #{mv&.status} #{mv&.status_label}" %>">
+            <td>
+              <%= link_to r.code, admin_training_run_path(r), class: "mono", style: "font-weight:600;white-space:nowrap" %>
+              <div class="text-subtle" style="font-size: 12px"><%= r.title %></div>
+            </td>
+            <td class="mono text-muted" style="font-size: 12px; white-space: nowrap">
+              <%= short_date(r.started_at || r.completed_at) %>
+            </td>
+            <td style="white-space: nowrap">
+              <% if mv %>
+                <%= link_to admin_model_path(mv), title: mv.decision_rationale do %>
+                  <%= status_badge(mv.status, mv.status_label) %>
+                <% end %>
+                <% if mv.strict_pass_rate.present? %>
+                  <div class="mono text-subtle" style="font-size: 12px; margin-top: 3px"><%= format("%.1f", mv.strict_pass_rate) %>% (<%= mv.strict_passed || "—" %>/<%= mv.strict_total || 40 %>)</div>
+                <% end %>
+              <% else %>
+                <span class="badge badge-muted">—</span>
+              <% end %>
+            </td>
+            <td class="mono" style="font-size: 12px"><%= r.base_model %></td>
+            <td class="mono"><%= r.dataset_version ? link_to(r.dataset_version.code, admin_dataset_path(r.dataset_version)) : "—" %></td>
+            <td style="font-size: 12px">
+              <div><%= r.quantization %></div>
+              <div class="text-subtle"><%= r.gpu_type %></div>
+            </td>
+            <td class="mono" style="text-align: right; white-space: nowrap">Ep <%= r.best_epoch %> / <%= r.epochs_completed %></td>
+            <td class="mono" style="text-align: right; font-weight: 600"><%= r.best_eval_loss ? format("%.4f", r.best_eval_loss) : "—" %></td>
+            <td class="mono text-muted" style="text-align: right; white-space: nowrap"><%= r.duration_human %></td>
+            <td class="mono text-subtle" style="font-size: 12px"><%= r.short_sha %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+</section>

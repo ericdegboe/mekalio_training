@@ -1,0 +1,121 @@
+<% content_for :title, "#{@dialogue.code} · Dialogue simulé · Meka Lab" %>
+<% content_for :breadcrumb, "Dialogues / #{@dialogue.code}" %>
+
+<div class="page-header">
+  <div>
+    <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px; flex-wrap: wrap">
+      <span class="badge badge-iris mono"><%= @dialogue.sub_notion %></span>
+      <span class="badge badge-muted mono"><%= @dialogue.family %></span>
+      <%= status_badge(@dialogue.deterministic_verdict, "Code : #{@dialogue.deterministic_verdict}") %>
+      <%= status_badge(@dialogue.final_status, "V4 Pro : #{@dialogue.final_status}") %>
+      <% if @dialogue.teacher_isolation_verified? %>
+        <span class="badge badge-green">Étanchéité prof vérifiée</span>
+      <% end %>
+    </div>
+    <h1 class="page-title"><span class="mono"><%= @dialogue.code %></span> — Simulation enfant ↔ coach</h1>
+    <div class="page-subtitle"><%= @dialogue.simulated_error_summary %></div>
+  </div>
+  <%= link_to "← Tous les dialogues", admin_dialogues_path, class: "btn btn-sm" %>
+</div>
+
+<div class="flex-split">
+  <section class="card col-wide" style="display: flex; flex-direction: column; gap: 12px">
+    <div class="mini-stat">
+      <div class="text-subtle" style="font-size: 12px; text-transform: uppercase">Consigne initiale</div>
+      <div style="font-size: 15px; font-weight: 500; margin-top: 4px"><%= @dialogue.initial_prompt %></div>
+    </div>
+
+    <h2 class="card-title" style="margin-top: 6px">Trace tour par tour (<%= Array(@dialogue.turns).size %> tours)</h2>
+
+    <% Array(@dialogue.turns).each_with_index do |turn, idx| %>
+      <% role = turn["role"].to_s %>
+      <% is_child = role == "enfant" %>
+      <% is_app = role == "app_confirmation" %>
+      <div class="turn-card">
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px">
+          <div style="display: flex; align-items: center; gap: 8px">
+            <span class="badge <%= is_child ? 'badge-amber' : (is_app ? 'badge-green' : 'badge-iris') %>">
+              Tour <%= idx + 1 %> · <%= is_child ? "Enfant simulé" : (is_app ? "App · Confirmation" : "Coach Mekalio (#{role.sub('coach_', '')})") %>
+            </span>
+            <% if turn["phase"].present? %>
+              <span class="mono text-subtle" style="font-size: 12px"><%= turn["phase"] %></span>
+            <% end %>
+            <% if turn["statut_app"].present? %>
+              <span class="badge badge-muted mono"><%= turn["statut_app"] %></span>
+            <% end %>
+          </div>
+          <% if !is_child && !is_app && (turn["outil_choisi"] || turn["outil"]).present? %>
+            <span class="badge badge-iris mono"><%= turn["outil_choisi"] || turn["outil"] %></span>
+          <% end %>
+        </div>
+
+        <% if is_child %>
+          <div><strong>Fait observé :</strong> <%= turn["fait_observe"] || turn["action_id"] %></div>
+          <% if turn["etat_visuel_apres_action"].present? %>
+            <div class="text-secondary" style="font-size: 12px; margin-top: 4px"><strong>Écran après geste :</strong> <%= turn["etat_visuel_apres_action"] %></div>
+          <% end %>
+          <% if turn["pensee_enfant_privee"].present? %>
+            <div class="private-thought"><strong>Pensée privée enfant (jamais transmise au coach) :</strong> <%= turn["pensee_enfant_privee"] %></div>
+          <% end %>
+        <% elsif is_app %>
+          <div style="font-weight: 500; color: var(--green-soft)"><%= turn["message_app"].presence || "Validation de fin de séquence par l’application." %></div>
+        <% else %>
+          <div style="font-size: 14px; font-weight: 500; margin-top: 2px">
+            « <%= turn["message_enfant"] || turn["parole_coach"] || turn["reponse_coach"] %> »
+          </div>
+          <% if turn["parametres_outil"].present? %>
+            <div class="mono text-subtle" style="font-size: 12px; margin-top: 5px">Paramètres outil : <%= turn["parametres_outil"] %></div>
+          <% end %>
+        <% end %>
+      </div>
+    <% end %>
+  </section>
+
+  <div class="col-side" style="display: flex; flex-direction: column; gap: 16px">
+    <section class="card">
+      <h2 class="card-title">Provenance &amp; Bilan</h2>
+      <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 10px; font-size: 12.5px">
+        <div class="mini-stat"><span class="text-subtle">Modèle prof :</span> <span class="mono"><%= @dialogue.generator_model %></span></div>
+        <div class="mini-stat"><span class="text-subtle">Modèle enfant :</span> <span class="mono"><%= @dialogue.child_model %></span></div>
+        <div class="mini-stat"><span class="text-subtle">Vérificateur :</span> <span class="mono"><%= @dialogue.validator_model %></span></div>
+        <% if @dialogue.outcome_summary.present? %>
+          <div class="mini-stat">
+            <span class="text-subtle">Issue pédagogique :</span>
+            <strong style="display: block; margin-top: 3px"><%= @dialogue.outcome_summary["issue_pedagogique"] %></strong>
+            <div class="mono text-subtle" style="font-size: 12px; margin-top: 4px">
+              Réussi seul ensuite : <%= @dialogue.outcome_summary["reussi_seul_ensuite"] ? "Oui" : "Non" %> · Aides : <%= @dialogue.outcome_summary["nb_aides_coach"] %>
+            </div>
+          </div>
+        <% end %>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 class="card-title">Relecture V4 Pro</h2>
+      <p class="text-secondary" style="margin: 8px 0 0; line-height: 1.55">
+        <%= @dialogue.ai_review_summary.presence || "Aucune synthèse importée." %>
+      </p>
+      <% if (raw = @dialogue.ai_review_details["raw_text_v4_pro"]).present? %>
+        <details><summary>Lire la réponse brute du vérificateur</summary>
+          <pre class="code-block"><%= raw %></pre>
+        </details>
+      <% end %>
+    </section>
+
+    <section class="card">
+      <h2 class="card-title">Lignée vers les datasets (<%= @dialogue.training_examples.size %>)</h2>
+      <div style="display: flex; flex-direction: column; gap: 6px; margin-top: 10px">
+        <% @dialogue.training_examples.each do |ex| %>
+          <div class="mini-stat" style="display: flex; justify-content: space-between; align-items: center; gap: 8px">
+            <div>
+              <%= link_to ex.dataset_version.code, admin_dataset_path(ex.dataset_version), class: "mono", style: "font-weight:600" %>
+              <div class="mono text-subtle" style="font-size: 12px"><%= ex.code %></div>
+            </div>
+            <span class="badge badge-muted mono"><%= ex.split %></span>
+            <span class="mono text-subtle" style="font-size: 12px"><%= ex.target_outil %></span>
+          </div>
+        <% end %>
+      </div>
+    </section>
+  </div>
+</div>

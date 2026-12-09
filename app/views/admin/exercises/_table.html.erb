@@ -1,0 +1,43 @@
+<div class="table-wrap">
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th style="width: 110px">Code</th>
+        <th>Catégorie</th>
+        <th>Sous-notion</th>
+        <th>Titre &amp; Consigne</th>
+        <th><%= local_assigns[:is_ai] ? "Geste / Scène" : "Scène SVG" %></th>
+        <th>Statut</th>
+        <th style="text-align: right">Passes</th>
+        <th style="text-align: right">Version</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% exercises.each do |ex| %>
+        <tr data-searchable data-search="<%= "#{ex.code} #{ex.internal_ref} #{ex.sub_notion} #{ex.title} #{ex.prompt_text} #{ex.split_label}" %>">
+          <td class="mono" style="white-space: nowrap"><%= link_to ex.code, admin_exercise_path(ex), style: "font-weight:600" %></td>
+          <td>
+            <span class="badge <%= ex.student_program? ? (ex.split == 'bilan' ? 'badge-amber' : 'badge-green') : 'badge-iris' %>">
+              <%= ex.split_label %>
+            </span>
+          </td>
+          <td class="text-muted" style="font-size: 12px"><%= ex.sub_notion %></td>
+          <td>
+            <div style="font-weight: 500"><%= ex.title %></div>
+            <div class="text-subtle" style="font-size: 12px; margin-top: 2px"><%= truncate(ex.prompt_text, length: 110) %></div>
+          </td>
+          <td class="text-subtle" style="font-size: 12px; max-width: 220px">
+            <% if ex.scene_key.present? %>
+              <span class="mono text-green"><%= ex.scene_key %></span>
+            <% else %>
+              <%= truncate(ex.pedagogical_intent.to_s.presence || "Description texte", length: 65) %>
+            <% end %>
+          </td>
+          <td><%= status_badge(ex.validation_status) %></td>
+          <td class="mono" style="text-align: right"><%= ex.validation_passes_count %></td>
+          <td class="mono" style="text-align: right">v<%= ex.current_version_number %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>

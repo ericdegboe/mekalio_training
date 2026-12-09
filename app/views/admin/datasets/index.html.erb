@@ -1,0 +1,43 @@
+<% content_for :title, "Datasets figés · Meka Lab" %>
+<% content_for :breadcrumb, "Datasets figés" %>
+
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Jeux de données figés (SFT)</h1>
+    <div class="page-subtitle">Traçabilité cryptographique (SHA-256) des exemples exacts utilisés pour chaque entraînement LoRA</div>
+  </div>
+</div>
+
+<section class="card-flush">
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Version</th>
+          <th>Statut</th>
+          <th style="text-align: right">Train</th>
+          <th style="text-align: right">Val</th>
+          <th>Empreinte SHA-256 (train)</th>
+          <th>Runs &amp; Modèles liés</th>
+          <th style="text-align: right">Figé le</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @datasets.each do |ds| %>
+          <tr data-searchable data-search="<%= "#{ds.code} #{ds.name} #{ds.train_sha256}" %>">
+            <td>
+              <%= link_to ds.name, admin_dataset_path(ds), style: "font-weight:600" %>
+              <div class="text-subtle" style="font-size: 12px; margin-top: 2px"><%= truncate(ds.description.to_s, length: 110) %></div>
+            </td>
+            <td><%= status_badge(ds.status) %></td>
+            <td class="mono" style="text-align: right"><%= ds.train_count %></td>
+            <td class="mono" style="text-align: right"><%= ds.val_count %></td>
+            <td class="mono text-muted" style="font-size: 12px"><%= ds.short_sha %></td>
+            <td class="mono text-secondary" style="font-size: 12px"><%= ds.model_versions.map(&:code).join(", ").presence || "—" %></td>
+            <td class="text-subtle" style="text-align: right"><%= short_date(ds.frozen_at) %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+</section>

@@ -1,0 +1,90 @@
+<% content_for :title, "Enseignants & Accès · Meka Lab" %>
+<% content_for :breadcrumb, "Enseignants & Accès" %>
+
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Enseignants &amp; Observateurs</h1>
+    <div class="page-subtitle">Gère les invitations des enseignants (missions assignées) et des observateurs externes (lecture seule)</div>
+  </div>
+</div>
+
+<% if current_user.admin? %>
+  <section class="card">
+    <h2 class="card-title">Inviter un enseignant ou un observateur</h2>
+    <div class="card-sub">Un lien sécurisé à usage unique est généré automatiquement pour activer le compte</div>
+    <%= form_with url: admin_experts_path, method: :post, local: true, style: "display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-top:12px;align-items:end" do %>
+      <div>
+        <label class="field-label" for="name">Nom complet</label>
+        <input id="name" name="name" required class="input" placeholder="Ex. Fatou Diallo">
+      </div>
+      <div>
+        <label class="field-label" for="email">Email</label>
+        <input id="email" name="email" type="email" required class="input" placeholder="fatou@ecole.org">
+      </div>
+      <div>
+        <label class="field-label" for="role">Rôle</label>
+        <select id="role" name="role" class="select">
+          <option value="teacher">Enseignant (missions assignées)</option>
+          <option value="viewer">Observateur (lecture seule totale)</option>
+        </select>
+      </div>
+      <div>
+        <label class="field-label" for="specialty">Spécialité / Classe</label>
+        <input id="specialty" name="specialty" class="input" placeholder="CI / CP1 · Maths">
+      </div>
+      <div>
+        <button type="submit" class="btn btn-primary" style="width: 100%">+ Générer l’invitation</button>
+      </div>
+    <% end %>
+  </section>
+<% end %>
+
+<section class="card-flush">
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Code</th>
+          <th>Utilisateur</th>
+          <th>Rôle</th>
+          <th>Spécialité</th>
+          <th>Statut compte</th>
+          <th style="text-align: right">Avis soumis</th>
+          <th>Lien d’invitation</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @users.each do |u| %>
+          <tr data-searchable data-search="<%= "#{u.code} #{u.name} #{u.email} #{u.role} #{u.specialty}" %>">
+            <td class="mono" style="font-weight: 600"><%= u.code %></td>
+            <td>
+              <div style="font-weight: 500"><%= u.name %></div>
+              <div class="mono text-subtle" style="font-size: 12px"><%= u.email %></div>
+            </td>
+            <td>
+              <% badge = u.admin? ? "badge-iris" : (u.viewer? ? "badge-green" : "badge-amber") %>
+              <span class="badge <%= badge %>"><%= u.role_label %><%= " · Démonstration" if u.demo_account? %></span>
+            </td>
+            <td class="text-secondary" style="font-size: 12px"><%= u.specialty.presence || "—" %></td>
+            <td>
+              <% if u.invitation_pending? %>
+                <span class="badge badge-amber">Invitation en attente</span>
+              <% else %>
+                <span class="badge badge-green">Actif</span>
+              <% end %>
+            </td>
+            <td class="mono" style="text-align: right"><%= u.teacher_reviews.count { |r| r.submitted? && r.origin == "teacher" } %></td>
+            <td>
+              <% if u.invitation_pending? && current_user.admin? %>
+                <% url = invitation_url(u.invitation_token) %>
+                <button type="button" class="btn btn-sm" data-copy-text="<%= url %>">Copier le lien</button>
+              <% else %>
+                <span class="text-subtle">—</span>
+              <% end %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+</section>

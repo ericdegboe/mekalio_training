@@ -1,0 +1,46 @@
+<nav class="sidebar teacher-sidebar" aria-label="Navigation enseignant">
+  <div class="brand-row">
+    <%= render "layouts/wordmark" %>
+    <% if drawer %>
+      <button type="button" class="btn teacher-close" aria-label="Fermer le menu" data-action="teacher-navigation#close">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+      </button>
+    <% end %>
+  </div>
+
+  <% if current_user.admin? %>
+    <div class="mode-switch">
+      <%= link_to "Admin", admin_root_path %>
+      <%= link_to "Enseignant", expert_root_path, class: "is-active" %>
+    </div>
+  <% end %>
+
+  <div class="nav-group">
+    <%= link_to expert_root_path, class: nav_link_class(action_name == "index") do %>
+      <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 3.5h12M2 8h12M2 12.5h8"/></svg>
+      Mes missions
+      <span class="nav-badge-accent"><%= expert_nav_counts[:open_missions] %></span>
+    <% end %>
+    <%= link_to expert_history_path, class: nav_link_class(action_name == "history") do %>
+      <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 8.5l3 3 7-7"/></svg>
+      Historique
+      <span class="nav-badge"><%= expert_nav_counts[:total_reviews] %></span>
+    <% end %>
+    <%= link_to expert_guidelines_path, class: nav_link_class(action_name == "guidelines") do %>
+      <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 2h7l3 3v9H3z"/><path d="M6 8h4M6 11h4"/></svg>
+      Guide pédagogique N01
+      <span style="margin-left:auto;width:6px;height:6px;border-radius:50%;background:var(--accent)"></span>
+    <% end %>
+  </div>
+
+  <% if drawer && @mission && @items.present? %>
+    <div class="teacher-drawer-items">
+      <h2>Items de la mission</h2>
+      <%= render "expert/missions/item_links" %>
+    </div>
+  <% end %>
+
+  <div class="sidebar-footer">
+    <%= render "layouts/teacher_account" %>
+  </div>
+</nav>

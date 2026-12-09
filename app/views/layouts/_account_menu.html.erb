@@ -1,0 +1,15 @@
+<details class="teacher-account" data-controller="account-menu"
+         data-action="keydown.esc->account-menu#escape click@document->account-menu#outside turbo:before-cache@document->account-menu#close">
+  <summary aria-label="Mon compte, <%= current_user.name %>" title="Mon compte">
+    <span class="avatar <%= local_assigns.fetch(:avatar_class, "avatar-amber") %>" aria-hidden="true"><%= current_user.initials %></span>
+    <span class="teacher-account-identity">
+      <strong><%= current_user.name %></strong>
+      <span class="mono text-muted"><%= local_assigns.fetch(:account_label, current_user.code) %></span>
+    </span>
+    <svg class="teacher-account-chevron" width="16" height="16" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+  </summary>
+  <div class="teacher-account-actions">
+    <%= render "layouts/theme_button" %>
+    <%= button_to "Logout", logout_path, method: :delete, class: "btn teacher-logout" %>
+  </div>
+</details>

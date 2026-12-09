@@ -1,0 +1,4 @@
+<% if text.present? %>
+  <button type="button" class="btn btn-sm" data-read-aloud="<%= text %>" hidden>Écouter avec la voix française de l’appareil</button>
+  <small class="text-subtle" data-speech-status role="status">Lecture vocale locale indisponible.</small>
+<% end %>

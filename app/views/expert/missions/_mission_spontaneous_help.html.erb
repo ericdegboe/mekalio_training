@@ -1,0 +1,150 @@
+<% ex = @content.fetch("example") %>
+<% p = @review.payload || {} %>
+<% locked = @review.spontaneous_locked? %>
+
+<% exercise = @content.fetch("exercise", {}) %>
+<% situation = spontaneous_situation(@content) %>
+
+<div class="help-context">
+  <section class="card help-situation">
+    <div class="help-reveal-heading">
+      <h2 class="card-title">Situation vécue par l’enfant</h2>
+      <% if situation[:intervention] %>
+        <span class="badge badge-muted"><%= situation[:intervention] %></span>
+      <% end %>
+    </div>
+    <% if exercise["capture_scene"].present? %>
+      <%= render "shared/review_capture", uri: exercise["capture_scene"], label: "Capture de la scène" %>
+    <% elsif exercise["scene_key"].present? %>
+      <div class="scene-frame" data-scene-key="<%= exercise["scene_key"] %>"></div>
+    <% elsif situation[:scene].present? %>
+      <p><%= situation[:scene] %></p>
+    <% end %>
+
+    <dl class="help-observation">
+      <% if situation[:instruction].present? %>
+        <dt><%= situation[:initial_instruction] ? "Consigne initiale" : "Consigne donnée à l’enfant" %></dt>
+        <dd><%= situation[:instruction] %></dd>
+      <% end %>
+      <% if situation[:narrative].present? %>
+        <dt>Situation observée</dt>
+        <dd><%= situation[:narrative] %></dd>
+      <% else %>
+        <dt>Dernier geste de l’enfant</dt>
+        <dd><%= situation[:gesture] || "Le dernier geste n’est pas renseigné." %></dd>
+      <% end %>
+    </dl>
+    <% if ex["sub_notion"].present? || ex["code"].present? || (ex["user_prompt"].present? && !situation[:narrative]) %>
+      <details class="help-details">
+        <summary>Voir les détails de la situation</summary>
+        <p class="text-secondary"><%= [ex["sub_notion"], ex["code"]].compact_blank.join(" · ") %></p>
+        <% if ex["user_prompt"].present? && !situation[:narrative] %>
+          <pre class="code-block"><%= ex["user_prompt"] %></pre>
+        <% end %>
+      </details>
+    <% end %>
+  </section>
+
+  <% if locked %>
+    <section class="card card-accent">
+      <div class="help-reveal-heading">
+        <h2 class="card-title">Réponse de Mekalio révélée</h2>
+        <span class="badge badge-green">Tes mots sont sauvegardés ✓</span>
+      </div>
+
+      <div class="grid-2">
+        <div class="mini-stat" style="border: 1px solid var(--amber-border)">
+          <div class="text-amber" style="font-size: 12px; font-weight: 600">TES MOTS SPONTANÉS (verrouillés)</div>
+          <div class="mono text-subtle" style="font-size: 12px; margin-top: 4px">Outil : <%= tool_label(p["spontaneous_tool"]) %></div>
+          <p style="margin: 8px 0 0; line-height: 1.55">« <%= p["spontaneous_message"] %> »</p>
+          <% if p["spontaneous_next_exercise"].present? %>
+            <div class="text-subtle" style="font-size: 12px; margin-top: 6px">Suite proposée : <%= p["spontaneous_next_exercise"] %></div>
+          <% end %>
+        </div>
+
+        <div class="mini-stat" style="border: 1px solid var(--border-accent-strong)">
+          <div class="text-iris" style="font-size: 12px; font-weight: 600">INTERVENTION DE MEKALIO</div>
+          <div class="mono text-subtle" style="font-size: 12px; margin-top: 4px">Outil : <%= tool_label(ex["target_outil"]) %></div>
+          <p style="margin: 8px 0 0; line-height: 1.55; font-weight: 500">« <%= ex["target_message_enfant"] %> »</p>
+          <%= render "listen", text: ex["target_message_enfant"] %>
+          <% if ex["target_action_attendue"].present? %>
+            <div class="text-subtle" style="font-size: 12px; margin-top: 6px">Action attendue : <%= ex["target_action_attendue"] %></div>
+          <% end %>
+        </div>
+      </div>
+    </section>
+  <% end %>
+</div>
+
+<% if @review.submitted? %>
+  <%= render "recorded_review" %>
+<% else %>
+<aside class="card help-form">
+  <% unless locked %>
+    <h2 class="card-title">Étape 1 — Comment aiderais-tu cet enfant ?</h2>
+    <div class="card-sub">Intervention de Mekalio masquée. Enregistre tes mots pour la découvrir.</div>
+
+    <%= form_with url: submit_review_expert_mission_path(@mission), method: :post, local: true, style: "display:flex;flex-direction:column;gap:14px;margin-top:14px" do %>
+      <%= hidden_field_tag :review_token, @review_token %>
+      <input type="hidden" name="index" value="<%= @index %>">
+      <input type="hidden" name="step" value="lock_spontaneous">
+      <input type="hidden" name="duration_seconds" value="0">
+
+      <div>
+        <label class="field-label" for="spontaneous_message">Ce que tu dirais à l’enfant (1 à 2 phrases courtes)</label>
+        <textarea id="spontaneous_message" name="spontaneous_message" rows="3" required class="textarea"></textarea>
+      </div>
+
+      <div>
+        <label class="field-label" for="spontaneous_tool">Outil visuel que tu activerais</label>
+        <select id="spontaneous_tool" name="spontaneous_tool" class="select" required>
+          <option value="">Choisis un outil ou la parole seule</option>
+          <% (ex.fetch("available_tools") + [ "aucun_outil" ]).uniq.each do |tool| %>
+            <option value="<%= tool %>"><%= tool_label(tool) %></option>
+          <% end %>
+        </select>
+      </div>
+
+      <div>
+        <label class="field-label" for="spontaneous_next_exercise">Exercice que tu proposerais ensuite (optionnel)</label>
+        <input id="spontaneous_next_exercise" name="spontaneous_next_exercise" class="input" placeholder="Ex. Même notion avec un panier et une mangue">
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-lg" style="width: 100%">Verrouiller mes mots &amp; révéler Mekalio</button>
+    <% end %>
+  <% else %>
+    <h2 class="card-title">Étape 2 — Décision sur l’aide de Mekalio</h2>
+    <div class="card-sub">Compare avec ta réponse spontanée et choisis quoi faire de l’intervention de Mekalio.</div>
+
+    <%= form_with url: submit_review_expert_mission_path(@mission), method: :post, local: true, style: "display:flex;flex-direction:column;gap:14px;margin-top:14px" do %>
+      <%= hidden_field_tag :review_token, @review_token %>
+      <input type="hidden" name="index" value="<%= @index %>">
+      <input type="hidden" name="step" value="finalize">
+      <input type="hidden" name="duration_seconds" value="0">
+
+      <div>
+        <label class="field-label" for="decision">Que fais-tu de l’intervention de Mekalio ?</label>
+        <select id="decision" name="decision" class="select" required>
+          <option value="">Choisis une décision</option>
+          <% [["garder", "Garder telle quelle (très bonne aide)"], ["reformuler", "Reformuler légèrement"], ["remplacer", "Remplacer par une autre approche / mes mots"]].each do |val, lbl| %>
+            <option value="<%= val %>" <%= "selected" if p["decision"] == val %>><%= lbl %></option>
+          <% end %>
+        </select>
+      </div>
+
+      <div>
+        <label class="field-label" for="revised_message">Texte retenu (si reformulé ou remplacé)</label>
+        <textarea id="revised_message" name="revised_message" rows="3" class="textarea" placeholder="Laisse vide si tu gardes la réponse de Mekalio telle quelle"><%= p["revised_message"] %></textarea>
+      </div>
+
+      <div>
+        <label class="field-label" for="comment">Note pédagogique (optionnel)</label>
+        <textarea id="comment" name="comment" rows="2" class="textarea" placeholder="Pourquoi cette formulation est meilleure pour un élève de 6 ans ?"><%= p["comment"] %></textarea>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-lg" style="width: 100%">Enregistrer &amp; suivant →</button>
+    <% end %>
+  <% end %>
+</aside>
+
+<% end %>

@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <title><%= content_for(:title) || "Meka Lab · Mission" %></title>
+  <%= render "layouts/head_common" %>
+</head>
+<body class="teacher-space" data-controller="teacher-navigation">
+  <%= render "layouts/teacher_drawer" %>
+  <%= render "layouts/teacher_mission_header" %>
+  <% if current_user.review_origin != "teacher" %>
+    <p class="flash-banner">Mode essai · Cet avis est exclu des résultats enseignants.</p>
+  <% end %>
+  <%= yield %>
+</body>
+</html>

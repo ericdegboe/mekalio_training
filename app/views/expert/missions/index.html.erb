@@ -1,0 +1,131 @@
+<% content_for :title, "Mes missions · Espace Enseignant · Meka Lab" %>
+<% content_for :breadcrumb, "Missions" %>
+
+<!-- Hero Row: Next Up + Circular Progress Ring -->
+<div class="flex-split">
+  <% if @next_assignment %>
+    <% m = @next_assignment.mission %>
+    <% done = @next_assignment.completed_items_count %>
+    <% total = [@next_assignment.total_items_count, 1].max %>
+    <section class="card card-accent" style="flex: 2 1 460px; min-width: 0; display: flex; flex-wrap: wrap; gap: 16px; align-items: center">
+      <div style="flex: 1 1 300px; min-width: 0">
+        <div style="display: flex; gap: 8px; align-items: center; font-size: 12px" class="text-iris">
+          <span style="width: 7px; height: 7px; border-radius: 50%; background: var(--accent)"></span>
+          À poursuivre · <%= m.type_label %>
+          <% if m.due_at %> · échéance <%= m.due_at.strftime("%d/%m") %><% end %>
+        </div>
+        <h1 class="page-title" style="margin-top: 8px"><%= m.title %></h1>
+        <div class="text-muted" style="margin-top: 5px">
+          <%= m.notion.code %> · <%= total - done %> sur <%= total %> restant<%= (total - done) > 1 ? "s" : "" %> · ~<%= m.estimated_minutes %> min
+        </div>
+        <div class="tick-bar" style="margin-top: 12px">
+          <% total.times do |i| %>
+            <div class="tick <%= i < done ? 'is-done' : (i == done ? 'is-current' : '') %>"></div>
+          <% end %>
+        </div>
+      </div>
+      <%= link_to expert_mission_path(m), class: "btn btn-primary btn-lg" do %>
+        <%= done > 0 ? "Continuer" : "Démarrer" %>
+        <span class="kbd" style="border-color: currentColor; color: inherit">↵</span>
+      <% end %>
+    </section>
+  <% end %>
+
+  <% circ = 226.2 %>
+  <% dash = ((@completion_pct / 100.0) * circ).round(1) %>
+  <section class="card" style="flex: 1 1 300px; min-width: 0; display: flex; gap: 18px; align-items: center">
+    <svg width="84" height="84" viewBox="0 0 84 84" role="img" aria-label="Avancement <%= @completion_pct %>%" style="flex: 0 0 auto">
+      <circle cx="42" cy="42" r="36" fill="none" stroke="var(--border-subtle)" stroke-width="7"/>
+      <circle cx="42" cy="42" r="36" fill="none" stroke="var(--accent)" stroke-width="7" stroke-linecap="round" stroke-dasharray="<%= dash %> <%= circ %>" transform="rotate(-90 42 42)"/>
+      <text x="42" y="47" text-anchor="middle" fill="var(--text-primary)" font-size="18" font-weight="600" class="mono"><%= @completion_pct %>%</text>
+    </svg>
+    <div style="flex: 1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 14px">
+      <div><div class="text-subtle" style="font-size: 12px">Avis soumis</div><div class="mono" style="font-weight: 600; font-size: 15px; margin-top: 2px"><%= @submitted_count %></div></div>
+      <div><div class="text-subtle" style="font-size: 12px">Cette semaine</div><div class="mono" style="font-weight: 600; font-size: 15px; margin-top: 2px"><%= @week_count %></div></div>
+      <div><div class="text-subtle" style="font-size: 12px">Missions actives</div><div class="mono" style="font-weight: 600; font-size: 15px; margin-top: 2px"><%= @assignments.size %></div></div>
+      <div><div class="text-subtle" style="font-size: 12px">Identifiant</div><div class="mono" style="font-weight: 600; font-size: 13px; margin-top: 3px"><%= current_user.code %></div></div>
+    </div>
+  </section>
+</div>
+
+<!-- Mission Queue + Guidelines Sidebar -->
+<div class="flex-split" style="align-items: flex-start">
+  <section class="card-flush col-wide teacher-mission-list">
+    <div class="card-head-padded">
+      <h2 class="card-title">File de missions assignées</h2>
+      <div class="tab-group" role="tablist" data-tab-group data-tab-target="[data-mission-row]">
+        <button type="button" role="tab" aria-selected="true" class="tab-btn is-active" data-tab-value="all">Toutes</button>
+        <button type="button" role="tab" aria-selected="false" class="tab-btn" data-tab-value="blind_duel">Aveugle</button>
+        <button type="button" role="tab" aria-selected="false" class="tab-btn" data-tab-value="review_exercises">Exercices</button>
+        <button type="button" role="tab" aria-selected="false" class="tab-btn" data-tab-value="spontaneous_help">Aide enfant</button>
+      </div>
+    </div>
+
+    <% if @assignments.any? %>
+      <% @assignments.each do |ma| %>
+        <% m = ma.mission %>
+        <article class="teacher-mission-row" data-mission-row data-tab-kind="<%= m.mission_type %>">
+          <span class="mission-type badge <%= m.type_badge_class %>"><%= m.type_label %></span>
+          <div class="mission-description">
+            <h3><%= m.title %></h3>
+            <div class="text-muted"><%= m.notion.code %> · <%= pluralize(m.item_count, "item", "items") %> · ~<%= m.estimated_minutes %> min</div>
+          </div>
+          <div class="mission-progress">
+            <div class="bar-track" aria-hidden="true">
+              <div class="bar-fill <%= ma.status == 'completed' ? 'bar-fill-green' : '' %>" style="width: <%= ma.progress_percent %>%"></div>
+            </div>
+            <span class="mono text-muted"><%= ma.completed_items_count %> / <%= ma.total_items_count %></span>
+          </div>
+          <div class="mission-status <%= ma.status == 'completed' ? 'text-green' : 'text-amber' %>">
+            <% if ma.status == "completed" %>
+              Terminée
+            <% elsif m.due_at %>
+              <time datetime="<%= m.due_at.to_date.iso8601 %>">Échéance <%= m.due_at.strftime("%d/%m") %></time>
+            <% else %>
+              Ouverte
+            <% end %>
+          </div>
+          <% action = ma.status == "completed" ? "Revoir" : (ma.completed_items_count.positive? ? "Reprendre" : "Ouvrir") %>
+          <%= link_to action, expert_mission_path(m), class: "btn mission-action", aria: { label: "#{action} · #{m.title}" } %>
+        </article>
+      <% end %>
+    <% else %>
+      <div style="padding: 20px" class="text-subtle">Aucune mission ne t’est encore assignée.</div>
+    <% end %>
+  </section>
+
+  <div class="col-side" style="display: flex; flex-direction: column; gap: 16px">
+    <section class="card">
+      <h2 class="card-title">Activité récente</h2>
+      <div class="card-sub">Tes dernières évaluations sauvegardées</div>
+      <% if @recent_reviews.any? %>
+        <div style="margin-top: 8px">
+          <% @recent_reviews.each do |r| %>
+            <div style="display: flex; gap: 10px; padding: 10px 0; border-top: 1px solid var(--border-subtle)">
+              <span class="badge badge-green" style="width: 22px; height: 22px; border-radius: 50%; justify-content: center; padding: 0; flex: 0 0 auto">✓</span>
+              <div style="min-width: 0">
+                <div style="font-weight: 500"><%= r.mission.title %></div>
+                <div class="text-muted" style="font-size: 12px; margin-top: 2px">
+                  <%= r.exercise&.code || r.blind_duel_item&.case_code || r.item_key %> · <%= short_date(r.submitted_at) %>
+                </div>
+              </div>
+            </div>
+          <% end %>
+        </div>
+      <% else %>
+        <p class="text-subtle" style="margin: 10px 0 0">Tes réponses apparaîtront ici au fur et à mesure. Tout est sauvegardé automatiquement.</p>
+      <% end %>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2 class="card-title">Rappel des règles coach N01</h2>
+        <span class="badge badge-iris">v4 · Actif</span>
+      </div>
+      <p class="text-secondary" style="margin: 10px 0 0; line-height: 1.55">
+        Un bon indice part <strong>toujours du geste réel</strong> de l’enfant, reste réalisable sur l’écran sans jamais souffler la réponse, et réserve <code>passer_en_mode_toucher</code> aux blocages moteurs (jamais après un glisser-déposer réussi mais mal placé).
+      </p>
+      <%= link_to "Lire le guide complet →", expert_guidelines_path, style: "display:inline-block;margin-top:10px;font-size:12px" %>
+    </section>
+  </div>
+</div>

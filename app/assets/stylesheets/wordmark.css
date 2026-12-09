@@ -1,0 +1,17 @@
+.app-wordmark {
+  display: block;
+  width: 145px;
+  max-width: 100%;
+  height: auto;
+}
+
+.auth-brand-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.auth-brand-header .app-wordmark { width: 192px; margin-bottom: 8px; }
+.auth-brand-header p { margin: 4px 0 0; font-size: 13px; }

@@ -1,0 +1,29 @@
+/* Served directly when Rails cannot render a layout. */
+:root {
+  color-scheme: dark;
+  --canvas: #0a1618;
+  --ink: #f1f8f7;
+  --accent: #57dadd;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --canvas: #f5f8f7;
+  --ink: #112c30;
+  --accent: #006970;
+}
+
+body {
+  display: grid;
+  min-height: 100vh;
+  min-height: 100dvh;
+  place-items: center;
+  margin: 0;
+  background: var(--canvas);
+  color: var(--ink);
+  font: 500 clamp(1rem, 2.5vw, 1.5rem)/1.5 "Nunito", system-ui, sans-serif;
+}
+
+main { max-width: 35em; padding: 2rem; text-align: center; }
+header { color: var(--accent); font-size: clamp(4rem, 15vw, 8rem); font-weight: 900; line-height: 1.1; }
+a { color: var(--accent); }

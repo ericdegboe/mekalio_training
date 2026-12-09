@@ -1,0 +1,19 @@
+<% content_for :title, "#{@mission.title} · Meka Lab" %>
+
+<main class="focused-main">
+  <% if flash[:notice] %>
+    <div class="flash-banner flash-notice" style="width: 100%"><%= flash[:notice] %></div>
+  <% end %>
+  <% if flash[:alert] %>
+    <div class="flash-banner flash-alert" style="width: 100%"><%= flash[:alert] %></div>
+  <% end %>
+
+  <% case @mission.mission_type %>
+  <% when "review_exercises" %>
+    <%= render "mission_review_exercises" %>
+  <% when "spontaneous_help" %>
+    <%= render "mission_spontaneous_help" %>
+  <% when "blind_duel" %>
+    <%= render "mission_blind_duel" %>
+  <% end %>
+</main>

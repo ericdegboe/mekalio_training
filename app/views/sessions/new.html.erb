@@ -1,0 +1,31 @@
+<% content_for :title, "Connexion · Meka Lab" %>
+
+<div class="auth-card">
+  <div class="auth-brand-header">
+    <div>
+      <%= render "layouts/wordmark" %>
+      <p class="text-subtle">Pilotage modèles, programme &amp; relecture enseignants</p>
+    </div>
+    <%= render "layouts/theme_button" %>
+  </div>
+
+  <% if flash[:notice] %>
+    <div class="flash-banner flash-notice" style="margin-bottom: 14px"><%= flash[:notice] %></div>
+  <% end %>
+  <% if flash[:alert] %>
+    <div class="flash-banner flash-alert" style="margin-bottom: 14px"><%= flash[:alert] %></div>
+  <% end %>
+
+  <%= form_with url: login_path, method: :post, local: true, style: "display:flex;flex-direction:column;gap:14px" do %>
+    <div>
+      <label class="field-label" for="email">Adresse email</label>
+      <input id="email" name="email" type="email" required autofocus class="input" autocomplete="username" value="<%= params[:email] %>">
+    </div>
+    <div>
+      <label class="field-label" for="password">Mot de passe</label>
+      <input id="password" name="password" type="password" autocomplete="current-password" required class="input" placeholder="••••••••••••">
+    </div>
+    <button type="submit" class="btn btn-primary btn-lg" style="width: 100%; margin-top: 4px">Se connecter</button>
+  <% end %>
+
+</div>

@@ -1,0 +1,68 @@
+<%# Reconstructions des cinq scènes RES3 relues. La position finale et la cible viennent du dernier geste consigné. %>
+<% family = replay.split("-").second %>
+<% first_gesture = replay.end_with?("-A") %>
+<% tool = candidate&.fetch("outil", nil) %>
+<% target = candidate&.fetch("parametres_outil", nil) %>
+<% touch = {
+  "01" => first_gesture ? [40,105] : [143,89],
+  "02" => first_gesture ? [223,111] : [45,79],
+  "03" => first_gesture ? [181,73] : [219,55],
+  "04" => first_gesture ? [136,81] : [215,101],
+  "05" => first_gesture ? [181,80] : [75,126]
+}.fetch(family) %>
+<figure style="margin:8px 0">
+  <svg viewBox="0 0 270 165" role="img" aria-label="<%= candidate ? 'Aperçu de l’outil sur le schéma de la scène' : 'Schéma du dernier geste consigné' %>" style="width:100%;max-width:360px;background:#f2f2ed;border-radius:8px 8px 0 0">
+    <% case family %>
+    <% when "01" %>
+      <path d="M67 48h28l108 81h33" fill="none" stroke="#4798af" stroke-width="10" stroke-linejoin="round"/>
+      <path d="M70 55v72m20-70v70" stroke="#826547" stroke-width="6"/>
+      <path d="M191 136h56" stroke="#82936b" stroke-width="7"/>
+      <path d="M25 113h30m-25 0-4 17m23-17 4 17" stroke="#7a5744" stroke-width="6"/>
+      <circle cx="<%= touch[0] %>" cy="<%= touch[1] %>" r="6" fill="#b3435b"/>
+      <% if tool == "surligner_repere" && target == "toboggan" %><path d="M67 48h28l108 81h33" fill="none" stroke="#df9223" stroke-width="16" opacity=".6"/><% end %>
+    <% when "02" %>
+      <rect x="55" y="30" width="150" height="106" rx="3" fill="#a7d2ea" stroke="#357c9a" stroke-width="3"/>
+      <rect x="62" y="67" width="28" height="26" rx="4" fill="#b16a52"/><ellipse cx="76" cy="67" rx="14" ry="5" fill="#f1c48a"/>
+      <path d="M177 55l9 52" stroke="#967242" stroke-width="7"/>
+      <rect x="210" y="119" width="39" height="18" fill="#926848"/>
+      <path d="M<%= touch[0] - 5 %> <%= touch[1] - 4 %>l10 8m-10 0 10-8" stroke="#5b5554" stroke-width="4"/>
+      <% if tool == "surligner_repere" && target == "tapis" %><rect x="54" y="29" width="152" height="108" rx="4" fill="none" stroke="#df9223" stroke-width="7"/><% end %>
+    <% when "03" %>
+      <rect x="116" y="32" width="104" height="94" fill="#b3d9de" stroke="#65594c" stroke-width="5"/>
+      <path d="M117 32l-16 12v72l16 10m102-94 13 14v70l-13 10" fill="#c8e5ea" stroke="#65594c" stroke-width="3"/>
+      <path d="M71 25h22l-4 109H67Z" fill="#e5bd45"/><path d="M238 25h21l4 108h-22Z" fill="#9c70b0"/>
+      <path d="M170 73h13" stroke="#63564c" stroke-width="6"/>
+      <% if tool == "surligner_repere" && target == "fenêtre" %><rect x="116" y="32" width="104" height="94" fill="none" stroke="#df9223" stroke-width="7"/><% end %>
+    <% when "04" %>
+      <path d="M17 133q16-4 32 0t32 0t32 0t32 0t32 0t32 0t32 0" fill="none" stroke="#619eb2" stroke-width="6"/>
+      <path d="M52 81h165m-153 2v45m151-45v45" fill="none" stroke="#88664e" stroke-width="8"/>
+      <path d="M106 20v15m45 54v11" stroke="#6b5842" stroke-width="2"/>
+      <rect x="97" y="35" width="18" height="24" rx="3" fill="#e4ad57"/><g fill="#865a3d"><circle cx="101" cy="40" r="2"/><circle cx="110" cy="46" r="2"/><circle cx="103" cy="52" r="2"/></g>
+      <rect x="142" y="100" width="18" height="24" rx="3" fill="#deab65"/><path d="M143 107h16m-16 7h16" stroke="#805840" stroke-width="3"/>
+      <% if tool == "afficher_aplomb_support" && target == "passerelle" %><path d="M52 82v60m165-60v60" stroke="#34485c" stroke-width="2.5" stroke-dasharray="4 4"/><% end %>
+    <% when "05" %>
+      <rect x="45" y="11" width="60" height="139" rx="4" fill="#e8dcab"/>
+      <g fill="#bbac85"><% [24,43,66,89,110,132].each do |y| %><circle cx="50" cy="<%= y %>" r="2"/><circle cx="99" cy="<%= y %>" r="2"/><% end %></g>
+      <rect x="151" y="11" width="60" height="139" rx="4" fill="#c9dce5"/>
+      <g stroke="#a5bdcb" stroke-width="2"><% [155,164,174,184,194,204].each do |x| %><path d="M<%= x %> 12v137"/><% end %></g>
+      <g stroke="#333" stroke-width="5"><path d="M49 55h52m-52 49h52m54-49h52m-52 49h52"/></g>
+      <g text-anchor="middle" font-size="22"><text x="75" y="38">🍃</text><text x="75" y="87">🐟</text><text x="75" y="134">☁</text><text x="181" y="38">🔑</text><text x="181" y="87">⭐</text><text x="181" y="134">🌈</text></g>
+      <% if tool == "surligner_repere" && target == "bandeau à pois" %><rect x="45" y="11" width="60" height="139" rx="4" fill="none" stroke="#df9223" stroke-width="6"/><% end %>
+    <% end %>
+    <% if candidate.nil? %>
+      <% if !first_gesture && %w[01 02].include?(family) %>
+        <% start = family == "01" ? [40,105] : [223,111] %>
+        <path d="M<%= start.join(' ') %> L<%= touch.join(' ') %>" fill="none" stroke="#ac344c" stroke-width="2" stroke-dasharray="5 4"/>
+        <circle cx="<%= start[0] %>" cy="<%= start[1] %>" r="4" fill="white" stroke="#ac344c"/>
+      <% end %>
+      <circle cx="<%= touch[0] %>" cy="<%= touch[1] %>" r="12" fill="none" stroke="#ad2d51" stroke-width="3"/>
+    <% elsif tool == "afficher_repere_droit" %>
+      <path d="M261 25v111l5-6 4 6V25Z" fill="#537cb5"/>
+    <% elsif %w[afficher_mini_exemple_gauche_droite afficher_mini_exemple_entre].include?(tool) %>
+      <rect x="1" y="1" width="94" height="26" fill="white" stroke="#526681" rx="4"/>
+      <text x="7" y="20" fill="#41576e" font-size="17"><%= tool == "afficher_mini_exemple_entre" ? "★　●　■" : "★　✿　☾" %></text>
+      <% if tool == "afficher_mini_exemple_gauche_droite" %><path d="M88 5v18l2-2 2 2V5Z" fill="#537cb5"/><% end %>
+    <% end %>
+  </svg>
+  <figcaption class="text-subtle"><%= candidate ? "Aperçu schématique de l’effet prévu." : "Reconstitution schématique. Le cercle rouge indique le dernier contact. Les pointillés rouges indiquent un déplacement lorsqu’il a eu lieu." %></figcaption>
+</figure>

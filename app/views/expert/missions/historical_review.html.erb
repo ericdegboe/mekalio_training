@@ -1,0 +1,8 @@
+<% content_for :title, "Avis historique · Meka Lab" %>
+<main class="focused-main">
+  <section>
+    <h1 class="page-title"><%= @mission.title %></h1>
+    <p>Avis du <%= short_date(@review.submitted_at) %></p>
+    <%= render "recorded_review" %>
+  </section>
+</main>
