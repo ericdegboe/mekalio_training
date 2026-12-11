@@ -16,7 +16,7 @@
           <th>Date</th>
           <th>Mission</th>
           <th>Type</th>
-          <th>Cas / Exercice</th>
+          <th>Contenu relu</th>
           <th>Ta décision</th>
           <th>Intégration dataset</th>
         </tr>
@@ -26,13 +26,15 @@
           <tr>
             <td class="text-subtle" style="white-space: nowrap"><%= short_date(r.submitted_at) %></td>
             <td style="font-weight: 500"><%= r.mission.title %></td>
-            <td><span class="badge badge-muted"><%= r.review_type %></span>
+            <td><span class="badge badge-muted"><%= r.review_type == "unit_review" ? "Relecture d’unité" : r.review_type %></span>
               <% if r.origin == "demo" %><span class="badge badge-muted">Essai de démonstration</span><% end %></td>
-            <td class="mono" style="font-size: 12px"><%= r.exercise&.code || r.blind_duel_item&.case_code || r.item_key %>
-              <% if (version = r.reviewed_content&.dig("exercise", "current_version_number")) %> · v<%= version %><% end %>
+            <td class="mono" style="font-size: 12px"><%= r.reviewed_content&.dig("unit", "code") || r.exercise&.code || r.blind_duel_item&.case_code || r.item_key %>
+              <% if (version = r.reviewed_content&.dig("unit", "version_number") || r.reviewed_content&.dig("exercise", "current_version_number")) %> · v<%= version %><% end %>
             </td>
             <td style="font-size: 12px">
-              <% if r.review_type == "blind_duel" %>
+              <% if r.review_type == "unit_review" %>
+                <strong><%= TeacherReview::UNIT_ALIGNMENT_LABELS[r.payload["alignment"]] %></strong>
+              <% elsif r.review_type == "blind_duel" %>
                 Préférence : <strong><%= r.payload["preference"] %></strong>
               <% elsif r.review_type == "spontaneous_help" %>
                 <strong><%= r.payload["decision"] %></strong> · « <%= truncate(r.payload["spontaneous_message"].to_s, length: 70) %> »
@@ -43,6 +45,8 @@
             <td>
               <% if r.origin != "teacher" %>
                 <span class="badge badge-muted">Essai · hors export</span>
+              <% elsif r.review_type == "unit_review" %>
+                <span class="badge badge-muted">Avis pédagogique</span>
               <% elsif r.exported_to_dataset %>
                 <span class="badge badge-green mono">Utilisé dans <%= r.exported_to_dataset.code %></span>
               <% else %>

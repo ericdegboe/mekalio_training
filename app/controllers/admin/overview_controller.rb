@@ -13,7 +13,7 @@ module Admin
       submissions = TeacherReview.authentic.submitted
       submitted = submissions.count
       demo_count = TeacherReview.submitted.where(origin: "demo").count
-      exercises = Exercise.student_program
+      exercises = Exercise.by_split("train")
       dialogue_count = SimulatedDialogue.count
       ready_count = SimulatedDialogue.ready_for_sft.count
       champion_score = @champion&.strict_pass_rate
@@ -22,9 +22,9 @@ module Admin
       @kpis = [
         { label: "Champion · taux strict", value: champion_score ? "#{champion_score}%" : "—",
           delta: [@champion&.code, champion_source].compact.join(" · "), tone: "text-green" },
-        { label: "Exercices élève validés", value: "#{exercises.validated.count} / #{exercises.count}",
-          delta: "#{Exercise.ai_benchmarks.count} cas d’examen IA réservés", tone: "text-green" },
-        { label: "Dialogues simulés", value: dialogue_count,
+        { label: "Situations d’entraînement validées", value: "#{exercises.validated.count} / #{exercises.count}",
+          delta: "#{Exercise.ai_benchmarks.count} situations d’évaluation", tone: "text-green" },
+        { label: "Data synthétique", value: dialogue_count,
           delta: "#{ready_count} prêts pour l’entraînement", tone: "text-green" },
         { label: "Relectures enseignants", value: submitted,
           delta: "#{helpers.pluralize(teachers.count, "enseignant")} · #{demo_count} avis de démonstration exclus", tone: "text-iris" },
@@ -35,7 +35,7 @@ module Admin
       v4 = DatasetVersion.find_by(code: "N01_V4")
       @funnel = [
         { label: "Exercices et cas", value: Exercise.count, rate: "catalogue" },
-        { label: "Dialogues simulés", value: dialogue_count, rate: "#{ready_count} prêts" },
+        { label: "Data synthétique", value: dialogue_count, rate: "#{ready_count} prêts" },
         { label: "Exemples SFT V4", value: v4&.training_examples&.count || 0, rate: "N01 V4" },
         { label: "Avis enseignants", value: submitted, rate: "#{assigned} items assignés" }
       ]

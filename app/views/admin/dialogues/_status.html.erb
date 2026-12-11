@@ -1,0 +1,9 @@
+<div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap">
+  <span class="badge badge-iris mono"><%= @dialogue.sub_notion %></span>
+  <span class="badge badge-muted mono"><%= @dialogue.family %></span>
+  <%= status_badge(@dialogue.deterministic_verdict, "Code : #{@dialogue.deterministic_verdict}") %>
+  <%= status_badge(@dialogue.final_status, "V4 Pro : #{@dialogue.final_status}") %>
+  <% if @dialogue.teacher_isolation_verified? %>
+    <span class="badge badge-green">Étanchéité prof vérifiée</span>
+  <% end %>
+</div>

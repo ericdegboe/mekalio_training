@@ -1,0 +1,52 @@
+<% content_for :title, "Situations d’entraînement · Meka Lab" %>
+<% content_for :breadcrumb, "Situations d’entraînement" %>
+
+<% if @grade %>
+  <% content_for :topbar_breadcrumb do %>
+    <nav class="catalogue-path" aria-label="Parcours des situations d’entraînement">
+      <%= link_to "Classes", admin_exercises_path(group: "student") %>
+      <span aria-hidden="true">/</span>
+      <% if @subject %>
+        <%= link_to @grade.name, admin_exercises_path(group: "student", grade_level_id: @grade.id) %>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page"><%= catalogue_subject_name(@subject) %></span>
+      <% else %>
+        <span aria-current="page"><%= @grade.name %></span>
+      <% end %>
+    </nav>
+  <% end %>
+<% end %>
+
+<header class="page-header">
+  <h1 class="page-title"><%= @subject ? catalogue_subject_name(@subject) : (@grade ? "Matières · #{@grade.name}" : "Classes") %></h1>
+</header>
+
+<% if @classes %>
+  <nav class="catalogue-choices" aria-label="Classes">
+    <% @classes.each do |grade| %>
+      <%= link_to admin_exercises_path(group: "student", grade_level_id: grade.id), class: "catalogue-choice",
+          data: { searchable: true, search: "#{grade.code} #{grade.name} #{grade.age_range}" } do %>
+        <span><strong><%= grade.name %></strong><% if grade.age_range.present? %><small><%= grade.age_range %></small><% end %></span>
+        <span class="catalogue-chevron" aria-hidden="true">›</span>
+      <% end %>
+    <% end %>
+  </nav>
+  <% if @classes.empty? %><p>Aucune classe disponible pour le moment.</p><% end %>
+<% elsif !@subject %>
+  <nav class="catalogue-choices" aria-label="Matières">
+    <% @subjects.each do |subject| %>
+      <%= link_to admin_exercises_path(group: "student", grade_level_id: @grade.id, subject_id: subject.id),
+          class: "catalogue-choice", data: { searchable: true, search: catalogue_subject_name(subject) } do %>
+        <strong><%= catalogue_subject_name(subject) %></strong>
+        <span class="catalogue-chevron" aria-hidden="true">›</span>
+      <% end %>
+    <% end %>
+  </nav>
+  <% if @subjects.empty? %><p>Les matières de cette classe ne sont pas encore disponibles.</p><% end %>
+<% else %>
+  <% if @exercises.empty? %>
+    <p class="text-muted">Aucun exercice d’entraînement pour cette matière.</p>
+  <% else %>
+    <%= render "admin/exercises/training_table", exercises: @exercises, units_with_courses: @units_with_courses %>
+  <% end %>
+<% end %>

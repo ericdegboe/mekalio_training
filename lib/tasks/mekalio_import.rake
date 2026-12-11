@@ -14,6 +14,7 @@ namespace :mekalio do
   task export_bundle: :environment do
     scope = { "notion_code" => ENV.fetch("NOTION", "N01"), "grade_code" => ENV.fetch("GRADE", "CI"),
               "subject_code" => ENV.fetch("SUBJECT", "maths") }
+    scope["chapter_code"] = ENV["CHAPTER"] if ENV["CHAPTER"].present?
     bundle = SyncBundleExporter.new(SyncBundle.notion!(scope)).as_json
     puts JSON.generate(bundle)
   end

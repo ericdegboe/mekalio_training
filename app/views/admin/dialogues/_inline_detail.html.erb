@@ -1,0 +1,7 @@
+<%= turbo_frame_tag frame_id do %>
+  <%= render "admin/dialogues/status" %>
+  <% if @dialogue.simulated_error_summary.present? %>
+    <p class="text-secondary synthetic-dialogue-note"><%= @dialogue.simulated_error_summary %></p>
+  <% end %>
+  <%= render "admin/dialogues/detail" %>
+<% end %>

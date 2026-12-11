@@ -34,3 +34,16 @@
   .teacher-mission-list .tab-group { flex-wrap: wrap; }
   .teacher-mission-list .tab-btn { min-height: 44px; }
 }
+
+.mission-instructions {
+  flex-basis: 100%;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.focused-main:has(.unit-workspace) .mission-instructions {
+  max-width: 56rem;
+  margin-inline: auto;
+}
+.mission-item-picker { display: flex; align-items: center; gap: .5rem; }
+.mission-item-picker .select { flex: 1; min-width: 0; }
+.tick-bar progress { width: 100%; accent-color: var(--accent); }

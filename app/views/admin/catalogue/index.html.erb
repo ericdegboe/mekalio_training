@@ -1,91 +1,57 @@
-<% content_for :title, "Catalogue pédagogique · Meka Lab" %>
-<% content_for :breadcrumb, "Catalogue multi-classes & matières" %>
+<% title = @subject ? "Programme de #{catalogue_subject_name(@subject).downcase}" : "Classes" %>
+<% content_for :title, "#{title} · Catalogue Mekalio" %>
+<% content_for :breadcrumb, "Catalogue Mekalio" %>
 
-<div class="page-header">
-  <div>
-    <h1 class="page-title">Catalogue pédagogique</h1>
-    <div class="page-subtitle">Architecture générique Classes (CI, CP2, CE1…) × Matières (Mathématiques, Lecture, Critical Thinking) → Chapitres → Notions</div>
-  </div>
-</div>
+<%= render "admin/catalogue/path", grade: @grade, subject: @subject if @grade %>
+<header class="page-header">
+  <h1 class="page-title"><%= title %></h1>
+</header>
 
-<!-- Filters -->
-<div class="card" style="display: flex; flex-wrap: wrap; gap: 16px; align-items: center">
-  <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap">
-    <span class="text-subtle" style="font-size: 12px; font-weight: 500">Classe :</span>
-    <div class="tab-group">
-      <%= link_to "Toutes", admin_catalogue_path(subject_id: @selected_subject&.id), class: "tab-btn #{@selected_grade.nil? ? 'is-active' : ''}" %>
-      <% @grade_levels.each do |gl| %>
-        <%= link_to gl.name, admin_catalogue_path(grade_level_id: gl.id, subject_id: @selected_subject&.id), class: "tab-btn #{@selected_grade&.id == gl.id ? 'is-active' : ''}" %>
-      <% end %>
-    </div>
-  </div>
-
-  <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap">
-    <span class="text-subtle" style="font-size: 12px; font-weight: 500">Matière :</span>
-    <div class="tab-group">
-      <%= link_to "Toutes", admin_catalogue_path(grade_level_id: @selected_grade&.id), class: "tab-btn #{@selected_subject.nil? ? 'is-active' : ''}" %>
-      <% @subjects.each do |s| %>
-        <%= link_to s.name, admin_catalogue_path(grade_level_id: @selected_grade&.id, subject_id: s.id), class: "tab-btn #{@selected_subject&.id == s.id ? 'is-active' : ''}" %>
-      <% end %>
-    </div>
-  </div>
-</div>
-
-<% @chapters.each do |chapter| %>
-  <section class="card-flush">
-    <div class="card-head-padded" style="background: var(--bg-surface-alt); border-bottom: 1px solid var(--border-default)">
-      <div>
-        <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap">
-          <span class="badge badge-muted mono"><%= chapter.grade_level.name %></span>
-          <span class="badge badge-iris"><%= chapter.subject.name %></span>
-          <span class="mono text-subtle"><%= chapter.code %></span>
-          <h2 class="card-title"><%= chapter.name %></h2>
-        </div>
-        <% if chapter.description.present? %>
-          <div class="card-sub" style="margin-top: 4px"><%= chapter.description %></div>
-        <% end %>
-      </div>
-      <%= status_badge(chapter.status, chapter.status == "active" ? "Actif · Pilote" : "Planifié") %>
-    </div>
-
-    <div class="table-wrap">
-      <table class="data-table">
-        <thead>
-          <tr>
-            <th style="width: 78px">Code</th>
-            <th>Notion</th>
-            <th>Statut</th>
-            <th style="text-align: right">Invariants</th>
-            <th style="text-align: right">Ex. élève</th>
-            <th style="text-align: right">Tests IA</th>
-            <th style="text-align: right">Dialogues</th>
-            <th style="text-align: right">Modèles</th>
-            <th style="text-align: right">Action</th>
-          </tr>
-        </thead>
-        <tbody>
-          <% chapter.notions.each do |notion| %>
-            <tr data-searchable data-search="<%= "#{notion.code} #{notion.name} #{chapter.name} #{chapter.subject.name} #{chapter.grade_level.name}" %>">
-              <td class="mono" style="font-weight: 600"><%= notion.code %></td>
-              <td>
-                <%= link_to notion.name, admin_notion_path(notion), style: "font-weight:600" %>
-                <% if notion.summary.present? %>
-                  <div class="text-subtle" style="font-size: 12px; margin-top: 2px"><%= truncate(notion.summary.gsub(/[`*_]/, ""), length: 120) %></div>
-                <% end %>
-              </td>
-              <td><%= status_badge(notion.status, notion.status == "pilot" ? "Pilote actif" : "Planifiée") %></td>
-              <td class="mono" style="text-align: right"><%= Array(notion.invariants).size %></td>
-              <td class="mono" style="text-align: right"><%= @student_counts.fetch(notion.id, 0) %></td>
-              <td class="mono text-subtle" style="text-align: right"><%= @benchmark_counts.fetch(notion.id, 0) %></td>
-              <td class="mono" style="text-align: right"><%= @dialogue_counts.fetch(notion.id, 0) %></td>
-              <td class="mono" style="text-align: right"><%= @model_counts.fetch(notion.id, 0) %></td>
-              <td style="text-align: right">
-                <%= link_to "Ouvrir →", admin_notion_path(notion), class: "btn btn-sm" %>
-              </td>
-            </tr>
+<% if @classes %>
+  <% @classes.each do |grade| %>
+    <% subjects = @subjects_by_grade.fetch(grade.id, []) %>
+    <% grade_search = [grade.code, grade.name, grade.age_range].compact.join(" ") %>
+    <% subject_searches = subjects.map { |subject| "#{grade_search} #{catalogue_subject_name(subject)}" } %>
+    <section class="catalogue-grade" id="<%= dom_id(grade) %>" aria-labelledby="<%= dom_id(grade, :title) %>"
+        data-searchable data-search="<%= ([grade_search] + subject_searches).join("\n") %>">
+      <header class="catalogue-grade-heading">
+        <h2 id="<%= dom_id(grade, :title) %>"><%= grade.name %></h2>
+        <% if grade.age_range.present? %><span class="text-muted"><%= grade.age_range %></span><% end %>
+      </header>
+      <% if subjects.empty? %>
+        <p class="text-muted">Les matières de cette classe ne sont pas encore disponibles.</p>
+      <% else %>
+        <ul class="catalogue-choices catalogue-subjects">
+          <% subjects.zip(subject_searches).each do |subject, search| %>
+            <li data-searchable data-search="<%= search %>">
+              <%= link_to admin_catalogue_path(grade_level_id: grade.id, subject_id: subject.id), class: "catalogue-choice" do %>
+                <strong><%= catalogue_subject_name(subject) %></strong>
+                <span class="catalogue-chevron" aria-hidden="true">›</span>
+              <% end %>
+            </li>
           <% end %>
-        </tbody>
-      </table>
-    </div>
-  </section>
+        </ul>
+      <% end %>
+    </section>
+  <% end %>
+  <% if @classes.empty? %><p>Aucune classe disponible pour le moment.</p><% end %>
+<% elsif @units_by_chapter.empty? %>
+  <p>Le programme de cette matière est en préparation.</p>
+<% else %>
+  <% @units_by_chapter.each do |chapter, units| %>
+    <section class="card-flush" aria-labelledby="<%= dom_id(chapter) %>">
+      <div class="card-head-padded"><h2 class="card-title" id="<%= dom_id(chapter) %>"><%= chapter.name %></h2></div>
+      <ol class="catalogue-units">
+        <% units.each do |unit| %>
+          <li data-searchable data-search="<%= "#{unit.notion.display_code} #{unit.notion.code} #{unit.title} #{chapter.name}" %>">
+            <%= link_to admin_notion_path(unit.notion_id, from: "catalogue", tab: "unit", version: unit.version_number) do %>
+              <span class="mono catalogue-unit-code"><%= unit.notion.display_code %></span>
+              <span><%= unit.title %></span>
+              <span class="catalogue-chevron" aria-hidden="true">›</span>
+            <% end %>
+          </li>
+        <% end %>
+      </ol>
+    </section>
+  <% end %>
 <% end %>

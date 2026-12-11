@@ -41,7 +41,9 @@ class N02ReviewRoundTripTest < ActionDispatch::IntegrationTest
     duel = notion.blind_duels.sole
     post login_path, params: { email: admin.email, password: "local-test-password" }
     post admin_missions_path, params: { notion_id: notion.id, mission_type: "blind_duel", blind_duel_id: duel.id, teacher_ids: [teacher.id] }
-    mission = teacher.assigned_missions.sole
+    mission = duel.missions.sole
+    assert_empty mission.assigned_users
+    post assign_admin_mission_path(mission), params: { user_ids: [teacher.id] }
     post login_path, params: { email: teacher.email, password: "local-test-password" }
     get expert_mission_path(mission)
     assert_response :success

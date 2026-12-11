@@ -2,6 +2,8 @@
   <h2 class="card-title">Ton avis enregistré</h2>
   <% p = @review.payload %>
   <% case @review.review_type %>
+  <% when "unit_review" %>
+    <p><%= TeacherReview::UNIT_ALIGNMENT_LABELS[p["alignment"]] %></p>
   <% when "exercise_review" %>
     <p>Clarté <%= p["clarity"] %>/5 · Dessin <%= p["drawing"] == "non_observable" ? "non observable" : "#{p['drawing']}/5" %></p>
     <p><%= p["difficulty"].to_s.humanize %> · <%= p["verdict"].to_s.humanize %></p>

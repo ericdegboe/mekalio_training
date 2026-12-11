@@ -14,8 +14,19 @@ class TeacherReviewContent
   }.freeze
 
   def self.for(item)
+    if item.is_a?(CurriculumUnitVersion)
+      item = CurriculumUnitVersion.includes(notion: { chapter: :subject }).find(item.id) unless item.has_attribute?(:course)
+      unit = item.attributes.slice("id", "title", "version_number", "course", "exercises", "assessment")
+      return { "notion_id" => item.notion_id, "unit" => unit.merge("code" => item.notion.code, "subject" => item.notion.subject.name) }
+    end
+
     exercise = item.is_a?(Exercise) ? item : item.exercise
-    content = {}
+    notion_id = case item
+                when Exercise then item.notion_id
+                when TrainingExample then item.dataset_version.notion_id
+                when BlindDuelItem then item.blind_duel.notion_id
+                end
+    content = { "notion_id" => notion_id }
     if exercise
       version = exercise.exercise_versions.find_by(version_number: exercise.current_version_number)
       content["exercise"] = exercise.attributes.slice("code", "title", "current_version_number", "scene_key", "prompt_text",

@@ -1,0 +1,111 @@
+<% content_for :title, "Créer une mission · Meka Lab" %>
+<% content_for :breadcrumb, "Missions / Nouvelle mission" %>
+<% types = { "review_unit" => "Relire des unités complètes", "review_exercises" => "Relire des exercices", "spontaneous_help" => "Proposer une aide à un enfant", "blind_duel" => "Comparer deux coachs à l’aveugle" } %>
+<% type = @mission.mission_type.presence || "review_unit" %>
+<% unit_groups = @unit_versions.group_by(&:notion_id).values.sort_by { |versions| n = versions.first.notion; [n.subject.name, n.grade_level.code, n.code] } %>
+
+<div class="page-header">
+  <div>
+    <%= link_to "Retour aux missions", admin_missions_path, class: "mission-return" %>
+    <h1 class="page-title">Créer une mission</h1>
+  </div>
+</div>
+
+<%= form_with url: admin_missions_path, method: :post, class: "mission-editor", data: { controller: "mission-target" } do %>
+  <% if @mission.errors.any? %>
+    <div role="alert" class="flash-banner flash-alert">
+      <% @mission.errors.full_messages.each do |message| %><p><%= message %></p><% end %>
+    </div>
+  <% end %>
+  <section class="card mission-fields" aria-label="Présentation de la mission">
+    <div>
+      <%= label_tag :mission_type, "Type de mission", class: "field-label" %>
+      <%= select_tag :mission_type, options_for_select(types.invert, type), class: "select", data: { mission_target_target: "type", action: "mission-target#update" } %>
+    </div>
+    <div>
+      <%= label_tag :title, "Titre de la mission", class: "field-label" %>
+      <%= text_field_tag :title, @mission.title, class: "input", placeholder: "Ex. Relire les premières unités de lecture", aria: { describedby: "title-help" } %>
+      <p class="field-help" id="title-help">Ce titre apparaît dans la liste de l’enseignant. Laisse-le vide pour utiliser un titre automatique.</p>
+    </div>
+    <div>
+      <%= label_tag :description, "Consigne aux enseignants", class: "field-label" %>
+      <%= text_area_tag :description, @mission.description, rows: 3, class: "textarea", placeholder: "Que souhaites-tu que les enseignants vérifient ?" %>
+    </div>
+  </section>
+
+  <section class="card mission-fields" aria-labelledby="content-title">
+    <h2 class="card-title" id="content-title">Contenu de la mission</h2>
+    <div class="mission-filter-fields" data-mission-target-target="filters" <%= "hidden" if type == "blind_duel" %>>
+      <div>
+        <%= label_tag "mission-search", "Rechercher par code ou intitulé", class: "field-label" %>
+        <%= search_field_tag "mission_query", params[:mission_query], id: "mission-search", class: "input", placeholder: "Ex. N02 ou repérage", data: { mission_target_target: "search", action: "input->mission-target#filter" } %>
+      </div>
+      <div>
+        <%= label_tag "mission-subject", "Matière", class: "field-label" %>
+        <%= select_tag "mission_subject_filter", options_for_select(@notions.map(&:subject).uniq.sort_by(&:name).map { |sub| [sub.name, sub.id] }, params[:mission_subject_filter]), include_blank: "Toutes les matières", id: "mission-subject", class: "select", data: { mission_target_target: "subject", action: "mission-target#filter" } %>
+      </div>
+    </div>
+
+    <% types.except("blind_duel").each_key do |kind| %>
+      <fieldset class="mission-picker" data-kind="<%= kind %>" data-mission-target-target="panel" <%= "hidden disabled" unless type == kind %>>
+        <legend><%= kind == "review_unit" ? "Unités à relire" : "Notions à inclure" %></legend>
+        <% if kind == "review_unit" %>
+          <p class="field-help">Choisis une ou plusieurs unités. Chaque unité conserve la version sélectionnée.</p>
+        <% elsif kind == "review_exercises" %>
+          <p class="field-help">La mission inclut jusqu’à 12 exercices d’entraînement ou de bilan par notion.</p>
+        <% else %>
+          <p class="field-help">La mission inclut jusqu’à 8 situations d’aide par notion.</p>
+        <% end %>
+        <div class="mission-picker-tools">
+          <span aria-live="polite" data-selection-count></span>
+          <button type="button" class="btn btn-sm" data-action="mission-target#selectVisible">Sélectionner les résultats</button>
+          <button type="button" class="btn btn-sm btn-ghost" data-action="mission-target#clear">Effacer la sélection</button>
+        </div>
+        <div class="mission-picker-list">
+          <% if kind == "review_unit" %>
+            <% unit_groups.each do |versions| %>
+              <% versions = versions.sort_by(&:version_number).reverse %>
+              <% version = versions.find { |v| @selected_unit_ids.include?(v.id) } || versions.first %>
+              <% notion = version.notion %>
+              <div class="mission-choice" data-choice data-subject="<%= notion.subject.id %>">
+                <label>
+                  <%= check_box_tag "unit_version_ids[]", version.id, @selected_unit_ids.include?(version.id), id: "unit-#{notion.id}", data: { action: "mission-target#count" } %>
+                  <span><strong><%= notion.display_code %> · <%= version.title %></strong>
+                    <small><%= notion.grade_level.code %> · <%= notion.subject.name %></small></span>
+                </label>
+                <% if versions.many? %>
+                  <%= select_tag "version_filter_#{notion.id}", options_for_select(versions.map { |v| ["Version #{v.version_number}", v.id, { data: { title: v.title } }] }, version.id), id: "version-#{notion.id}", class: "select mission-version", aria: { label: "Version de #{notion.display_code}" }, data: { code: notion.display_code, action: "mission-target#version" } %>
+                <% else %>
+                  <span class="text-muted">v<%= version.version_number %></span>
+                <% end %>
+              </div>
+            <% end %>
+          <% else %>
+            <% eligible = kind == "review_exercises" ? @exercise_notion_ids : @help_notion_ids %>
+            <% @notions.select { |n| eligible.include?(n.id) }.sort_by { |n| [n.subject.name, n.grade_level.code, n.code] }.each do |notion| %>
+              <div class="mission-choice" data-choice data-subject="<%= notion.subject.id %>">
+                <label>
+                  <%= check_box_tag "notion_ids[]", notion.id, @selected_notion_ids.include?(notion.id) && type == kind, id: "#{kind}-#{notion.id}", data: { action: "mission-target#count" } %>
+                  <span><strong><%= notion.display_code %> · <%= notion.name %></strong>
+                    <small><%= notion.grade_level.code %> · <%= notion.subject.name %></small></span>
+                </label>
+              </div>
+            <% end %>
+          <% end %>
+        </div>
+        <p class="field-help" data-empty hidden>Aucun résultat. Essaie une autre matière ou une autre recherche.</p>
+      </fieldset>
+    <% end %>
+    <fieldset class="mission-picker" data-kind="blind_duel" data-mission-target-target="panel" <%= "hidden disabled" unless type == "blind_duel" %>>
+      <legend>Comparaison à attribuer</legend>
+      <%= label_tag :blind_duel_id, "Duel ouvert", class: "field-label" %>
+      <%= select_tag :blind_duel_id, options_for_select(@duels.map { |d| ["#{d.notion.display_code} · #{d.title} (#{d.code})", d.id] }, @selected_duel_id), include_blank: "Choisir un duel", class: "select" %>
+      <% if @duels.empty? %><p class="field-help">Aucun duel ouvert avec deux réponses à comparer.</p><% end %>
+    </fieldset>
+  </section>
+
+  <div class="mission-actions">
+    <%= submit_tag "Créer la mission", class: "btn btn-primary" %>
+    <%= link_to "Annuler", admin_missions_path, class: "btn" %>
+  </div>
+<% end %>

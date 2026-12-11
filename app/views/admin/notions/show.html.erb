@@ -1,5 +1,5 @@
-<% content_for :title, "#{@notion.code} — #{@notion.name} · Meka Lab" %>
-<% content_for :breadcrumb, "Catalogue / #{@notion.code}" %>
+<% content_for :title, "#{@notion.display_code} — #{@notion.name} · Meka Lab" %>
+<% content_for :breadcrumb, "Catalogue / #{@notion.display_code}" %>
 
 <div class="page-header">
   <div>
@@ -7,26 +7,39 @@
       <span class="badge badge-muted"><%= @notion.grade_level.name %></span>
       <span class="badge badge-iris"><%= @notion.subject.name %></span>
       <span class="mono text-subtle"><%= @notion.chapter.code %> · <%= @notion.chapter.name %></span>
-      <%= status_badge(@notion.status, @notion.status == "pilot" ? "Pilote actif" : "Planifiée") %>
+      <% if @version_numbers.any? %>
+        <span class="badge badge-amber">À relire</span>
+      <% else %>
+        <%= status_badge(@notion.status, @notion.status == "pilot" ? "Pilote actif" : "Planifiée") %>
+      <% end %>
     </div>
-    <h1 class="page-title"><span class="mono text-iris"><%= @notion.code %></span> — <%= @notion.name %></h1>
+    <h1 class="page-title"><span class="mono text-iris"><%= @notion.display_code %></span> — <%= @notion.name %></h1>
     <div class="page-subtitle"><%= @notion.summary %></div>
   </div>
-  <%= link_to "← Retour catalogue", admin_catalogue_path, class: "btn btn-sm" %>
+  <%= link_to "← Retour au programme", admin_catalogue_path(grade_level_id: @notion.chapter.grade_level_id, subject_id: @notion.chapter.subject_id), class: "btn btn-sm" %>
 </div>
 
 <!-- Navigation Tabs inside Notion -->
 <div class="tab-group">
+  <% if @version_numbers.any? %>
+    <%= link_to "Unité pédagogique", admin_notion_path(@notion, tab: "unit"), class: "tab-btn #{@tab == 'unit' ? 'is-active' : ''}" %>
+  <% end %>
   <%= link_to "Invariants & Règles (#{Array(@notion.invariants).size})", admin_notion_path(@notion, tab: "invariants"), class: "tab-btn #{@tab == 'invariants' ? 'is-active' : ''}" %>
-  <%= link_to "Exercices élève (#{@student_exercises.size})", admin_notion_path(@notion, tab: "exercises"), class: "tab-btn #{@tab == 'exercises' ? 'is-active' : ''}" %>
-  <%= link_to "Examens IA (#{@ai_exercises.size})", admin_notion_path(@notion, tab: "ai_tests"), class: "tab-btn #{@tab == 'ai_tests' ? 'is-active' : ''}" %>
-  <%= link_to "Dialogues simulés (#{@dialogues.size})", admin_notion_path(@notion, tab: "dialogues"), class: "tab-btn #{@tab == 'dialogues' ? 'is-active' : ''}" %>
+  <%= link_to "Situations d’entraînement (#{@student_exercises.size})", admin_notion_path(@notion, tab: "exercises"), class: "tab-btn #{@tab == 'exercises' ? 'is-active' : ''}" %>
+  <%= link_to "Situations d’évaluation (#{@ai_exercises.size})", admin_notion_path(@notion, tab: "ai_tests"), class: "tab-btn #{@tab == 'ai_tests' ? 'is-active' : ''}" %>
+  <%= link_to "Data synthétique (#{@dialogues.size})", admin_notion_path(@notion, tab: "dialogues"), class: "tab-btn #{@tab == 'dialogues' ? 'is-active' : ''}" %>
   <%= link_to "Datasets figés (#{@datasets.size})", admin_notion_path(@notion, tab: "datasets"), class: "tab-btn #{@tab == 'datasets' ? 'is-active' : ''}" %>
   <%= link_to "Entraînements & Modèles (#{@models.size})", admin_notion_path(@notion, tab: "runs"), class: "tab-btn #{@tab == 'runs' ? 'is-active' : ''}" %>
   <%= link_to "Duels & Décisions (#{@duels.size})", admin_notion_path(@notion, tab: "duels"), class: "tab-btn #{@tab == 'duels' ? 'is-active' : ''}" %>
 </div>
 
 <% case @tab %>
+<% when "unit" %>
+  <% if @unit %>
+    <%= render "curriculum_unit" %>
+  <% else %>
+    <p class="text-secondary">Aucune version de cette unité n’a encore été importée.</p>
+  <% end %>
 <% when "invariants" %>
   <div class="flex-split">
     <section class="card col-wide">
@@ -80,64 +93,32 @@
       <div>
         <div style="display: flex; align-items: center; gap: 8px">
           <span class="badge badge-green">Programme élève</span>
-          <h2 class="card-title">Exercices d’entraînement &amp; Bilan de fin de niveau (<%= @student_exercises.size %>)</h2>
+          <h2 class="card-title">Situations d’entraînement (<%= @student_exercises.size %>)</h2>
         </div>
-        <div class="card-sub">Les exercices destinés aux enfants de CI (scènes SVG, passes de validation et avis enseignants)</div>
+        <div class="card-sub">Fiches d’exercices utilisées pour préparer les dialogues du coach</div>
       </div>
-      <%= link_to "Voir dans Exercices élève →", admin_exercises_path(group: "student"), class: "btn btn-sm" %>
+      <%= link_to "Voir les situations d’entraînement →", admin_exercises_path(group: "student", grade_level_id: @notion.chapter.grade_level_id, subject_id: @notion.chapter.subject_id), class: "btn btn-sm" %>
     </div>
-    <%= render "admin/exercises/table", exercises: @student_exercises, is_ai: false %>
+    <%= render "admin/exercises/training_table", exercises: @student_exercises, units_with_courses: (@version_numbers.any? ? [@notion.id] : []) %>
   </section>
 
 <% when "ai_tests" %>
   <section class="card-flush">
     <div class="card-head-padded" style="background: var(--bg-surface-alt); border-bottom: 1px solid var(--border-default)">
-      <div style="max-width: 920px">
-        <div style="display: flex; align-items: center; gap: 8px">
-          <span class="badge badge-iris">Hors entraînement · Examens IA</span>
-          <h2 class="card-title">Diagnostic technique &amp; Examen aveugle RES3 / DUEL2 (<%= @ai_exercises.size %>)</h2>
-        </div>
-        <div class="text-secondary" style="font-size: 12.5px; margin-top: 6px; line-height: 1.55">
-          <strong>Diagnostic IA (24)</strong> vérifie après chaque entraînement l’absence de faux <code>passer_en_mode_toucher</code>. <strong>Scènes neuves RES3 (20)</strong> teste la généralisation sur des décors inédits et <strong>Paires contrastées DUEL2 (20)</strong> vérifie que le coach adapte son indice au geste exact (RES3 + DUEL2 = les 40 cas du classement officiel).
-        </div>
-      </div>
-      <%= link_to "Filtrer par batterie →", admin_exercises_path(group: "ai"), class: "btn btn-sm" %>
+      <h2 class="card-title">Situations d’évaluation (<%= @ai_exercises.size %>)</h2>
+      <% if @ai_exercises.any? %>
+        <%= link_to "Voir les cas de #{@notion.display_code} →", admin_exercises_path(group: "ai",
+            grade_level_id: @notion.chapter.grade_level_id, subject_id: @notion.chapter.subject_id, notion_id: @notion.id), class: "btn btn-sm" %>
+      <% end %>
     </div>
     <%= render "admin/exercises/table", exercises: @ai_exercises, is_ai: true %>
   </section>
 
 <% when "dialogues" %>
-  <section class="card-flush">
-    <div class="card-head-padded">
-      <h2 class="card-title">Dialogues simulés Flash &amp; contrôlés V4 Pro (<%= @dialogues.size %>)</h2>
-    </div>
-    <div class="table-wrap">
-      <table class="data-table">
-        <thead>
-          <tr>
-            <th>ID</th>
-            <th>Sous-notion</th>
-            <th>Erreur enfant simulée</th>
-            <th>Modèles</th>
-            <th>V4 Pro</th>
-            <th style="text-align: right">Tours</th>
-          </tr>
-        </thead>
-        <tbody>
-          <% @dialogues.each do |d| %>
-            <tr data-searchable data-search="<%= "#{d.code} #{d.sub_notion} #{d.simulated_error_summary}" %>">
-              <td class="mono"><%= link_to d.code, admin_dialogue_path(d), style: "font-weight:600" %></td>
-              <td class="mono" style="font-size: 12px"><%= d.sub_notion %></td>
-              <td><%= truncate(d.simulated_error_summary.to_s, length: 95) %></td>
-              <td class="mono text-subtle" style="font-size: 12px"><%= d.generator_model %></td>
-              <td><%= status_badge(d.final_status) %></td>
-              <td class="mono" style="text-align: right"><%= Array(d.turns).size %></td>
-            </tr>
-          <% end %>
-        </tbody>
-      </table>
-    </div>
-  </section>
+  <%= link_to "Voir les situations de #{@notion.display_code} (#{pluralize(@dialogues.size, 'dialogue')})",
+      admin_dialogues_path(grade_level_id: @notion.chapter.grade_level_id, subject_id: @notion.chapter.subject_id,
+        notion_id: @notion.id), class: "btn" if @dialogues.any? %>
+  <% if @dialogues.empty? %><p>Aucun dialogue pour cette unité.</p><% end %>
 
 <% when "datasets" %>
   <div style="display: flex; flex-direction: column; gap: 12px">

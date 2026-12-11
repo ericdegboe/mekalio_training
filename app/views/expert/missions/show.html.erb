@@ -8,7 +8,28 @@
     <div class="flash-banner flash-alert" style="width: 100%"><%= flash[:alert] %></div>
   <% end %>
 
+  <% if @mission.description.present? || @mission.additional_notions.any? %>
+    <section class="mission-instructions" aria-label="Consigne de la mission">
+      <% if @mission.description.present? %>
+        <h2 class="card-title">Consigne de la mission</h2>
+        <%= simple_format(h(@mission.description)) %>
+      <% end %>
+      <% if @mission.additional_notions.any? %>
+        <%= form_with url: expert_mission_path(@mission), method: :get do %>
+          <%= label_tag :mission_item_index, @mission.mission_type == "review_unit" ? "Unités de la mission" : "Situations de la mission", class: "field-label" %>
+          <div class="mission-item-picker">
+            <% options = @items.each_with_index.map { |item, i| [mission_item_option(item, i, @reviews_by_key[@mission.item_key_for(item)]), i] } %>
+            <%= select_tag :index, options_for_select(options, @index), id: "mission_item_index", class: "select" %>
+            <%= submit_tag "Ouvrir", name: nil, class: "btn" %>
+          </div>
+        <% end %>
+      <% end %>
+    </section>
+  <% end %>
+
   <% case @mission.mission_type %>
+  <% when "review_unit" %>
+    <%= render "mission_review_unit" %>
   <% when "review_exercises" %>
     <%= render "mission_review_exercises" %>
   <% when "spontaneous_help" %>

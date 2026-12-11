@@ -1,0 +1,8 @@
+<tr class="exercise-row-detail" id="<%= dom_id(exercise, :exercise_row) %>" hidden>
+  <td colspan="<%= columns %>">
+    <%= turbo_frame_tag dom_id(exercise, :exercise_detail), src: detail_path, loading: :lazy, target: "_top", data: { exercise_detail: true } do %>
+      <p class="text-muted" role="status">Chargement du détail…</p>
+    <% end %>
+    <%= link_to "Ouvrir la fiche complète", detail_path, class: "exercise-detail-link", data: { turbo_frame: "_top" } %>
+  </td>
+</tr>

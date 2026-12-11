@@ -1,9 +1,9 @@
-<% content_for :title, "Guide pédagogique N01 · Meka Lab" %>
+<% content_for :title, "Guide pédagogique M01 · Meka Lab" %>
 <% content_for :breadcrumb, "Guide pédagogique" %>
 
 <div class="page-header">
   <div>
-    <h1 class="page-title">Guide de relecture — <%= @notion.code %> (<%= @notion.name %>)</h1>
+    <h1 class="page-title">Guide de relecture — <%= @notion.display_code %> (<%= @notion.name %>)</h1>
     <div class="page-subtitle">Les outils disponibles pour chaque situation sont précisés dans la mission.</div>
   </div>
 </div>
@@ -17,7 +17,7 @@
       <% end %>
     </ul>
 
-    <h2 class="card-title" style="margin-top: 22px">Les 9 invariants spatiaux de N01</h2>
+    <h2 class="card-title" style="margin-top: 22px">Les 9 invariants spatiaux de M01</h2>
     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin-top: 10px">
       <% Array(@notion.invariants).each do |inv| %>
         <div class="mini-stat">

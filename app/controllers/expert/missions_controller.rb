@@ -4,7 +4,7 @@ module Expert
 
     def index
       @assignments = current_user.mission_assignments
-        .includes(mission: [ :notion, :blind_duel ])
+        .includes(mission: [ :notion, :additional_notions, :blind_duel ])
         .joins(:mission)
         .where(missions: { status: "active" })
         .order("missions.position ASC, mission_assignments.id ASC")
@@ -26,12 +26,12 @@ module Expert
       @index = if params[:index].present?
                  params[:index].to_i.clamp(0, @items.size - 1)
                else
-                 first_pending = @items.index { |it| !@reviews_by_key[item_key_for(@mission, it)]&.submitted? }
+                 first_pending = @items.index { |it| !@reviews_by_key[@mission.item_key_for(it)]&.submitted? }
                  first_pending || 0
                end
 
       @current_item = @items[@index]
-      @current_key = item_key_for(@mission, @current_item)
+      @current_key = @mission.item_key_for(@current_item)
       @review = @reviews_by_key[@current_key] || TeacherReview.new(payload: {})
       @review = TeacherReview.new(payload: {}) if demo_sample?(@review)
       if @review.submitted? && @review.reviewed_content.blank?
@@ -48,7 +48,7 @@ module Expert
       idx = Integer(params[:index].to_s, exception: false)
       item = @items[idx] if idx && idx >= 0
       raise ActiveRecord::RecordNotFound unless item
-      key = item_key_for(@mission, item)
+      key = @mission.item_key_for(item)
 
       @assignment.with_lock do
         if @mission.blind_duel
@@ -69,7 +69,7 @@ module Expert
           @assignment.recalculate_progress!
         end
         if review.submitted?
-          redirect_after_submit(@mission, idx, @items.size, "Avis enregistré.")
+          redirect_after_submit(idx)
         else
           redirect_to expert_mission_path(@mission, index: idx), notice: "Tes mots sont verrouillés. Tu peux comparer les aides."
         end
@@ -95,7 +95,7 @@ module Expert
       @assignment = current_user.mission_assignments.includes(mission: :notion)
         .joins(:mission).where(missions: { status: "active" }).find_by!(mission_id: params[:id])
       @mission = @assignment.mission
-      @items = @mission.ordered_target_items
+      @items = @mission.ordered_target_items(include_documents: false)
       unless @mission.supports_teacher_review?(@items)
         redirect_to expert_root_path, alert: "Cette comparaison est clôturée ou son format ne permet pas la notation A/B."
       end
@@ -105,20 +105,14 @@ module Expert
       review.origin == "demo" && review.submitted? && review.reviewed_content.nil?
     end
 
-    def item_key_for(mission, item)
-      case mission.mission_type
-      when "review_exercises" then "exercise_#{item.id}"
-      when "spontaneous_help" then "example_#{item.id}"
-      when "blind_duel" then "duel_item_#{item.id}"
-      else "item_#{item.id}"
-      end
-    end
-
-    def redirect_after_submit(mission, idx, total, message)
-      if idx + 1 < total
-        redirect_to expert_mission_path(mission, index: idx + 1), notice: message
+    def redirect_after_submit(current_index)
+      submitted = @assignment.teacher_reviews.submitted.entered_by_reviewer.pluck(:item_key).to_set
+      pending = @items.each_index.reject { |index| submitted.include?(@mission.item_key_for(@items[index])) }
+      next_index = pending.find { |index| index > current_index } || pending.first
+      if next_index
+        redirect_to expert_mission_path(@mission, index: next_index), notice: "Avis enregistré."
       else
-        redirect_to expert_root_path, notice: "#{message} Mission terminée — merci !"
+        redirect_to expert_root_path, notice: "Avis enregistré. Mission terminée — merci !"
       end
     end
   end

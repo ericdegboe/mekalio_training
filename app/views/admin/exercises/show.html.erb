@@ -1,135 +1,85 @@
-<% content_for :title, "#{@exercise.code} · #{@exercise.category_label} · Meka Lab" %>
-<% content_for :breadcrumb, "#{@exercise.student_program? ? 'Exercices élève' : 'Examens IA réservés'} / #{@exercise.code}" %>
+<% training_card = @exercise.training_card? %>
+<% role_code, role_label = @exercise.pedagogical_role if training_card %>
+<% display_code = @exercise.ai_benchmark? ? @exercise.evaluation_code : @exercise.code %>
+<% title = if training_card
+  @exercise.training_title
+elsif @exercise.ai_benchmark?
+  "#{display_code} — #{@exercise.evaluation_title}"
+else
+  "#{display_code} — #{@exercise.title}"
+end %>
+<% content_for :title, "#{title} · Meka Lab" %>
+<% section_name = if @exercise.bilan?
+  "Catalogue / Évaluation de l’élève"
+elsif @exercise.student_program?
+  "Situations d’entraînement"
+else
+  "Situations d’évaluation du coach"
+end %>
+<% if training_card %>
+  <% notion = @exercise.notion %>
+  <% chapter = notion.chapter %>
+  <% breadcrumb = { grade: chapter.grade_level, subject: chapter.subject } %>
+  <% if params[:from] == "catalogue" %>
+    <% unit_filters = { from: "catalogue", tab: "unit", version: params.permit(:version)[:version] } %>
+    <% breadcrumb[:detail_links] = [
+      [notion.display_code, admin_notion_path(notion, **unit_filters)],
+      [section_name, admin_notion_path(notion, **unit_filters, section: "entrainement")]
+    ] %>
+  <% else %>
+    <% breadcrumb.merge!(
+      label: "Parcours des situations d’entraînement",
+      path_for: ->(**filters) { admin_exercises_path(group: "student", split: ("train" if filters[:subject_id]), **filters) },
+      detail_links: []
+    ) %>
+  <% end %>
+  <% content_for :topbar_breadcrumb do %>
+    <%= render "admin/catalogue/path", **breadcrumb %>
+  <% end %>
+<% else %>
+  <% content_for :breadcrumb, "#{section_name} / #{display_code}" %>
+<% end %>
 
 <div class="page-header">
   <div>
     <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px; flex-wrap: wrap">
-      <span class="badge <%= @exercise.student_program? ? 'badge-green' : 'badge-iris' %>"><%= @exercise.category_label %></span>
-      <span class="badge badge-muted mono"><%= @exercise.notion.code %></span>
-      <span class="badge badge-muted"><%= @exercise.split_label %></span>
+      <span class="badge badge-muted mono"><%= @exercise.notion.display_code %></span>
+      <% if training_card %>
+        <span class="badge badge-green"><%= role_label %> · <%= role_code %></span>
+      <% else %>
+        <span class="badge <%= @exercise.student_program? ? 'badge-green' : 'badge-iris' %>"><%= @exercise.category_label %></span>
+        <% if @exercise.ai_benchmark? %>
+          <% @exercise.evaluation_type_labels.each do |label| %><span class="badge badge-iris"><%= label %></span><% end %>
+          <% if @exercise.evaluation_types.empty? %><span class="badge badge-muted">À qualifier</span><% end %>
+          <span class="text-muted">Usage · <%= @exercise.split_label %></span>
+        <% else %>
+          <span class="badge badge-muted"><%= @exercise.split_label %></span>
+        <% end %>
+      <% end %>
       <%= status_badge(@exercise.validation_status) %>
       <span class="mono text-subtle">v<%= @exercise.current_version_number %> · <%= @exercise.validation_passes_count %> passe(s) de validation</span>
     </div>
-    <h1 class="page-title"><span class="mono"><%= @exercise.code %></span> — <%= @exercise.title %></h1>
+    <h1 class="page-title"><%= title %></h1>
   </div>
-  <%= link_to(@exercise.student_program? ? "← Exercices élève" : "← Examens IA réservés", admin_exercises_path(group: @group), class: "btn btn-sm") %>
+  <% if @exercise.bilan? %>
+    <% chapter = @exercise.notion.chapter %>
+    <% evaluation_path = if @has_catalogue_assessment
+      admin_notion_path(@exercise.notion, from: "catalogue", tab: "unit", section: "evaluation",
+        anchor: @exercise.bilan_item_codes.first)
+    else
+      admin_catalogue_path(grade_level_id: chapter.grade_level_id, subject_id: chapter.subject_id)
+    end %>
+    <%= link_to "← Catalogue · Évaluation de l’élève", evaluation_path, class: "btn btn-sm" %>
+  <% elsif !training_card && params[:from] == "catalogue" %>
+    <%= link_to "← #{section_name} · #{@exercise.notion.display_code}", admin_notion_path(@exercise.notion,
+        from: "catalogue", tab: "unit", section: "evaluation_ia",
+        **params.permit(:version, :evaluation_type).to_h), class: "btn btn-sm" %>
+  <% elsif !training_card %>
+    <% chapter = @exercise.notion.chapter %>
+    <%= link_to "← Cas de #{@exercise.notion.display_code}", admin_exercises_path(group: "ai",
+        grade_level_id: chapter.grade_level_id, subject_id: chapter.subject_id, notion_id: @exercise.notion_id,
+        **params.permit(:split, :evaluation_type).to_h), class: "btn btn-sm" %>
+  <% end %>
 </div>
 
-<div class="flex-split">
-  <section class="card col-wide" style="display: flex; flex-direction: column; gap: 14px">
-    <% if @exercise.metadata["capture_scene"].present? %>
-      <%= render "shared/review_capture", uri: @exercise.metadata["capture_scene"], label: "Capture de la scène importée" %>
-    <% elsif @exercise.scene_key.present? %>
-      <div>
-        <div class="text-subtle" style="font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 6px">Écran vu par l’enfant (SVG · <%= @exercise.scene_key %>)</div>
-        <div class="scene-frame" data-scene-key="<%= @exercise.scene_key %>"></div>
-      </div>
-    <% end %>
-
-    <div>
-      <div class="text-subtle" style="font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em">Consigne exacte</div>
-      <div style="font-size: 15px; font-weight: 500; margin-top: 4px"><%= @exercise.prompt_text %></div>
-    </div>
-
-    <% if @exercise.expected_answer.present? %>
-      <div class="mini-stat">
-        <div class="text-subtle" style="font-size: 12px">Réponse attendue / Description scène</div>
-        <div style="margin-top: 4px"><%= @exercise.expected_answer %></div>
-      </div>
-    <% end %>
-
-    <% if @exercise.pedagogical_intent.present? %>
-      <div class="mini-stat">
-        <div class="text-subtle" style="font-size: 12px">Intention pédagogique / Geste simulé</div>
-        <div style="margin-top: 4px"><%= @exercise.pedagogical_intent %></div>
-      </div>
-    <% end %>
-  </section>
-
-  <section class="card col-side">
-    <h2 class="card-title">Versions de la fiche</h2>
-    <div class="card-sub">Consignes importées et décisions de relecture disponibles</div>
-    <% if (review = @exercise.metadata["dossier_review"]).present? %>
-      <details class="mini-stat"><summary>Relecture documentaire du dossier N01</summary>
-        <p><%= review["scope"] %></p><p><%= review["decision"] %></p>
-        <div class="mono"><%= review["path"] %></div>
-      </details>
-    <% end %>
-    <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 12px">
-      <% @exercise.exercise_versions.each do |ver| %>
-        <div class="mini-stat" style="border: 1px solid <%= ver.is_final ? 'var(--green-border)' : 'var(--border-subtle)' %>">
-          <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px">
-            <span class="mono" style="font-weight: 600">v<%= ver.version_number %> <%= ver.is_final ? "· Version finale" : "" %></span>
-            <%= status_badge(ver.verdict, { "documented" => "Version documentée", "legacy_copy" => "Ancienne copie d’import" }[ver.verdict]) %>
-          </div>
-          <div class="text-secondary" style="font-size: 12px; margin-top: 5px"><%= ver.change_summary %></div>
-          <div class="text-subtle" style="font-size: 12px; margin-top: 4px"><%= [ ver.validator_label, (short_date(ver.reviewed_at) if ver.reviewed_at) ].compact.join(" · ") %></div>
-        </div>
-      <% end %>
-    </div>
-  </section>
-</div>
-
-<% if @submitted_reviews.any? %>
-  <section class="card">
-    <h2 class="card-title">Avis des enseignants (<%= @submitted_reviews.size %>)</h2>
-    <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 12px">
-      <% @submitted_reviews.each do |rev| %>
-        <div class="mini-stat">
-          <div style="display: flex; justify-content: space-between; gap: 8px">
-            <strong><%= rev.user.name %> (<span class="mono"><%= rev.user.code %></span>)</strong>
-            <span class="text-subtle" style="font-size: 12px"><% version = rev.reviewed_content&.dig("exercise", "current_version_number") %>
-              <%= version ? "Avis sur la v#{version}" : "Version évaluée inconnue" %> · <%= short_date(rev.submitted_at) %></span>
-          </div>
-          <% if rev.review_type == "exercise_review" %>
-            <div class="mono text-secondary" style="font-size: 12px; margin-top: 5px">
-              Clarté : <%= rev.payload["clarity"] %>/5 · Dessin : <%= rev.payload["drawing"] %>/5 · Difficulté : <%= rev.payload["difficulty"] %> · Verdict : <%= rev.payload["verdict"] %>
-            </div>
-          <% elsif rev.review_type == "spontaneous_help" %>
-            <div class="mono text-iris" style="font-size: 12px; margin-top: 5px">
-              Mission Aide spontanée · Décision : <%= rev.payload["decision"] %> · Outil spontané : <%= rev.payload["spontaneous_tool"] %>
-            </div>
-            <div style="margin-top: 4px; font-size: 12.5px">« <%= rev.payload["spontaneous_message"] %> »</div>
-          <% else %>
-            <div class="mono text-amber" style="font-size: 12px; margin-top: 5px">
-              Duel aveugle · Préférence : <%= rev.payload["preference"] %>
-            </div>
-          <% end %>
-          <% if rev.payload["comment"].present? %>
-            <div style="margin-top: 5px"><%= rev.payload["comment"] %></div>
-          <% end %>
-        </div>
-      <% end %>
-    </div>
-  </section>
-<% end %>
-
-<% if @exercise.model_predictions.any? %>
-  <section class="card-flush">
-    <div class="card-head-padded">
-      <h2 class="card-title">Réponses produites par nos modèles sur ce cas (<%= @exercise.model_predictions.size %>)</h2>
-    </div>
-    <div class="table-wrap">
-      <table class="data-table">
-        <thead>
-          <tr>
-            <th>Modèle</th>
-            <th>Outil choisi</th>
-            <th>Message enfant</th>
-            <th>Constat geste</th>
-          </tr>
-        </thead>
-        <tbody>
-          <% @exercise.model_predictions.each do |pred| %>
-            <tr>
-              <td><%= link_to pred.model_version.code, admin_model_path(pred.model_version), class: "mono", style: "font-weight:600" %></td>
-              <td class="mono" style="font-size: 12px"><%= pred.outil || "—" %></td>
-              <td><%= pred.message_enfant || "—" %></td>
-              <td class="text-subtle" style="font-size: 12px"><%= pred.constat_geste || "—" %></td>
-            </tr>
-          <% end %>
-        </tbody>
-      </table>
-    </div>
-  </section>
-<% end %>
+<%= render "detail", training_card: training_card %>

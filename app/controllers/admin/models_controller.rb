@@ -17,6 +17,12 @@ module Admin
       @benchmark_counts = @model.model_predictions.group(:benchmark_name).count
     end
 
+    def prediction
+      @model = ModelVersion.find(params[:id])
+      @prediction = @model.model_predictions.find(params[:prediction_id])
+      @checks = @prediction.auto_checks
+    end
+
     def decide
       @model = ModelVersion.find(params[:id])
       decision = params[:status].to_s

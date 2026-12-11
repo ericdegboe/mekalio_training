@@ -1,22 +1,29 @@
 module Admin
   class CatalogueController < BaseController
     def index
-      @grade_levels = GradeLevel.ordered
-      @subjects = Subject.ordered
-      @selected_grade = params[:grade_level_id].present? ? GradeLevel.find_by(id: params[:grade_level_id]) : nil
-      @selected_subject = params[:subject_id].present? ? Subject.find_by(id: params[:subject_id]) : nil
+      if params[:grade_level_id].blank?
+        @classes = GradeLevel.ordered
+        @subjects_by_grade = Subject.ordered.joins(:chapters)
+          .select("subjects.*", "chapters.grade_level_id AS catalogue_grade_id")
+          .distinct.group_by(&:catalogue_grade_id)
+        return
+      end
 
-      scope = Chapter.eager_load(:grade_level, :subject).preload(:notions)
-      scope = scope.where(grade_level: @selected_grade) if @selected_grade
-      scope = scope.where(subject: @selected_subject) if @selected_subject
-      @chapters = scope.order("grade_levels.position ASC, subjects.position ASC, chapters.position ASC")
+      @grade = GradeLevel.find(params[:grade_level_id])
+      if params[:subject_id].blank?
+        return redirect_to admin_catalogue_path(anchor: helpers.dom_id(@grade))
+      end
 
-      notion_ids = @chapters.flat_map { |chapter| chapter.notions.map(&:id) }
-      exercises = Exercise.where(notion_id: notion_ids)
-      @student_counts = exercises.student_program.group(:notion_id).count
-      @benchmark_counts = exercises.ai_benchmarks.group(:notion_id).count
-      @dialogue_counts = SimulatedDialogue.where(notion_id: notion_ids).group(:notion_id).count
-      @model_counts = ModelVersion.where(notion_id: notion_ids).group(:notion_id).count
+      @subject = Subject.where(id: @grade.chapters.reorder(nil).select(:subject_id)).find(params[:subject_id])
+      # Load only the latest title per unit, keeping the three documents for the detail page.
+      units = CurriculumUnitVersion.joins(notion: :chapter)
+        .where(chapters: { grade_level_id: @grade.id, subject_id: @subject.id })
+        .select("DISTINCT ON (notion_id) notion_id, version_number, title")
+        .order(:notion_id, version_number: :desc).preload(notion: :chapter)
+      @units_by_chapter = units.sort_by do |unit|
+        notion = unit.notion
+        [ notion.chapter.position, notion.chapter_id, notion.position, notion.id ]
+      end.group_by { |unit| unit.notion.chapter }
     end
   end
 end

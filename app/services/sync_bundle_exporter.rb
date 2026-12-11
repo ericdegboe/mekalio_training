@@ -35,6 +35,8 @@ class SyncBundleExporter
       "blind_duels" => duels,
       "blind_duel_items" => BlindDuelItem.where(blind_duel: duels).includes(:blind_duel, :exercise)
     }
+    versions = @notion.curriculum_unit_versions
+    sections["curriculum_unit_versions"] = versions if versions.exists?
     sections.each do |section, records|
       bundle[section] = records.reorder(:id).map do |record|
         refs = case section

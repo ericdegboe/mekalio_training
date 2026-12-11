@@ -1,0 +1,58 @@
+<div class="table-wrap">
+  <table class="data-table training-exercises-table" data-controller="exercise-table">
+    <thead>
+      <tr>
+        <th scope="col" style="width: 110px">Code</th>
+        <th scope="col">Catégorie</th>
+        <th scope="col">Sous-notion</th>
+        <th scope="col">Titre &amp; Consigne</th>
+        <th scope="col">Scène SVG</th>
+        <th scope="col">Statut</th>
+        <th scope="col" style="text-align: right">Passes</th>
+        <th scope="col" style="text-align: right">Version</th>
+      </tr>
+    </thead>
+    <% exercises.each do |exercise| %>
+      <% title = exercise.training_title %>
+      <% unit = exercise.notion %>
+      <% role_code, role_label = exercise.pedagogical_role %>
+      <% scene_title = SceneLibrary::TITLES[exercise.scene_key] %>
+      <% prompt = exercise.metadata["consigne"].presence || exercise.prompt_text %>
+      <% display_code = "#{unit.display_code}-#{role_code}" %>
+      <% search = [title, prompt, display_code, unit.name, exercise.sub_notion, role_label, scene_title, exercise.code, exercise.internal_ref] %>
+      <% detail_path = admin_exercise_path(exercise, local_assigns.fetch(:context, {})) %>
+      <tbody data-searchable data-search="<%= search.join(" ") %>">
+        <tr class="exercise-row-summary" data-action="click->exercise-table#toggle">
+          <td class="mono">
+            <%= render "admin/exercises/row_toggle", row_id: dom_id(exercise, :exercise_row), code: display_code, title: title %>
+          </td>
+          <td><span class="badge badge-green"><%= role_label %></span></td>
+          <td class="text-muted">
+            <%= exercise.sub_notion.presence || unit.name %>
+            <% if units_with_courses.include?(unit.id) %>
+              <div><%= link_to "Voir le cours", admin_notion_path(unit, from: "catalogue", tab: "unit", section: "cours"),
+                  aria: { label: "Voir le cours de #{unit.display_code}" } %></div>
+            <% end %>
+          </td>
+          <td>
+            <strong><%= title %></strong>
+            <div class="text-muted"><%= truncate(prompt, length: 120) %></div>
+          </td>
+          <td>
+            <% if scene_title %>
+              <%= link_to scene_title, (local_assigns[:context] ? admin_notion_path(unit, **context, section: "scenes", scene_key: exercise.scene_key) : admin_scene_path(exercise.scene_key)) %>
+            <% elsif exercise.scene_key.present? %>
+              <span class="mono text-muted"><%= exercise.scene_key %></span>
+            <% else %>
+              <span class="text-muted"><%= truncate(exercise.pedagogical_intent.presence || "Description texte", length: 65) %></span>
+            <% end %>
+          </td>
+          <td><%= status_badge(exercise.validation_status) %></td>
+          <td class="mono" style="text-align: right"><%= exercise.validation_passes_count %></td>
+          <td class="mono" style="text-align: right">v<%= exercise.current_version_number %></td>
+        </tr>
+        <%= render "admin/exercises/detail_row", exercise: exercise, detail_path: detail_path, columns: 8 %>
+      </tbody>
+    <% end %>
+  </table>
+</div>

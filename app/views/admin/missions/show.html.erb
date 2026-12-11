@@ -1,0 +1,84 @@
+<% content_for :title, "#{@mission.title} · Missions · Meka Lab" %>
+<% content_for :breadcrumb, "Missions / Détail" %>
+<% assignments = @mission.mission_assignments %>
+<% labels = { "pending" => "À commencer", "in_progress" => "En cours", "completed" => "Terminée" } %>
+
+<div class="page-header">
+  <div>
+    <%= link_to "Retour aux missions", admin_missions_path, class: "mission-return" %>
+    <h1 class="page-title"><%= @mission.title %></h1>
+    <div class="page-subtitle"><%= @mission.type_label %> · <%= @mission.code %></div>
+  </div>
+</div>
+
+<div class="mission-detail">
+  <% if @mission.description.present? %>
+    <section class="card mission-fields">
+      <h2 class="card-title">Consigne aux enseignants</h2>
+      <p class="mission-consigne"><%= @mission.description %></p>
+    </section>
+  <% end %>
+
+  <section class="card mission-fields" id="attribution" aria-labelledby="attribution-title">
+    <h2 class="card-title" id="attribution-title">Attribution</h2>
+    <% if assignments.empty? %>
+      <p class="text-muted">Aucun enseignant attribué.</p>
+    <% else %>
+      <ul aria-label="Enseignants déjà attribués">
+        <% assignments.each do |assignment| %>
+          <li class="mission-assignment-row">
+            <strong><%= assignment.user.name %><%= " · Démonstration" if assignment.user.demo_account? %></strong>
+            <div><%= status_badge(assignment.status, labels.fetch(assignment.status, assignment.status)) %> · <%= assignment.completed_items_count %>/<%= assignment.total_items_count %></div>
+          </li>
+        <% end %>
+      </ul>
+    <% end %>
+    <% if current_user.admin? %>
+      <% if @mission.status != "active" || !@mission.supports_teacher_review?(@items) %>
+        <p class="text-muted">Les attributions sont fermées pour cette mission.</p>
+      <% elsif @teachers.any? %>
+        <%= form_with url: assign_admin_mission_path(@mission), method: :post, class: "mission-fields" do %>
+          <fieldset class="mission-picker">
+            <legend>Choisir les enseignants</legend>
+            <div class="mission-teachers">
+              <% @teachers.each do |teacher| %>
+                <label class="mission-teacher-choice">
+                  <%= check_box_tag "user_ids[]", teacher.id, false, id: "teacher-#{teacher.id}" %>
+                  <span><strong><%= teacher.name %></strong><small><%= teacher.code %><%= " · Démonstration" if teacher.demo_account? %></small></span>
+                </label>
+              <% end %>
+            </div>
+          </fieldset>
+          <div><%= submit_tag "Attribuer la mission", class: "btn btn-primary" %></div>
+        <% end %>
+      <% else %>
+        <p class="text-muted">Aucun autre enseignant disponible. <%= link_to "Ajouter un enseignant", new_admin_expert_path %></p>
+      <% end %>
+    <% end %>
+  </section>
+  <section class="card mission-fields" aria-labelledby="target-title">
+    <h2 class="card-title" id="target-title">Contenu de la mission</h2>
+    <% if @items.empty? %>
+      <p class="text-muted">Aucun contenu disponible pour cette mission.</p>
+    <% else %>
+      <ul>
+        <% @items.each do |item| %>
+          <li class="mission-content-row">
+            <% case @mission.mission_type %>
+            <% when "review_unit" %>
+              <%= link_to "#{item.notion.display_code} · #{item.title}", admin_notion_path(item.notion_id, tab: "unit", version: item.version_number) %>
+              <span class="text-muted">Version <%= item.version_number %></span>
+            <% when "review_exercises" %>
+              <%= link_to "#{item.code} · #{item.title}", admin_exercise_path(item) %>
+            <% when "spontaneous_help" %>
+              <strong><%= item.code %></strong><span class="text-muted"><%= truncate(item.user_prompt, length: 95) %></span>
+            <% when "blind_duel" %>
+              <%= link_to item.case_code, admin_duel_path(@mission.blind_duel_id, anchor: "blind_duel_item_#{item.id}") %>
+              <span class="text-muted"><%= truncate(item.prompt_text, length: 95) %></span>
+            <% end %>
+          </li>
+        <% end %>
+      </ul>
+    <% end %>
+  </section>
+</div>

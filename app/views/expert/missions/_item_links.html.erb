@@ -1,11 +1,6 @@
 <div class="tick-bar teacher-item-links">
   <% @items.each_with_index do |it, i| %>
-    <% k = case @mission.mission_type
-           when "review_exercises" then "exercise_#{it.id}"
-           when "spontaneous_help" then "example_#{it.id}"
-           when "blind_duel" then "duel_item_#{it.id}"
-           end %>
-    <% done = @reviews_by_key[k]&.submitted? %>
+    <% done = @reviews_by_key[@mission.item_key_for(it)]&.submitted? %>
     <%= link_to tag.span(i + 1), expert_mission_path(@mission, index: i), class: "tick #{i == @index ? 'is-current' : (done ? 'is-done' : '')}", title: "Aller à l’item #{i + 1}", aria: { label: "Item #{i + 1}#{done ? " · avis enregistré" : ""}", current: ("step" if i == @index) } %>
   <% end %>
 </div>

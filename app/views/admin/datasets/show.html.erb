@@ -38,9 +38,9 @@
 </div>
 
 <div class="tab-group">
-  <%= link_to "Tous (#{@dataset.training_examples.count})", admin_dataset_path(@dataset), class: "tab-btn #{@split.nil? ? 'is-active' : ''}" %>
-  <%= link_to "Train (#{@dataset.training_examples.train_split.count})", admin_dataset_path(@dataset, split: "train"), class: "tab-btn #{@split == 'train' ? 'is-active' : ''}" %>
-  <%= link_to "Val (#{@dataset.training_examples.val_split.count})", admin_dataset_path(@dataset, split: "val"), class: "tab-btn #{@split == 'val' ? 'is-active' : ''}" %>
+  <%= link_to "Tous (#{@counts.values.sum})", admin_dataset_path(@dataset), class: "tab-btn #{@split.nil? ? 'is-active' : ''}" %>
+  <%= link_to "Train (#{@counts.fetch("train", 0)})", admin_dataset_path(@dataset, split: "train"), class: "tab-btn #{@split == 'train' ? 'is-active' : ''}" %>
+  <%= link_to "Val (#{@counts.fetch("val", 0)})", admin_dataset_path(@dataset, split: "val"), class: "tab-btn #{@split == 'val' ? 'is-active' : ''}" %>
 </div>
 
 <section class="card-flush">

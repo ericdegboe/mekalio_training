@@ -1,4 +1,60 @@
 module ApplicationHelper
+  def curriculum_anchors(unit_code, destinations)
+    files = unit_code == "N01" ? CiCurriculumImporter::N01_FILES : CiCurriculumImporter::FILES
+    files.each_with_object({}) do |(section, filenames), anchors|
+      Array(filenames).each { |name| anchors[name] = destinations.fetch(section) }
+    end
+  end
+
+  def curriculum_code_legend(section, document, subject)
+    case section
+    when "exercices"
+      return { "PRAC" => "Exercice d’entraînement" } if document.match?(/\bCI-(?:MATH|READ|CT)-\d{2}-PRAC-/)
+      { "ENT" => "Exercice d’entraînement" } if subject == "lecture"
+    when "evaluation"
+      if document.match?(/\bCI-(?:MATH|READ|CT)-\d{2}-ASMT-/)
+        { "ASMT" => "Bilan", "IND" => "Vérification autonome", "RET" => "Rappel différé" }
+      elsif subject == "lecture"
+        { "BIL-A / BIL-B" => "Bilan, forme A ou B", "VA" => "Vérification autonome", "RD" => "Rappel différé" }
+      end
+    end
+  end
+
+  def curriculum_document(markdown, anchors: {}, bilan_cards: {}, math_notation: false)
+    renderer = CurriculumMarkdown.new(anchors)
+    # Keep bold teaching cues inside legacy italic quotations readable in Redcarpet.
+    source = markdown.gsub(/(?<!\*)\*«([^«»\n]+)»\*(?!\*)/) do |quotation|
+      inner = Regexp.last_match(1)
+      inner.include?("**") ? "«#{inner}»" : quotation
+    end
+    html = Redcarpet::Markdown.new(renderer, tables: true, fenced_code_blocks: true, no_intra_emphasis: true).render(source)
+    safe = sanitize(html, tags: %w[p h3 h4 h5 h6 strong em ul ol li pre code a table thead tbody tr th td br blockquote], attributes: %w[href])
+    fragment = Nokogiri::HTML5.fragment(safe)
+    if math_notation
+      fragment.xpath(".//text()").each { |node| node.content = Notion.math_display_text(node.content) }
+    end
+    remaining_bilan_cards = bilan_cards.dup
+    fragment.css("table").each do |table|
+      first_cells = table.css("tbody tr > td:first-child")
+      if first_cells.any? && first_cells.all? { |cell| cell.text.strip.match?(/\ACI-(?:MATH|READ|CT)-\d{2}-(?:PRAC|ASMT|IND|RET)-/) }
+        table["class"] = "curriculum-identified-table"
+      end
+      headings = table.css("thead th").map(&:text)
+      table.css("tbody tr").each do |row|
+        cells = row.css("td")
+        cells.each_with_index { |cell, index| cell["data-label"] = headings.fetch(index, "") }
+        reference = cells.first&.text&.strip
+        if (exercise = remaining_bilan_cards.delete(reference))
+          row["id"] = reference
+          link = link_to("Voir la fiche", admin_exercise_path(exercise), data: { turbo_frame: "_top" },
+            aria: { label: "Voir la fiche #{exercise.code}" })
+          cells.first.add_child(tag.div(link))
+        end
+      end
+    end
+    fragment.to_html.html_safe
+  end
+
   def status_badge(status, label = nil)
     css = case status.to_s
           when "champion", "validated", "approved", "ACCEPTE", "PASS", "completed", "frozen", "active"
@@ -13,6 +69,10 @@ module ApplicationHelper
             "badge-muted"
           end
     content_tag(:span, label || status.to_s.humanize, class: "badge #{css}")
+  end
+
+  def catalogue_subject_name(subject)
+    subject.code == "critical_thinking" ? "Pensée critique" : subject.name
   end
 
   def nav_link_class(active)

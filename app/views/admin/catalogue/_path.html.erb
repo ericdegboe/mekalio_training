@@ -1,0 +1,37 @@
+<% path_for = local_assigns.fetch(:path_for) { ->(**filters) { admin_catalogue_path(**filters) } } %>
+<% unit = local_assigns[:unit] %>
+<% situation_label = local_assigns[:situation_label] %>
+<% detail_links = local_assigns[:detail_links] %>
+<nav class="catalogue-path" aria-label="<%= local_assigns.fetch(:label, "Parcours du catalogue") %>">
+  <%= link_to "Classes", path_for.call %>
+  <span aria-hidden="true">/</span>
+  <% if subject %>
+    <% grade_path = if local_assigns[:path_for]
+                      path_for.call(grade_level_id: grade.id)
+                    else
+                      admin_catalogue_path(anchor: dom_id(grade))
+                    end %>
+    <%= link_to grade.name, grade_path %>
+    <span aria-hidden="true">/</span>
+    <% if unit || detail_links %>
+      <%= link_to catalogue_subject_name(subject), path_for.call(grade_level_id: grade.id, subject_id: subject.id) %>
+      <% if detail_links %>
+        <% detail_links.each do |link_label, path| %>
+          <span aria-hidden="true">/</span>
+          <%= link_to link_label, path %>
+        <% end %>
+      <% else %>
+        <span aria-hidden="true">/</span>
+        <% if situation_label %>
+          <%= link_to unit.display_code, path_for.call(grade_level_id: grade.id, subject_id: subject.id, notion_id: unit.id) %>
+          <span aria-hidden="true">/</span>
+        <% end %>
+        <span aria-current="page"><%= situation_label || unit.display_code %></span>
+      <% end %>
+    <% else %>
+      <span aria-current="page"><%= catalogue_subject_name(subject) %></span>
+    <% end %>
+  <% else %>
+    <span aria-current="page"><%= grade.name %></span>
+  <% end %>
+</nav>

@@ -1,0 +1,11 @@
+<div class="table-filter-bar">
+  <%= form_with url: filter_url, method: :get, class: "table-filter-form", data: { controller: "table-filter" } do %>
+    <% filter_params.compact.each do |key, value| %>
+      <%= hidden_field_tag key, value, id: nil %>
+    <% end %>
+    <%= label_tag field_name, field_label, class: "field-label" %>
+    <%= select_tag field_name, options_for_select(options, selected), class: "select", data: { action: "change->table-filter#submit" } %>
+    <noscript><%= submit_tag "Appliquer", class: "btn" %></noscript>
+  <% end %>
+  <p class="text-muted" role="status"><%= result_label %></p>
+</div>

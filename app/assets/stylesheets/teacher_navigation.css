@@ -35,15 +35,7 @@
   background: var(--bg-surface);
 }
 .teacher-account-actions form { margin: 0; flex: 1; }
-.btn.teacher-theme-button {
-  width: 44px;
-  height: 44px;
-  padding: 0;
-}
 .teacher-account-actions .teacher-logout { min-height: 44px; width: 100%; }
-.teacher-theme-moon,
-[data-theme="light"] .teacher-theme-sun { display: none; }
-[data-theme="light"] .teacher-theme-moon { display: block; }
 .teacher-account summary:focus-visible,
 .teacher-space .btn:focus-visible,
 .teacher-item-links .tick:focus-visible {

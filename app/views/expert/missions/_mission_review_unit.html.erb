@@ -1,0 +1,55 @@
+<% unit = @content.fetch("unit") %>
+<% documents = { "course" => "Cours", "exercises" => "Exercices", "assessment" => "Évaluation" } %>
+<% anchors = curriculum_anchors(unit["code"], course: "#unit-course", exercises: "#unit-exercises", assessment: "#unit-assessment") %>
+
+<div class="unit-workspace">
+  <header>
+    <p class="text-muted"><%= unit["subject"] %> · <%= unit["code"] %> · Version <%= unit["version_number"] %> · <%= @review.submitted? ? "Avis enregistré" : "À relire" %></p>
+    <h1 class="page-title"><%= unit["title"] %></h1>
+  </header>
+
+  <nav class="unit-navigation" aria-label="Documents et avis">
+    <% documents.each do |field, label| %>
+      <%= link_to label, "#unit-#{field}" %>
+    <% end %>
+    <%= link_to "Mon avis", "#unit-review" %>
+  </nav>
+
+  <% documents.each do |field, label| %>
+    <section id="unit-<%= field %>" class="card unit-section" aria-labelledby="unit-title-<%= field %>">
+      <h2 id="unit-title-<%= field %>"><%= label %></h2>
+      <div class="curriculum-document"><%= curriculum_document(unit.fetch(field), anchors: anchors) %></div>
+    </section>
+  <% end %>
+
+  <section id="unit-review" class="unit-section" aria-label="Mon avis">
+    <% if @review.submitted? %>
+      <%= render "recorded_review" %>
+    <% else %>
+      <div class="card">
+        <h2>Mon avis sur l’unité</h2>
+        <p>Les exercices permettent-ils de pratiquer ce que le cours enseigne ? L’évaluation vérifie-t-elle ce même acquis en autonomie ?</p>
+        <%= form_with url: submit_review_expert_mission_path(@mission), method: :post, local: true, class: "unit-review-form", data: { controller: "unit-review" } do %>
+          <%= hidden_field_tag :review_token, @review_token %>
+          <%= hidden_field_tag :index, @index %>
+          <%= hidden_field_tag :duration_seconds, 0 %>
+          <fieldset>
+            <legend>Cohérence des trois documents</legend>
+            <% TeacherReview::UNIT_ALIGNMENT_LABELS.each do |value, label| %>
+              <label class="unit-review-option">
+                <%= radio_button_tag :alignment, value, false, required: true, data: { unit_review_target: "alignment", action: "change->unit-review#update" } %>
+                <%= label %>
+              </label>
+            <% end %>
+          </fieldset>
+          <div>
+            <%= label_tag :comment, "Remarque ou correction proposée", class: "field-label" %>
+            <%= text_area_tag :comment, nil, rows: 4, class: "textarea", data: { unit_review_target: "comment" }, aria: { describedby: "unit-comment-help" } %>
+            <p id="unit-comment-help" class="field-help">Si une correction est nécessaire, indique le passage concerné et ta proposition.</p>
+          </div>
+          <%= submit_tag "Enregistrer mon avis", class: "btn btn-primary" %>
+        <% end %>
+      </div>
+    <% end %>
+  </section>
+</div>

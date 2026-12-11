@@ -1,0 +1,155 @@
+<div class="flex-split">
+  <section class="card col-wide" style="display: flex; flex-direction: column; gap: 14px">
+    <% references = Array(@exercise.metadata["curriculum_source_codes"]) %>
+    <% if references.any? %>
+      <p class="text-muted">
+        Source dans le programme
+        <% references.each do |reference| %>
+          · <%= link_to reference, admin_notion_path(@exercise.notion, from: "catalogue", tab: "unit",
+              section: (reference.include?("-PRAC-") ? "exercices" : "evaluation")) %>
+        <% end %>
+      </p>
+    <% end %>
+    <% demo = @exercise.metadata["demonstration_visuelle"] %>
+    <% if demo.is_a?(Hash) && demo["source_html"].is_a?(String) && Digest::SHA256.hexdigest(demo["source_html"]) == "59d60fe5aa3e3a5c01b97c5052be63993771b4f630d6ef655da7b74b71d0907e" %>
+      <details>
+        <summary>Essayer les pommes et les jetons</summary>
+        <p>Maquette à commande manuelle. Les phrases du coach sont préparées pour cet essai.</p>
+        <% demo_shell = %q(<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'"><style>:root{color-scheme:dark;--font-size-base:1rem;--foreground:CanvasText;--viz-series-1:Highlight;--secondary:ButtonFace}body{font:500 1rem/1.45 Nunito,system-ui,sans-serif;color:CanvasText;background:Canvas}h2,p{margin:0}button{font:inherit;min-height:44px;min-width:44px;cursor:pointer}.viz-row{display:flex;gap:.5em;flex-wrap:wrap}button[aria-pressed=true]{background:Highlight;color:HighlightText}label{cursor:pointer}</style></head><body>) %>
+        <iframe title="N07 · Compter les fruits avec des jetons" loading="lazy" sandbox="allow-scripts" referrerpolicy="no-referrer" style="width:100%;height:32rem;border:0" srcdoc="<%= demo_shell + demo.fetch("source_html") + "</body></html>" %>"></iframe>
+      </details>
+    <% end %>
+    <% scene_title = SceneLibrary::TITLES[@exercise.scene_key] %>
+    <% if scene_title %>
+      <p class="scene-reference">
+        <span>Scène</span>
+        <%= link_to scene_title, (params[:from] == "catalogue" ? admin_notion_path(@exercise.notion, from: "catalogue", section: "scenes", version: params[:version], scene_key: @exercise.scene_key) : admin_scene_path(@exercise.scene_key)) %>
+      </p>
+    <% end %>
+    <% if @exercise.metadata["capture_scene"].present? %>
+      <%= render "shared/review_capture", uri: @exercise.metadata["capture_scene"], label: "Capture de la scène importée" %>
+    <% elsif @exercise.scene_key.present? %>
+      <div>
+        <% unless scene_title %>
+          <div class="text-subtle" style="font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 6px">Écran vu par l’enfant (SVG · <%= @exercise.scene_key %>)</div>
+        <% end %>
+        <div class="scene-frame" data-scene-key="<%= @exercise.scene_key %>" data-scene-label="<%= scene_title %>"></div>
+      </div>
+    <% end %>
+
+    <div>
+      <div class="text-subtle" style="font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em">Consigne exacte</div>
+      <div style="font-size: 15px; font-weight: 500; margin-top: 4px"><%= @exercise.prompt_text %></div>
+    </div>
+
+    <% if @exercise.expected_answer.present? %>
+      <div class="mini-stat">
+        <div class="text-subtle" style="font-size: 12px">Réponse attendue / Description scène</div>
+        <div style="margin-top: 4px"><%= @exercise.expected_answer %></div>
+      </div>
+    <% end %>
+
+    <% if @exercise.pedagogical_intent.present? %>
+      <div class="mini-stat">
+        <div class="text-subtle" style="font-size: 12px">Intention pédagogique / Geste simulé</div>
+        <div style="margin-top: 4px"><%= @exercise.pedagogical_intent %></div>
+      </div>
+    <% end %>
+  </section>
+
+  <section class="card col-side">
+    <% if training_card || @exercise.ai_benchmark? %>
+      <details class="mini-stat">
+        <summary>Références techniques</summary>
+        <div>Code d’import <code><%= @exercise.code %></code></div>
+        <% if @exercise.internal_ref.present? && @exercise.internal_ref != @exercise.code %>
+          <div>Référence source <code><%= @exercise.internal_ref %></code></div>
+        <% end %>
+      </details>
+    <% end %>
+    <h2 class="card-title">Versions de la fiche</h2>
+    <div class="card-sub">Consignes importées et décisions de relecture disponibles</div>
+    <% if (review = @exercise.metadata["dossier_review"]).present? %>
+      <details class="mini-stat"><summary>Relecture documentaire du dossier <%= @exercise.notion.display_code %></summary>
+        <p><%= review["scope"] %></p><p><%= review["decision"] %></p>
+        <div class="mono"><%= review["path"] %></div>
+      </details>
+    <% end %>
+    <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 12px">
+      <% @exercise.exercise_versions.each do |ver| %>
+        <div class="mini-stat" style="border: 1px solid <%= ver.is_final ? 'var(--green-border)' : 'var(--border-subtle)' %>">
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px">
+            <span class="mono" style="font-weight: 600">v<%= ver.version_number %> <%= ver.is_final ? "· Version finale" : "" %></span>
+            <%= status_badge(ver.verdict, { "documented" => "Version documentée", "legacy_copy" => "Ancienne copie d’import" }[ver.verdict]) %>
+          </div>
+          <div class="text-secondary" style="font-size: 12px; margin-top: 5px"><%= ver.change_summary %></div>
+          <div class="text-subtle" style="font-size: 12px; margin-top: 4px"><%= [ ver.validator_label, (short_date(ver.reviewed_at) if ver.reviewed_at) ].compact.join(" · ") %></div>
+        </div>
+      <% end %>
+    </div>
+  </section>
+</div>
+
+<% if @submitted_reviews.any? %>
+  <section class="card">
+    <h2 class="card-title">Avis des enseignants (<%= @submitted_reviews.size %>)</h2>
+    <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 12px">
+      <% @submitted_reviews.each do |rev| %>
+        <div class="mini-stat">
+          <div style="display: flex; justify-content: space-between; gap: 8px">
+            <strong><%= rev.user.name %> (<span class="mono"><%= rev.user.code %></span>)</strong>
+            <span class="text-subtle" style="font-size: 12px"><% version = rev.reviewed_content&.dig("exercise", "current_version_number") %>
+              <%= version ? "Avis sur la v#{version}" : "Version évaluée inconnue" %> · <%= short_date(rev.submitted_at) %></span>
+          </div>
+          <% if rev.review_type == "exercise_review" %>
+            <div class="mono text-secondary" style="font-size: 12px; margin-top: 5px">
+              Clarté : <%= rev.payload["clarity"] %>/5 · Dessin : <%= rev.payload["drawing"] %>/5 · Difficulté : <%= rev.payload["difficulty"] %> · Verdict : <%= rev.payload["verdict"] %>
+            </div>
+          <% elsif rev.review_type == "spontaneous_help" %>
+            <div class="mono text-iris" style="font-size: 12px; margin-top: 5px">
+              Mission Aide spontanée · Décision : <%= rev.payload["decision"] %> · Outil spontané : <%= rev.payload["spontaneous_tool"] %>
+            </div>
+            <div style="margin-top: 4px; font-size: 12.5px">« <%= rev.payload["spontaneous_message"] %> »</div>
+          <% else %>
+            <div class="mono text-amber" style="font-size: 12px; margin-top: 5px">
+              Duel aveugle · Préférence : <%= rev.payload["preference"] %>
+            </div>
+          <% end %>
+          <% if rev.payload["comment"].present? %>
+            <div style="margin-top: 5px"><%= rev.payload["comment"] %></div>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+  </section>
+<% end %>
+
+<% if @exercise.model_predictions.any? %>
+  <section class="card-flush">
+    <div class="card-head-padded">
+      <h2 class="card-title">Réponses produites par nos modèles sur ce cas (<%= @exercise.model_predictions.size %>)</h2>
+    </div>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Modèle</th>
+            <th>Outil choisi</th>
+            <th>Message enfant</th>
+            <th>Constat geste</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @exercise.model_predictions.each do |pred| %>
+            <tr>
+              <td><%= link_to pred.model_version.code, admin_model_path(pred.model_version), class: "mono", style: "font-weight:600" %></td>
+              <td class="mono" style="font-size: 12px"><%= pred.outil || "—" %></td>
+              <td><%= pred.message_enfant || "—" %></td>
+              <td class="text-subtle" style="font-size: 12px"><%= pred.constat_geste || "—" %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </section>
+<% end %>

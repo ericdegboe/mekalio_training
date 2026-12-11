@@ -1,0 +1,7 @@
+.synthetic-dialogues .exercise-row-summary > td { vertical-align: middle; }
+.synthetic-dialogues .exercise-row-summary > td:nth-child(3) { width: 34%; }
+.synthetic-dialogues .exercise-row-summary > td:nth-child(4) { text-align: center; }
+.synthetic-dialogues th:nth-child(4) { text-align: center; }
+.synthetic-dialogue-note { margin: 0; }
+.synthetic-dialogue-heading { margin-bottom: 6px; }
+.table-filter-form select#exercise_id { max-width: min(28rem, 100%); }

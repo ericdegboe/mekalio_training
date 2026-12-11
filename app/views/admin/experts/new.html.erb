@@ -1,0 +1,47 @@
+<% content_for :title, "Nouvelle invitation · Meka Lab" %>
+<% content_for :breadcrumb, "Enseignants & Accès / Nouvelle invitation" %>
+
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Inviter un enseignant ou un observateur</h1>
+    <p class="page-subtitle">Tu pourras copier le lien d’activation et le transmettre à la personne invitée.</p>
+  </div>
+</div>
+
+<section class="card" style="max-width: 42rem">
+  <%= form_with url: admin_experts_path, method: :post, local: true, style: "display:grid;gap:16px" do |form| %>
+    <% if @user.errors.any? %>
+      <div class="flash-banner flash-alert" role="alert">
+        <% if @user.errors.of_kind?(:email, :taken) %>
+          Cette adresse e-mail est déjà utilisée.
+        <% else %>
+          Vérifie le nom complet et l’adresse e-mail.
+        <% end %>
+      </div>
+    <% end %>
+
+    <div>
+      <%= form.label :name, "Nom complet", class: "field-label" %>
+      <%= form.text_field :name, value: @user.name, required: true, class: "input",
+            autocomplete: "name", aria: { invalid: @user.errors[:name].any? } %>
+    </div>
+    <div>
+      <%= form.label :email, "Adresse e-mail", class: "field-label" %>
+      <%= form.email_field :email, value: @user.email, required: true, class: "input",
+            autocomplete: "email", aria: { invalid: @user.errors[:email].any? } %>
+    </div>
+    <div>
+      <%= form.label :role, "Rôle", class: "field-label" %>
+      <%= form.select :role, [["Enseignant (missions assignées)", "teacher"], ["Observateur (lecture seule)", "viewer"]],
+            { selected: @user.role }, class: "select" %>
+    </div>
+    <div>
+      <%= form.label :specialty, "Spécialité ou classe (facultatif)", class: "field-label" %>
+      <%= form.text_field :specialty, value: @user.specialty, class: "input", placeholder: "Ex. CI · Mathématiques" %>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:10px">
+      <%= form.submit "Créer l’invitation", class: "btn btn-primary" %>
+      <%= link_to "Annuler", admin_experts_path, class: "btn" %>
+    </div>
+  <% end %>
+</section>

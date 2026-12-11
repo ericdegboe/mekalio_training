@@ -1,0 +1,35 @@
+.scene-gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 235px), 1fr));
+  gap: 20px;
+  max-width: 1180px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.scene-gallery-item {
+  display: grid;
+  gap: 6px;
+  color: var(--text-primary);
+}
+
+.scene-gallery-item:hover strong {
+  text-decoration: underline;
+}
+
+.scene-gallery-item .scene-frame {
+  border-radius: 0;
+  padding: 4px;
+}
+
+.scene-gallery-item svg.scene-svg {
+  min-width: 0;
+}
+
+.scene-reference {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}

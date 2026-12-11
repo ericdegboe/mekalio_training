@@ -12,7 +12,7 @@
   <div class="flex-split">
     <section class="card col-half">
       <h2 class="card-title">Uploader un bundle JSON local</h2>
-      <div class="card-sub">Le lot relie les versions des exercices, les dialogues, les exemples train et validation, les entraînements, les prédictions et les cas de duel.</div>
+      <div class="card-sub">Un lot peut contenir les trois documents d’une unité à relire, les versions des exercices ou les résultats d’une expérience.</div>
       <%= form_with url: admin_sync_upload_path, method: :post, multipart: true, local: true, style: "display:flex;flex-direction:column;gap:12px;margin-top:12px" do %>
         <div>
           <label class="field-label" for="bundle_file">Fichier JSON (.json)</label>

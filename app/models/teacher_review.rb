@@ -1,5 +1,7 @@
 class TeacherReview < ApplicationRecord
-  REVIEW_TYPES = %w[exercise_review spontaneous_help blind_duel].freeze
+  UNIT_ALIGNMENT_LABELS = { "aligned" => "Les trois documents sont cohérents",
+    "needs_revision" => "Une correction est nécessaire" }.freeze
+  REVIEW_TYPES = %w[unit_review exercise_review spontaneous_help blind_duel].freeze
 
   belongs_to :mission
   belongs_to :mission_assignment

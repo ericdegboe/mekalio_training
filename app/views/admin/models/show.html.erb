@@ -98,6 +98,15 @@
               <td class="mono" style="font-size: 12px; color: var(--accent-soft)"><%= p.outil || "—" %></td>
               <td style="max-width: 340px">
                 <div>« <%= p.message_enfant.presence || truncate(p.raw_output.to_s, length: 140) %> »</div>
+                <% if p.auto_checks.is_a?(Hash) && (p.auto_checks.key?("notation_pedagogique") || p.auto_checks.key?("comparaison_conditions")) %>
+                  <details>
+                    <summary>Évaluation IA <span class="sr-only"><%= p.case_code %></span></summary>
+                    <% url = prediction_admin_model_path(@model, prediction_id: p.id) %>
+                    <%= turbo_frame_tag dom_id(p, :evaluation), src: url, loading: :lazy do %>
+                      <%= link_to "Ouvrir l’évaluation", url, data: { turbo_frame: "_top" } %>
+                    <% end %>
+                  </details>
+                <% end %>
               </td>
               <td class="text-subtle" style="font-size: 12px; max-width: 280px">
                 <div><%= truncate(p.constat_geste.to_s, length: 120) %></div>

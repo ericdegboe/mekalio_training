@@ -6,38 +6,8 @@
     <h1 class="page-title">Enseignants &amp; Observateurs</h1>
     <div class="page-subtitle">Gère les invitations des enseignants (missions assignées) et des observateurs externes (lecture seule)</div>
   </div>
+  <%= link_to "Inviter une personne", new_admin_expert_path, class: "btn btn-primary" if current_user.admin? %>
 </div>
-
-<% if current_user.admin? %>
-  <section class="card">
-    <h2 class="card-title">Inviter un enseignant ou un observateur</h2>
-    <div class="card-sub">Un lien sécurisé à usage unique est généré automatiquement pour activer le compte</div>
-    <%= form_with url: admin_experts_path, method: :post, local: true, style: "display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-top:12px;align-items:end" do %>
-      <div>
-        <label class="field-label" for="name">Nom complet</label>
-        <input id="name" name="name" required class="input" placeholder="Ex. Fatou Diallo">
-      </div>
-      <div>
-        <label class="field-label" for="email">Email</label>
-        <input id="email" name="email" type="email" required class="input" placeholder="fatou@ecole.org">
-      </div>
-      <div>
-        <label class="field-label" for="role">Rôle</label>
-        <select id="role" name="role" class="select">
-          <option value="teacher">Enseignant (missions assignées)</option>
-          <option value="viewer">Observateur (lecture seule totale)</option>
-        </select>
-      </div>
-      <div>
-        <label class="field-label" for="specialty">Spécialité / Classe</label>
-        <input id="specialty" name="specialty" class="input" placeholder="CI / CP1 · Maths">
-      </div>
-      <div>
-        <button type="submit" class="btn btn-primary" style="width: 100%">+ Générer l’invitation</button>
-      </div>
-    <% end %>
-  </section>
-<% end %>
 
 <section class="card-flush">
   <div class="table-wrap">

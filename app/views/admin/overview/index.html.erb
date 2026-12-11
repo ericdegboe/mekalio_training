@@ -42,7 +42,7 @@
         <div class="lb-row" data-searchable data-search="<%= "#{m.code} #{m.name} #{m.architecture} #{m.status}" %>">
 
           <div style="width: 148px; min-width: 0">
-            <%= link_to m.code, admin_model_path(m), class: "mono", style: "font-weight:600;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" %>
+            <%= link_to m.code, admin_model_path(m), class: "mono lb-model" %>
             <div class="text-subtle" style="font-size: 12px">
               <% if (duel = @score_duels[m.metrics_summary["score_duel_code"]]) %>
                 <%= link_to m.metrics_summary["score_protocol"].presence || duel.code, admin_duel_path(duel, reveal: "1") %>

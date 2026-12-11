@@ -2,12 +2,9 @@
 
 <div class="auth-card">
   <div class="auth-brand-header">
-    <div>
-      <%= render "layouts/wordmark" %>
-      <h1 class="card-title">Activer votre compte</h1>
-      <p class="text-subtle"><%= @invited_user.name %> · <%= @invited_user.role_label %></p>
-    </div>
-    <%= render "layouts/theme_button" %>
+    <%= render "layouts/wordmark" %>
+    <h1 class="card-title">Activer votre compte</h1>
+    <p class="text-subtle"><%= @invited_user.name %> · <%= @invited_user.role_label %></p>
   </div>
 
   <% if flash[:alert] %>

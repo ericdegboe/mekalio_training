@@ -9,10 +9,7 @@ module Admin
 
     def sidebar_counts
       @sidebar_counts ||= {
-        notions: Notion.count,
-        student_exercises: Exercise.student_program.count,
-        ai_benchmarks: Exercise.ai_benchmarks.count,
-        dialogues: SimulatedDialogue.count,
+        curriculum_units: CurriculumUnitVersion.distinct.count(:notion_id),
         datasets: DatasetVersion.count,
         runs: TrainingRun.count,
         models: ModelVersion.count,

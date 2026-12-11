@@ -33,7 +33,7 @@
     <% end %>
   </div>
 
-  <% if drawer && @mission && @items.present? %>
+  <% if drawer && @mission && @items.present? && @mission.additional_notions.empty? %>
     <div class="teacher-drawer-items">
       <h2>Items de la mission</h2>
       <%= render "expert/missions/item_links" %>

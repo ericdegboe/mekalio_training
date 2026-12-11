@@ -1,16 +1,9 @@
 /* Served directly when Rails cannot render a layout. */
 :root {
   color-scheme: dark;
-  --canvas: #0a1618;
-  --ink: #f1f8f7;
-  --accent: #57dadd;
-}
-
-:root[data-theme="light"] {
-  color-scheme: light;
-  --canvas: #f5f8f7;
-  --ink: #112c30;
-  --accent: #006970;
+  --canvas: #0C0D11;
+  --ink: #F4F5F8;
+  --accent: #57DADD;
 }
 
 body {

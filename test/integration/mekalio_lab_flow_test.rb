@@ -249,7 +249,7 @@ class MekalioLabFlowTest < ActionDispatch::IntegrationTest
   test "admin cannot assign a four-candidate or cross-notion duel to an A B mission" do
     @duel_item.update!(candidate_payloads: @duel_item.candidate_payloads.merge("C" => { "message_enfant" => "Autre" }))
     sign_in(@admin)
-    get admin_missions_path
+    get new_admin_mission_path
     assert_select "select[name=blind_duel_id] option[value=?]", @duel.id.to_s, count: 0
     assert_no_difference("Mission.count") do
       post admin_missions_path, params: { mission_type: "blind_duel", notion_id: @notion.id, blind_duel_id: @duel.id }

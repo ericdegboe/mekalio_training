@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_12_09_000006) do
+ActiveRecord::Schema[8.0].define(version: 2026_12_09_000008) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -80,6 +80,23 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_09_000006) do
     t.index ["grade_level_id", "subject_id", "code"], name: "idx_chapters_unique_code", unique: true
     t.index ["grade_level_id"], name: "index_chapters_on_grade_level_id"
     t.index ["subject_id"], name: "index_chapters_on_subject_id"
+  end
+
+  create_table "curriculum_unit_versions", force: :cascade do |t|
+    t.bigint "notion_id", null: false
+    t.integer "version_number", null: false
+    t.string "title", null: false
+    t.text "course", null: false
+    t.text "exercises", null: false
+    t.text "assessment", null: false
+    t.jsonb "source_paths", default: {}, null: false
+    t.string "content_sha256", limit: 64, null: false
+    t.string "status", default: "to_review", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["notion_id", "version_number"], name: "index_curriculum_unit_versions_on_notion_id_and_version_number", unique: true
+    t.index ["notion_id"], name: "index_curriculum_unit_versions_on_notion_id"
+    t.check_constraint "version_number > 0", name: "curriculum_unit_positive_version"
   end
 
   create_table "dataset_versions", force: :cascade do |t|
@@ -189,6 +206,14 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_09_000006) do
     t.index ["mission_id", "user_id"], name: "index_mission_assignments_on_mission_id_and_user_id", unique: true
     t.index ["mission_id"], name: "index_mission_assignments_on_mission_id"
     t.index ["user_id"], name: "index_mission_assignments_on_user_id"
+  end
+
+  create_table "mission_notions", force: :cascade do |t|
+    t.bigint "mission_id", null: false
+    t.bigint "notion_id", null: false
+    t.index ["mission_id", "notion_id"], name: "index_mission_notions_on_mission_id_and_notion_id", unique: true
+    t.index ["mission_id"], name: "index_mission_notions_on_mission_id"
+    t.index ["notion_id"], name: "index_mission_notions_on_notion_id"
   end
 
   create_table "missions", force: :cascade do |t|
@@ -459,6 +484,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_09_000006) do
   add_foreign_key "blind_duels", "notions"
   add_foreign_key "chapters", "grade_levels"
   add_foreign_key "chapters", "subjects"
+  add_foreign_key "curriculum_unit_versions", "notions"
   add_foreign_key "dataset_versions", "notions"
   add_foreign_key "exercise_versions", "exercises"
   add_foreign_key "exercise_versions", "users", column: "created_by_id"
@@ -467,6 +493,8 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_09_000006) do
   add_foreign_key "mission_assignments", "missions"
   add_foreign_key "mission_assignments", "users"
   add_foreign_key "mission_assignments", "users", column: "assigned_by_id"
+  add_foreign_key "mission_notions", "missions"
+  add_foreign_key "mission_notions", "notions"
   add_foreign_key "missions", "blind_duels"
   add_foreign_key "missions", "notions"
   add_foreign_key "missions", "users", column: "created_by_id"

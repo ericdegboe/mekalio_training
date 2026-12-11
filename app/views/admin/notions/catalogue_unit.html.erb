@@ -1,0 +1,6 @@
+<% content_for :title, "#{@unit.title} · Catalogue Mekalio" %>
+<% content_for :topbar_breadcrumb do %>
+  <%= render "admin/catalogue/path", grade: @notion.grade_level, subject: @notion.subject, unit: @notion %>
+<% end %>
+<header class="page-header"><h1 class="page-title"><%= @unit.title %></h1></header>
+<%= render "curriculum_unit" %>

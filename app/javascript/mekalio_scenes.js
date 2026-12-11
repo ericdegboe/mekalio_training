@@ -215,15 +215,16 @@
             <text x="${W / 2}" y="24" text-anchor="middle" fill="#B55233" font-weight="600" stroke="#FFFDF7" stroke-width="2" paint-order="stroke">centre de l’image</text>`;
   }
 
-  function arrowStrip(items) {
+  function arrowStrip(sceneId, items) {
+    const markerId = `arrow-${sceneId}`;
     const startX = 46;
     const step = 100;
     let out = `
-      <defs><marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <defs><marker id="${markerId}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
         <path d="M 0 1 L 10 5 L 0 9 z" fill="#1F6F54"/>
       </marker></defs>
       <text x="26" y="42" font-weight="700" fill="#1F6F54">Départ</text>
-      <line x1="76" y1="38" x2="365" y2="38" stroke="#1F6F54" stroke-width="2.5" marker-end="url(#arr)"/>
+      <line x1="76" y1="38" x2="365" y2="38" stroke="#1F6F54" stroke-width="2.5" marker-end="url(#${markerId})"/>
       <rect x="20" y="66" width="360" height="114" rx="10" fill="#F8F3E6" stroke="#D8CEB8" stroke-width="1.5"/>
     `;
     items.forEach((it, idx) => {
@@ -236,7 +237,7 @@
     return svgWrap(out);
   }
 
-  function renderScene(sceneId) {
+  function renderScene(sceneId, { imageOnly = false } = {}) {
     switch (sceneId) {
       case "ENT_01a":
         return svgWrap(
@@ -313,7 +314,7 @@
         );
 
       case "ENT_11c":
-        return arrowStrip([
+        return arrowStrip(sceneId, [
           { type: "caillou", label: "Caillou" },
           { type: "capsule", label: "Capsule" },
           { type: "batonnet", label: "Bâtonnet" },
@@ -369,7 +370,7 @@
           icon("caillou", 116, 102, { label: "Awa", scale: 0.95, labelOffset: -16 }) +
           icon("caillou", 230, 102, { label: "Sami", scale: 0.95, labelOffset: -16 }),
           160
-        ) + `<p class="scene-caption"><strong>Awa : dedans (cercle de gauche) · Sami : sur le trait (cercle de droite)</strong><br>Position de départ du caillou : en bas au milieu</p>`;
+        ) + (imageOnly ? "" : `<p class="scene-caption"><strong>Awa : dedans (cercle de gauche) · Sami : sur le trait (cercle de droite)</strong><br>Position de départ du caillou : en bas au milieu</p>`);
 
       // ===== BILAN A (11 items) =====
       case "BIL_A_01":
@@ -451,7 +452,7 @@
       }
 
       case "BIL_A_08":
-        return arrowStrip([
+        return arrowStrip(sceneId, [
           { type: "caillou", label: "Caillou" },
           { type: "bol", label: "Bol" },
           { type: "mangue", label: "Mangue" },
@@ -496,7 +497,7 @@
         );
 
       case "BIL_B_08":
-        return arrowStrip([
+        return arrowStrip(sceneId, [
           { type: "batonnet", label: "Bâtonnet" },
           { type: "sandale", label: "Sandale" },
           { type: "gobelet", label: "Gobelet" },

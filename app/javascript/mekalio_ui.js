@@ -1,21 +1,13 @@
-// Mekalio Lab UI interactions: theme toggle, SVG scenes mounting, blind review controls, shortcuts
-function applyTheme(theme) {
-  const next = theme === "light" ? "light" : "dark";
-  document.documentElement.setAttribute("data-theme", next);
-  try { localStorage.setItem("mekalio_theme", next); } catch (e) {}
-  const label = next === "dark" ? "Passer au thème clair" : "Passer au thème sombre";
-  document.querySelectorAll("[data-theme-toggle]").forEach((button) => {
-    button.setAttribute("aria-label", label);
-    button.title = label;
-  });
-}
-
-function mountScenes() {
+// Mekalio Lab UI interactions: SVG scenes, blind review controls, shortcuts
+function mountScenes(root = document) {
   if (!window.MekalioScenes) return;
-  document.querySelectorAll("[data-scene-key]").forEach((el) => {
+  root.querySelectorAll("[data-scene-key]").forEach((el) => {
     const key = el.getAttribute("data-scene-key");
     if (!key) return;
-    el.innerHTML = window.MekalioScenes.renderScene(key);
+    el.innerHTML = window.MekalioScenes.renderScene(key, { imageOnly: el.hasAttribute("data-scene-image-only") });
+    if (el.dataset.sceneLabel) {
+      el.querySelector("svg").setAttribute("aria-label", el.dataset.sceneLabel);
+    }
   });
 }
 
@@ -176,8 +168,8 @@ function initClientFilters() {
   });
 }
 
-function initCopyButtons() {
-  document.querySelectorAll("[data-copy-text]").forEach((btn) => {
+function initCopyButtons(root = document) {
+  root.querySelectorAll("[data-copy-text]").forEach((btn) => {
     if (btn.dataset.bound === "true") return;
     btn.dataset.bound = "true";
     btn.addEventListener("click", async () => {
@@ -217,9 +209,6 @@ function initReading() {
 document.addEventListener("turbo:before-visit", () => window.speechSynthesis?.cancel());
 
 function initGlobalControls() {
-  const saved = (function () { try { return localStorage.getItem("mekalio_theme"); } catch (e) { return null; } })();
-  applyTheme(saved || document.documentElement.getAttribute("data-theme") || "dark");
-
   mountScenes();
   initReading();
   initReviewTimer();
@@ -239,11 +228,12 @@ document.addEventListener("keydown", (e) => {
   }
 });
 
-document.addEventListener("click", (event) => {
-  if (!event.target.closest("[data-theme-toggle]")) return;
-  const current = document.documentElement.getAttribute("data-theme");
-  applyTheme(current === "light" ? "dark" : "light");
-});
-
 document.addEventListener("DOMContentLoaded", initGlobalControls);
 document.addEventListener("turbo:load", initGlobalControls);
+document.addEventListener("turbo:frame-load", (event) => {
+  const frame = event.target;
+  if (frame.matches("#curriculum_unit, [data-exercise-detail]")) {
+    mountScenes(frame);
+    initCopyButtons(frame);
+  }
+});

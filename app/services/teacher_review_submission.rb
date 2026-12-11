@@ -14,14 +14,22 @@ class TeacherReviewSubmission
   end
 
   def save!(item)
-    @review.exercise = item.is_a?(Exercise) ? item : item.exercise
     @review.reviewed_content ||= @content
     if (duration = Integer(@params[:duration_seconds], exception: false)) && duration >= 0
       elapsed = @review.spontaneous_locked? ? @review.duration_seconds.to_i : 0
       @review.duration_seconds = [ elapsed + duration, 2_147_483_647 ].min
     end
     case item
+    when CurriculumUnitVersion
+      alignment = choice(:alignment, TeacherReview::UNIT_ALIGNMENT_LABELS.keys)
+      comment = text(:comment)
+      if alignment == "needs_revision" && comment.blank?
+        raise Invalid, "Précise le passage à corriger et la modification proposée."
+      end
+      @review.review_type = "unit_review"
+      @review.payload = { "alignment" => alignment, "comment" => comment }
     when Exercise
+      @review.exercise = item
       @review.review_type = "exercise_review"
       @review.payload = {
         "clarity" => score(:clarity), "drawing" => (@params[:drawing] == "non_observable" ? "non_observable" : score(:drawing)),
@@ -29,6 +37,7 @@ class TeacherReviewSubmission
         "verdict" => choice(:verdict, %w[valide a_corriger a_remplacer]), "comment" => text(:comment)
       }
     when TrainingExample
+      @review.exercise = item.exercise
       @review.review_type = "spontaneous_help"
       @review.training_example = item
       if @params[:step] == "lock_spontaneous"
@@ -54,6 +63,7 @@ class TeacherReviewSubmission
       @review.payload = @review.payload.merge("decision" => decision, "revised_message" => text(:revised_message).presence,
         "comment" => text(:comment).presence)
     when BlindDuelItem
+      @review.exercise = item.exercise
       @review.review_type = "blind_duel"
       @review.blind_duel_item = item
       @review.payload = { "preference" => choice(:preference, %w[A B tie none]), "blind_note" => text(:blind_note) }

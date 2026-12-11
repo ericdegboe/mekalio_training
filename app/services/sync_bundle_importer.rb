@@ -32,8 +32,9 @@ class SyncBundleImporter
     unless [1, SyncBundle::VERSION].include?(@payload.fetch("schema_version", 1))
       raise InvalidBundle, "Version du format de lot inconnue."
     end
-    @notion = SyncBundle.notion!(@payload)
-    @notion.with_lock do
+    ApplicationRecord.transaction do
+      @notion = bundle_notion!
+      @notion.lock!
       existing = ImportBatch.find_by(payload_sha256: @digest, sync_version: SyncBundle::VERSION, status: "completed", source: %w[api_sync web_upload])
       next existing if existing
 
@@ -60,6 +61,21 @@ class SyncBundleImporter
   end
 
   private
+
+  def bundle_notion!
+    rows = @payload["curriculum_unit_versions"]
+    return SyncBundle.notion!(@payload) unless rows.present?
+
+    unit = CiCurriculumImporter::UNITS.find { |entry| entry[:code] == @payload["notion_code"] }
+    unless unit && @payload["grade_code"] == "CI" && @payload["subject_code"] == unit[:subject] && @payload["chapter_code"] == unit[:chapter]
+      raise InvalidBundle, "Le niveau, la matière, le chapitre et le code doivent correspondre à l’unité du programme CI."
+    end
+    unless rows.is_a?(Array) && rows.first.is_a?(Hash) && rows.first["title"].is_a?(String) && rows.first["title"].present?
+      raise InvalidBundle, "La première version doit comporter le titre de l’unité."
+    end
+    grade = GradeLevel.lock.find_by!(code: "CI")
+    CiCurriculumImporter.notion_for!(code: unit[:code], title: rows.first["title"], grade: grade)
+  end
 
   def create_receipt!(status, summary)
     complete = status == "completed"
@@ -143,6 +159,28 @@ class SyncBundleImporter
     record
   end
 
+  def import_curriculum_unit_versions!(row)
+    number = row["version_number"]
+    unless number.is_a?(Integer) && number.positive?
+      fail_bundle!("le numéro de version doit être un entier positif")
+    end
+    %w[title course exercises assessment].each do |field|
+      fail_bundle!("document ou titre manquant (#{field})") unless row[field].is_a?(String) && row[field].present?
+    end
+    digest = CurriculumUnitVersion.digest(*row.values_at("course", "exercises", "assessment"))
+    fail_bundle!("empreinte des documents incorrecte") unless row["content_sha256"] == digest
+    fail_bundle!("statut de relecture inconnu") unless row["status"] == "to_review"
+    version = @notion.curriculum_unit_versions.find_or_initialize_by(version_number: number)
+    if version.persisted?
+      fields = SyncBundle::FIELDS.fetch(@section)
+      fail_bundle!("la version #{number} existe avec un autre contenu") unless version.attributes.slice(*fields) == row
+    else
+      save(version, row)
+    end
+    @first_record ||= { kind: "curriculum_unit", id: @notion.id }
+    version
+  end
+
   def import_exercises!(row)
     exercise = entity(@notion.exercises, row)
     assign(exercise, row)
@@ -198,7 +236,10 @@ class SyncBundleImporter
     if row.key?("source_teacher_review_ids")
       ids = row.fetch("source_teacher_review_ids")
       fail_bundle!("source_teacher_review_ids doit contenir des entiers uniques") unless ids.is_a?(Array) && ids.all?(Integer) && ids.uniq == ids
-      reviews = TeacherReview.authentic.submitted.joins(:mission).where(missions: { notion_id: @notion.id }).where(id: ids).lock.to_a
+      # Before multi-notion missions, each review belonged to the mission's single notion.
+      reviews = TeacherReview.authentic.submitted.joins(:mission).where(id: ids)
+        .where("COALESCE(teacher_reviews.reviewed_content->>'notion_id', missions.notion_id::text) = ?", @notion.id.to_s)
+        .lock("FOR UPDATE OF teacher_reviews").to_a
       fail_bundle!("avis source absent, non soumis ou déjà rattaché à un autre dataset") unless reviews.size == ids.size && reviews.all? { |r| r.exported_to_dataset_id.nil? || r.exported_to_dataset_id == dataset.id }
       reviews.each { |review| review.update!(exported_to_dataset: dataset) }
     end

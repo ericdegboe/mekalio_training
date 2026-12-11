@@ -38,7 +38,7 @@ class SyncBundleTest < ActionDispatch::IntegrationTest
     assert_response :created, response.body
     receipt = response.parsed_body.fetch("import_batch_id")
     assert_equal Digest::SHA256.hexdigest(JSON.generate(@bundle)), response.parsed_body["payload_sha256"]
-    assert_equal SyncBundle::FIELDS.keys.sort, response.parsed_body["counts"].keys.sort
+    assert_equal (@bundle.keys & SyncBundle::FIELDS.keys).sort, response.parsed_body["counts"].keys.sort
     exercise = @notion.exercises.sole
     assert_equal "Touche le carré.", exercise.exercise_versions.sole.prompt_text
     assert_equal exercise, SimulatedDialogue.sole.exercise

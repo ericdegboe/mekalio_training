@@ -1,0 +1,19 @@
+<% type_options = [["Toutes les situations (#{@evaluation_case_count})", ""]] %>
+<% Exercise::EVALUATION_TYPES.each do |type, label| %>
+  <% type_options << ["#{label} (#{@type_counts.fetch(type, 0)})", type] %>
+<% end %>
+<% if @unclassified_count.positive? || @evaluation_type == "unclassified" %>
+  <% type_options << ["À qualifier (#{@unclassified_count})", "unclassified"] %>
+<% end %>
+
+<%= render "admin/shared/table_filter", filter_url: filter_url, filter_params: filter_params,
+    field_name: :evaluation_type, field_label: "Type de situation", options: type_options, selected: @evaluation_type.to_s,
+    result_label: pluralize(@exercises.size, "situation") %>
+<% if @split %>
+  <p>Lot filtré · <%= @split %> · <%= link_to "Afficher tous les lots", clear_split_path %></p>
+<% end %>
+<% if @exercises.empty? %>
+  <p class="text-muted">Aucune situation pour cette sélection.</p>
+<% else %>
+  <%= render "admin/exercises/table", exercises: @exercises, is_ai: true, list_filters: current_filters %>
+<% end %>

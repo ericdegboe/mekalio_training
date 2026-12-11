@@ -3,6 +3,7 @@ module SyncBundle
 
   # Only these research fields travel between databases. Associations travel by code.
   FIELDS = {
+    "curriculum_unit_versions" => %w[version_number title course exercises assessment source_paths content_sha256 status],
     "exercises" => %w[code internal_ref family sub_notion title split scene_key prompt_text expected_answer pedagogical_intent available_tools validation_status validation_passes_count current_version_number metadata],
     "exercise_versions" => %w[version_number prompt_text expected_answer scene_key change_summary validator_label verdict is_final reviewed_at],
     "simulated_dialogues" => %w[code family sub_notion pair_id pair_type simulated_error_summary initial_prompt available_tools generator_model child_model validator_model teacher_isolation_verified deterministic_verdict deterministic_details ai_review_verdict ai_review_summary ai_review_details final_status ready_for_sft outcome_summary turns attempts_count metadata],

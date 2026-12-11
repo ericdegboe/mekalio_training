@@ -1,0 +1,57 @@
+<% if @dialogue_categories.empty? %>
+  <p>Aucun dialogue rattaché à une situation de cette unité.</p>
+<% else %>
+  <% categories = @dialogue_category ? [@dialogue_category] : @dialogue_categories %>
+  <% total_count = @dialogue_categories.sum { |category| @dialogues_by_situation.fetch(category.id).size } %>
+  <% visible_count = @dialogue_category ? @dialogues_by_situation.fetch(@dialogue_category.id).size : total_count %>
+  <% options = [["Toutes les catégories", ""]] %>
+  <% options += @dialogue_categories.map { |category| [category.training_title, category.id] } %>
+  <%= render "admin/shared/table_filter", filter_url: filter_url, filter_params: filter_params,
+      field_name: :exercise_id, field_label: "Catégorie", options: options, selected: @dialogue_category&.id.to_s,
+      result_label: pluralize(visible_count, "dialogue") %>
+
+  <div class="table-wrap">
+    <table class="data-table synthetic-dialogues" aria-label="Dialogues synthétiques" data-controller="exercise-table">
+      <thead>
+        <tr>
+          <th scope="col">Dialogue</th>
+          <th scope="col">Catégorie</th>
+          <th scope="col">Premier geste</th>
+          <th scope="col">Aides</th>
+          <th scope="col">Issue</th>
+        </tr>
+      </thead>
+      <% categories.each do |category| %>
+        <% title = category.training_title %>
+        <% prompt = category.metadata["consigne"].presence || category.prompt_text %>
+        <% @dialogues_by_situation.fetch(category.id).each do |dialogue| %>
+          <% gesture = Array(dialogue.turns).find { |turn| turn["role"] == "enfant" }&.fetch("fait_observe", nil) %>
+          <% aids = dialogue.outcome_summary["aides"] || dialogue.outcome_summary["nb_aides_coach"] %>
+          <% outcome = dialogue.display_outcome %>
+          <% search = [category.code, title, prompt, dialogue.code, gesture, dialogue.initial_prompt, outcome].join(" ") %>
+          <% row_id = dom_id(dialogue, :synthetic_dialogue_row) %>
+          <% detail_path = admin_dialogue_path(dialogue, **context) %>
+          <tbody data-searchable data-search="<%= search %>">
+            <tr class="exercise-row-summary" data-action="click->exercise-table#toggle">
+              <td class="mono">
+                <%= render "admin/exercises/row_toggle", row_id: row_id, code: dialogue.code, title: title %>
+              </td>
+              <td><strong><%= title %></strong></td>
+              <td class="text-secondary"><%= gesture.presence || "—" %></td>
+              <td class="mono"><%= aids || "—" %></td>
+              <td class="text-secondary"><%= outcome %></td>
+            </tr>
+            <tr class="exercise-row-detail" id="<%= row_id %>" hidden>
+              <td colspan="5">
+                <%= turbo_frame_tag dom_id(dialogue, :synthetic_dialogue_detail), src: detail_path, loading: :lazy, target: "_top" do %>
+                  <p class="text-muted synthetic-dialogue-note" role="status">Chargement du dialogue…</p>
+                <% end %>
+                <%= link_to "Ouvrir la fiche du dialogue", detail_path, class: "exercise-detail-link", data: { turbo_frame: "_top" } %>
+              </td>
+            </tr>
+          </tbody>
+        <% end %>
+      <% end %>
+    </table>
+  </div>
+<% end %>

@@ -8,6 +8,19 @@ class DatasetVersion < ApplicationRecord
   validates :code, presence: true, uniqueness: true
   validates :name, presence: true
 
+  # Global datasets can share frozen examples across units without copying their rows.
+  def examples_for_display
+    membership = metadata["member_example_keys"]
+    return training_examples unless membership.is_a?(Hash)
+
+    keys = membership.fetch("train") + membership.fetch("val")
+    TrainingExample.joins(:dataset_version).where(<<~SQL, keys.to_json)
+      (dataset_versions.code, training_examples.code) IN (
+        SELECT entry->>0, entry->>1 FROM jsonb_array_elements(?::jsonb) AS entry
+      )
+    SQL
+  end
+
   def total_count
     train_count.to_i + val_count.to_i
   end

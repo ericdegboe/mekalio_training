@@ -1,0 +1,71 @@
+<% unit_params = { tab: "unit", version: @unit.version_number, from: ("catalogue" if @from_catalogue) } %>
+<% sections = { "cours" => "Cours", "exercices" => "Exercices", "evaluation" => "Évaluation de l’élève", "avis" => "Avis enseignants" } %>
+<% sections.merge!(Admin::NotionsController::RESOURCE_SECTIONS) if @from_catalogue %>
+<% section_paths = sections.keys.index_with { |section| admin_notion_path(@notion, **unit_params.merge(section: section)) } %>
+
+<%= turbo_frame_tag "curriculum_unit", class: "curriculum-unit", data: { turbo_action: "advance" } do %>
+  <div class="curriculum-toolbar">
+    <nav class="curriculum-tabs" aria-label="Documents de l’unité">
+      <% sections.each do |section, label| %>
+        <%= link_to label, section_paths.fetch(section), id: "curriculum-tab-#{section}", aria: { current: ("page" if section == @unit_section) } %>
+      <% end %>
+    </nav>
+    <div class="curriculum-actions">
+      <% if @version_numbers.many? %>
+        <details class="curriculum-versions">
+          <summary>Versions</summary>
+          <ul>
+            <% @version_numbers.each do |number| %>
+              <li>
+                <%= link_to "Version #{number}", admin_notion_path(@notion, **unit_params.merge(version: number, section: @unit_section)),
+                    aria: { current: ("page" if number == @unit.version_number) } %>
+              </li>
+            <% end %>
+          </ul>
+        </details>
+      <% end %>
+      <% if current_user.admin? %>
+        <%= link_to "Créer une mission", new_admin_mission_path(unit_version_id: @unit.id),
+            class: "btn btn-sm", data: { turbo_frame: "_top" } %>
+      <% end %>
+    </div>
+  </div>
+
+  <% if Admin::NotionsController::RESOURCE_SECTIONS.key?(@unit_section) %>
+    <section class="curriculum-unit-content" aria-labelledby="curriculum-tab-<%= @unit_section %>">
+      <%= render "admin/notions/unit_resources", unit_params: unit_params %>
+    </section>
+  <% elsif @unit_section == "avis" %>
+    <section id="avis" class="curriculum-unit-content" aria-labelledby="curriculum-tab-avis">
+      <% if @unit_reviews.empty? %>
+        <p class="card-sub">Aucun avis enseignant soumis pour cette version.</p>
+      <% else %>
+        <% @unit_reviews.each do |review| %>
+          <article class="mini-stat">
+            <strong><%= review.user.name %></strong> · <%= short_date(review.submitted_at) %>
+            <p><%= TeacherReview::UNIT_ALIGNMENT_LABELS[review.payload["alignment"]] %></p>
+            <% if review.payload["comment"].present? %>
+              <%= simple_format(h(review.payload["comment"])) %>
+            <% end %>
+          </article>
+        <% end %>
+      <% end %>
+    </section>
+  <% else %>
+    <% documents = { "cours" => :course, "exercices" => :exercises, "evaluation" => :assessment } %>
+    <% anchors = curriculum_anchors(@notion.code,
+        course: section_paths.fetch("cours"), exercises: section_paths.fetch("exercices"), assessment: section_paths.fetch("evaluation")) %>
+    <section id="<%= @unit_section %>" class="curriculum-unit-content" aria-labelledby="curriculum-tab-<%= @unit_section %>">
+      <% document = @unit.public_send(documents.fetch(@unit_section)) %>
+      <% legend = curriculum_code_legend(@unit_section, document, @notion.subject.code) %>
+      <% if legend %>
+        <p class="text-muted curriculum-code-legend">
+          <% legend.each do |code, label| %>
+            <span><strong><%= code %></strong> · <%= label %></span>
+          <% end %>
+        </p>
+      <% end %>
+      <div class="curriculum-document"><%= curriculum_document(document, anchors: anchors, bilan_cards: @bilan_cards || {}, math_notation: @notion.subject.code == "maths") %></div>
+    </section>
+  <% end %>
+<% end %>

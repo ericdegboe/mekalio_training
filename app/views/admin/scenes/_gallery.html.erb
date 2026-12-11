@@ -1,0 +1,10 @@
+<ul class="scene-gallery">
+  <% @scenes.each do |key, title| %>
+    <li data-searchable data-search="<%= "#{title} #{key}" %>">
+      <%= link_to path_for.call(key), class: "scene-gallery-item" do %>
+        <div class="scene-frame" data-scene-key="<%= key %>" data-scene-image-only aria-hidden="true"></div>
+        <strong><%= title %></strong>
+      <% end %>
+    </li>
+  <% end %>
+</ul>

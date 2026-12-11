@@ -1,0 +1,26 @@
+<% path_for = ->(**filters) { admin_notion_path(@notion, **unit_params.merge(section: @unit_section).merge(filters)) } %>
+<% context = { from: "catalogue", version: @unit.version_number } %>
+<% case @unit_section %>
+<% when "scenes" %>
+  <% if @scene_key %>
+    <%= link_to "← Scènes de #{@notion.display_code}", path_for.call %>
+    <h2 class="card-title"><%= @scene_title %></h2>
+    <%= render "admin/scenes/visual" %>
+  <% elsif @scenes.empty? %>
+    <p>Aucun visuel lié aux exercices de cette unité.</p>
+  <% else %>
+    <%= render "admin/scenes/gallery", path_for: ->(key) { path_for.call(scene_key: key) } %>
+  <% end %>
+<% when "entrainement" %>
+  <% if @training.empty? %>
+    <p>Aucune situation d’entraînement pour cette unité.</p>
+  <% else %>
+    <%= render "admin/exercises/training_table", exercises: @training, units_with_courses: [], context: context %>
+  <% end %>
+<% when "evaluation_ia" %>
+  <%= render "admin/exercises/evaluation_cases", current_filters: context.merge(evaluation_type: @evaluation_type),
+      filter_url: admin_notion_path(@notion), filter_params: unit_params.merge(section: @unit_section) %>
+<% when "data" %>
+  <%= render "admin/dialogues/simulations", context: context, filter_url: admin_notion_path(@notion),
+      filter_params: unit_params.merge(section: @unit_section) %>
+<% end %>

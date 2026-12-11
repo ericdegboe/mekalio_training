@@ -1,0 +1,36 @@
+.mission-editor, .mission-detail { display: grid; gap: 16px; min-width: 0; max-width: 64rem; }
+.mission-fields { display: grid; gap: 16px; min-width: 0; }
+.mission-fields > *, .mission-filter-fields > *, .mission-detail > * { min-width: 0; }
+.mission-fields .field-help { color: var(--text-muted); margin: 4px 0 0; }
+.mission-return { display: inline-block; margin-bottom: 8px; }
+.mission-actions, .mission-picker-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.mission-table-title { font-weight: 700; }
+.mission-filter-fields { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 12px; }
+.mission-picker { min-width: 0; border: 0; padding: 0; margin: 0; }
+.mission-editor [hidden] { display: none !important; }
+.mission-picker legend { padding: 0; font-weight: 700; }
+.mission-picker-tools { margin: 12px 0; }
+.mission-picker-tools [data-selection-count] { margin-inline-end: auto; color: var(--text-secondary); }
+.mission-picker-list { max-height: 21rem; overflow-y: auto; overscroll-behavior: contain; }
+.mission-choice, .mission-content-row, .mission-assignment-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 9px 4px; border-bottom: 1px solid var(--border-subtle);
+}
+.mission-choice label, .mission-teacher-choice {
+  display: flex; align-items: center; gap: 10px; min-height: 42px; cursor: pointer;
+}
+.mission-choice label { flex: 1 1 auto; min-width: 0; }
+.mission-choice strong, .mission-choice small, .mission-teacher-choice small { display: block; }
+.mission-choice small, .mission-teacher-choice small { color: var(--text-muted); font-size: .875rem; }
+.mission-choice input, .mission-teacher-choice input { flex: none; width: 18px; height: 18px; accent-color: var(--accent); }
+.mission-version { width: auto; }
+.mission-assignment-row, .mission-content-row { align-items: baseline; flex-wrap: wrap; }
+.mission-teachers { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 8px; }
+.mission-detail p { margin: 0; }
+.mission-detail .mission-consigne { white-space: pre-wrap; overflow-wrap: anywhere; }
+.mission-detail summary { cursor: pointer; font-weight: 700; }
+.mission-detail ul { margin: 0; padding: 0; list-style: none; }
+@media (max-width: 560px) {
+  .mission-filter-fields { grid-template-columns: minmax(0, 1fr); }
+  .mission-picker-tools [data-selection-count] { flex-basis: 100%; }
+}

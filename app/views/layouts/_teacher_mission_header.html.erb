@@ -8,11 +8,11 @@
     <div class="teacher-mission-title" style="min-width: 0">
       <div style="font-weight: 600"><%= @mission.title %></div>
       <div class="text-subtle" style="font-size: 12px; margin-top: 1px">
-        <span class="teacher-mission-code"><span class="mono"><%= @mission.code %></span> · </span><%= @mission.notion.code %> · item <%= @index + 1 %> sur <%= @items.size %>
+        <span class="teacher-mission-code"><span class="mono"><%= @mission.code %></span> · </span><%= current_notion_code(@mission, @current_item) %> · <%= @mission.mission_type == "review_unit" ? "unité" : "item" %> <%= @index + 1 %> sur <%= @items.size %>
       </div>
     </div>
 
-    <%= render "expert/missions/item_links" %>
+    <%= render "expert/missions/item_links" unless @mission.additional_notions.any? %>
 
     <div class="teacher-mission-timer mono text-secondary">
       <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="8" cy="9" r="5.5"/><path d="M8 6v3l2 1M6 1.5h4"/></svg>

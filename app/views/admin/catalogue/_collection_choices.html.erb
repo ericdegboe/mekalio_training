@@ -1,0 +1,39 @@
+<% if @classes %>
+  <nav class="catalogue-choices" aria-label="Classes">
+    <% @classes.each do |grade| %>
+      <%= link_to path_for.call(grade_level_id: grade.id), class: "catalogue-choice",
+          data: { searchable: true, search: "#{grade.code} #{grade.name}" } do %>
+        <strong><%= grade.name %></strong>
+        <span class="catalogue-chevron" aria-hidden="true">›</span>
+      <% end %>
+    <% end %>
+  </nav>
+  <% if @classes.empty? %><p><%= empty_message %></p><% end %>
+<% elsif @subjects %>
+  <nav class="catalogue-choices" aria-label="Matières">
+    <% @subjects.each do |subject| %>
+      <%= link_to path_for.call(grade_level_id: @grade.id, subject_id: subject.id), class: "catalogue-choice",
+          data: { searchable: true, search: catalogue_subject_name(subject) } do %>
+        <strong><%= catalogue_subject_name(subject) %></strong>
+        <span class="catalogue-chevron" aria-hidden="true">›</span>
+      <% end %>
+    <% end %>
+  </nav>
+<% else %>
+  <% @units_by_chapter.each do |chapter, units| %>
+    <section class="card-flush" aria-labelledby="<%= dom_id(chapter) %>">
+      <div class="card-head-padded"><h2 class="card-title" id="<%= dom_id(chapter) %>"><%= chapter.name %></h2></div>
+      <ol class="catalogue-units">
+        <% units.each do |unit| %>
+          <li data-searchable data-search="<%= "#{unit.display_code} #{unit.code} #{unit.name} #{chapter.name}" %>">
+            <%= link_to path_for.call(grade_level_id: @grade.id, subject_id: @subject.id, notion_id: unit.id) do %>
+              <span class="mono catalogue-unit-code"><%= unit.display_code %></span>
+              <span><%= unit.name %></span>
+              <span class="catalogue-chevron" aria-hidden="true">›</span>
+            <% end %>
+          </li>
+        <% end %>
+      </ol>
+    </section>
+  <% end %>
+<% end %>

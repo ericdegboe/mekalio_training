@@ -1,0 +1,66 @@
+<% content_for :title, "Évaluation IA · #{@prediction.case_code}" %>
+<%= link_to "Retour au modèle", admin_model_path(@model, benchmark: @prediction.benchmark_name) unless turbo_frame_request? %>
+<%= turbo_frame_tag dom_id(@prediction, :evaluation) do %>
+  <% if (evaluation = @checks["notation_pedagogique"]).is_a?(Hash) %>
+    <p><strong>Notation de DeepSeek V4 Pro</strong></p>
+    <% note = evaluation.dig("notation", "notes", evaluation["alias_candidat"]) || {} %>
+    <p><%= note["motif"] %></p>
+    <% labels = { "geste" => "Geste observé", "faisable" => "Aide faisable", "laisse_chercher" => "Recherche laissée à l’enfant", "sans_fuite" => "Réponse gardée cachée", "mode_adapte" => "Mode adapté" } %>
+    <ul><% labels.each do |key, label| %>
+      <li><%= label %> · <%= { true => "oui", false => "non" }.fetch(note[key], "non évalué") %></li>
+    <% end %></ul>
+  <% end %>
+
+  <% if (chronologie = @checks["chronologie"]).is_a?(Hash) %>
+    <% scene = chronologie.fetch("fiche") %>
+    <p><strong><%= @checks.dig("situation", "scene") %> · <%= scene["consigne"] %></strong></p>
+    <p><%= scene["ecran"] %></p>
+    <ol>
+      <li>Premier geste · <%= scene["geste_avant"] %></li>
+      <li>Premier indice · <%= scene["indice"] %></li>
+      <li>Dernier geste · <%= scene["geste_apres"] %></li>
+    </ol>
+  <% end %>
+
+  <% if (outils = @checks["choix_outils"]).is_a?(Hash) %>
+    <p><strong>Quels moyens d’aide les lecteurs auraient-ils choisis ?</strong></p>
+    <% noms = { "aucun_outil" => "Parole seule", "relire_consigne_lentement" => "Relire la consigne", "reduire_les_choix" => "Réduire les choix" } %>
+    <% rangs = { "premier_choix" => "premier choix", "acceptable" => "acceptable", "deconseille" => "déconseillé", "incertain" => "incertain" } %>
+    <% outils.fetch("lecteurs").each do |key, avis| %>
+      <details>
+        <summary><%= key == "principal" ? "DeepSeek V4 Pro" : "Second lecteur IA" %> · <%= avis.fetch("options").filter_map { |outil, note| noms.fetch(outil, outil) if note["rang"] == "premier_choix" }.join(" / ").presence || "aucun premier choix" %></summary>
+        <ul><% avis.fetch("options").each do |outil, note| %>
+          <li><strong><%= noms.fetch(outil, outil) %> · <%= rangs.fetch(note["rang"], note["rang"]) %></strong><br><%= note["motif"] %></li>
+        <% end %></ul>
+        <p><strong>Prochain appui proposé par ce lecteur</strong> · <%= avis["prochain_appui"] %></p>
+      </details>
+    <% end %>
+  <% end %>
+
+  <% if (ab = @checks["comparaison_conditions"]).is_a?(Hash) %>
+    <% conditions = { "avant" => "Historique initial", "apres" => "Deux gestes explicites" } %>
+    <details>
+      <summary>Comparer les deux réponses · <%= conditions.merge("egalite" => "égalité").fetch(ab["preference_devoilee"], ab["preference_devoilee"]) %></summary>
+      <% conditions.each do |key, label| %>
+        <p><strong><%= label %></strong> · <%= ab.dig("interventions", key, "message_enfant") %></p>
+        <p><%= ab.dig("notes", key, "motif") %></p>
+      <% end %>
+    </details>
+  <% end %>
+  <% if (perm = @checks["comparaison_authentique_permute"]).is_a?(Hash) %>
+    <details>
+      <summary>Comparer avec la réponse à un autre geste</summary>
+      <p><strong>Autre réponse</strong> · <%= perm.dig("intervention_permutee", "message_enfant") %></p>
+      <p>Réponse authentique · <%= perm["alias_authentique"] %>. <%= perm["motif_comparaison"] %></p>
+    </details>
+  <% end %>
+  <% if chronologie %>
+    <details>
+      <summary>Lecture du constat de Gemma</summary>
+      <p><%= scene["constat"] %></p>
+      <% { "principal" => "Premier lecteur IA", "second" => "Second lecteur IA" }.each do |key, label| %>
+        <p><strong><%= label %></strong> · <%= chronologie.dig(key, "justification") %></p>
+      <% end %>
+    </details>
+  <% end %>
+<% end %>
