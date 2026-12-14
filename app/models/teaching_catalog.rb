@@ -1,6 +1,5 @@
 class TeachingCatalog
-  # The country of residence suggests familiar labels. Teachers can also
-  # specify a different curriculum or discipline in the free-text fields.
+  # Each country maps to a dialing code and a set of primary school grade labels.
   COUNTRIES = {
     "BJ" => [ "Bénin", "+229", :ci ],
     "BF" => [ "Burkina Faso", "+226", :cp1 ],
@@ -20,19 +19,18 @@ class TeachingCatalog
     "TG" => [ "Togo", "+228", :cp1 ]
   }.freeze
 
-  SECONDARY = %w[6e 5e 4e 3e Seconde Première Terminale].freeze
-  YEARS = [ "1re année" ] + (2..12).map { |i| "#{i}e année" }
-  GRADES = {
-    ci: %w[CI CP CE1 CE2 CM1 CM2] + SECONDARY,
-    cp1: %w[CP1 CP2 CE1 CE2 CM1 CM2] + SECONDARY,
-    guinea: YEARS + [ "Terminale" ],
+  YEARS = [ "1re année" ] + (2..6).map { |i| "#{i}e année" }
+  PRIMARY_GRADES = {
+    ci: %w[CI CP CE1 CE2 CM1 CM2],
+    cp1: %w[CP1 CP2 CE1 CE2 CM1 CM2],
+    guinea: YEARS,
     mali: YEARS,
-    mauritania: (1..6).map { |i| "#{i}AF" } + (1..7).map { |i| "#{i}AS" },
-    grades: (1..12).map { |i| "Grade #{i}" },
-    portuguese: (1..12).map { |i| "#{i}.º ano" },
-    ghana: %w[KG1 KG2 B1 B2 B3 B4 B5 B6 JHS1 JHS2 JHS3 SHS1 SHS2 SHS3],
-    jss: (1..6).map { |i| "Primary #{i}" } + %w[JSS1 JSS2 JSS3 SSS1 SSS2 SSS3]
-  }.transform_values { |grades| [ "Préscolaire", *grades, "Formation professionnelle", "Supérieur" ] }.freeze
+    mauritania: (1..6).map { |i| "#{i}AF" },
+    grades: (1..6).map { |i| "Grade #{i}" },
+    portuguese: (1..6).map { |i| "#{i}.º ano" },
+    ghana: %w[B1 B2 B3 B4 B5 B6],
+    jss: (1..6).map { |i| "Primary #{i}" }
+  }.freeze
 
   SECTORS = %w[Public Privé].freeze
   SUBJECTS = [
@@ -50,7 +48,7 @@ class TeachingCatalog
   }.freeze
 
   def self.grades_for(country)
-    GRADES.fetch(COUNTRIES.dig(country, 2), [])
+    PRIMARY_GRADES.fetch(COUNTRIES.dig(country, 2), [])
   end
 
   def self.subjects_for(country)

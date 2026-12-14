@@ -1,0 +1,4 @@
+<% png_icon = "/meka-lab-icon.png?v=#{Rails.public_path.join('meka-lab-icon.png').mtime.to_i}" %>
+<link rel="icon" type="image/png" sizes="512x512" href="<%= png_icon %>">
+<link rel="icon" type="image/svg+xml" sizes="any" href="/lab/favicon.svg?v=<%= Rails.public_path.join('lab/favicon.svg').mtime.to_i %>">
+<link rel="apple-touch-icon" href="<%= png_icon %>">

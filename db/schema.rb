@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_12_12_000005) do
+ActiveRecord::Schema[8.0].define(version: 2026_12_14_000002) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -36,7 +36,8 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_12_000005) do
     t.string "country", limit: 2
     t.string "profiles", default: [], null: false, array: true
     t.text "interests"
-    t.index ["email"], name: "index_beta_signups_on_email", unique: true
+    t.string "model_key", null: false
+    t.index ["email", "model_key"], name: "index_beta_signups_on_email_and_model_key", unique: true
   end
 
   create_table "blind_duel_items", force: :cascade do |t|
@@ -199,7 +200,8 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_12_000005) do
     t.string "grades", default: [], null: false, array: true
     t.string "other_subject", limit: 100
     t.string "other_grade", limit: 100
-    t.index ["email"], name: "index_expert_applications_on_email", unique: true
+    t.string "position", default: "enseignant", null: false
+    t.index ["email", "position"], name: "index_expert_applications_on_email_and_position", unique: true
   end
 
   create_table "grade_levels", force: :cascade do |t|

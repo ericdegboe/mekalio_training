@@ -27,7 +27,7 @@ class InvitationsController < ApplicationController
     reset_session
     session[:user_id] = @invited_user.id
     dest = @invited_user.can_access_admin_space? ? admin_root_path : expert_root_path
-    redirect_to dest, notice: "Invitation acceptée ! Bienvenue dans Meka Lab, #{@invited_user.name}."
+    redirect_to dest, notice: "Invitation acceptée ! Bienvenue dans MeKalio, #{@invited_user.name}."
   end
 
   private

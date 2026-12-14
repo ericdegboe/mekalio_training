@@ -1,10 +1,10 @@
-<% content_for :title, "Contact · Meka Lab" %>
-<% content_for :description, "Écrivez à Meka Lab pour poser une question, proposer un partenariat ou partager votre expérience avec MEKA." %>
+<% content_for :title, "Contact · MeKalio" %>
+<% content_for :description, "Écrivez à MeKalio pour poser une question, proposer un partenariat ou partager votre expérience avec MEKA." %>
 
 <section id="contact" class="wrap block split" aria-labelledby="contact-title">
   <div>
     <h1 id="contact-title">Contactez-nous</h1>
-    <p>Une question sur MEKA, une idée de partenariat ou un retour à partager ? Écrivez à l’équipe de Meka Lab.</p>
+    <p>Une question sur MEKA, une idée de partenariat ou un retour à partager ? Écrivez à l’équipe de MeKalio.</p>
     <% if @contact_email %>
       <p><%= mail_to @contact_email, @contact_email, class: "contact-email" %></p>
     <% end %>

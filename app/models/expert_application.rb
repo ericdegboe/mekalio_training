@@ -1,4 +1,9 @@
 class ExpertApplication < ApplicationRecord
+  POSITIONS = {
+    "enseignant" => "Enseignant du primaire",
+    "annotateur" => "Annotateur de données"
+  }.freeze
+
   normalizes :email, with: ->(value) { value.strip.downcase }
   normalizes :first_name, :last_name, :experience, with: ->(value) { value.strip }
   normalizes :phone, with: ->(value) { value.gsub(/[\s().-]/, "").sub(/\A00/, "+") }
@@ -11,7 +16,16 @@ class ExpertApplication < ApplicationRecord
   validates :experience, presence: true, length: { maximum: 2000 }
   validates :phone, format: { with: /\A\+[1-9]\d{7,14}\z/ }, on: :create
   validates :country, inclusion: { in: TeachingCatalog::COUNTRIES.keys }, on: :create
-  validate :teaching_profile, on: :create
+  validates :position, inclusion: { in: POSITIONS.keys }
+  validate :teaching_profile, on: :create, if: :teacher?
+
+  def teacher?
+    position == "enseignant"
+  end
+
+  def position_title
+    POSITIONS.fetch(position)
+  end
 
   private
 

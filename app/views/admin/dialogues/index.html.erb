@@ -8,7 +8,7 @@ elsif @grade
 else
   "Data synthétique"
 end %>
-<% content_for :title, "#{title} · Meka Lab" %>
+<% content_for :title, "#{title} · MeKalio" %>
 <% content_for :breadcrumb, "Data synthétique" %>
 <%= render "admin/catalogue/path", grade: @grade, subject: @subject, unit: @unit,
     path_for: path_for, label: "Parcours de la data synthétique" if @grade %>

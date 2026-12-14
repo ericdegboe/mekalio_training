@@ -9,6 +9,7 @@ Rails.application.routes.draw do
   get "/mekabench", to: redirect("/konibench")
   get "/lab/mekabench-primary-v1.json", to: redirect("/lab/konibench-primary-v1.json")
   get "/experts", to: "lab#experts", as: :experts
+  get "/experts/:position", to: "lab#expert_position", as: :expert_position
   post "/candidatures", to: "lab#apply", as: :expert_applications
   get "/beta", to: "lab#beta", as: :beta
   post "/beta", to: "lab#join_beta", as: :beta_signups

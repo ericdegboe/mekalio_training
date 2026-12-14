@@ -16,7 +16,7 @@ class ApplicationController < ActionController::Base
 
   def require_login!
     return if logged_in?
-    redirect_to login_path, alert: "Connecte-toi pour accéder à Meka Lab."
+    redirect_to login_path, alert: "Connecte-toi pour accéder à MeKalio."
   end
 
   def require_admin_space!

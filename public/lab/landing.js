@@ -19,7 +19,7 @@ const sections = new IntersectionObserver(entries => {
     sections.unobserve(entry.target)
   }
 }, { rootMargin: "0px 0px -4%" })
-document.querySelectorAll(".block > div:not(.subjects), .subjects article, #participer section, .footer-logo").forEach(element => {
+document.querySelectorAll(".block > div:not(.subjects), .subjects article, #participer section").forEach(element => {
   sections.observe(element)
 })
 
@@ -164,3 +164,107 @@ if (country) {
   window.addEventListener("pageshow", updateProfile)
   updateProfile()
 }
+
+// Fold the M around its spine. The original SVG stays in place between turns.
+function animateBook(symbol) {
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)")
+  const book = document.createElementNS("http://www.w3.org/2000/svg", "g")
+  book.setAttribute("transform", symbol.getAttribute("transform"))
+  const duration = 2900
+  const sides = [1, -1].map(direction => {
+    const side = book.appendChild(document.createElementNS(book.namespaceURI, "g"))
+    if (direction < 0) side.setAttribute("transform", "translate(100 0) scale(-1 1)")
+    const path = () => side.appendChild(document.createElementNS(book.namespaceURI, "path"))
+    const layers = { binding: path(), cover: path(), leaf: path() }
+    layers.leaf.setAttribute("stroke", "black")
+    return layers
+  })
+  const ease = t => t * t * (3 - 2 * t)
+  const ramp = (t, from, to) => ease(Math.max(0, Math.min(1, (t - from) / (to - from))))
+
+  // Left-hand outlines, mirrored for the right half. Keep the same points
+  // from one pose to the next so the lower strokes curl into the spine.
+  function outline(letter, open, closed) {
+    const coords = path => path.match(/-?[0-9.]+/g).map(Number)
+    const [a, b, c] = [letter, open, closed].map(coords)
+    return (paper, fold) => {
+      let i = 0
+      return letter.replace(/-?[0-9.]+/g, () => {
+        const value = a[i] + (b[i] - a[i]) * paper
+        return value + (c[i++] - value) * fold
+      })
+    }
+  }
+  const coverShape = outline(
+    "M0 0 Q26 0 47 22 L47 47 Q32 32 17 29 L17 75 L0 85Z",
+    "M0 9 Q24 6 48 21 L48 72 Q26 57 0 60 L0 60 L0 60Z",
+    "M36 -3 Q39 -3 42 -3 L42 70 Q40 70 36 70 L36 70 L36 70Z"
+  )
+  const bindingShape = outline(
+    "M22 36 Q35 39 47 54 L47 65 Q36 52 22 48Z",
+    "M0 65 Q26 62 48 77 L48 85 Q26 70 0 73Z",
+    "M42 69 Q42 78 50.1 78 L50.1 84 Q36 84 36 69Z"
+  )
+  function draw(time) {
+    const paper = ramp(time, 0, 510) - ramp(time, 2350, duration)
+    const fold = ramp(time, 410, 1280) - ramp(time, 1510, 2440)
+    const back = bindingShape(paper, fold)
+    const front = coverShape(paper, fold)
+    sides.forEach(({ binding, cover, leaf }, i) => {
+      binding.setAttribute("d", back)
+      cover.setAttribute("d", front)
+      // The loose leaves lift before the covers and settle after them.
+      const turn = ramp(time, 400 - i * 110, 1200 - i * 100) - ramp(time, 1620 + i * 110, 2440 + i * 80)
+      const lift = Math.sin(turn * Math.PI / 2)
+      const x = 1 + 44 * turn
+      const top = 9 - 18 * lift + 11 * turn ** 4
+      const bottom = 60 - 6 * lift + 16 * turn ** 4
+      const curve = 22 * (1 - turn)
+      const hinge = 48.5
+      const edge = 2 + 19 * (1 - fold)
+      leaf.setAttribute("d", `M${x} ${top} Q${x+curve} ${top-curve/8} ${hinge} ${edge}
+        V72 Q${x+curve} ${bottom-curve/8} ${x} ${bottom}Z`)
+      leaf.setAttribute("stroke-width", 3 * ramp(turn - fold, 0, .13))
+      leaf.setAttribute("opacity", ramp(time, 430, 620) - ramp(time, 2310, 2480))
+    })
+  }
+
+  let frame, timer, start, visible
+  function schedule(delay) {
+    timer = setTimeout(() => { frame = requestAnimationFrame(tick) }, delay)
+  }
+  function tick(now) {
+    if (start === undefined) {
+      start = now
+      symbol.after(book)
+      symbol.style.display = "none"
+    }
+    const elapsed = now - start
+    if (elapsed < duration) {
+      draw(elapsed)
+      frame = requestAnimationFrame(tick)
+    } else {
+      reset()
+      schedule(3400)
+    }
+  }
+  function reset() {
+    clearTimeout(timer)
+    cancelAnimationFrame(frame)
+    start = undefined
+    book.remove()
+    symbol.style.display = ""
+  }
+  function update() {
+    reset()
+    if (!visible || reduced.matches || document.hidden) return
+    schedule(450)
+  }
+  new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting
+    update()
+  }).observe(symbol.ownerSVGElement)
+  reduced.addEventListener("change", update)
+  document.addEventListener("visibilitychange", update)
+}
+animateBook(document.querySelector(".footer-symbol"))

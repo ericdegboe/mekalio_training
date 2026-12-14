@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
   <meta charset="utf-8">
-  <title><%= content_for(:title) || "Meka Lab · Admin" %></title>
+  <title><%= content_for(:title) || "MeKalio · Admin" %></title>
   <%= render "layouts/head_common" %>
 </head>
 <body>
@@ -86,7 +86,7 @@
           <%= yield :topbar_breadcrumb %>
         <% else %>
           <div class="breadcrumb">
-            <span>Meka Lab</span>
+            <span>MeKalio</span>
             <span class="sep">/</span>
             <span class="current"><%= content_for(:breadcrumb) || "Vue d’ensemble" %></span>
           </div>

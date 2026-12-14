@@ -1,4 +1,4 @@
-<% content_for :title, "Enseignants & Accès · Meka Lab" %>
+<% content_for :title, "Enseignants & Accès · MeKalio" %>
 <% content_for :breadcrumb, "Enseignants & Accès" %>
 
 <div class="page-header">
@@ -16,7 +16,7 @@
     <summary class="card-title" style="cursor:pointer">Inscriptions au programme bêta (<%= @beta_signups.size %>)</summary>
     <% @beta_signups.each do |signup| %>
       <details style="margin-top:12px;overflow-wrap:anywhere">
-        <summary style="cursor:pointer"><%= [ signup.first_name, signup.email, signup.created_at.strftime("%d/%m/%Y") ].compact_blank.join(" · ") %></summary>
+        <summary style="cursor:pointer"><%= [ signup.model_label, signup.first_name, signup.email, signup.created_at.strftime("%d/%m/%Y") ].compact_blank.join(" · ") %></summary>
         <% if signup.country.present? %>
           <p><%= TeachingCatalog::COUNTRIES.dig(signup.country, 0) %> · <%= signup.phone %></p>
           <p><%= signup.profiles.join(", ") %></p>

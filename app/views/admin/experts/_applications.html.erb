@@ -4,20 +4,22 @@
   <% applications.each do |candidate| %>
     <details style="margin-top:12px;overflow-wrap:anywhere">
       <summary style="cursor:pointer">
-        <%= candidate.name %> · <%= candidate.created_at.strftime("%d/%m/%Y") %>
+        <%= candidate.name %> · <%= candidate.teacher? ? "Enseignement" : candidate.position_title %> · <%= candidate.created_at.strftime("%d/%m/%Y") %>
         <%= "· Compte existant" if registered.include?(candidate.email) %>
       </summary>
       <p><%= candidate.email %></p>
       <% if candidate.country.present? %>
         <p><%= TeachingCatalog::COUNTRIES.dig(candidate.country, 0) %> · <%= candidate.phone %></p>
+      <% end %>
+      <% if candidate.teacher? && candidate.country.present? %>
         <dl>
           <dt>Secteur</dt><dd><%= candidate.sectors.to_sentence(two_words_connector: " et ") %></dd>
           <dt>Matières</dt><dd><%= [ *candidate.subjects, candidate.other_subject ].compact_blank.join(", ") %></dd>
-          <dt>Classes à la date de candidature</dt><dd><%= [ *candidate.grades, candidate.other_grade ].compact_blank.join(", ") %></dd>
+          <dt>Classes enseignées</dt><dd><%= [ *candidate.grades, candidate.other_grade ].compact_blank.join(", ") %></dd>
         </dl>
       <% end %>
       <p style="white-space:pre-wrap"><%= candidate.experience %></p>
-      <% unless registered.include?(candidate.email) %>
+      <% if candidate.teacher? && !registered.include?(candidate.email) %>
         <%= link_to "Préparer une invitation", new_admin_expert_path(application_id: candidate.id), class: "btn btn-sm" %>
       <% end %>
     </details>

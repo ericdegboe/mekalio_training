@@ -6,6 +6,21 @@ class PublicLabTest < ActionDispatch::IntegrationTest
     post login_path, params: { email: user.email, password: "local-test-password" }
   end
 
+  test "public pages use the MeKalio name and wordmark" do
+    [ root_path, meka_one_path, konibench_path, experts_path, expert_position_path("enseignant"), expert_position_path("annotateur"), beta_path, contact_path ].each do |path|
+      get path
+      assert_response :success
+      assert_select "title", /MeKalio/
+      assert_select "header .brand img[alt='MEKALIO'][src^='/lab/mekalio.svg']"
+      assert_select "header a[href=?]", beta_path, count: 0
+      assert_select "footer a[href=?]", beta_path, "Programme bêta"
+      assert_select "footer .brand[aria-label='MEKALIO – Accueil']"
+      assert_select "link[rel=icon][type='image/svg+xml'][href^='/lab/favicon.svg']"
+      assert_select "link[rel=apple-touch-icon][href^='/meka-lab-icon.png']"
+      assert_not_includes response.body, "Meka Lab"
+    end
+  end
+
   test "visitors see the lab on the root and cannot reach workspaces" do
     [ root_path, lab_path ].each do |path|
       get path
@@ -36,10 +51,9 @@ class PublicLabTest < ActionDispatch::IntegrationTest
         assert_select ".subjects article svg[aria-hidden=true]", count: 3
         assert_select "details", count: 0
       end
-      assert_select "#links a", count: 4
+      assert_select "#links a", count: 3
       assert_select "#links a[href=?]", konibench_path, "KoniBench"
       assert_select "footer a[href=?]", konibench_path, "KoniBench"
-      assert_select "#links a[href=?]", beta_path, "Bêta"
       assert_select "header nav a[href=?]", contact_path, /Contact/
       assert_select "header nav a[href=?]", login_path, count: 0
       assert_select "footer a[href=?]", contact_path
@@ -47,8 +61,8 @@ class PublicLabTest < ActionDispatch::IntegrationTest
         assert_select "section", count: 2
         assert_select "svg[aria-hidden=true]", count: 2
         assert_select "svg .touch, svg [transform^=matrix]", count: 0
-        assert_select "p", /expertise avérée d’enseignants de diverses disciplines/
-        assert_select "a[href=?]", experts_path, /Déposer ma candidature/
+        assert_select "p", /enseignants du primaire et des annotateurs de données/
+        assert_select "a[href=?]", experts_path, /Voir les offres/
         assert_select "a[href=?]", beta_path, /Rejoindre le programme bêta/
       end
       assert_select "#links a[href=?]", meka_one_path, "MEKA 1"
@@ -125,7 +139,7 @@ class PublicLabTest < ActionDispatch::IntegrationTest
     assert_select "#contact_message_subject[value=?]", "KoniBench Primary v1.0"
   end
 
-  test "the model page is empty and the expert form has its own page" do
+  test "the model page is empty and experts can browse the two openings" do
     get "/meca-1"
     assert_redirected_to meka_one_path
     get meka_one_path
@@ -134,9 +148,27 @@ class PublicLabTest < ActionDispatch::IntegrationTest
     assert_select "main", text: /\A\s*\z/
     get experts_path
     assert_response :success
-    assert_select ".intro p", /Déposez votre candidature et nous vous contacterons si vos compétences correspondent à l’une de nos missions\./
-    assert_select "#missions, a[href='#missions']", count: 0
-    assert_not_includes response.body, "Seuls les administrateurs"
+    assert_select ".hero h1", /recrutons des experts pour entraîner nos IA éducatives/
+    assert_select ".actions a[href='#offres']"
+    assert_select "#offres .job-link", count: 2
+    assert_select "form", count: 0
+    ExpertApplication::POSITIONS.each do |position, title|
+      assert_select "#offres a[href=?]", expert_position_path(position) do
+        assert_select "h3", title
+        assert_select ".job-meta", /Afrique de l’Ouest.*Français/m
+      end
+    end
+    get expert_position_path("absent")
+    assert_response :not_found
+  end
+
+  test "the teacher listing has the primary teaching form" do
+    get expert_position_path("enseignant")
+    assert_response :success
+    assert_select "h1", "Enseignant du primaire"
+    assert_select "h3", "Niveau minimum"
+    assert_select "#expert_application_position[value=enseignant]"
+    assert_select "#expert_application_grades option[value=Terminale]", count: 0
     assert_select "form[action=?]", expert_applications_path(anchor: "candidature") do
       assert_select "input[type=email][required]"
       assert_select "input[type=tel][required]"
@@ -154,7 +186,7 @@ class PublicLabTest < ActionDispatch::IntegrationTest
       sign_in_as(role)
       destination = role == "teacher" ? expert_root_path : admin_root_path
       assert_redirected_to destination
-      [ root_path, lab_path, login_path, experts_path, beta_path, meka_one_path, konibench_path, contact_path ].each do |path|
+      [ root_path, lab_path, login_path, experts_path, expert_position_path("annotateur"), beta_path, meka_one_path, konibench_path, contact_path ].each do |path|
         get path
         assert_redirected_to destination
       end
@@ -214,7 +246,7 @@ class PublicLabTest < ActionDispatch::IntegrationTest
     assert_no_difference "User.count" do
       assert_difference "ExpertApplication.count" do
         post expert_applications_path, params: { expert_application: attributes }
-        assert_redirected_to experts_path(anchor: "candidature")
+        assert_redirected_to expert_position_path("enseignant", anchor: "candidature")
         follow_redirect!
         assert_select "[role=status]", /Merci/
       end
@@ -246,6 +278,47 @@ class PublicLabTest < ActionDispatch::IntegrationTest
     get new_admin_expert_path(application_id: candidate.id)
     assert_select "input[name=email][value=?]", candidate.email
     assert_select "input[name=name][value=?]", candidate.name
+  end
+
+  test "annotation has its own application and keeps one submission per address per opening" do
+    get expert_position_path("annotateur")
+    assert_response :success
+    assert_select "h1", "Annotateur de données"
+    assert_select "h3", "Niveau minimum"
+    assert_select "#expert_application_position[value=annotateur]"
+    assert_select "select[multiple]", count: 0
+    assert_select "a[href='#candidature']", /Postuler/
+    profile = expert_profile.except(:sectors, :grades, :subjects).merge(position: "annotateur", experience: "Relecture de textes")
+    post expert_applications_path, params: { expert_application: profile.merge(experience: "") }
+    assert_response :unprocessable_entity
+    assert_select "#expert_application_position[value=annotateur]"
+    assert_select "[role=alert]", /expérience/
+    assert_select "select[multiple]", count: 0
+    ExpertApplication.create!(expert_profile)
+    assert_difference "ExpertApplication.count", 1 do
+      post expert_applications_path, params: { expert_application: profile }
+      assert_redirected_to expert_position_path("annotateur", anchor: "candidature")
+      follow_redirect!
+      assert_select "[role=status]", /Merci/
+      post expert_applications_path, params: { expert_application: profile.merge(experience: "Doublon", email: "expert@example.org") }
+      assert_response :see_other
+    end
+    candidate = ExpertApplication.find_by!(position: "annotateur", email: "expert@example.org")
+    assert_equal "Relecture de textes", candidate.experience
+    assert_empty candidate.grades
+    sign_in_as("admin")
+    get admin_experts_path
+    assert_select "summary", /Annotateur de données/
+    assert_includes response.body, candidate.experience
+  end
+
+  test "only advertised positions and primary classes are accepted" do
+    assert_no_difference "ExpertApplication.count" do
+      post expert_applications_path, params: { expert_application: expert_profile.merge(position: "absent") }
+      assert_response :not_found
+      post expert_applications_path, params: { expert_application: expert_profile.merge(grades: %w[Terminale]) }
+      assert_response :unprocessable_entity
+    end
   end
 
   test "school labels are validated against the selected country and errors keep selections" do
@@ -294,7 +367,7 @@ class PublicLabTest < ActionDispatch::IntegrationTest
   end
 
   def beta_profile
-    { first_name: "Awa", email: " TestBeta@example.org ", phone: "+221 77 000 00 00", country: "SN",
+    { model_key: "meka-1", first_name: "Awa", email: " TestBeta@example.org ", phone: "+221 77 000 00 00", country: "SN",
       profiles: %w[Parent Éducateur], interests: "Les activités de lecture" }
   end
 
@@ -303,6 +376,7 @@ class PublicLabTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select ".hero a[href='#inscription']"
     assert_select "form[action=?]", beta_signups_path(anchor: "inscription") do
+      assert_select "#beta_signup_model_key[required] option[value='meka-1'][selected]", "MEKA 1"
       assert_select "input[type=email][required]"
       assert_select "input[type=tel][required]"
       assert_select "#beta_signup_first_name[required]"
@@ -317,12 +391,13 @@ class PublicLabTest < ActionDispatch::IntegrationTest
           assert_response :see_other
           assert_redirected_to beta_path(anchor: "inscription")
           follow_redirect!
-          assert_select "[role=status]", /Merci/
+          assert_select "[role=status]", /Merci.*MEKA 1/
           assert_select "form", count: 0
         end
       end
     end
     signup = BetaSignup.find_by!(email: "testbeta@example.org")
+    assert_equal "meka-1", signup.model_key
     assert_equal "testbeta@example.org", signup.email
     assert_equal "Awa", signup.first_name
     assert_equal "+221770000000", signup.phone
@@ -341,12 +416,13 @@ class PublicLabTest < ActionDispatch::IntegrationTest
     assert_includes response.body, signup.email
     assert_includes response.body, signup.phone
     assert_includes response.body, signup.interests
+    assert_select "summary", /MEKA 1 · Awa · testbeta@example.org/
     assert_includes response.body, "Parent, Éducateur"
     assert_includes response.body, "Sénégal"
   end
 
   test "beta profiles require valid contact information and one or more listed roles" do
-    %i[first_name email country phone profiles].each do |key|
+    %i[model_key first_name email country phone profiles].each do |key|
       assert_not BetaSignup.new(beta_profile.except(key)).valid?, key.to_s
     end
     assert_not BetaSignup.new(beta_profile.merge(country: "XX")).valid?
@@ -356,11 +432,20 @@ class PublicLabTest < ActionDispatch::IntegrationTest
   end
 
   test "email only signups remain readable" do
-    BetaSignup.insert!({ email: "legacy-beta@example.org" })
+    BetaSignup.insert!({ email: "legacy-beta@example.org", model_key: "meka-1" })
     sign_in_as("admin")
     get admin_experts_path
     assert_response :success
     assert_includes response.body, "legacy-beta@example.org"
+  end
+
+  test "unavailable beta models are rejected without losing contact details" do
+    assert_no_difference "BetaSignup.count" do
+      post beta_signups_path, params: { beta_signup: beta_profile.merge(model_key: "unknown") }
+    end
+    assert_response :unprocessable_entity
+    assert_select "form [role=alert]", /Choisissez un modèle disponible/
+    assert_select "#beta_signup_first_name[value=Awa]"
   end
 
   test "invalid beta address can be corrected" do
@@ -370,6 +455,7 @@ class PublicLabTest < ActionDispatch::IntegrationTest
     assert_response :unprocessable_entity
     assert_select "form [role=alert]"
     assert_select "input[type=email][value=invalid]"
+    assert_select "#beta_signup_model_key option[selected]", "MEKA 1"
     assert_select "#beta_signup_profiles option[selected]", count: 2
   end
 end

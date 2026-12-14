@@ -2,7 +2,6 @@
 <%= csrf_meta_tags %>
 <%= csp_meta_tag %>
 <%= stylesheet_link_tag "/fonts/nunito-v3.602.css", skip_pipeline: true, "data-turbo-track": "reload" %>
-<link rel="icon" type="image/png" href="/meka-lab-icon.png">
-<link rel="apple-touch-icon" href="/meka-lab-icon.png">
+<%= render "layouts/favicons" %>
 <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
 <%= javascript_importmap_tags %>

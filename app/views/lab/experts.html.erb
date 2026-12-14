@@ -1,6 +1,6 @@
-<% content_for :title, "Missions rémunérées pour les enseignants · Meka Lab" %>
-<% content_for :description, "Enseignants et professionnels de l’éducation en Afrique de l’Ouest, mettez votre expérience de classe au service de l’entraînement de MEKA 1." %>
-<% content_for :body_class, "signup-page expert-page" %>
+<% content_for :title, "Experts · Offres de mission · MeKalio" %>
+<% content_for :description, "Découvrez nos offres pour les enseignants du primaire et les annotateurs de données en Afrique de l’Ouest. Participez à l’entraînement de nos IA éducatives en français." %>
+<% content_for :body_class, "expert-page" %>
 
 <section class="hero" aria-labelledby="expert-heading">
   <div class="hero-photo">
@@ -8,25 +8,32 @@
   </div>
   <div class="wrap stage">
     <div class="intro">
-      <h1 id="expert-heading">Contribuez à l’avenir de l’IA éducative</h1>
-      <p>Nous faisons appel à l’expertise avérée d’enseignants de diverses disciplines. Déposez votre candidature et nous vous contacterons si vos compétences correspondent à l’une de nos missions.</p>
+      <h1 id="expert-heading">Nous recrutons des experts pour entraîner nos IA éducatives</h1>
+      <p>En Afrique de l’Ouest, aidez nos modèles à mieux comprendre les erreurs des élèves et à leur proposer des explications adaptées.</p>
       <div class="actions">
-        <a class="button" href="#candidature"><%= notice ? "Voir la confirmation" : "Déposer ma candidature" %> <span aria-hidden="true">↓</span></a>
+        <a class="button" href="#offres">Voir les offres <span aria-hidden="true">↓</span></a>
       </div>
     </div>
   </div>
 </section>
 
-<section id="candidature" aria-labelledby="application-title">
-  <div class="wrap block">
-    <h2 id="application-title">Votre candidature</h2>
-    <% if notice %>
-      <div>
-        <p role="status" class="feedback"><%= notice %></p>
-        <%= link_to "Retour à l’accueil →", root_path, class: "button" %>
-      </div>
-    <% else %>
-      <%= render "application_form", application: @application %>
+<section id="offres" class="wrap block" aria-labelledby="offers-title">
+  <h2 id="offers-title">Offres en cours</h2>
+  <% if alert %>
+    <p class="feedback" role="alert"><%= alert %></p>
+  <% end %>
+  <ul class="job-list">
+    <% ExpertApplication::POSITIONS.each do |position, title| %>
+      <li>
+        <%= link_to expert_position_path(position), class: "job-link" do %>
+          <div>
+            <h3><%= title %></h3>
+            <p><%= position == "enseignant" ? "Évaluez les explications de l’IA et proposez des pistes pour guider les élèves." : "Classez et vérifiez les données utilisées pour entraîner nos modèles." %></p>
+          </div>
+          <%= render "job_meta" %>
+          <span class="job-arrow" aria-hidden="true">↗</span>
+        <% end %>
+      </li>
     <% end %>
-  </div>
+  </ul>
 </section>

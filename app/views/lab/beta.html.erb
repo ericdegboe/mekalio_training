@@ -1,5 +1,5 @@
-<% content_for :title, "Programme bêta · Meka Lab" %>
-<% content_for :description, "Inscrivez-vous au programme bêta pour tester MEKA en avant-première et partager votre expérience." %>
+<% content_for :title, "Programme bêta · MeKalio" %>
+<% content_for :description, "Choisissez le modèle d’IA éducative que vous souhaitez tester et rejoignez le programme bêta de MeKalio." %>
 <% content_for :body_class, "signup-page beta-page" %>
 
 <section class="hero" aria-labelledby="beta-heading">
@@ -8,8 +8,8 @@
   </div>
   <div class="wrap stage">
     <div class="intro">
-      <h1 id="beta-heading">Testez MEKA en avant-première</h1>
-      <p>Essayez MEKA à la maison, en classe ou pendant vos études. Dites-nous ce qui vous aide à apprendre et ce que nous pourrions améliorer.</p>
+      <h1 id="beta-heading">Testez nos modèles en avant-première</h1>
+      <p>La bêta est ouverte pour MEKA 1, notre premier modèle dédié à l’enseignement primaire en Afrique de l’Ouest. Essayez-le en classe ou à la maison et partagez vos observations.</p>
       <div class="actions">
         <a class="button" href="#inscription"><%= notice ? "Voir la confirmation" : "Rejoindre le programme bêta" %> <span aria-hidden="true">↓</span></a>
       </div>
@@ -34,6 +34,7 @@
               <ul>
                 <% @signup.errors.attribute_names.each do |field| %>
                   <li><%= {
+                    model_key: "Choisissez un modèle disponible.",
                     first_name: "Indiquez votre prénom.", email: "Vérifiez votre adresse e-mail.",
                     country: "Sélectionnez votre pays de résidence.", phone: "Vérifiez votre numéro et son indicatif.",
                     profiles: "Choisissez au moins un profil.", interests: "Limitez votre réponse à 500 caractères."
@@ -43,6 +44,10 @@
             <% end %>
           </div>
         <% end %>
+        <div class="full-width">
+          <%= form.label :model_key, "Quel modèle souhaitez-vous tester ?" %>
+          <%= form.select :model_key, BetaSignup::MODELS.invert, { prompt: "Choisir un modèle" }, required: true %>
+        </div>
         <div>
           <%= form.label :first_name, "Prénom" %>
           <%= form.text_field :first_name, required: true, maxlength: 60, autocomplete: "given-name" %>
@@ -58,7 +63,7 @@
                 multiple: true, required: true, data: { placeholder: "Choisir un ou plusieurs profils" } %>
         </div>
         <div class="full-width">
-          <%= form.label :interests, "Qu’aimeriez-vous tester avec MEKA ? (facultatif)" %>
+          <%= form.label :interests, "Qu’aimeriez-vous tester avec ce modèle ? (facultatif)" %>
           <%= form.text_area :interests, rows: 3, maxlength: 500 %>
         </div>
         <%= form.submit "Rejoindre le programme bêta", class: "button full-width" %>
