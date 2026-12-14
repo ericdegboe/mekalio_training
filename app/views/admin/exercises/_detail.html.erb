@@ -16,18 +16,26 @@
         <summary>Essayer les pommes et les jetons</summary>
         <p>Maquette à commande manuelle. Les phrases du coach sont préparées pour cet essai.</p>
         <% demo_shell = %q(<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'"><style>:root{color-scheme:dark;--font-size-base:1rem;--foreground:CanvasText;--viz-series-1:Highlight;--secondary:ButtonFace}body{font:500 1rem/1.45 Nunito,system-ui,sans-serif;color:CanvasText;background:Canvas}h2,p{margin:0}button{font:inherit;min-height:44px;min-width:44px;cursor:pointer}.viz-row{display:flex;gap:.5em;flex-wrap:wrap}button[aria-pressed=true]{background:Highlight;color:HighlightText}label{cursor:pointer}</style></head><body>) %>
-        <iframe title="N07 · Compter les fruits avec des jetons" loading="lazy" sandbox="allow-scripts" referrerpolicy="no-referrer" style="width:100%;height:32rem;border:0" srcdoc="<%= demo_shell + demo.fetch("source_html") + "</body></html>" %>"></iframe>
+        <iframe title="M07 · Compter les fruits avec des jetons" loading="lazy" sandbox="allow-scripts" referrerpolicy="no-referrer" style="width:100%;height:32rem;border:0" srcdoc="<%= demo_shell + demo.fetch("source_html") + "</body></html>" %>"></iframe>
       </details>
     <% end %>
-    <% scene_title = SceneLibrary::TITLES[@exercise.scene_key] %>
-    <% if scene_title %>
+    <% scene_title = @exercise.scene_display_title %>
+    <% tool_spec = @exercise.tool_scene_spec %>
+    <% if scene_title && @exercise.scene_key.present? %>
       <p class="scene-reference">
         <span>Scène</span>
         <%= link_to scene_title, (params[:from] == "catalogue" ? admin_notion_path(@exercise.notion, from: "catalogue", section: "scenes", version: params[:version], scene_key: @exercise.scene_key) : admin_scene_path(@exercise.scene_key)) %>
+        <% if tool_spec %>
+          <span class="badge badge-iris" style="margin-left: 6px"><code><%= tool_spec["tool_id"] %></code></span>
+        <% end %>
       </p>
     <% end %>
     <% if @exercise.metadata["capture_scene"].present? %>
       <%= render "shared/review_capture", uri: @exercise.metadata["capture_scene"], label: "Capture de la scène importée" %>
+    <% elsif tool_spec %>
+      <div>
+        <div class="scene-frame" data-tool-scene="<%= tool_spec.to_json %>" data-scene-label="<%= scene_title %>"></div>
+      </div>
     <% elsif @exercise.scene_key.present? %>
       <div>
         <% unless scene_title %>
@@ -37,15 +45,58 @@
       </div>
     <% end %>
 
+    <% if @exercise.metadata["consigne"].present? %>
+      <div>
+        <div class="text-subtle" style="font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em">Consigne audio enfant</div>
+        <div style="font-size: 15.5px; font-weight: 600; margin-top: 4px">« <%= @exercise.metadata["consigne"] %> »</div>
+      </div>
+    <% end %>
+
     <div>
-      <div class="text-subtle" style="font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em">Consigne exacte</div>
-      <div style="font-size: 15px; font-weight: 500; margin-top: 4px"><%= @exercise.prompt_text %></div>
+      <div class="text-subtle" style="font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em"><%= @exercise.metadata["consigne"].present? ? "Scène affichée à l’écran" : "Consigne exacte" %></div>
+      <div style="font-size: 14.5px; font-weight: 500; margin-top: 4px"><%= @exercise.prompt_text %></div>
     </div>
+
+    <% if (cp = @exercise.metadata["contrast_case"]).is_a?(Hash) %>
+      <div class="mini-stat" style="border: 1px solid var(--accent-border, var(--border-strong))">
+        <div style="display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 6px">
+          <span class="badge badge-iris">Paire contrastée · Cas <%= cp["slot"] %> (<%= @exercise.metadata["paire_id"] %>)</span>
+          <% if (prof = SimulatedProfileCatalog.fetch(cp["profile"])) %>
+            <span class="badge badge-<%= prof[:tone] %>"><%= prof[:name] %></span>
+          <% end %>
+          <% if cp["expected_tool"].present? %>
+            <span class="badge badge-green">Outil attendu : <code><%= cp["expected_tool"] %></code></span>
+          <% end %>
+        </div>
+        <div><strong>Geste enfant simulé :</strong> <%= cp["child_action"] %> (<code style="font-size: 12px"><%= cp["telemetry"] %></code>)</div>
+        <div style="margin-top: 4px"><strong>Attente coach :</strong> <%= cp["expected_coach_focus"] %></div>
+      </div>
+    <% end %>
+
+    <% planned = Array(@exercise.metadata["planned_profiles"]) %>
+    <% if planned.any? %>
+      <div class="mini-stat">
+        <div class="text-subtle" style="font-size: 12px; margin-bottom: 6px">Profils simulés prévus sur cette situation (V2)</div>
+        <div style="display: flex; flex-wrap: wrap; gap: 6px">
+          <% planned.each do |code| %>
+            <% prof = SimulatedProfileCatalog.fetch(code) %>
+            <span class="badge badge-<%= prof ? prof[:tone] : 'muted' %>"><%= prof ? prof[:name] : code %></span>
+          <% end %>
+        </div>
+      </div>
+    <% end %>
 
     <% if @exercise.expected_answer.present? %>
       <div class="mini-stat">
         <div class="text-subtle" style="font-size: 12px">Réponse attendue / Description scène</div>
         <div style="margin-top: 4px"><%= @exercise.expected_answer %></div>
+      </div>
+    <% end %>
+
+    <% if @exercise.metadata["hint"].present? %>
+      <div class="mini-stat">
+        <div class="text-subtle" style="font-size: 12px">Indice coach (sans divulgation)</div>
+        <div style="margin-top: 4px">« <%= @exercise.metadata["hint"] %> »</div>
       </div>
     <% end %>
 

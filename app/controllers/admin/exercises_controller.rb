@@ -55,7 +55,7 @@ module Admin
       end
 
       @unit = units.find(params[:notion_id])
-      load_evaluation_cases(@unit, split: @split)
+      load_evaluation_cases(@unit, split: @split, generation: params[:sit_gen].presence || "active")
     end
 
     def redirect_legacy_bilan
@@ -80,7 +80,7 @@ module Admin
         if params[:subject_id].present?
           @subject = @subjects.find(params[:subject_id])
           @split ||= "train"
-          @exercises = Exercise.by_split("train").joins(notion: :chapter)
+          @exercises = Exercise.by_split("train").for_generation(params[:sit_gen].presence || "active").joins(notion: :chapter)
             .where(chapters: { grade_level_id: @grade.id, subject_id: @subject.id })
             .includes(notion: { chapter: :subject })
             .order("chapters.position", "chapters.id", "notions.position", "exercises.code")

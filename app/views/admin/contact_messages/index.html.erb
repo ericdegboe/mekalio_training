@@ -1,0 +1,24 @@
+<% content_for :title, "Messages · Meka Lab" %>
+<% content_for :breadcrumb, "Messages" %>
+
+<div class="page-header">
+  <h1 class="page-title">Messages du site</h1>
+</div>
+<section class="card">
+  <% if @messages.empty? %>
+    <p>Aucun message à afficher.</p>
+  <% end %>
+  <% @messages.each do |message| %>
+    <details style="padding:16px 0;overflow-wrap:anywhere">
+      <summary style="cursor:pointer">
+        <strong><%= message.subject %></strong> · <%= message.name %> · <%= message.created_at.strftime("%d/%m/%Y à %H:%M") %>
+      </summary>
+      <p style="white-space:pre-wrap"><%= message.body %></p>
+      <%= mail_to message.email, "Répondre à #{message.email}", class: "btn btn-sm" %>
+    </details>
+  <% end %>
+</section>
+<p>
+  <%= link_to "← Plus récents", admin_contact_messages_path(page: @page - 1), class: "btn btn-sm" if @page > 1 %>
+  <%= link_to "Plus anciens →", admin_contact_messages_path(page: @page + 1), class: "btn btn-sm" if @has_more %>
+</p>

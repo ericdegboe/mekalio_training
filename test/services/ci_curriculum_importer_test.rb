@@ -3,10 +3,10 @@ require "tmpdir"
 
 class CiCurriculumImporterTest < ActiveSupport::TestCase
   STANDARD_FILES = %w[01_support_de_cours.md 02_exercices.md 03_evaluations.md].freeze
-  N01_FILES = {
+  M01_FILES = {
     "course" => %w[01_carte_notions_et_invariants.md 02_methodes_et_parcours.md],
     "exercises" => %w[03_banque_fiches_entrainement.md],
-    "assessment" => %w[04_exercices_verification_reserves.md 05_bilan_et_passage_n02.md 06_tableau_couverture_et_avis_enseignant.md]
+    "assessment" => %w[04_exercices_verification_reserves.md 05_bilan_et_passage_m02.md 06_tableau_couverture_et_avis_enseignant.md]
   }.freeze
 
   setup do
@@ -21,16 +21,16 @@ class CiCurriculumImporterTest < ActiveSupport::TestCase
     end
 
     @expected_codes = []
-    { "N" => ["programme/niveaux", 22], "L" => ["programme/lecture_ci/unites", 12],
+    { "M" => ["programme/niveaux", 22], "L" => ["programme/lecture_ci/unites", 12],
       "PC" => ["programme/pensee_critique_ci/unites", 12] }.each do |prefix, (base, count)|
       1.upto(count) do |number|
         code = format("%s%02d", prefix, number)
         @expected_codes << code
         directory = @root.join(base, code)
         directory.mkpath
-        files = code == "N01" ? N01_FILES.values.flatten : STANDARD_FILES
+        files = code == "M01" ? M01_FILES.values.flatten : STANDARD_FILES
         files.each do |filename|
-          heading = code == "N01" ? "# #{filename.first(2)} — Document de `N01`" : "# #{code} · Unité #{number}"
+          heading = code == "M01" ? "# #{filename.first(2)} — Document de `M01`" : "# #{code} · Unité #{number}"
           directory.join(filename).write("#{heading}\n\nTexte de #{code} pour #{filename}.\n")
         end
       end
@@ -54,11 +54,11 @@ class CiCurriculumImporterTest < ActiveSupport::TestCase
     assert_equal pilot_rows, CurriculumUnitVersion.where(id: pilot_rows.map(&:first)).order(:id).pluck(:id, :notion_id, :content_sha256)
     assert_equal pilot_missions, Mission.where(id: pilot_missions.map(&:first)).order(:id).pluck(:id, :code, :target_item_ids)
 
-    n01 = CurriculumUnitVersion.joins(:notion).find_by!(notions: { code: "N01" })
-    N01_FILES.each do |section, filenames|
-      paths = filenames.map { |name| "programme/niveaux/N01/#{name}" }
-      assert_equal paths, Array(n01.source_paths.fetch(section))
-      assert_equal paths.map { |path| @root.join(path).read }.join("\n\n"), n01.public_send(section)
+    m01 = CurriculumUnitVersion.joins(:notion).find_by!(notions: { code: "M01" })
+    M01_FILES.each do |section, filenames|
+      paths = filenames.map { |name| "programme/niveaux/M01/#{name}" }
+      assert_equal paths, Array(m01.source_paths.fetch(section))
+      assert_equal paths.map { |path| @root.join(path).read }.join("\n\n"), m01.public_send(section)
     end
     assert_no_difference(["CurriculumUnitVersion.count", "Mission.count", "ImportBatch.count"]) do
       assert_equal receipt.id, importer.run!.id
@@ -72,6 +72,6 @@ class CiCurriculumImporterTest < ActiveSupport::TestCase
     assert_no_difference(["CurriculumUnitVersion.count", "Mission.count", "ImportBatch.count", "Notion.count"]) do
       assert_raises(ArgumentError) { CiCurriculumImporter.new(source_root: @root).run! }
     end
-    assert_equal %w[L01 N02 PC01], CurriculumUnitVersion.joins(:notion).pluck("notions.code").sort
+    assert_equal %w[L01 M02 PC01], CurriculumUnitVersion.joins(:notion).pluck("notions.code").sort
   end
 end

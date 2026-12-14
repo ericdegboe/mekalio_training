@@ -30,6 +30,18 @@ class Exercise < ApplicationRecord
   scope :validated, -> { where(validation_status: "validated") }
   scope :student_program, -> { where(split: STUDENT_SPLITS) }
   scope :ai_benchmarks, -> { where(split: AI_BENCHMARK_SPLITS) }
+  scope :v1_archive, -> { where("exercises.code LIKE ?", "CI-SYN-V1-%") }
+  scope :active_situations, -> {
+    v2_notion_ids = Exercise.where("exercises.code LIKE ?", "CI-SYN-V2-%").distinct.pluck(:notion_id)
+    v2_notion_ids.any? ? where.not(notion_id: v2_notion_ids, id: Exercise.v1_archive.select(:id)) : all
+  }
+  scope :for_generation, ->(gen) {
+    case gen.to_s
+    when "v1" then v1_archive
+    when "all" then all
+    else active_situations
+    end
+  }
 
   def final_version
     exercise_versions.find_by(version_number: current_version_number) || exercise_versions.where(is_final: true).last || exercise_versions.last
@@ -136,6 +148,18 @@ class Exercise < ApplicationRecord
     return EVALUATION_USAGES.fetch(evaluation_usage) if ai_benchmark?
 
     { "train" => "Entraînement", "bilan" => "Bilan fin niveau" }.fetch(split, split)
+  end
+
+  def tool_scene_spec
+    tool_id = metadata["tool_id"].presence
+    tool_state = metadata["tool_state"]
+    return nil unless tool_id && tool_state.is_a?(Hash)
+
+    { "tool_id" => tool_id, "state" => tool_state }
+  end
+
+  def scene_display_title
+    SceneLibrary::TITLES[scene_key] || metadata["scene_title"].presence
   end
 
   private

@@ -83,7 +83,135 @@ class SceneLibraryTest < ActionDispatch::IntegrationTest
     assert_select ".curriculum-document p", /Bienvenue dans M01. Ensuite, M02/
     assert_select ".curriculum-document a", text: "Lire les exercices"
 
+    get admin_scene_path("TOOL_M08_AMIS10")
+    assert_response :success
+    assert_select "main [data-scene-key=TOOL_M08_AMIS10][data-scene-image-only]", count: 1
+    assert_select "main .scene-reference code", text: "boite_de_10"
+
     get admin_scene_path("VISUEL-INCONNU")
     assert_response :not_found
+  end
+
+  test "unit scenes tab and exercise details render parametric tool scenes for M01 and M02-M22" do
+    grade = GradeLevel.create!(code: "CI", name: "Cours d’initiation")
+    subject = Subject.create!(code: "maths", name: "Mathématiques")
+    chapter = Chapter.create!(grade_level: grade, subject: subject, code: "BLOC-2", name: "Nombres 0 à 10")
+    m08 = chapter.notions.create!(code: "M08", name: "Les amis du 10")
+    m08.curriculum_unit_versions.create!(version_number: 3, title: m08.name,
+      course: "# M08 · Les amis du 10\n\nCours.", exercises: "# M08 · Exercices\n\nEx.", assessment: "# M08 · Éval\n\nEv.")
+    card = m08.exercises.create!(
+      code: "CI-SYN-V2-M08-T01-INIT",
+      title: "Exercice · M08-T01 · Ami de 7",
+      split: "train",
+      scene_key: "M08-T01_INIT",
+      prompt_text: "Boîte à 10 avec 7 graines.",
+      metadata: {
+        "scene_title" => "M08 · Ami de 7",
+        "tool_id" => "boite_de_10",
+        "tool_state" => { "title" => "M08 · Ami de 7", "tokens_a" => 7 },
+        "curriculum_source_codes" => [ "CI-MATH-08-PRAC-02" ]
+      }
+    )
+    viewer = User.create!(name: "Obs", email: "param@example.invalid", role: "viewer", password: "password123")
+    post login_path, params: { email: viewer.email, password: "password123" }
+
+    get admin_notion_path(m08, from: "catalogue", tab: "unit", section: "scenes")
+    assert_response :success
+    assert_select ".scene-gallery [data-tool-scene]", count: 1
+    assert_select ".scene-gallery strong", text: "M08 · Ami de 7"
+
+    get admin_notion_path(m08, from: "catalogue", tab: "unit", section: "scenes", scene_key: "M08-T01_INIT")
+    assert_response :success
+    assert_select "[data-tool-scene]", count: 1
+    assert_select ".scene-reference code", text: "boite_de_10"
+    assert_select ".scene-reference .badge-green", text: "CI-MATH-08-PRAC-02"
+
+    get admin_exercise_path(card, from: "catalogue", version: 3)
+    assert_response :success
+    assert_select "main [data-tool-scene]", count: 1
+    assert_select "main a[href=?]", admin_notion_path(m08, from: "catalogue", section: "scenes", version: 3, scene_key: "M08-T01_INIT"), text: "M08 · Ami de 7"
+
+    get admin_scene_path("M08-T01_INIT")
+    assert_response :success
+    assert_select "main [data-tool-scene]", count: 1
+
+    get admin_scene_path("TOOL_L05_RAIL")
+    assert_response :success
+    assert_select "main .scene-reference code", text: "rail_fusion"
+
+    get admin_scene_path("TOOL_PC03_MACHINE")
+    assert_response :success
+    assert_select "main .scene-reference code", text: "pc_tri_machine"
+  end
+
+  test "v2 situations hide archived v1 by default and surface all three coach evaluation categories" do
+    grade = GradeLevel.create!(code: "CI", name: "Cours d’initiation")
+    subject = Subject.create!(code: "lecture", name: "Lecture")
+    chapter = Chapter.create!(grade_level: grade, subject: subject, code: "LECTURE-CI", name: "Parcours annuel de lecture du CI")
+    l05 = chapter.notions.create!(code: "L05", name: "Assembler a, l, t et o")
+    l05.curriculum_unit_versions.create!(version_number: 3, title: l05.name,
+      course: "# L05 · Cours\n\nCours.", exercises: "# L05 · Exercices\n\nEx.", assessment: "# L05 · Éval\n\nEv.")
+
+    l05.exercises.create!(code: "CI-SYN-V1-L05-T01-INIT", title: "Ancienne V1", split: "train", prompt_text: "Ancien QCM V1.")
+    v2_train = l05.exercises.create!(
+      code: "CI-SYN-V2-L05-T01-INIT", title: "Exercice · L05-T01 · Lire la", split: "train", scene_key: "L05-T01_INIT",
+      prompt_text: "Rail avec l et a.",
+      metadata: {
+        "consigne" => "Lis les lettres de gauche à droite.", "tool_id" => "rail_fusion",
+        "tool_state" => { "mode" => "merge", "wagons" => %w[l a], "result" => "la" },
+        "planned_profiles" => %w[regle_fausse progres_gradue]
+      }
+    )
+    pair_a = l05.exercises.create!(
+      code: "CI-SYN-V2-L05-E02-PAIR-A", title: "Paire A · L05-E02 · Inverser al et la", split: "test", scene_key: "L05-E02_INIT",
+      prompt_text: "Rail avec al et la.",
+      metadata: {
+        "consigne" => "Touche la carte qui fait la.", "paire_id" => "L05-PAIR-TEST",
+        "contrast_case" => { "slot" => "A", "profile" => "regle_fausse", "child_action" => "Touche al", "telemetry" => "tap_choice_3", "expected_coach_focus" => "Comparer ordre", "expected_tool" => "comparer_inversion" },
+        "tool_id" => "rail_fusion", "tool_state" => { "mode" => "invert", "pair" => %w[la al] },
+        "evaluation_types" => %w[contrast_pair error_diagnosis], "primary_evaluation_type" => "contrast_pair"
+      }
+    )
+    l05.exercises.create!(
+      code: "CI-SYN-V2-L05-E02-TRANSFERT", title: "Transfert · L05-E02 · Lire ta", split: "test", scene_key: "L05-E02_TRANSFERT",
+      prompt_text: "Rail avec ta et at.",
+      metadata: {
+        "consigne" => "Touche la carte qui fait ta.",
+        "tool_id" => "rail_fusion", "tool_state" => { "mode" => "invert", "pair" => %w[ta at] },
+        "evaluation_types" => %w[new_situation], "primary_evaluation_type" => "new_situation"
+      }
+    )
+
+    viewer = User.create!(name: "ObsV2", email: "v2situations@example.invalid", role: "viewer", password: "password123")
+    post login_path, params: { email: viewer.email, password: "password123" }
+
+    # Active V2 by default hides V1 archive
+    get admin_notion_path(l05, from: "catalogue", tab: "unit", section: "entrainement")
+    assert_response :success
+    assert_match "Lis les lettres de gauche à droite", response.body
+    assert_no_match(/Ancienne V1/, response.body)
+
+    # Archive V1 toggle shows legacy EXP-11 card
+    get admin_notion_path(l05, from: "catalogue", tab: "unit", section: "entrainement", sit_gen: "v1")
+    assert_response :success
+    assert_match "Ancienne V1", response.body
+
+    # Coach evaluation tab displays all 3 categories (Diagnostic, Situation nouvelle, Paire contrastée)
+    get admin_notion_path(l05, from: "catalogue", tab: "unit", section: "evaluation_ia")
+    assert_response :success
+    assert_match "Diagnostic de l’erreur (1)", response.body
+    assert_match "Situation nouvelle (1)", response.body
+    assert_match "Paire contrastée (1)", response.body
+
+    # Detail views display planned profiles and contrast pair callout
+    get admin_exercise_path(v2_train, from: "catalogue", version: 3)
+    assert_response :success
+    assert_match "Idée fausse tenace", response.body
+    assert_match "Progrès partiel / étayage gradué", response.body
+
+    get admin_exercise_path(pair_a, from: "catalogue", version: 3)
+    assert_response :success
+    assert_match "Paire contrastée · Cas A (L05-PAIR-TEST)", response.body
+    assert_match "comparer_inversion", response.body
   end
 end

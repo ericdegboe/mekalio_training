@@ -9,16 +9,16 @@ class CurriculumDocumentHelperTest < ActionView::TestCase
     assert_equal diagram, output.at_css("pre > code").text
   end
 
-  test "maps original N01 documents to their own section without capturing other units" do
+  test "maps original M01 documents to their own section without capturing other units" do
     destinations = { course: "#cours", exercises: "#exercices", assessment: "#evaluation" }
-    anchors = curriculum_anchors("N01", destinations)
+    anchors = curriculum_anchors("M01", destinations)
     source = "[Choix enseignants](06_tableau_couverture_et_avis_enseignant.md)"
     html = Nokogiri::HTML5.fragment(curriculum_document(source, anchors: anchors))
     assert_equal "#evaluation", html.at_css("a")["href"]
     assert_equal "Choix enseignants", html.at_css("a").text
 
-    other = curriculum_anchors("N02", destinations)
+    other = curriculum_anchors("M02", destinations)
     assert_equal "#exercices", other["02_exercices.md"]
-    assert_nil other["../N01/05_bilan_et_passage_n02.md"]
+    assert_nil other["../M01/05_bilan_et_passage_m02.md"]
   end
 end

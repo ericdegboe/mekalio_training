@@ -15,6 +15,8 @@
     </div>
     <% if exercise["capture_scene"].present? %>
       <%= render "shared/review_capture", uri: exercise["capture_scene"], label: "Capture de la scène" %>
+    <% elsif exercise["tool_scene_spec"].present? %>
+      <div class="scene-frame" data-tool-scene="<%= exercise["tool_scene_spec"].to_json %>" data-scene-label="<%= exercise["scene_display_title"] %>"></div>
     <% elsif exercise["scene_key"].present? %>
       <div class="scene-frame" data-scene-key="<%= exercise["scene_key"] %>"></div>
     <% elsif situation[:scene].present? %>

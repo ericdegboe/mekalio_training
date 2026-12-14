@@ -1,14 +1,30 @@
 // Mekalio Lab UI interactions: SVG scenes, blind review controls, shortcuts
 function mountScenes(root = document) {
-  if (!window.MekalioScenes) return;
-  root.querySelectorAll("[data-scene-key]").forEach((el) => {
-    const key = el.getAttribute("data-scene-key");
-    if (!key) return;
-    el.innerHTML = window.MekalioScenes.renderScene(key, { imageOnly: el.hasAttribute("data-scene-image-only") });
-    if (el.dataset.sceneLabel) {
-      el.querySelector("svg").setAttribute("aria-label", el.dataset.sceneLabel);
-    }
-  });
+  if (window.MekalioScenes) {
+    root.querySelectorAll("[data-scene-key]").forEach((el) => {
+      const key = el.getAttribute("data-scene-key");
+      if (!key) return;
+      el.innerHTML = window.MekalioScenes.renderScene(key, { imageOnly: el.hasAttribute("data-scene-image-only") });
+      if (el.dataset.sceneLabel) {
+        el.querySelector("svg")?.setAttribute("aria-label", el.dataset.sceneLabel);
+      }
+    });
+  }
+  if (window.MekalioToolsSvg) {
+    root.querySelectorAll("[data-tool-scene]").forEach((el) => {
+      const raw = el.getAttribute("data-tool-scene");
+      if (!raw) return;
+      try {
+        const spec = JSON.parse(raw);
+        el.innerHTML = window.MekalioToolsSvg.renderTool(spec.tool_id, spec.state || {});
+        if (el.dataset.sceneLabel) {
+          el.querySelector("svg")?.setAttribute("aria-label", el.dataset.sceneLabel);
+        }
+      } catch (_err) {
+        // Ignore malformed inline JSON specs safely
+      }
+    });
+  }
 }
 
 // Turbo restores cloned elements on Back. Bind listeners to each actual node.
@@ -133,19 +149,6 @@ function initBlindReviewForm() {
 }
 
 function initClientFilters() {
-  document.querySelectorAll("[data-filter-input]").forEach((input) => {
-    if (boundFilterControls.has(input)) return;
-    boundFilterControls.add(input);
-    const selector = input.getAttribute("data-filter-target");
-    input.addEventListener("input", () => {
-      const q = input.value.trim().toLowerCase();
-      document.querySelectorAll(selector).forEach((row) => {
-        const hay = (row.getAttribute("data-search") || row.textContent || "").toLowerCase();
-        row.style.display = !q || hay.includes(q) ? "" : "none";
-      });
-    });
-  });
-
   // Tab filters (e.g., mission queue tabs)
   document.querySelectorAll("[data-tab-group]").forEach((group) => {
     if (boundFilterControls.has(group)) return;
@@ -216,17 +219,6 @@ function initGlobalControls() {
   initClientFilters();
   initCopyButtons();
 }
-
-document.addEventListener("keydown", (e) => {
-  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
-    const search = document.querySelector("[data-global-search]");
-    if (search) {
-      e.preventDefault();
-      search.focus();
-      search.select();
-    }
-  }
-});
 
 document.addEventListener("DOMContentLoaded", initGlobalControls);
 document.addEventListener("turbo:load", initGlobalControls);

@@ -1,0 +1,56 @@
+<%= form_with model: application, url: expert_applications_path(anchor: "candidature"), id: "expert-form", class: "signup-form" do |form| %>
+  <% if application.errors.any? || alert %>
+    <div role="alert" class="feedback" tabindex="-1" autofocus>
+      <%= alert || "Vérifiez les informations suivantes." %>
+      <% if application.errors.any? %>
+        <ul>
+          <% application.errors.attribute_names.each do |field| %>
+            <li><%= {
+              last_name: "Indiquez votre nom.", first_name: "Indiquez votre prénom.",
+              name: "Limitez votre nom complet à 120 caractères.", country: "Sélectionnez votre pays de résidence.",
+              email: "Vérifiez votre adresse e-mail.", phone: "Vérifiez votre numéro de téléphone et son indicatif.",
+              sectors: "Sélectionnez au moins un secteur.", subjects: "Sélectionnez au moins une matière.",
+              grades: "Sélectionnez au moins une classe pour cette année scolaire.",
+              experience: "Décrivez votre expérience en 2 000 caractères maximum."
+            }.fetch(field) %></li>
+          <% end %>
+        </ul>
+      <% end %>
+    </div>
+  <% end %>
+
+  <div>
+    <%= form.label :last_name, "Nom" %>
+    <%= form.text_field :last_name, required: true, maxlength: 60, autocomplete: "family-name" %>
+  </div>
+  <div>
+    <%= form.label :first_name, "Prénom" %>
+    <%= form.text_field :first_name, required: true, maxlength: 60, autocomplete: "given-name" %>
+  </div>
+  <%= render "country_phone", form: form %>
+  <div>
+    <%= form.label :email, "Adresse e-mail" %>
+    <%= form.email_field :email, required: true, maxlength: 254, autocomplete: "email" %>
+  </div>
+  <div>
+    <%= form.label :sectors, "Secteur d’enseignement" %>
+    <%= form.select :sectors, TeachingCatalog::SECTORS, { include_hidden: false },
+          multiple: true, required: true, data: { placeholder: "Public ou privé" } %>
+  </div>
+  <div>
+    <%= form.label :grades, "Classes cette année" %>
+    <%= form.select :grades, TeachingCatalog::GRADES.values.flatten.uniq, { include_hidden: false },
+          multiple: true, required: true, data: { placeholder: "Choisir les classes", systems: TeachingCatalog::GRADES } %>
+  </div>
+  <div>
+    <%= form.label :subjects, "Matières enseignées" %>
+    <%= form.select :subjects, (TeachingCatalog::SUBJECTS + TeachingCatalog::LOCAL_SUBJECTS.values.flatten).uniq,
+          { include_hidden: false }, multiple: true, required: true,
+          data: { placeholder: "Choisir les matières", common: TeachingCatalog::SUBJECTS, local: TeachingCatalog::LOCAL_SUBJECTS } %>
+  </div>
+  <div class="full-width">
+    <%= form.label :experience, "Votre expérience en pédagogie" %>
+    <%= form.text_area :experience, required: true, maxlength: 2000, rows: 3 %>
+  </div>
+  <%= form.submit "Envoyer ma candidature", class: "button full-width" %>
+<% end %>

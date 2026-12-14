@@ -10,18 +10,25 @@ namespace :mekalio do
 end
 
 namespace :mekalio do
-  desc "Écrit le lot JSON d'une notion sur la sortie standard (NOTION=N01, GRADE=CI, SUBJECT=maths)"
+  desc "Écrit le lot JSON d'une notion sur la sortie standard (NOTION=M01, GRADE=CI, SUBJECT=maths)"
   task export_bundle: :environment do
-    scope = { "notion_code" => ENV.fetch("NOTION", "N01"), "grade_code" => ENV.fetch("GRADE", "CI"),
+    scope = { "notion_code" => ENV.fetch("NOTION", "M01"), "grade_code" => ENV.fetch("GRADE", "CI"),
               "subject_code" => ENV.fetch("SUBJECT", "maths") }
     scope["chapter_code"] = ENV["CHAPTER"] if ENV["CHAPTER"].present?
     bundle = SyncBundleExporter.new(SyncBundle.notion!(scope)).as_json
     puts JSON.generate(bundle)
   end
 
-  desc "Actualise les preuves N01 depuis les archives locales, en conservant les décisions et les missions"
+  desc "Actualise les preuves M01 depuis les archives locales, en conservant les décisions et les missions"
   task refresh_evidence: :environment do
     root = ENV.fetch("MEKA01_ROOT", Meka01Importer::DEFAULT_SOURCE_ROOT)
     Meka01Importer.new(source_root: root).refresh_evidence!.each { |key, count| puts "#{key}: #{count}" }
+  end
+
+  desc "Importe les 378 cartes Maths V2 (EXP-12) et relie les scènes spatiales paramétriques de M01"
+  task import_exp12_scenes: :environment do
+    path = ENV.fetch("EXP12_SCENES", Exp12ScenesImporter::DEFAULT_SCENES_PATH)
+    counts = Exp12ScenesImporter.new(scenes_path: path).run!
+    puts "Import scènes paramétriques terminé : #{counts.inspect}"
   end
 end

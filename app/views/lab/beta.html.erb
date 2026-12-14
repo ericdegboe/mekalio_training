@@ -1,0 +1,68 @@
+<% content_for :title, "Programme bêta · Meka Lab" %>
+<% content_for :description, "Inscrivez-vous au programme bêta pour tester MEKA en avant-première et partager votre expérience." %>
+<% content_for :body_class, "signup-page beta-page" %>
+
+<section class="hero" aria-labelledby="beta-heading">
+  <div class="hero-photo">
+    <img src="/lab/beta-famille.webp" alt="" fetchpriority="high" width="1774" height="887">
+  </div>
+  <div class="wrap stage">
+    <div class="intro">
+      <h1 id="beta-heading">Testez MEKA en avant-première</h1>
+      <p>Essayez MEKA à la maison, en classe ou pendant vos études. Dites-nous ce qui vous aide à apprendre et ce que nous pourrions améliorer.</p>
+      <div class="actions">
+        <a class="button" href="#inscription"><%= notice ? "Voir la confirmation" : "Rejoindre le programme bêta" %> <span aria-hidden="true">↓</span></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="inscription" aria-labelledby="signup-title">
+  <div class="wrap block">
+    <h2 id="signup-title">Votre inscription</h2>
+    <% if notice %>
+      <div>
+        <p role="status" class="feedback"><%= notice %></p>
+        <%= link_to "Retour à l’accueil →", root_path, class: "button" %>
+      </div>
+    <% else %>
+      <%= form_with model: @signup, url: beta_signups_path(anchor: "inscription"), class: "signup-form" do |form| %>
+        <% if @signup.errors.any? || alert %>
+          <div role="alert" class="feedback" tabindex="-1" autofocus>
+            <%= alert || "Vérifiez les informations suivantes." %>
+            <% if @signup.errors.any? %>
+              <ul>
+                <% @signup.errors.attribute_names.each do |field| %>
+                  <li><%= {
+                    first_name: "Indiquez votre prénom.", email: "Vérifiez votre adresse e-mail.",
+                    country: "Sélectionnez votre pays de résidence.", phone: "Vérifiez votre numéro et son indicatif.",
+                    profiles: "Choisissez au moins un profil.", interests: "Limitez votre réponse à 500 caractères."
+                  }.fetch(field) %></li>
+                <% end %>
+              </ul>
+            <% end %>
+          </div>
+        <% end %>
+        <div>
+          <%= form.label :first_name, "Prénom" %>
+          <%= form.text_field :first_name, required: true, maxlength: 60, autocomplete: "given-name" %>
+        </div>
+        <div>
+          <%= form.label :email, "Adresse e-mail" %>
+          <%= form.email_field :email, required: true, maxlength: 254, autocomplete: "email" %>
+        </div>
+        <%= render "country_phone", form: form %>
+        <div class="full-width">
+          <%= form.label :profiles, "Vous êtes…" %>
+          <%= form.select :profiles, BetaSignup::PROFILES, { include_hidden: false },
+                multiple: true, required: true, data: { placeholder: "Choisir un ou plusieurs profils" } %>
+        </div>
+        <div class="full-width">
+          <%= form.label :interests, "Qu’aimeriez-vous tester avec MEKA ? (facultatif)" %>
+          <%= form.text_area :interests, rows: 3, maxlength: 500 %>
+        </div>
+        <%= form.submit "Rejoindre le programme bêta", class: "button full-width" %>
+      <% end %>
+    <% end %>
+  </div>
+</section>

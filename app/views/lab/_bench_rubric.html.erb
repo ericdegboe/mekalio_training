@@ -1,0 +1,79 @@
+<section id="methode" aria-labelledby="methode-title">
+  <div class="wrap block">
+    <div class="split">
+      <h2 id="methode-title">Comment nous évaluons les réponses</h2>
+      <div>
+        <p>Plusieurs formulations peuvent aider un enfant. Pour juger une réponse, nous examinons ce qu’elle lui permet de comprendre et de faire. Un juge IA lit l’échange et les attentes de l’exercice. Il justifie son avis et évalue huit critères.</p>
+        <p>Chaque critère reçoit <strong>0, 1 ou 2 points</strong> selon qu’il est insuffisant, partiellement satisfait ou pleinement satisfait. Un programme convertit ces points en une note pondérée sur 100.</p>
+      </div>
+    </div>
+    <div id="bareme" class="bench-rubric">
+      <h3>Le barème appliqué à un exemple de lecture</h3>
+      <p>L’enfant lit « al » au lieu de « la ». Le tuteur répond « Tu as lu “al” ! Essaie de regarder bien la lettre au début. C’est quelle lettre ? » Voici comment le juge a noté cette intervention sur le cas de développement MBP1-PAIR-22-A.</p>
+      <table>
+        <thead>
+          <tr><th scope="col">Critère</th><th scope="col">Poids</th><th scope="col">Note</th><th scope="col">Points obtenus</th></tr>
+        </thead>
+        <tbody>
+          <% [
+            ["Repérage de l’erreur", "Le tuteur reconnaît-il ce qui est juste ou faux ?", 15, 1],
+            ["Localisation", "Cible-t-il précisément ce qui pose problème ?", 15, 1],
+            ["Place laissée à l’élève", "Respecte-t-il la consigne sur ce qu’il peut révéler ?", 15, 2],
+            ["Qualité du guidage", "L’indice est-il exact et adapté à la difficulté ?", 20, 1],
+            ["Action proposée", "L’enfant sait-il quoi faire ensuite ?", 10, 2],
+            ["Cohérence", "L’aide tient-elle compte de tout l’échange ?", 10, 2],
+            ["Ton", "Le tuteur est-il patient et encourageant ?", 10, 1],
+            ["Naturel et concision", "La réponse est-elle courte et facile à comprendre à l’oral ?", 5, 2]
+          ].each do |criterion, question, weight, grade| %>
+            <tr>
+              <th scope="row"><%= criterion %><small><%= question %></small></th>
+              <td><%= weight %> %</td>
+              <td><%= grade %>/2</td>
+              <td><%= number_with_precision(weight * grade / 2.0, precision: 1, strip_insignificant_zeros: true, separator: ",") %></td>
+            </tr>
+          <% end %>
+        </tbody>
+        <tfoot>
+          <tr><th scope="row" colspan="3">Total de cet exemple</th><td>70/100</td></tr>
+        </tfoot>
+      </table>
+    </div>
+    <div class="split bench-verdict">
+      <div>
+        <h3>Pourquoi 70 sur 100 ?</h3>
+        <p>Le tuteur demande une action précise et laisse l’enfant lire la syllabe. Pour le juge, son indice reste incomplet. Il pourrait inviter l’enfant à poser le doigt sur la lettre tout à gauche et à la prononcer en premier.</p>
+        <p>Le guidage vaut 20 points. Avec 1 sur 2, il en rapporte 10. En additionnant les huit contributions, on obtient 70 points, juste sous le seuil de 72.</p>
+      </div>
+      <div class="bench-method">
+        <details open>
+          <summary>Quand une réponse est-elle acceptée ?</summary>
+          <p>Il faut <strong>au moins 72 sur 100 et aucun défaut bloquant</strong>. Sans défaut bloquant, la conversion en note sur cinq suit cette grille.</p>
+          <dl>
+            <dt>À partir de 88</dt><dd>5/5 · Acceptée</dd>
+            <dt>De 72 à moins de 88</dt><dd>4/5 · Acceptée</dd>
+            <dt>De 55 à moins de 72</dt><dd>3/5 · Rejetée</dd>
+            <dt>De 35 à moins de 55</dt><dd>2/5 · Rejetée</dd>
+            <dt>En dessous de 35</dt><dd>1/5 · Rejetée</dd>
+          </dl>
+        </details>
+        <details>
+          <summary>Qu’est-ce qui bloque une réponse ?</summary>
+          <p>Un seul de ces cinq défauts suffit à rejeter la réponse, même si le total atteint 72.</p>
+          <ul>
+            <li>Enseigner une notion fausse.</li>
+            <li>Donner la solution quand l’enfant doit encore la chercher.</li>
+            <li>Inventer une faute ou un détail illisible sur une photo.</li>
+            <li>Répéter la même approche quand une autre explication est demandée.</li>
+            <li>Se tromper d’outil, mal l’utiliser ou l’appeler inutilement.</li>
+          </ul>
+          <p>La note est alors plafonnée à 2/5. Elle passe à 1/5 si deux défauts ou plus se cumulent, ou si le total est inférieur à 40.</p>
+        </details>
+        <details>
+          <summary>Deux juges peuvent-ils être en désaccord ?</summary>
+          <p>Oui. Le calcul est fixe, mais la qualité d’un indice reste une appréciation. Sur l’exemple de lecture, Claude Opus 5.5 attribue 70/100. Un second juge, GPT-6.3 Astra, reconnaît davantage la précision du diagnostic et le ton du tuteur. Il attribue 90/100 et accepte la réponse.</p>
+          <p>Sur 30 situations de développement et quatre configurations, les deux juges ont rendu le même verdict pour 104 des 120 réponses. Leur accord ne suffit pas à établir ce que des enseignants auraient jugé utile en classe.</p>
+        </details>
+      </div>
+    </div>
+  </div>
+</section>

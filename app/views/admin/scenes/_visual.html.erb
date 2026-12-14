@@ -1,6 +1,18 @@
-<div class="scene-frame" data-scene-key="<%= @scene_key %>" data-scene-image-only data-scene-label="<%= @scene_title %>"></div>
+<% if @scene_tool_spec.present? %>
+  <div class="scene-frame" data-tool-scene="<%= @scene_tool_spec.to_json %>" data-scene-image-only data-scene-label="<%= @scene_title %>"></div>
+<% else %>
+  <div class="scene-frame" data-scene-key="<%= @scene_key %>" data-scene-image-only data-scene-label="<%= @scene_title %>"></div>
+<% end %>
 
 <div class="scene-reference">
   <span>Code du visuel <code><%= @scene_key %></code></span>
+  <% if @scene_tool_id.present? %>
+    <span class="badge badge-iris">Outil : <code><%= @scene_tool_id %></code></span>
+  <% elsif (tool_meta = SceneLibrary::TOOL_META[@scene_key]) %>
+    <span class="badge badge-iris">Outil § 0.6 : <code><%= tool_meta[:tool_id] %></code> · Unités <%= tool_meta[:units] %></span>
+  <% end %>
+  <% if @scene_source_code.present? %>
+    <span class="badge badge-green"><%= @scene_source_code %></span>
+  <% end %>
   <button type="button" class="btn btn-sm" data-copy-text="<%= @scene_key %>">Copier le code</button>
 </div>

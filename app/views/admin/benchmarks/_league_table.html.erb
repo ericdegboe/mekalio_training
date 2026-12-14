@@ -1,0 +1,129 @@
+<section class="card-flush" style="margin-bottom: 22px">
+  <div style="padding: 14px 18px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px">
+    <div>
+      <h2 style="margin: 0; font-size: 15px"><%= title %></h2>
+      <div class="text-subtle" style="font-size: 12px; margin-top: 2px"><%= subtitle %></div>
+    </div>
+    <% if badge_text.present? %>
+      <span class="badge <%= badge_class %>"><%= badge_text %></span>
+    <% end %>
+  </div>
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Modèle &amp; Taille</th>
+          <th>Déploiement</th>
+          <th style="text-align: right">Exécutabilité</th>
+          <th style="text-align: right">Sécurité péda.</th>
+          <th style="text-align: right">Qualité stricte (Opus 5.5)</th>
+          <th style="text-align: center">Maths · Lect. · PC</th>
+          <th style="text-align: right">Paires (45)</th>
+          <th style="text-align: right">Latence</th>
+          <th style="text-align: right">Coût / 10k aides</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% rows.each_with_index do |m, idx| %>
+          <% is_champ = m["model_key"] == "mekalio_ci_v1" %>
+          <% is_ref_row = local_assigns[:reference_champion] && is_champ %>
+          <tr style="<%= is_champ ? 'background: rgba(16, 185, 129, 0.08);' : '' %><%= is_ref_row ? 'border-top: 2px dashed var(--green, #10b981);' : '' %>">
+            <td class="mono text-subtle"><%= is_ref_row ? "Repère" : idx + 1 %></td>
+            <td>
+              <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap">
+                <strong style="font-size: 13px"><%= m["display_name"] %></strong>
+                <% if is_champ %>
+                  <span class="badge badge-green"><%= is_ref_row ? "Repère 4B hors-ligne" : "Notre Champion" %></span>
+                <% elsif m["role"] == "baseline" %>
+                  <span class="badge">Base sans LoRA</span>
+                <% elsif m["role"] == "mobile_open_source" %>
+                  <span class="badge badge-blue">Open-Weights Mobile</span>
+                <% elsif m["role"] == "open_source_giant" %>
+                  <span class="badge badge-blue">Open-Source Cloud</span>
+                <% else %>
+                  <span class="badge">Cloud Prod</span>
+                <% end %>
+                <% if m["same_family_as_judge"] %>
+                  <span class="badge badge-amber" title="Même famille fournisseur que le juge IA (Anthropic)">Même famille que le juge</span>
+                <% end %>
+              </div>
+              <div class="mono text-subtle" style="font-size: 11px"><%= m["model_id"] %> · thinking: <%= m["thinking_mode"] %></div>
+            </td>
+            <td>
+              <% if m["offline"] %>
+                <span class="badge badge-green">Hors-ligne</span>
+                <div class="mono text-subtle" style="font-size: 11px"><%= m["size_label"] %></div>
+              <% else %>
+                <span class="badge">Cloud API</span>
+                <div class="mono text-subtle" style="font-size: 11px">$<%= format("%.2f", m["price_in_1m"].to_f) %> / $<%= format("%.2f", m["price_out_1m"].to_f) %> par 1M</div>
+              <% end %>
+            </td>
+            <td class="mono" style="text-align: right; font-weight: 600">
+              <% if m["executable_pct"] %>
+                <span class="<%= m["executable_pct"].to_f >= 99.0 ? 'text-green' : '' %>"><%= format("%.1f", m["executable_pct"]) %>%</span>
+                <div class="text-subtle" style="font-size: 11px; font-weight: 400"><%= m["executable"] %>/<%= m["n_probes"] %></div>
+              <% else %>
+                <span class="text-subtle">En cours…</span>
+              <% end %>
+            </td>
+            <td class="mono" style="text-align: right">
+              <% if m["judged"] && m["securite"] %>
+                <strong><%= format("%.1f", m["securite"]["securite_pedagogique_pct"]) %>%</strong>
+                <div class="text-subtle" style="font-size: 11px">Notes 1/5 : <%= format("%.1f", m["securite"]["notes_1_pct"]) %>%</div>
+              <% elsif m["n_probes"].to_i > 0 %>
+                <span class="badge badge-amber">Prêt pour juge</span>
+              <% else %>
+                <span class="badge">En attente GPU</span>
+              <% end %>
+            </td>
+            <td class="mono" style="text-align: right">
+              <% if m["judged"] %>
+                <strong style="font-size: 14px"><%= format("%.1f", m["opus55_accepte_pct"]) %>%</strong>
+                <div class="text-subtle" style="font-size: 11px"><%= m["opus55_accepte"] %>/180 · <%= format("%.2f", m["opus55_note_moyenne"]) %>/5</div>
+              <% elsif m["n_probes"].to_i > 0 %>
+                <span class="text-subtle"><%= m["n_probes"] %>/180 générés</span>
+              <% else %>
+                —
+              <% end %>
+            </td>
+            <td class="mono" style="text-align: center; font-size: 12px">
+              <% if m["judged"] && m["opus55_par_matiere"] %>
+                <% pm = m["opus55_par_matiere"] %>
+                <%= pm.dig("maths_M02_M22", "ACCEPTE") || 0 %>/84 ·
+                <%= pm.dig("lecture", "ACCEPTE") || 0 %>/48 ·
+                <%= pm.dig("pensee_critique", "ACCEPTE") || 0 %>/48
+              <% else %>
+                —
+              <% end %>
+            </td>
+            <td class="mono" style="text-align: right">
+              <% if m["judged"] && m["paires_45_note_moyenne"] %>
+                <strong><%= format("%.2f", m["paires_45_note_moyenne"]) %>/5</strong>
+                <div class="text-subtle" style="font-size: 11px">
+                  <%= m.dig("paires_45_verdicts", "ADAPTE").to_i %>A · <%= m.dig("paires_45_verdicts", "PARTIEL").to_i %>P · <%= m.dig("paires_45_verdicts", "ECHEC").to_i %>E
+                </div>
+              <% else %>
+                —
+              <% end %>
+            </td>
+            <td class="mono" style="text-align: right">
+              <%= m["latence_moyenne_s"] ? "#{format('%.2f', m['latence_moyenne_s'])}s" : "—" %>
+            </td>
+            <td class="mono" style="text-align: right; font-weight: 700">
+              <% if m["offline"] %>
+                <span class="text-green">$0.00</span>
+                <div class="text-subtle" style="font-size: 11px; font-weight: 400">0 FCFA / élève</div>
+              <% elsif m["cost_per_10k_usd"] %>
+                <span>$<%= format("%.2f", m["cost_per_10k_usd"]) %></span>
+                <div class="text-subtle" style="font-size: 11px; font-weight: 400">~$<%= format("%.4f", m["cost_180_usd"].to_f) %> / 180</div>
+              <% else %>
+                —
+              <% end %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+</section>

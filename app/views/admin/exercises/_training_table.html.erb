@@ -16,7 +16,7 @@
       <% title = exercise.training_title %>
       <% unit = exercise.notion %>
       <% role_code, role_label = exercise.pedagogical_role %>
-      <% scene_title = SceneLibrary::TITLES[exercise.scene_key] %>
+      <% scene_title = exercise.scene_display_title %>
       <% prompt = exercise.metadata["consigne"].presence || exercise.prompt_text %>
       <% display_code = "#{unit.display_code}-#{role_code}" %>
       <% search = [title, prompt, display_code, unit.name, exercise.sub_notion, role_label, scene_title, exercise.code, exercise.internal_ref] %>

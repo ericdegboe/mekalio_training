@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 212">
+  <defs>
+    <linearGradient id="bois" x2="0" y2="1">
+      <stop stop-color="#f1c793"/><stop offset="1" stop-color="#d99b60"/>
+    </linearGradient>
+    <radialGradient id="bol" cx=".28" cy=".14" r=".8">
+      <stop stop-color="#ffb44e"/><stop offset=".72" stop-color="#d47623"/><stop offset="1" stop-color="#993f12"/>
+    </radialGradient>
+    <linearGradient id="eau">
+      <stop stop-color="#34a6a7"/><stop offset=".26" stop-color="#ace9df"/><stop offset="1" stop-color="#248e94"/>
+    </linearGradient>
+    <linearGradient id="inox" x2=".7" y2=".8">
+      <stop stop-color="#3c5268"/><stop offset=".58" stop-color="#eaf2f5"/><stop offset="1" stop-color="#718799"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="270" cy="196" rx="234" ry="8" fill="#162225" opacity=".07"/>
+  <path d="M52 136h40v59H54zM448 136h40l-2 59h-38z" fill="#a45e34"/>
+  <path d="M52 143h26v52H54zM462 143h26l-2 52h-24z" fill="#c8844d"/>
+  <path d="M14 128h512v22H14z" fill="#b87543"/>
+  <path d="M14 128l30-49h452l30 49z" fill="url(#bois)"/>
+  <path d="M16 128h508M50 114h151m163 5h49M165 94h31m233-9h41" stroke="#ffdda6" stroke-width="2" stroke-linecap="round"/>
+  <g fill="#592600" opacity=".21">
+    <ellipse cx="115" cy="105" rx="47" ry="7"/><ellipse cx="275" cy="107" rx="78" ry="8"/>
+    <ellipse cx="417" cy="102" rx="58" ry="6"/>
+  </g>
+  <path d="M78 19l7 80q24 12 48 0l7-80z" fill="#cdeeea" stroke="#4e999d" stroke-width="3"/>
+  <path d="M83 47l5 49q21 10 42 0l5-49" fill="url(#eau)"/>
+  <ellipse cx="109" cy="47" rx="26" ry="6" fill="#79cdc6"/>
+  <ellipse cx="109" cy="19" rx="31" ry="7" fill="#ebfffc" stroke="#4e999d" stroke-width="3"/>
+  <path d="M89 31l5 58" stroke="white" stroke-width="4" opacity=".8" stroke-linecap="round"/>
+  <path d="M178 39c6 49 47 70 92 70s86-21 92-70" fill="url(#bol)"/>
+  <path d="M183 57q85 32 174 0M192 72q77 27 156 0" stroke="#702f17" fill="none" stroke-width="3"/>
+  <path d="M192 65q76 29 156 0" fill="none" stroke="#ffe4aa" stroke-dasharray="4 10" stroke-linecap="round" stroke-width="5"/>
+  <ellipse cx="270" cy="39" rx="92" ry="17" fill="#f0a247"/>
+  <ellipse cx="270" cy="39" rx="84" ry="12" fill="#813d20"/>
+  <path d="M198 45q72-18 144 0-72 13-144 0" fill="#ad5524"/>
+  <g transform="rotate(8 421 94)">
+    <path d="M401 94q31-1 67-5c13-2 14 11 1 11l-68-1q-9 9-25 6c-33-7-12-21 6-20 10 0 16 3 19 9z" fill="url(#inox)" stroke="#526275" stroke-width="2"/>
+    <ellipse cx="381" cy="94" rx="15" ry="6" fill="url(#inox)"/>
+  </g>
+</svg>

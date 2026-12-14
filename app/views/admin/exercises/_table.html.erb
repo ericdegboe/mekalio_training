@@ -16,7 +16,7 @@
     <% exercises.each do |ex| %>
       <% display_code = ex.evaluation_code %>
       <% detail_path = admin_exercise_path(ex, local_assigns.fetch(:list_filters, {})) %>
-      <tbody data-searchable data-search="<%= "#{display_code} #{ex.evaluation_title} #{ex.code} #{ex.internal_ref} #{ex.sub_notion} #{ex.title} #{ex.prompt_text} #{ex.evaluation_type_labels.join(' ')} #{ex.split_label} #{ex.scene_key} #{SceneLibrary::TITLES[ex.scene_key]}" %>">
+      <tbody data-searchable data-search="<%= "#{display_code} #{ex.evaluation_title} #{ex.code} #{ex.internal_ref} #{ex.sub_notion} #{ex.title} #{ex.prompt_text} #{ex.evaluation_type_labels.join(' ')} #{ex.split_label} #{ex.scene_key} #{ex.scene_display_title}" %>">
         <tr class="exercise-row-summary" data-action="click->exercise-table#toggle">
           <td class="mono">
             <%= render "admin/exercises/row_toggle", row_id: dom_id(ex, :exercise_row), code: display_code, title: ex.evaluation_title %>
@@ -29,7 +29,7 @@
             <div class="text-subtle" style="font-size: 12px; margin-top: 2px"><%= truncate(ex.prompt_text, length: 110) %></div>
           </td>
           <td class="text-subtle" style="font-size: 12px; max-width: 220px">
-            <% if (scene_title = SceneLibrary::TITLES[ex.scene_key]) %>
+            <% if (scene_title = ex.scene_display_title) && ex.scene_key.present? %>
               <%= link_to scene_title, (local_assigns.dig(:list_filters, :from) == "catalogue" ? admin_notion_path(ex.notion, from: "catalogue", version: list_filters[:version], section: "scenes", scene_key: ex.scene_key) : admin_scene_path(ex.scene_key)) %>
             <% elsif ex.scene_key.present? %>
               <span class="mono text-green"><%= ex.scene_key %></span>

@@ -6,21 +6,61 @@
     <%= link_to "← Scènes de #{@notion.display_code}", path_for.call %>
     <h2 class="card-title"><%= @scene_title %></h2>
     <%= render "admin/scenes/visual" %>
-  <% elsif @scenes.empty? %>
+  <% elsif @scenes.empty? && @parametric_scenes.blank? %>
     <p>Aucun visuel lié aux exercices de cette unité.</p>
   <% else %>
     <%= render "admin/scenes/gallery", path_for: ->(key) { path_for.call(scene_key: key) } %>
   <% end %>
 <% when "entrainement" %>
+  <% if @has_v1_archive %>
+    <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; margin-bottom: 12px">
+      <div style="display: flex; gap: 6px; align-items: center">
+        <%= link_to "Situations V2 actives", path_for.call(sit_gen: "active"),
+            class: "badge #{@situation_generation == 'active' ? 'badge-green' : 'badge-muted'}" %>
+        <%= link_to "Archive V1 (EXP-11)", path_for.call(sit_gen: "v1"),
+            class: "badge #{@situation_generation == 'v1' ? 'badge-amber' : 'badge-muted'}" %>
+      </div>
+      <details style="font-size: 12.5px">
+        <summary style="cursor: pointer; font-weight: 600">5 profils d’élèves simulés (V2 · sans micro)</summary>
+        <div style="display: grid; gap: 6px; margin-top: 8px; max-width: 720px">
+          <% SimulatedProfileCatalog.all.each do |prof| %>
+            <div class="mini-stat" style="padding: 8px 10px">
+              <span class="badge badge-<%= prof[:tone] %>"><%= prof[:name] %></span>
+              <span class="text-subtle" style="margin-left: 6px">(<%= prof[:merges] %>)</span>
+              <div style="margin-top: 4px"><strong>Écran :</strong> <%= prof[:observable] %></div>
+              <div><strong>Coach :</strong> <%= prof[:coach_goal] %></div>
+            </div>
+          <% end %>
+        </div>
+      </details>
+    </div>
+  <% end %>
   <% if @training.empty? %>
     <p>Aucune situation d’entraînement pour cette unité.</p>
   <% else %>
     <%= render "admin/exercises/training_table", exercises: @training, units_with_courses: [], context: context %>
   <% end %>
 <% when "evaluation_ia" %>
-  <%= render "admin/exercises/evaluation_cases", current_filters: context.merge(evaluation_type: @evaluation_type),
-      filter_url: admin_notion_path(@notion), filter_params: unit_params.merge(section: @unit_section) %>
+  <% if @has_v1_archive %>
+    <div style="display: flex; gap: 6px; align-items: center; margin-bottom: 12px">
+      <%= link_to "Évaluations V2 actives (Diagnostic · Situation nouvelle · Paires contrastées)", path_for.call(sit_gen: "active", evaluation_type: nil),
+          class: "badge #{@situation_generation == 'active' ? 'badge-green' : 'badge-muted'}" %>
+      <%= link_to "Archive V1 (EXP-11)", path_for.call(sit_gen: "v1", evaluation_type: nil),
+          class: "badge #{@situation_generation == 'v1' ? 'badge-amber' : 'badge-muted'}" %>
+    </div>
+  <% end %>
+  <%= render "admin/exercises/evaluation_cases", current_filters: context.merge(evaluation_type: @evaluation_type, sit_gen: @situation_generation),
+      filter_url: admin_notion_path(@notion), filter_params: unit_params.merge(section: @unit_section, sit_gen: @situation_generation) %>
 <% when "data" %>
-  <%= render "admin/dialogues/simulations", context: context, filter_url: admin_notion_path(@notion),
-      filter_params: unit_params.merge(section: @unit_section) %>
+  <% if @has_v1_dialogues_archive %>
+    <div style="display: flex; gap: 6px; align-items: center; margin-bottom: 12px">
+      <%= link_to "Dialogues V2 actifs (EXP-12)", path_for.call(dlg_gen: "active", exercise_id: nil),
+          class: "badge #{@dialogue_generation == 'active' ? 'badge-green' : 'badge-muted'}" %>
+      <%= link_to "Archive V1 (EXP-11)", path_for.call(dlg_gen: "v1", exercise_id: nil),
+          class: "badge #{@dialogue_generation == 'v1' ? 'badge-amber' : 'badge-muted'}" %>
+    </div>
+  <% end %>
+  <% dlg_ctx = @dialogue_generation == "v1" ? context.merge(dlg_gen: "v1") : context %>
+  <%= render "admin/dialogues/simulations", context: dlg_ctx, filter_url: admin_notion_path(@notion),
+      filter_params: unit_params.merge(section: @unit_section).merge(@dialogue_generation == "v1" ? { dlg_gen: "v1" } : {}) %>
 <% end %>

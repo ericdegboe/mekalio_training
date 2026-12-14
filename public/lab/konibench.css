@@ -1,0 +1,131 @@
+.bench-page #links [aria-current]::after { transform: scaleX(1) }
+.bench-page .stage { min-height: clamp(550px, 47vw, 840px); padding-bottom: 80px }
+.bench-page .hero-photo img { object-position: 57% 63% }
+.bench-page h1 { font-size: clamp(4rem, 7.2vw, 7.8rem) }
+.bench-page .intro p { max-width: min(92%, 26em) }
+.bench-page .hero-photo::after {
+  background: linear-gradient(#070e15a6, transparent 30%),
+    linear-gradient(90deg,#061017de,#061017b3 38%, transparent 69%);
+}
+#exemple, #methode { background: var(--paper) }
+#origine .split p:first-child { margin-top: 0 }
+.bench-footnotes { border-top: 1px solid var(--line); margin-top: clamp(36px, 4vw, 64px); padding-top: 26px }
+.bench-footnotes h3 { font-size: 1rem; font-weight: 550; letter-spacing: -.012em }
+.bench-footnotes p { font-size: .96rem; margin-top: 8px; max-width: 64ch }
+#exemple .split, #epreuves .split { align-items: center }
+#exemple .block { row-gap: clamp(36px, 4vw, 64px) }
+.bench-page .bench-tasks p, .bench-page .bench-steps p { font-size: clamp(1rem, 1.15vw, 1.18rem); margin-top: 12px }
+.bench-steps h3, .bench-tasks small { color: #006858 }
+.bench-subjects > div { height: 16px; border-radius: 3px; background: linear-gradient(90deg, #007562 50%, #d47623 50% 80%, #374e63 80%) }
+.bench-subjects dt::before { display: inline-block; content: ""; background: #007562; width: .72em; height: .72em; margin-right: 12px; border-radius: 2px }
+.bench-subjects dt:nth-of-type(2)::before { background: #d47623 }
+.bench-subjects dt:nth-of-type(3)::before { background: #374e63 }
+.bench-tasks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 36px 4%; margin-top: clamp(42px, 5vw, 80px) }
+.bench-tasks article { border-top: 1px solid var(--line); padding-top: 22px; display: flex; flex-direction: column }
+.bench-tasks small { font-size: .97rem; display: block; margin-top: auto; padding-top: 16px; font-weight: 500 }
+.bench-page #passation { border-top: 1px solid var(--line) }
+.bench-steps article + article { margin-top: 32px }
+#methode .split:first-child p:first-child { margin-top: 0 }
+.bench-rubric { scroll-margin-top: 24px; margin-block: clamp(42px, 5vw, 80px); background: white; padding: clamp(22px, 3.6vw, 58px) }
+.bench-page .bench-rubric p { max-width: 70ch; font-size: 1.08rem; margin-top: 14px }
+.bench-rubric table { border-collapse: collapse; width: 100%; margin-top: 28px; text-align: right; font-variant-numeric: tabular-nums }
+.bench-rubric :is(td, th) { padding: 14px 0 14px 12px; font-weight: 400; border-bottom: 1px solid var(--line) }
+.bench-rubric th:first-child { text-align: left; padding-left: 0; width: 60% }
+.bench-rubric :is(tbody, tfoot) th { font-weight: 500 }
+.bench-rubric thead { color: var(--muted); font-size: .95rem }
+.bench-rubric small { display: block; color: var(--muted); font-size: .95rem; font-weight: 400 }
+.bench-rubric tfoot :is(th, td) { color: #006858; border: none; font-size: 1.3rem; padding-bottom: 0 }
+.bench-method ul { padding-left: 1.3em; color: var(--muted) }
+.bench-method li + li { margin-top: 6px }
+
+.bench-scene { display: block; margin: 32px auto 0; width: 96%; max-width: 510px; height: auto }
+.bench-pair article + article { border-top: 1px solid var(--line); margin-top: 30px; padding-top: 30px }
+.bench-pair h3 { color: #006858 }
+.bench-pair article p { margin-top: 12px }
+#exemple .bench-retry { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: clamp(36px, 4vw, 64px); align-items: start }
+.bench-retry h3 { font-size: clamp(1.75rem, 2.65vw, 2.9rem); text-wrap: balance }
+.bench-page .bench-retry p:first-child { margin-top: 0 }
+.bench-page .block .bench-note { font-size: 1rem; max-width: 85ch; margin: 30px 0 0 }
+
+.bench-heading { display: flex; align-items: end; justify-content: space-between; gap: 22px }
+.bench-heading p { margin-top: 12px; font-size: 1rem }
+.bench-filter { font-size: .95rem; font-weight: 500 }
+.bench-filter select { margin: 6px 0 0; padding: 11px 10px; cursor: pointer; font-weight: 400 }
+#resultats .block > p:not(.bench-note) { max-width: 72ch; margin-top: 28px }
+.bench-page p a { color: var(--ink); text-decoration: underline; text-underline-offset: .18em }
+#resultats .model-link { margin-top: 16px }
+.bench-chart { margin: 42px 0 0; font-variant-numeric: tabular-nums }
+.bench-chart table { width: 100%; border-collapse: collapse; text-align: right; table-layout: fixed }
+.bench-chart caption { text-align: left; font-size: 1.65rem; letter-spacing: -.035em; margin-bottom: 8px }
+.bench-chart tr { border-bottom: 1px solid #ccd3d5 }
+.bench-chart th { font-weight: 500 }
+.bench-chart :is(th,td) { padding: 17px 0 }
+.bench-chart th:first-child { text-align: left; width: 29% }
+.bench-chart thead th { font-size: .9rem; color: var(--muted); padding-block: 5px 12px; font-weight: 400 }
+.bench-chart thead th:last-child { width: 16% }
+.bench-chart tbody th { font-size: 1.18rem }
+.bench-chart small { display: block; font-weight: 400; color: var(--muted); font-size: .9rem }
+.bench-measure { display: flex; align-items: center; gap: 4% }
+.bench-bar { flex: 1; background: #dbe3e3; height: 12px; border-radius: 2px }
+.bench-bar span { display: block; height: 100%; background: #007562; border-radius: inherit; transition: width .4s }
+.bench-count { min-width: 9ch; color: var(--muted) }
+.bench-rate { font-size: clamp(1.25rem, 1.9vw, 1.9rem); letter-spacing: -.035em; white-space: nowrap }
+.bench-method details { border-top: 1px solid var(--line); padding: 23px 0; scroll-margin-top: 24px }
+.bench-method details:last-child { border-bottom: 1px solid var(--line) }
+.bench-method summary { display: flex; align-items: center; justify-content: space-between; gap: 1em; cursor: pointer; font-size: clamp(1.18rem, 1.5vw, 1.5rem); letter-spacing: -.025em; line-height: 1.25 }
+.bench-method summary::-webkit-details-marker { display: none }
+.bench-method summary::after { content: "+"; font-size: 1.3em; line-height: 1 }
+.bench-method details[open] summary::after { content: "−" }
+.bench-page .bench-method p { font-size: 1.04rem; max-width: none; margin-top: 16px }
+.bench-page dl { display: grid; grid-template-columns: 1fr auto; gap: 12px 22px; margin: 24px 0 0 }
+.bench-page dd { text-align: right; margin: 0; font-weight: 500; font-variant-numeric: tabular-nums }
+.bench-feedback { background: #000; color: #fff }
+.bench-feedback .block { align-items: center; padding-block: clamp(64px, 6.5vw, 110px) }
+.bench-feedback-art { display: block; width: 76%; max-width: 385px; height: auto; margin: clamp(40px, 4vw, 64px) auto 0 }
+.bench-feedback h2 { max-width: 11em; text-align: left; font-size: clamp(2.25rem, 3.65vw, 4rem) }
+.bench-feedback .block p { color: #e0e7eb; max-width: 42ch }
+.bench-feedback .block p:first-child { margin-top: 0 }
+.bench-feedback .button { margin-top: 28px; background: white; color: var(--ink) }
+.bench-feedback .button:hover { background: #e4e8ec }
+.bench-feedback .button:hover span { transform: translate(2px, -2px) }
+@media(max-width: 1100px) {
+  .bench-tasks { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+}
+@media(max-width: 850px) {
+  .bench-retry, #origine .split { gap: 20px }
+  .bench-feedback-art { width: min(78%, 300px) }
+  .bench-feedback .block { gap: 26px; text-align: center }
+  .bench-feedback :is(p, .button) { margin-inline: auto }
+  .bench-rubric th:first-child { width: 50% }
+  .bench-rubric tfoot :is(th, td) { font-size: 1.1rem }
+  .bench-tasks { grid-template-columns: 1fr; gap: 24px }
+  .bench-page .stage { min-height: 0; padding: clamp(398px, 87vw, 620px) 0 48px }
+  .bench-page .hero-photo { top: 44px; height: clamp(350px, 77vw, 572px) }
+  .bench-page .hero-photo::after { background: linear-gradient(#10181e,transparent 19%,transparent 81%,#10181e 100%) }
+  .bench-page .hero-photo img { object-position: 96% center }
+  .bench-page h1 { font-size: min(13vw, 4.5rem) }
+  .bench-page .intro p { max-width: 32em }
+  .bench-heading { flex-direction: column; align-items: start }
+  .bench-filter { width: min(100%, 360px) }
+  .bench-chart th:first-child { width: 38% }
+  .bench-chart thead th:last-child { width: 19% }
+  .bench-chart small { font-size: .8rem }
+}
+@media(max-width: 590px) {
+  .bench-rubric { margin-inline: -3vw; padding: 22px 3vw }
+  .bench-rubric :is(th, td) { padding-left: 6px; font-size: .9rem; line-height: 1.3 }
+  .bench-rubric th:first-child { width: 46% }
+  .bench-rubric small { font-size: .83rem; margin-top: 4px }
+  .bench-rubric tfoot :is(th, td) { font-size: 1rem }
+  .bench-rubric td { white-space: nowrap }
+  .bench-chart table, .bench-chart tbody { display: block }
+  .bench-chart thead { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden }
+  .bench-chart caption { display: block; border-bottom: 1px solid var(--line); padding-bottom: 10px }
+  .bench-chart tbody tr { display: grid; grid-template-columns: 1fr auto; align-items: center; padding: 16px 0; gap: 10px }
+  .bench-chart :is(th,td) { padding: 0 }
+  .bench-chart th:first-child { width: auto; font-size: 1.06rem }
+  .bench-chart td:nth-child(2) { grid-area: 2 / 1 / 3 / 3; min-height: 0; font-size: .88rem }
+  .bench-bar { height: 8px }
+  .bench-method dl { gap: 12px; font-size: .94rem }
+  .bench-method dd { max-width: 10ch }
+}

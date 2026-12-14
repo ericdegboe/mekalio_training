@@ -3,11 +3,16 @@ module Admin
     before_action :require_admin_write!, only: %i[new create]
 
     def index
+      if current_user.admin?
+        @applications = ExpertApplication.order(created_at: :desc)
+        @beta_signups = BetaSignup.order(created_at: :desc)
+      end
       @users = User.includes(:mission_assignments, :teacher_reviews, :invited_by).order(:role, :name)
     end
 
     def new
-      @user = User.new(role: "teacher")
+      candidate = ExpertApplication.find(params[:application_id]) if params[:application_id]
+      @user = User.new(role: "teacher", name: candidate&.name, email: candidate&.email)
     end
 
     def create

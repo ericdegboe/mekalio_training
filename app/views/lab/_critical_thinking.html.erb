@@ -1,0 +1,29 @@
+<svg class="study reasoning" viewBox="0 0 400 300" aria-hidden="true">
+  <defs>
+    <linearGradient id="brass" x2="0.3" y2="1">
+      <stop stop-color="#168c7a"/>
+      <stop offset="1" stop-color="#004f4a"/>
+    </linearGradient>
+    <linearGradient id="pan" x2="0.6" y2="1">
+      <stop stop-color="#92eed1"/>
+      <stop offset="1" stop-color="#008070"/>
+    </linearGradient>
+  </defs>
+  <path d="M192 75H208L214 245H186Z M133 263Q133 242 158 242H242Q267 242 267 263Z" fill="url(#brass)"/>
+  <g transform="translate(200 83)">
+    <g class="beam">
+      <path d="M-105 0H105" stroke="#075e55" stroke-width="12" stroke-linecap="round"/>
+      <% [-104, 104].each do |offset| %>
+        <g transform="translate(<%= offset %> 0)">
+          <g class="pan">
+            <path d="M-57 103 0 0 57 103Z" stroke="#148979" stroke-width="5" stroke-linejoin="round" fill="none"/>
+            <path d="M-62 101H62C52 157-52 157-62 101Z" fill="url(#pan)"/>
+            <circle r="10" fill="#076659"/>
+          </g>
+        </g>
+      <% end %>
+    </g>
+  </g>
+  <circle cx="200" cy="83" r="23" fill="url(#brass)"/>
+  <circle cx="200" cy="83" r="9" fill="#9af0d6"/>
+</svg>

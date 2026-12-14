@@ -1,0 +1,11 @@
+<div>
+  <%= form.label :country, "Pays de résidence" %>
+  <% countries = TeachingCatalog::COUNTRIES.map do |code, (name, dial, system)|
+       [ name, code, { data: { dial: dial, system: system } } ]
+     end %>
+  <%= form.select :country, countries, { include_blank: "Choisir un pays" }, required: true, autocomplete: "country" %>
+</div>
+<div>
+  <%= form.label :phone, "Téléphone" %>
+  <%= form.telephone_field :phone, required: true, minlength: 9, maxlength: 30, autocomplete: "tel", placeholder: "Avec indicatif international" %>
+</div>

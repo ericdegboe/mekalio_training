@@ -7,4 +7,15 @@
       <% end %>
     </li>
   <% end %>
+  <% (@parametric_scenes || {}).each do |key, meta| %>
+    <li data-searchable data-search="<%= "#{meta[:title]} #{key} #{meta[:tool_id]} #{meta[:source_code]}" %>">
+      <%= link_to path_for.call(key), class: "scene-gallery-item" do %>
+        <div class="scene-frame" data-tool-scene="<%= meta[:spec].to_json %>" data-scene-image-only aria-hidden="true"></div>
+        <strong><%= meta[:title] %></strong>
+        <span class="text-subtle" style="font-size: 11px; margin-top: 2px">
+          <code><%= meta[:tool_id] %></code><% if meta[:source_code].present? %> · <%= meta[:source_code] %><% end %>
+        </span>
+      <% end %>
+    </li>
+  <% end %>
 </ul>

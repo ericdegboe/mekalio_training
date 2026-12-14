@@ -24,11 +24,12 @@ class CiCurriculumImporter
   RECEIPT_TITLE = "CI · Programme complet à relire"
 
   FILES = { course: "01_support_de_cours.md", exercises: "02_exercices.md", assessment: "03_evaluations.md" }.freeze
-  N01_FILES = {
+  M01_FILES = {
     course: %w[01_carte_notions_et_invariants.md 02_methodes_et_parcours.md],
     exercises: "03_banque_fiches_entrainement.md",
-    assessment: %w[04_exercices_verification_reserves.md 05_bilan_et_passage_n02.md 06_tableau_couverture_et_avis_enseignant.md]
+    assessment: %w[04_exercices_verification_reserves.md 05_bilan_et_passage_m02.md 06_tableau_couverture_et_avis_enseignant.md]
   }.freeze
+  N01_FILES = M01_FILES
 
   def self.notion_for!(code:, title:, grade: GradeLevel.find_by!(code: "CI"))
     unit = self::UNITS.find { |entry| entry.fetch(:code) == code }
@@ -77,7 +78,7 @@ class CiCurriculumImporter
 
   def read_unit(unit)
     code = unit.fetch(:code)
-    files = code == "N01" ? N01_FILES : FILES
+    files = code == "M01" ? M01_FILES : FILES
     paths = files.transform_values do |filenames|
       names = Array(filenames).map { |name| File.join(unit.fetch(:directory), name) }
       names.one? ? names.first : names
@@ -85,7 +86,7 @@ class CiCurriculumImporter
     documents = paths.transform_values do |sources|
       Array(sources).map { |path| read_document(code, path) }.join("\n\n")
     end
-    title = code == "N01" ? "Se repérer dans l’espace" : documents.fetch(:course).lines.first.delete_prefix("# #{code} · ").strip
+    title = code == "M01" ? "Se repérer dans l’espace" : documents.fetch(:course).lines.first.delete_prefix("# #{code} · ").strip
     unit.merge(title: title, source_paths: paths, documents: documents)
   end
 
@@ -93,8 +94,8 @@ class CiCurriculumImporter
     body = @source_root.join(path).binread.force_encoding(Encoding::UTF_8)
     raise ArgumentError, "Encodage UTF-8 invalide dans #{path}." unless body.valid_encoding?
     heading, content = body.split("\n", 2)
-    valid_heading = if code == "N01"
-      heading&.start_with?("# #{File.basename(path).first(2)} — ") && heading.match?(/\bN01\b/)
+    valid_heading = if code == "M01"
+      heading&.start_with?("# #{File.basename(path).first(2)} — ") && heading.match?(/\b[MN]01\b/)
     else
       prefix = "# #{code} · "
       heading&.start_with?(prefix) && heading.delete_prefix(prefix).present?

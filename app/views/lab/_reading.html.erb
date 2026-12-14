@@ -1,0 +1,24 @@
+<svg class="study reading" viewBox="0 0 400 300" aria-hidden="true">
+  <g transform="translate(72 22)">
+    <g stroke="#d16926" fill="none">
+      <rect width="256" height="256" rx="10" stroke-width="6"/>
+      <path d="M128 0V256M0 128H256" stroke-width="5"/>
+      <path d="M64 0V256M192 0V256M0 64H256M0 192H256" stroke-width="3" stroke-opacity=".55"/>
+    </g>
+    <% reveal_order = [6, 9, 1, 14, 4, 11, 12, 2] %>
+    <g font-size="46" font-weight="600" text-anchor="middle" fill="#b64e12">
+      <% %w[LIRE RELI ILER ERIL].join.each_char.with_index do |letter, index| %>
+        <g transform="translate(<%= index % 4 * 64 %> <%= index / 4 * 64 %>)">
+          <% if (step = reveal_order.index(index)) %>
+            <g class="answer" style="--delay:<%= step * 320 %>ms">
+              <rect x="4" y="4" width="56" height="56" rx="5" fill="#ffe1c5"/>
+              <text x="32" y="49"><%= letter %></text>
+            </g>
+          <% else %>
+            <text x="32" y="49"><%= letter %></text>
+          <% end %>
+        </g>
+      <% end %>
+    </g>
+  </g>
+</svg>

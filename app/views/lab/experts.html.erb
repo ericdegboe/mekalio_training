@@ -1,0 +1,32 @@
+<% content_for :title, "Missions rémunérées pour les enseignants · Meka Lab" %>
+<% content_for :description, "Enseignants et professionnels de l’éducation en Afrique de l’Ouest, mettez votre expérience de classe au service de l’entraînement de MEKA 1." %>
+<% content_for :body_class, "signup-page expert-page" %>
+
+<section class="hero" aria-labelledby="expert-heading">
+  <div class="hero-photo">
+    <img src="/lab/enseignant-tablette.webp" alt="" fetchpriority="high" width="1774" height="887">
+  </div>
+  <div class="wrap stage">
+    <div class="intro">
+      <h1 id="expert-heading">Contribuez à l’avenir de l’IA éducative</h1>
+      <p>Nous faisons appel à l’expertise avérée d’enseignants de diverses disciplines. Déposez votre candidature et nous vous contacterons si vos compétences correspondent à l’une de nos missions.</p>
+      <div class="actions">
+        <a class="button" href="#candidature"><%= notice ? "Voir la confirmation" : "Déposer ma candidature" %> <span aria-hidden="true">↓</span></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="candidature" aria-labelledby="application-title">
+  <div class="wrap block">
+    <h2 id="application-title">Votre candidature</h2>
+    <% if notice %>
+      <div>
+        <p role="status" class="feedback"><%= notice %></p>
+        <%= link_to "Retour à l’accueil →", root_path, class: "button" %>
+      </div>
+    <% else %>
+      <%= render "application_form", application: @application %>
+    <% end %>
+  </div>
+</section>

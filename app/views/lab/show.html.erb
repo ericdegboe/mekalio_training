@@ -1,0 +1,56 @@
+<%= render "hero" %>
+
+<section id="specialisation" class="wrap block split">
+  <div>
+    <h2>Notre vision pour l’IA éducative</h2>
+    <%= render "specialisation" %>
+  </div>
+  <div>
+    <p>Un modèle généraliste peut expliquer une solution. Pour enseigner, il faut aussi savoir quelle part du raisonnement laisser à l’élève. Nous spécialisons nos modèles pour mieux repérer ce qu’il a compris et ajuster l’aide jusqu’à ce qu’il sache avancer seul.</p>
+    <p>En ciblant ces apprentissages, nous pouvons aussi concevoir des modèles plus légers. Ils fonctionnent dans le cloud ou directement sur votre téléphone, votre tablette ou votre ordinateur. En local, le modèle peut analyser le travail de l’élève sans l’envoyer à un serveur.</p>
+  </div>
+</section>
+
+<section id="apprentissages" aria-labelledby="model-title">
+  <div id="recherche" class="wrap block split">
+    <div class="model-intro">
+      <h2 id="model-title">Découvrez MEKA&nbsp;1</h2>
+      <p>Notre premier modèle, MEKA 1, a été spécialement entraîné pour enseigner. Comme un tuteur, il part de ce que l’élève a déjà compris pour l’aider à franchir l’étape suivante.</p>
+      <p>MEKA 1 se concentre sur les mathématiques, la lecture et la pensée critique, trois fondements de l’apprentissage dès le primaire.</p>
+      <p>Il adapte ses explications et ses outils au niveau de chaque élève pour guider son raisonnement jusqu’à ce qu’il maîtrise la notion étudiée.</p>
+      <%= link_to meka_one_path, class: "button" do %>En savoir plus sur MEKA 1 <span aria-hidden="true">→</span><% end %>
+    </div>
+    <div class="subjects">
+      <article>
+        <%= render "mathematics" %>
+        <h3>Mathématiques</h3>
+        <p>Raisonner, passer du concret à l’abstrait et résoudre des problèmes.</p>
+      </article>
+      <article>
+        <%= render "reading" %>
+        <h3>Lecture</h3>
+        <p>Comprendre un texte et accéder par soi-même à de nouvelles connaissances.</p>
+      </article>
+      <article>
+        <%= render "critical_thinking" %>
+        <h3>Pensée critique</h3>
+        <p>Examiner les preuves, confronter les idées et former son propre jugement.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<div id="participer" class="wrap block">
+  <section aria-labelledby="recruitment-title">
+    <%= render "training_data" %>
+    <h2 id="recruitment-title">Contribuez à l’avenir de l’IA éducative</h2>
+    <p>Nous faisons appel à l’expertise avérée d’enseignants de diverses disciplines. Déposez votre candidature et nous vous contacterons si vos compétences correspondent à l’une de nos missions.</p>
+    <%= link_to experts_path, class: "button" do %>Déposer ma candidature <span aria-hidden="true">↗</span><% end %>
+  </section>
+  <section aria-labelledby="beta-title">
+    <%= render "paper_plane" %>
+    <h2 id="beta-title">Testez MEKA en avant-première</h2>
+    <p>Participez aux premières expérimentations de MEKA. Découvrez nos solutions éducatives en avant-première et contribuez à leur amélioration en partageant votre expérience.</p>
+    <%= link_to beta_path, class: "button" do %>Rejoindre le programme bêta <span aria-hidden="true">↗</span><% end %>
+  </section>
+</div>

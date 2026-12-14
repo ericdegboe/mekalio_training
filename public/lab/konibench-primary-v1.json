@@ -1,0 +1,54 @@
+{
+  "benchmark": "KoniBench Primary v1.0",
+  "date_utc": "2026-12-13",
+  "juge": "Claude Opus 5.5",
+  "ensemble": "test_scelle_aveugle",
+  "situations": {
+    "Ensemble du test": 240,
+    "Mathématiques": 120,
+    "Lecture et écriture": 72,
+    "Pensée critique": 48,
+    "Premier diagnostic": 40,
+    "Paires contrastées": 64,
+    "Changement de stratégie": 32,
+    "Devoirs en photo": 40,
+    "Utilisation des outils": 32,
+    "Conversation libre": 32
+  },
+  "resultats": {
+    "Services en ligne": [
+      {
+        "modele": "Claude Sonnet 5.5",
+        "configuration": "Anthropic",
+        "acceptees": {
+          "Ensemble du test": 209,
+          "Mathématiques": 107,
+          "Lecture et écriture": 55,
+          "Pensée critique": 47,
+          "Premier diagnostic": 34,
+          "Paires contrastées": 57,
+          "Changement de stratégie": 27,
+          "Devoirs en photo": 38,
+          "Utilisation des outils": 23,
+          "Conversation libre": 30
+        }
+      },
+      {
+        "modele": "GPT-5.6",
+        "configuration": "OpenAI · Terra",
+        "acceptees": {
+          "Ensemble du test": 135,
+          "Mathématiques": 66,
+          "Lecture et écriture": 38,
+          "Pensée critique": 31,
+          "Premier diagnostic": 28,
+          "Paires contrastées": 32,
+          "Changement de stratégie": 19,
+          "Devoirs en photo": 17,
+          "Utilisation des outils": 10,
+          "Conversation libre": 29
+        }
+      }
+    ]
+  }
+}

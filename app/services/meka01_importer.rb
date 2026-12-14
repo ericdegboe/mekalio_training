@@ -5,12 +5,12 @@ class Meka01Importer
   DEFAULT_SOURCE_ROOT = "/Users/ericdegboe/Documents/Projects/Believe/Model_Meka/meka_01"
 
   BLOCS_CI_MATHS = [
-    { code: "BLOC-1", name: "Espace, logique & pré-numérique", description: "Repérage spatial, tri, classements, rythmes et correspondance terme à terme.", notions: %w[N01 N02 N03] },
-    { code: "BLOC-2", name: "Nombres de 0 à 10 & amis du 10", description: "Subitisation, boîtes à 5 et 10, comparaisons, liaisons numériques et compléments à 10.", notions: %w[N04 N05 N06 N07 N08] },
-    { code: "BLOC-3", name: "Calculs de 0 à 10 (addition & soustraction)", description: "Sens de l’addition, soustraction, liens addition/soustraction et problèmes simples.", notions: %w[N09 N10 N11] },
-    { code: "BLOC-4", name: "Nombres de 11 à 20 & passage à la dizaine", description: "Dizaine + unités, comparaisons jusqu’à 20, passage par 10 en addition et soustraction.", notions: %w[N12 N13 N14 N15] },
-    { code: "BLOC-5", name: "Nombres de 20 à 100 & opérations", description: "Dizaines entières, numération jusqu’à 100, additions et soustractions sans retenue puis problèmes à barres.", notions: %w[N16 N17 N18 N19 N20] },
-    { code: "BLOC-6", name: "Géométrie, grandeurs & mesures", description: "Lignes, formes planes, solides usuels, quadrillage, longueurs, masses, capacités et petites monnaies.", notions: %w[N21 N22] }
+    { code: "BLOC-1", name: "Espace, logique & pré-numérique", description: "Repérage spatial, tri, classements, rythmes et correspondance terme à terme.", notions: %w[M01 M02 M03] },
+    { code: "BLOC-2", name: "Nombres de 0 à 10 & amis du 10", description: "Subitisation, boîtes à 5 et 10, comparaisons, liaisons numériques et compléments à 10.", notions: %w[M04 M05 M06 M07 M08] },
+    { code: "BLOC-3", name: "Calculs de 0 à 10 (addition & soustraction)", description: "Sens de l’addition, soustraction, liens addition/soustraction et problèmes simples.", notions: %w[M09 M10 M11] },
+    { code: "BLOC-4", name: "Nombres de 11 à 20 & passage à la dizaine", description: "Dizaine + unités, comparaisons jusqu’à 20, passage par 10 en addition et soustraction.", notions: %w[M12 M13 M14 M15] },
+    { code: "BLOC-5", name: "Nombres de 20 à 100 & opérations", description: "Dizaines entières, numération jusqu’à 100, additions et soustractions sans retenue puis problèmes à barres.", notions: %w[M16 M17 M18 M19 M20] },
+    { code: "BLOC-6", name: "Géométrie, grandeurs & mesures", description: "Lignes, formes planes, solides usuels, quadrillage, longueurs, masses, capacités et petites monnaies.", notions: %w[M21 M22] }
   ].freeze
 
   N01_TOOLS = [
@@ -56,7 +56,7 @@ class Meka01Importer
   # Refresh laboratory evidence independently of accounts, assignments and human decisions.
   def refresh_evidence!
     @n01 = Notion.joins(chapter: [ :grade_level, :subject ]).find_by!(
-      code: "N01", chapters: { code: "BLOC-1" }, grade_levels: { code: "CI" }, subjects: { code: "maths" }
+      code: "M01", chapters: { code: "BLOC-1" }, grade_levels: { code: "CI" }, subjects: { code: "maths" }
     )
     ActiveRecord::Base.transaction do
       import_datasets_and_examples!
@@ -244,16 +244,16 @@ class Meka01Importer
           summary: info[:summary].presence || info[:objectives].to_s.truncate(240),
           objectives: info[:objectives],
           prerequisites: info[:prerequisites],
-          invariants: ncode == "N01" ? n01_invariants : info[:invariants],
-          available_tools: ncode == "N01" ? N01_TOOLS : info[:tools],
-          imperative_rules: ncode == "N01" ? N01_IMPERATIVE_RULES : [],
+          invariants: ncode == "M01" ? n01_invariants : info[:invariants],
+          available_tools: ncode == "M01" ? N01_TOOLS : info[:tools],
+          imperative_rules: ncode == "M01" ? N01_IMPERATIVE_RULES : [],
           typical_errors: info[:errors],
-          status: ncode == "N01" ? "pilot" : "planned",
+          status: ncode == "M01" ? "pilot" : "planned",
           position: (idx * 10) + nidx + 1
         )
         notion.save!
         @counts[:notions] += 1
-        n01_record = notion if ncode == "N01"
+        n01_record = notion if ncode == "M01"
       end
     end
 
@@ -295,11 +295,11 @@ class Meka01Importer
 
   def parse_guide_notions(text)
     result = {}
-    sections = text.split(/(?=^## N\d{2}\s+—)/)
+    sections = text.split(/(?=^## [MN]\d{2}\s+—)/)
     sections.each do |sec|
-      m = sec.match(/^## (N\d{2})\s+—\s+(.+)$/)
+      m = sec.match(/^## ([MN]\d{2})\s+—\s+(.+)$/)
       next unless m
-      code = m[1]
+      code = m[1].sub(/\AN/, "M")
       name = m[2].strip.gsub(/★\s*/, "")
 
       obj = extract_subsection(sec, "### 1\\.")
@@ -307,7 +307,7 @@ class Meka01Importer
       tools_txt = extract_subsection(sec, "### 3\\.")
       err_txt = extract_subsection(sec, "### 5\\.")
 
-      prereqs = prereq_txt.scan(/\bN\d{2}\b/).uniq - [ code ]
+      prereqs = prereq_txt.scan(/\b[MN]\d{2}\b/).map { |c| c.sub(/\AN/, "M") }.uniq - [ code ]
       tools = tools_txt.lines.grep(/^\s*[-*]\s+/).first(6).map do |l|
         clean = l.sub(/^\s*[-*]\s+/, "").gsub("**", "").strip
         { "code" => clean.parameterize.underscore.first(32), "label" => clean.split(/[:—–]/).first.to_s.strip.first(48), "desc" => clean }
@@ -333,14 +333,15 @@ class Meka01Importer
   end
 
   def parse_n01_invariants
-    path = @root.join("programme/niveaux/N01/01_carte_notions_et_invariants.md")
+    path = @root.join("programme/niveaux/M01/01_carte_notions_et_invariants.md")
+    path = @root.join("programme/niveaux/N01/01_carte_notions_et_invariants.md") unless path.exist?
     return default_n01_invariants unless path.exist?
     txt = File.read(path)
     items = []
-    txt.scan(/^###\s+(N01\.\d+)\s*[—–-]\s*(.+)$\n(.*?)(?=\n###\s+N01\.|\n##\s+|\z)/m) do |code, title, body|
+    txt.scan(/^###\s+([MN]01\.\d+)\s*[—–-]\s*(.+)$\n(.*?)(?=\n###\s+[MN]01\.|\n##\s+|\z)/m) do |code, title, body|
       clean_body = body.lines.reject { |l| l.strip.empty? }.first(4).join(" ").gsub(/[*`]/, "").strip
       items << {
-        "code" => code.strip,
+        "code" => code.strip.sub(/\AN/, "M"),
         "name" => title.strip,
         "description" => clean_body.truncate(280)
       }
@@ -350,15 +351,15 @@ class Meka01Importer
 
   def default_n01_invariants
     [
-      { "code" => "N01.1", "name" => "Sur / sous", "description" => "Contact sur le dessus d’un support vs directement sous le plateau (pas à côté par terre)." },
-      { "code" => "N01.2", "name" => "Au-dessus / au-dessous", "description" => "Plus haut ou plus bas sans contact obligatoire avec le support." },
-      { "code" => "N01.3", "name" => "Dedans / dehors / sur le bord", "description" => "Frontière fermée : intérieur strict, extérieur strict, ou posé sur le contour." },
-      { "code" => "N01.4", "name" => "Devant / derrière", "description" => "Repère orienté (face à la scène ou sens de déplacement du personnage)." },
-      { "code" => "N01.5", "name" => "À gauche / à droite", "description" => "Latéralité par rapport à l’écran de l’enfant (repère fixe)." },
-      { "code" => "N01.6", "name" => "Entre", "description" => "Positionné dans l’intervalle délimité par exactement deux repères." },
-      { "code" => "N01.7", "name" => "Près de / loin de", "description" => "Comparaison relative de distance à un point de référence unique." },
-      { "code" => "N01.8", "name" => "Premier / dernier / avant / après", "description" => "Ordre orienté dans une file selon la direction de marche." },
-      { "code" => "N01.9", "name" => "Combinaison de 2 repères", "description" => "Satisfaire simultanément deux contraintes spatiales (ex. dedans ET près de)." }
+      { "code" => "M01.1", "name" => "Sur / sous", "description" => "Contact sur le dessus d’un support vs directement sous le plateau (pas à côté par terre)." },
+      { "code" => "M01.2", "name" => "Au-dessus / au-dessous", "description" => "Plus haut ou plus bas sans contact obligatoire avec le support." },
+      { "code" => "M01.3", "name" => "Dedans / dehors / sur le bord", "description" => "Frontière fermée : intérieur strict, extérieur strict, ou posé sur le contour." },
+      { "code" => "M01.4", "name" => "Devant / derrière", "description" => "Repère orienté (face à la scène ou sens de déplacement du personnage)." },
+      { "code" => "M01.5", "name" => "À gauche / à droite", "description" => "Latéralité par rapport à l’écran de l’enfant (repère fixe)." },
+      { "code" => "M01.6", "name" => "Entre", "description" => "Positionné dans l’intervalle délimité par exactement deux repères." },
+      { "code" => "M01.7", "name" => "Près de / loin de", "description" => "Comparaison relative de distance à un point de référence unique." },
+      { "code" => "M01.8", "name" => "Premier / dernier / avant / après", "description" => "Ordre orienté dans une file selon la direction de marche." },
+      { "code" => "M01.9", "name" => "Combinaison de 2 repères", "description" => "Satisfaire simultanément deux contraintes spatiales (ex. dedans ET près de)." }
     ]
   end
 
@@ -368,7 +369,7 @@ class Meka01Importer
   end
 
   STUDENT_SOURCE = "relecture_enseignants/n01/data_n01.js"
-  DOSSIER_REVIEW = "programme/niveaux/N01/REVUE_01.md"
+  DOSSIER_REVIEW = "programme/niveaux/M01/REVUE_01.md"
   LEGACY_DRAFT_SUMMARY = "Rédaction initiale de la banque N01 (scène + distracteur pédagogique)."
   LEGACY_FINAL_SUMMARY = "Validation REVUE_01 : consigne clarifiée pour un enfant de 6 ans, unicité de la réponse vérifiée."
 
@@ -1461,15 +1462,15 @@ class Meka01Importer
 
   def infer_scene_key(notion_code)
     case notion_code.to_s
-    when /N01\.1/ then "ENT_01a"
-    when /N01\.2/ then "ENT_07a"
-    when /N01\.3/ then "ENT_04a_trait"
-    when /N01\.4/ then "ENT_05b"
-    when /N01\.5/ then "ENT_08bc"
-    when /N01\.6/ then "ENT_09b"
-    when /N01\.7/ then "ENT_11c"
-    when /N01\.8/ then "ENT_15b"
-    when /N01\.9/ then "ENT_16a"
+    when /[MN]01\.1/ then "ENT_01a"
+    when /[MN]01\.2/ then "ENT_07a"
+    when /[MN]01\.3/ then "ENT_04a_trait"
+    when /[MN]01\.4/ then "ENT_05b"
+    when /[MN]01\.5/ then "ENT_08bc"
+    when /[MN]01\.6/ then "ENT_09b"
+    when /[MN]01\.7/ then "ENT_11c"
+    when /[MN]01\.8/ then "ENT_15b"
+    when /[MN]01\.9/ then "ENT_16a"
     else "ENT_01a"
     end
   end

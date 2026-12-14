@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_12_09_000008) do
+ActiveRecord::Schema[8.0].define(version: 2026_12_12_000005) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -25,6 +25,18 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_09_000008) do
     t.datetime "updated_at", null: false
     t.index ["token_digest"], name: "index_api_tokens_on_token_digest", unique: true
     t.index ["user_id"], name: "index_api_tokens_on_user_id"
+  end
+
+  create_table "beta_signups", force: :cascade do |t|
+    t.string "email", limit: 254, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.string "first_name", limit: 60
+    t.string "phone", limit: 16
+    t.string "country", limit: 2
+    t.string "profiles", default: [], null: false, array: true
+    t.text "interests"
+    t.index ["email"], name: "index_beta_signups_on_email", unique: true
   end
 
   create_table "blind_duel_items", force: :cascade do |t|
@@ -80,6 +92,15 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_09_000008) do
     t.index ["grade_level_id", "subject_id", "code"], name: "idx_chapters_unique_code", unique: true
     t.index ["grade_level_id"], name: "index_chapters_on_grade_level_id"
     t.index ["subject_id"], name: "index_chapters_on_subject_id"
+  end
+
+  create_table "contact_messages", force: :cascade do |t|
+    t.string "name", limit: 120, null: false
+    t.string "email", limit: 254, null: false
+    t.string "subject", limit: 160, null: false
+    t.text "body", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
   end
 
   create_table "curriculum_unit_versions", force: :cascade do |t|
@@ -161,6 +182,24 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_09_000008) do
     t.index ["notion_id"], name: "index_exercises_on_notion_id"
     t.index ["split"], name: "index_exercises_on_split"
     t.index ["validation_status"], name: "index_exercises_on_validation_status"
+  end
+
+  create_table "expert_applications", force: :cascade do |t|
+    t.string "name", limit: 120, null: false
+    t.string "email", limit: 254, null: false
+    t.text "experience", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.string "first_name", limit: 60
+    t.string "last_name", limit: 60
+    t.string "phone", limit: 16
+    t.string "country", limit: 2
+    t.string "sectors", default: [], null: false, array: true
+    t.string "subjects", default: [], null: false, array: true
+    t.string "grades", default: [], null: false, array: true
+    t.string "other_subject", limit: 100
+    t.string "other_grade", limit: 100
+    t.index ["email"], name: "index_expert_applications_on_email", unique: true
   end
 
   create_table "grade_levels", force: :cascade do |t|

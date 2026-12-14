@@ -33,6 +33,8 @@ class TeacherReviewContent
         "expected_answer", "pedagogical_intent", "sub_notion", "available_tools").merge(
         "exercise_version_id" => version&.id,
         "capture_scene" => exercise.metadata["capture_scene"],
+        "tool_scene_spec" => exercise.tool_scene_spec,
+        "scene_display_title" => exercise.scene_display_title,
         "scene" => exercise.metadata.slice("scene_description", "ordre_objets", "etat_visuel_courant", "statut_app",
           "dernier_geste_enfant", "historique_avant_duel"))
     end
@@ -55,6 +57,13 @@ class TeacherReviewContent
   end
 
   def self.tools_for(item)
+    if item.user_prompt.to_s.lstrip.start_with?("{")
+      parsed = JSON.parse(item.user_prompt) rescue nil
+      if parsed.is_a?(Hash) && parsed["outils_disponibles"].is_a?(Array)
+        list = parsed["outils_disponibles"].filter_map { |t| t.is_a?(Hash) ? t["nom"].presence : t.to_s.presence }.uniq
+        return list if list.any?
+      end
+    end
     raw = item.simulated_dialogue&.available_tools.presence || item.exercise&.available_tools.presence ||
       item.dataset_version.notion.available_tools
     Array(raw).filter_map { |tool| tool.is_a?(Hash) ? tool["code"].presence : tool.to_s.presence }.uniq

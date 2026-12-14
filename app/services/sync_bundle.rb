@@ -29,7 +29,12 @@ module SyncBundle
   }.freeze
 
   def self.notion!(identifiers)
-    scope = Notion.joins(chapter: %i[grade_level subject]).where(code: identifiers.fetch("notion_code", "N01"))
+    raw_code = identifiers.fetch("notion_code", "M01")
+    codes = [ raw_code ]
+    if raw_code.match?(/\AN(0[1-9]|1\d|2[0-2])\z/) && [ nil, "", "maths" ].include?(identifiers["subject_code"])
+      codes << raw_code.sub(/\AN/, "M")
+    end
+    scope = Notion.joins(chapter: %i[grade_level subject]).where(code: codes.uniq)
     scope = scope.where(grade_levels: { code: identifiers["grade_code"] }) if identifiers.key?("grade_code")
     scope = scope.where(subjects: { code: identifiers["subject_code"] }) if identifiers.key?("subject_code")
     scope = scope.where(chapters: { code: identifiers["chapter_code"] }) if identifiers.key?("chapter_code")

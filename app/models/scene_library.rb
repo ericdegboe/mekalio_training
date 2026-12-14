@@ -1,5 +1,5 @@
 module SceneLibrary
-  TITLES = {
+  M01_TITLES = {
     "ENT_01a" => "Table et trois bananes",
     "ENT_07a" => "Lampe, assiette, panier et balai",
     "ENT_04a_trait" => "Caillou et cercle au sol",
@@ -26,4 +26,48 @@ module SceneLibrary
     "BIL_B_06" => "Étagère, oiseau en bois, bol et seau",
     "BIL_B_08" => "Frise du bâtonnet à l’orange"
   }.freeze
+
+  TOOL_META = {
+    "TOOL_M01_SPATIAL" => { title: "M01 · Scène spatiale paramétrique (scene_spatiale)", tool_id: "scene_spatiale", units: "M01" },
+    "TOOL_M02_SORT" => { title: "M02 · Bulles de tri (collections_bulles)", tool_id: "collections_bulles", units: "M02" },
+    "TOOL_M02_RHYTHM" => { title: "M02 · Bande de rythme AB (bande_numerique)", tool_id: "bande_numerique", units: "M02" },
+    "TOOL_M03_PAIRS" => { title: "M03 · Correspondance 1-pour-1 sans chiffres (collections_bulles)", tool_id: "collections_bulles", units: "M03" },
+    "TOOL_M04_POINTS" => { title: "M04 · Feuille à points — subitisation 1 à 5 (feuille_a_points)", tool_id: "feuille_a_points", units: "M04–M05" },
+    "TOOL_M04_BOITE5" => { title: "M04 · Boîte à 5 interactive (boite_de_5)", tool_id: "boite_de_5", units: "M04" },
+    "TOOL_M05_BOITE10" => { title: "M05 · Boîte à 10 — repère de 5 (boite_de_10)", tool_id: "boite_de_10", units: "M05–M06" },
+    "TOOL_M07_LIAISON" => { title: "M07 · Liaison numérique tout/parties (liaison_numerique)", tool_id: "liaison_numerique", units: "M07–M11" },
+    "TOOL_M08_AMIS10" => { title: "M08 ★ · Les amis du 10 sur boîte à 10 (boite_de_10)", tool_id: "boite_de_10", units: "M08" },
+    "TOOL_M10_RETRAIT" => { title: "M10 · Bâtonnets/fruits barrés par retrait (batonnets_cailloux)", tool_id: "batonnets_cailloux", units: "M09–M10" },
+    "TOOL_M11_MANQUANT" => { title: "M11 · Partie cachée sous tissu (batonnets_cailloux)", tool_id: "batonnets_cailloux", units: "M07, M11" },
+    "TOOL_M12_PARTAGE" => { title: "M12 · Partage équitable dans 2 paniers (partage_2_paniers)", tool_id: "partage_2_paniers", units: "M12" },
+    "TOOL_M13_FAGOTS" => { title: "M13 · Fagots de 10 et unités libres (fagots_dizaines)", tool_id: "fagots_dizaines", units: "M13–M19" },
+    "TOOL_M15_PASSAGE10" => { title: "M15 · Double boîte à 10 — passage par 10 (boite_de_10)", tool_id: "boite_de_10", units: "M15–M16" },
+    "TOOL_M16_DROITE" => { title: "M16 · Droite numérique avec arrêt sur 10 (droite_numerique)", tool_id: "droite_numerique", units: "M06–M18" },
+    "TOOL_M17_GRILLE" => { title: "M17 · Grille de nombres 0–99 + 100 (grille_de_nombres)", tool_id: "grille_de_nombres", units: "M17–M19" },
+    "TOOL_M19_TABLEAU_DU" => { title: "M19 · Tableau dizaines / unités posé (tableau_d_u)", tool_id: "tableau_d_u", units: "M13–M19" },
+    "TOOL_M20_BARRES" => { title: "M20 · Diagramme en barres — comparaison (diagramme_barres)", tool_id: "diagramme_barres", units: "M20" },
+    "TOOL_M21_FORMES" => { title: "M21 · Formes pivotées et pavé droit (cartes_formes_solides)", tool_id: "cartes_formes_solides", units: "M21" },
+    "TOOL_M21_QUADRILLAGE" => { title: "M21 · Quadrillage fléché sans C2/B4 (quadrillage)", tool_id: "quadrillage", units: "M21" },
+    "TOOL_M22_MESURES" => { title: "M22 · Balance de comparaison (balance_comparaison)", tool_id: "balance_comparaison", units: "M22" },
+    "TOOL_M22_SEMAINE" => { title: "M22 · Calendrier audio non-lecteur (calendrier_semaine)", tool_id: "calendrier_semaine", units: "M22" },
+    "TOOL_M22_MONNAIE" => { title: "M22 · Petites monnaies FCFA (monnaie_enfants)", tool_id: "monnaie_enfants", units: "M22" },
+    # Lecture CI (6 outils)
+    "TOOL_L01_LIVRE" => { title: "L01–L08 · Livre illustré et sens de lecture (livre_images)", tool_id: "livre_images", units: "L01–L04, L08" },
+    "TOOL_L02_SYLLABES" => { title: "L02–L04 · Bande syllabes (ronds) et mots (barrettes) (bande_syllabes)", tool_id: "bande_syllabes", units: "L02–L04" },
+    "TOOL_L03_FRISE" => { title: "L03–L12 · Frise de récit et phrase-preuve (frise_recit)", tool_id: "frise_recit", units: "L01–L04, L10, L12" },
+    "TOOL_L05_RAIL" => { title: "L05–L12 · Rail de fusion et cadre digramme (rail_fusion)", tool_id: "rail_fusion", units: "L05–L12" },
+    "TOOL_L07_CLAVIER" => { title: "L05–L12 · Cartes lettres, clavier restreint et loupe muette (cartes_lettres_sons)", tool_id: "cartes_lettres_sons", units: "L05–L12" },
+    "TOOL_L10_PHRASE" => { title: "L07–L12 · Phrases, mots-outils, pont pronom et constructeur (phrase_a_trous)", tool_id: "phrase_a_trous", units: "L07–L12" },
+    # Pensée critique CI (8 outils)
+    "TOOL_PC01_DUO" => { title: "PC01–PC02 · Deux vues, loupe-preuve et butée commune (pc_duo_preuve)", tool_id: "pc_duo_preuve", units: "PC01–PC02" },
+    "TOOL_PC03_MACHINE" => { title: "PC03 · Paniers de tri et machine à 1 règle secrète (pc_tri_machine)", tool_id: "pc_tri_machine", units: "PC03" },
+    "TOOL_PC04_BULLES" => { title: "PC04 · Photo du réel, bulles d’histoires et film 3 temps (pc_fait_bulles)", tool_id: "pc_fait_bulles", units: "PC04" },
+    "TOOL_PC05_CACHETTES" => { title: "PC05–PC06 · Cachettes opaques, volets et barre de doute (pc_cachettes_volets)", tool_id: "pc_cachettes_volets", units: "PC05–PC06" },
+    "TOOL_PC06_TEMOIN" => { title: "PC06 · Accès témoin et obstacle opaque (pc_temoin_acces)", tool_id: "pc_temoin_acces", units: "PC06" },
+    "TOOL_PC08_ESSAIS" => { title: "PC07–PC09 · Prévision, comparateur d’essais et portée (pc_essai_comparateur)", tool_id: "pc_essai_comparateur", units: "PC07–PC09" },
+    "TOOL_PC10_GOUT" => { title: "PC10 · Goût personnel vs essai matériel (pc_gout_vs_essai)", tool_id: "pc_gout_vs_essai", units: "PC10" },
+    "TOOL_PC12_ENQUETE" => { title: "PC11–PC12 · Multi-solutions et plateau double contrainte (pc_solutions_contraintes)", tool_id: "pc_solutions_contraintes", units: "PC11–PC12" }
+  }.freeze
+
+  TITLES = M01_TITLES.merge(TOOL_META.transform_values { |m| m.fetch(:title) }).freeze
 end

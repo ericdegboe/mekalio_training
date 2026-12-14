@@ -1,0 +1,25 @@
+<section class="card" style="margin-bottom:24px">
+  <h2 class="card-title">Candidatures reçues sur le site (<%= applications.size %>)</h2>
+  <% registered = @users.map { |user| user.email.downcase }.to_set %>
+  <% applications.each do |candidate| %>
+    <details style="margin-top:12px;overflow-wrap:anywhere">
+      <summary style="cursor:pointer">
+        <%= candidate.name %> · <%= candidate.created_at.strftime("%d/%m/%Y") %>
+        <%= "· Compte existant" if registered.include?(candidate.email) %>
+      </summary>
+      <p><%= candidate.email %></p>
+      <% if candidate.country.present? %>
+        <p><%= TeachingCatalog::COUNTRIES.dig(candidate.country, 0) %> · <%= candidate.phone %></p>
+        <dl>
+          <dt>Secteur</dt><dd><%= candidate.sectors.to_sentence(two_words_connector: " et ") %></dd>
+          <dt>Matières</dt><dd><%= [ *candidate.subjects, candidate.other_subject ].compact_blank.join(", ") %></dd>
+          <dt>Classes à la date de candidature</dt><dd><%= [ *candidate.grades, candidate.other_grade ].compact_blank.join(", ") %></dd>
+        </dl>
+      <% end %>
+      <p style="white-space:pre-wrap"><%= candidate.experience %></p>
+      <% unless registered.include?(candidate.email) %>
+        <%= link_to "Préparer une invitation", new_admin_expert_path(application_id: candidate.id), class: "btn btn-sm" %>
+      <% end %>
+    </details>
+  <% end %>
+</section>

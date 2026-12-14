@@ -9,6 +9,24 @@
   <%= link_to "Inviter une personne", new_admin_expert_path, class: "btn btn-primary" if current_user.admin? %>
 </div>
 
+<%= render "applications", applications: @applications if @applications.present? %>
+
+<% if @beta_signups.present? %>
+  <details class="card" style="margin-bottom:24px">
+    <summary class="card-title" style="cursor:pointer">Inscriptions au programme bêta (<%= @beta_signups.size %>)</summary>
+    <% @beta_signups.each do |signup| %>
+      <details style="margin-top:12px;overflow-wrap:anywhere">
+        <summary style="cursor:pointer"><%= [ signup.first_name, signup.email, signup.created_at.strftime("%d/%m/%Y") ].compact_blank.join(" · ") %></summary>
+        <% if signup.country.present? %>
+          <p><%= TeachingCatalog::COUNTRIES.dig(signup.country, 0) %> · <%= signup.phone %></p>
+          <p><%= signup.profiles.join(", ") %></p>
+          <p style="white-space:pre-wrap"><%= signup.interests %></p>
+        <% end %>
+      </details>
+    <% end %>
+  </details>
+<% end %>
+
 <section class="card-flush">
   <div class="table-wrap">
     <table class="data-table">

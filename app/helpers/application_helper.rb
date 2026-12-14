@@ -1,6 +1,6 @@
 module ApplicationHelper
   def curriculum_anchors(unit_code, destinations)
-    files = unit_code == "N01" ? CiCurriculumImporter::N01_FILES : CiCurriculumImporter::FILES
+    files = %w[M01 N01].include?(unit_code) ? CiCurriculumImporter::M01_FILES : CiCurriculumImporter::FILES
     files.each_with_object({}) do |(section, filenames), anchors|
       Array(filenames).each { |name| anchors[name] = destinations.fetch(section) }
     end
@@ -166,6 +166,33 @@ module ApplicationHelper
     when "tracer_fleche" then "Tracer une flèche"
     when "afficher_aplomb_support" then "Afficher l’aplomb du support"
     when "passer_en_mode_toucher", "activer_mode_toucher_cible" then "Passer en mode toucher"
+    when "scene_spatiale" then "Scène spatiale paramétrique (M01)"
+    when "batonnets_cailloux" then "Bâtonnets, cailloux & capsules (§ 0.6)"
+    when "collections_bulles" then "Bulles de collections / paires (§ 0.6)"
+    when "feuille_a_points" then "Feuille à points — subitisation (§ 0.6)"
+    when "boite_de_5" then "Boîte à 5 (§ 0.6)"
+    when "boite_de_10" then "Boîte à 10 / Double boîte (§ 0.6)"
+    when "liaison_numerique" then "Liaison numérique (§ 0.6)"
+    when "droite_numerique", "bande_numerique" then "Droite / Bande numérique (§ 0.6)"
+    when "grille_de_nombres" then "Grille de nombres 0–99 + 100 (§ 0.6)"
+    when "fagots_dizaines", "materiel_base_10" then "Fagots de dizaines / Base 10 (§ 0.6)"
+    when "tableau_d_u" then "Tableau dizaines / unités d | u (§ 0.6)"
+    when "diagramme_barres" then "Diagramme en barres (§ 0.6)"
+    when "outils_specialises" then "Outils spécialisés (§ 0.6)"
+    when "livre_images" then "Livre illustré et sens de lecture (Lecture CI)"
+    when "frise_recit" then "Frise de récit et preuve (Lecture CI)"
+    when "bande_syllabes" then "Bande syllabes et mots (Lecture CI)"
+    when "cartes_lettres_sons" then "Cartes lettres, clavier et loupe muette (Lecture CI)"
+    when "rail_fusion" then "Rail de fusion et cadre digramme (Lecture CI)"
+    when "phrase_a_trous" then "Phrase, mots-outils et pronom (Lecture CI)"
+    when "pc_duo_preuve" then "Duo de vues et butée commune (Pensée critique CI)"
+    when "pc_tri_machine" then "Paniers de tri et machine secrète (Pensée critique CI)"
+    when "pc_fait_bulles" then "Photo du réel et bulles d’histoires (Pensée critique CI)"
+    when "pc_cachettes_volets" then "Cachettes opaques et volets (Pensée critique CI)"
+    when "pc_temoin_acces" then "Accès témoin et obstacle opaque (Pensée critique CI)"
+    when "pc_essai_comparateur" then "Prévision et comparateur d’essais (Pensée critique CI)"
+    when "pc_gout_vs_essai" then "Goût personnel vs essai matériel (Pensée critique CI)"
+    when "pc_solutions_contraintes" then "Multi-solutions et double contrainte (Pensée critique CI)"
     else code.to_s.presence || "—"
     end
   end

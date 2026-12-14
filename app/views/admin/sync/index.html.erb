@@ -20,7 +20,7 @@
         </div>
         <div>
           <label class="field-label" for="bundle_json">Ou coller un JSON directement</label>
-          <textarea id="bundle_json" name="bundle_json" rows="5" class="textarea mono" placeholder='{"bundle_name": "EXP-11", "notion_code": "N01", "training_runs": [...]}'></textarea>
+          <textarea id="bundle_json" name="bundle_json" rows="5" class="textarea mono" placeholder='{"bundle_name": "EXP-12", "notion_code": "M01", "training_runs": [...]}'></textarea>
         </div>
         <button type="submit" class="btn btn-primary">Importer le bundle</button>
       <% end %>
@@ -55,7 +55,7 @@
 
       <div style="margin-top: 14px">
         <div class="text-subtle" style="font-size: 12px; margin-bottom: 6px">Dans ta copie Rails locale, exporte une notion, puis envoie le fichier au serveur choisi.</div>
-        <pre class="code-block">NOTION=N01 bin/rails mekalio:export_bundle &gt; bundle.json
+        <pre class="code-block">NOTION=M01 bin/rails mekalio:export_bundle &gt; bundle.json
 python3 scripts/sync_local.py push --url http://127.0.0.1:3000 --token "$(cat tmp/dev_api_token.txt)" --file bundle.json
 python3 scripts/sync_local.py pull-reviews --url http://127.0.0.1:3000 --token "$(cat tmp/dev_api_token.txt)" --out reviews.json</pre>
       </div>

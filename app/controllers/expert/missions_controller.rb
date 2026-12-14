@@ -86,7 +86,7 @@ module Expert
     end
 
     def guidelines
-      @notion = Notion.find_by(code: "N01") || Notion.first
+      @notion = Notion.find_by(code: "M01") || Notion.find_by(code: "N01") || Notion.first
     end
 
     private

@@ -1,0 +1,29 @@
+<svg class="study geometry" viewBox="0 0 400 300" aria-hidden="true">
+  <defs>
+    <linearGradient id="cube-top" x2="1" y2="1">
+      <stop stop-color="#ffffff"/><stop offset="1" stop-color="#94baff"/>
+    </linearGradient>
+    <linearGradient id="cube-left" x2="0" y2="1">
+      <stop stop-color="#8db9ff"/><stop offset="1" stop-color="#3666e9"/>
+    </linearGradient>
+    <linearGradient id="cube-right" x2="1" y2=".5">
+      <stop stop-color="#153695"/><stop offset="1" stop-color="#416fed"/>
+    </linearGradient>
+    <g id="unit-cube" stroke="#f1f7ff" stroke-width=".85" stroke-linejoin="round">
+      <path d="M0 -36 31 -18 0 0 -31 -18Z" fill="url(#cube-top)"/>
+      <path d="M-31 -18 0 0V36L-31 18Z" fill="url(#cube-left)"/>
+      <path d="M31 -18 0 0V36L31 18Z" fill="url(#cube-right)"/>
+    </g>
+  </defs>
+  <g transform="translate(200 150)">
+    <% [1, 0, -1].each do |layer| %>
+      <g class="cube-layer" style="--lift: <%= layer * 24 %>px">
+        <% (-1..1).each do |row| %>
+          <% (-1..1).each do |column| %>
+            <use href="#unit-cube" x="<%= (column - row) * 34 %>" y="<%= (column + row + 2 * layer) * 19.75 %>"/>
+          <% end %>
+        <% end %>
+      </g>
+    <% end %>
+  </g>
+</svg>

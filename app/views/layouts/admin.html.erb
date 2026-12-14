@@ -10,7 +10,6 @@
     <nav class="sidebar" aria-label="Navigation Admin">
       <div class="brand-row">
         <%= render "layouts/wordmark" %>
-        <span class="env-pill">v1</span>
       </div>
 
       <% if current_user.admin? %>
@@ -33,39 +32,42 @@
         <%= link_to admin_catalogue_path, class: nav_link_class(controller_name.in?(%w[catalogue notions scenes exercises dialogues])) do %>
           <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2.5 3.5h5a2 2 0 0 1 2 2v8a1.5 1.5 0 0 0-1.5-1.5h-5.5zM13.5 3.5h-5a2 2 0 0 0-2 2v8a1.5 1.5 0 0 1 1.5-1.5h5.5z"/></svg>
           Catalogue
-          <span class="nav-badge"><%= sidebar_counts[:curriculum_units] %></span>
         <% end %>
         <%= link_to admin_datasets_path, class: nav_link_class(controller_name == "datasets") do %>
           <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><ellipse cx="8" cy="4" rx="5.5" ry="2"/><path d="M2.5 4v8c0 1.1 2.5 2 5.5 2s5.5-.9 5.5-2V4M2.5 8c0 1.1 2.5 2 5.5 2s5.5-.9 5.5-2"/></svg>
           Datasets figés
-          <span class="nav-badge"><%= sidebar_counts[:datasets] %></span>
         <% end %>
         <%= link_to admin_training_runs_path, class: nav_link_class(controller_name == "training_runs") do %>
           <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 13h12M3 10l3-4 3 2 4-5"/></svg>
           Entraînements
-          <span class="nav-dot-green" title="Runs importés"></span>
         <% end %>
         <%= link_to admin_models_path, class: nav_link_class(controller_name == "models") do %>
           <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 1.5 14 5v6l-6 3.5L2 11V5z"/><path d="M2 5l6 3.5L14 5M8 8.5v6"/></svg>
           Modèles LoRA
-          <span class="nav-badge"><%= sidebar_counts[:models] %></span>
         <% end %>
         <%= link_to admin_duels_path, class: nav_link_class(controller_name == "duels") do %>
           <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1.5" y="3" width="5.5" height="10" rx="1"/><rect x="9" y="3" width="5.5" height="10" rx="1"/></svg>
           Duels aveugles
-          <span class="nav-badge"><%= sidebar_counts[:duels] %></span>
+        <% end %>
+        <%= link_to admin_benchmarks_path, class: nav_link_class(controller_name == "benchmarks") do %>
+          <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 13h12M3.5 13V8h2.5v5M7 13V5h2.5v8M10.5 13V2.5H13V13"/></svg>
+          Benchmark CI
         <% end %>
 
         <div class="nav-section-title">Données Humaines &amp; Sync</div>
         <%= link_to admin_missions_path, class: nav_link_class(controller_name == "missions") do %>
           <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 3.5h12M2 8h12M2 12.5h8"/></svg>
           Missions
-          <span class="nav-badge"><%= sidebar_counts[:missions] %></span>
         <% end %>
         <%= link_to admin_experts_path, class: nav_link_class(controller_name == "experts") do %>
           <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="6" cy="5.5" r="2.5"/><path d="M1.5 14c0-2.5 2-4 4.5-4s4.5 1.5 4.5 4M11 3.5a2.3 2.3 0 0 1 0 4.5M12.5 10c1.3.5 2 1.8 2 4"/></svg>
           Enseignants &amp; Accès
-          <span class="nav-badge"><%= sidebar_counts[:experts] %></span>
+        <% end %>
+        <% if current_user.admin? %>
+          <%= link_to admin_contact_messages_path, class: nav_link_class(controller_name == "contact_messages") do %>
+            <svg aria-hidden="true" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1.5" y="3" width="13" height="10" rx="2"/><path d="m2 4 6 4.5L14 4"/></svg>
+            Messages
+          <% end %>
         <% end %>
         <%= link_to admin_sync_path, class: nav_link_class(controller_name == "sync") do %>
           <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 8a5 5 0 0 1 8.5-3.5M13 8a5 5 0 0 1-8.5 3.5"/><path d="M11.5 2v2.8H8.7M4.5 14v-2.8h2.8"/></svg>
@@ -91,13 +93,6 @@
         <% end %>
 
         <div class="topbar-right">
-          <% unless controller_name.in?(%w[missions experts]) && action_name != "index" %>
-            <label class="search-box">
-              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3.5 3.5"/></svg>
-              <input type="search" data-global-search data-filter-input data-filter-target="[data-searchable]" placeholder="Filtrer cette vue…" aria-label="Filtrer">
-              <span class="kbd">⌘K</span>
-            </label>
-          <% end %>
           <% if current_user.viewer? %>
             <span class="badge badge-green">Lecture seule</span>
           <% else %>

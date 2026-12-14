@@ -8,7 +8,7 @@ class CiPilotImporterTest < ActiveSupport::TestCase
     lecture = Subject.create!(code: "lecture", name: "Lecture")
     Subject.create!(code: "critical_thinking", name: "Pensée critique")
     existing = Chapter.create!(grade_level: @grade, subject: maths, code: "BLOC-1", name: "Logique")
-    @maths = existing.notions.create!(code: "N02", name: "Tri")
+    @maths = existing.notions.create!(code: "M02", name: "Tri")
     old_chapter = Chapter.create!(grade_level: @grade, subject: lecture, code: "LEC-1", name: "Sons")
     @old_reading = old_chapter.notions.create!(code: "L01", name: "Sons d’attaque")
     @teacher = User.create!(code: "ENS-DEMO", email: "pilote@example.test", name: "Prof", role: "teacher",
@@ -46,9 +46,9 @@ class CiPilotImporterTest < ActiveSupport::TestCase
     assert_not_equal batch, follow_up
     assert_equal 4, @teacher.assigned_missions.count
     assert_equal previous_text, original.reload.exercises
-    assert_equal [ original.id ], Mission.find_by!(code: "CI-N02-V1").target_item_ids
+    assert_equal [ original.id ], Mission.find_by!(code: "CI-M02-V1").target_item_ids
     revised = CurriculumUnitVersion.find_by!(notion: @maths, version_number: 2)
-    assert_equal [ revised.id ], Mission.find_by!(code: "CI-N02-V2").target_item_ids
+    assert_equal [ revised.id ], Mission.find_by!(code: "CI-M02-V2").target_item_ids
     assert_not_equal original.content_sha256, revised.content_sha256
     assert_equal path.read, revised.exercises
   end

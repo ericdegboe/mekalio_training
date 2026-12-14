@@ -38,7 +38,7 @@
     <div class="mission-filter-fields" data-mission-target-target="filters" <%= "hidden" if type == "blind_duel" %>>
       <div>
         <%= label_tag "mission-search", "Rechercher par code ou intitulé", class: "field-label" %>
-        <%= search_field_tag "mission_query", params[:mission_query], id: "mission-search", class: "input", placeholder: "Ex. N02 ou repérage", data: { mission_target_target: "search", action: "input->mission-target#filter" } %>
+        <%= search_field_tag "mission_query", params[:mission_query], id: "mission-search", class: "input", placeholder: "Ex. M02 ou repérage", data: { mission_target_target: "search", action: "input->mission-target#filter" } %>
       </div>
       <div>
         <%= label_tag "mission-subject", "Matière", class: "field-label" %>

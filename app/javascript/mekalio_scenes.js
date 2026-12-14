@@ -1,4 +1,4 @@
-// Rendu SVG fidèle des scènes pédagogiques N01 — Mekalio (100 % hors-ligne, zéro dépendance)
+// Rendu SVG fidèle des scènes pédagogiques M01 + moteurs paramétriques § 0.6 (M02–M22) — Mekalio (100 % hors-ligne)
 (function (global) {
   const W = 400;
   const H = 220;
@@ -505,6 +505,10 @@
         ]);
 
       default:
+        if (global.MekalioToolsSvg) {
+          const rendered = global.MekalioToolsSvg.renderPreset(sceneId);
+          if (rendered) return rendered;
+        }
         return svgWrap(`<text x="200" y="110" text-anchor="middle" fill="#666">Illustration indisponible</text>`);
     }
   }

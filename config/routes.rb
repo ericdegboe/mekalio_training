@@ -1,7 +1,20 @@
 Rails.application.routes.draw do
   get "up" => "rails/health#show", as: :rails_health_check
 
-  root "sessions#home"
+  root "lab#show"
+
+  get "/meka-1", to: "lab#model", as: :meka_one
+  get "/meca-1", to: redirect("/meka-1")
+  get "/konibench", to: "lab#konibench", as: :konibench
+  get "/mekabench", to: redirect("/konibench")
+  get "/lab/mekabench-primary-v1.json", to: redirect("/lab/konibench-primary-v1.json")
+  get "/experts", to: "lab#experts", as: :experts
+  post "/candidatures", to: "lab#apply", as: :expert_applications
+  get "/beta", to: "lab#beta", as: :beta
+  post "/beta", to: "lab#join_beta", as: :beta_signups
+  get "/contact", to: "lab#contact", as: :contact
+  post "/contact", to: "lab#create_contact_message", as: :contact_messages
+  get "/lab", to: "lab#show", as: :lab
 
   get "/login", to: "sessions#new", as: :login
   post "/login", to: "sessions#create"
@@ -28,6 +41,8 @@ Rails.application.routes.draw do
     resources :duels, only: %i[index show] do
       post :complete, on: :member
     end
+    get "/benchmarks", to: "benchmarks#index", as: :benchmarks
+    get "/benchmarks/blind_calibration", to: "benchmarks#blind_calibration", as: :benchmark_blind_calibration
     resources :missions, only: %i[index new create show] do
       member do
         post :assign
@@ -37,6 +52,7 @@ Rails.application.routes.draw do
       end
     end
     resources :experts, only: %i[index new create]
+    resources :contact_messages, only: :index, path: "messages"
     get "/sync", to: "sync#index", as: :sync
     post "/sync/upload", to: "sync#upload", as: :sync_upload
     post "/sync/rotate_token", to: "sync#rotate_token", as: :sync_rotate_token

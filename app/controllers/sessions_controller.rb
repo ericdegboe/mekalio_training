@@ -1,14 +1,6 @@
 class SessionsController < ApplicationController
   layout "auth", only: %i[new create]
 
-  def home
-    if logged_in?
-      redirect_to(current_user.can_access_admin_space? ? admin_root_path : expert_root_path)
-    else
-      redirect_to login_path
-    end
-  end
-
   def new
     redirect_to(current_user.can_access_admin_space? ? admin_root_path : expert_root_path) if logged_in?
   end
@@ -30,6 +22,6 @@ class SessionsController < ApplicationController
 
   def destroy
     reset_session
-    redirect_to login_path, notice: "Déconnecté avec succès."
+    redirect_to root_path
   end
 end

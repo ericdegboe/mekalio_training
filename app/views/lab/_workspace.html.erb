@@ -1,0 +1,27 @@
+<section id="demo" class="dark">
+  <div class="wrap block split">
+    <div>
+      <h2>Mekalio en action</h2>
+      <p>Notre coach pédagogique s’appuie sur le dernier geste de l’enfant pour lui proposer une piste. Dans cette simulation, choisissez une situation et déplacez les jetons pour calculer 8 + 5.</p>
+      <div class="scenarios" role="group" aria-label="Situation de l’enfant">
+        <% ["Il se trompe", "Il hésite", "Il ne comprend pas", "Il réussit"].each_with_index do |label, i| %>
+          <button type="button" aria-pressed="<%= i.zero? %>" data-scenario="<%= i %>"><%= label %></button>
+        <% end %>
+      </div>
+    </div>
+    <div class="simulation">
+      <div aria-live="polite">
+        <h3 id="observation">« J’ai trouvé 12. »</h3>
+        <div id="frame"></div>
+        <strong>Mekalio</strong>
+        <p id="hint">Combien de jetons peux-tu déplacer pour remplir la boîte de gauche ?</p>
+      </div>
+      <div class="controls">
+        <button class="button" type="button" id="move">Déplacer un jeton</button>
+        <button type="button" id="listen" hidden>Écouter</button>
+        <button type="button" id="reset">Rejouer</button>
+      </div>
+      <noscript>Activez JavaScript pour manipuler les jetons et comparer les réponses.</noscript>
+    </div>
+  </div>
+</section>

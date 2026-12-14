@@ -1,0 +1,43 @@
+<% content_for :title, "Contact · Meka Lab" %>
+<% content_for :description, "Écrivez à Meka Lab pour poser une question, proposer un partenariat ou partager votre expérience avec MEKA." %>
+
+<section id="contact" class="wrap block split" aria-labelledby="contact-title">
+  <div>
+    <h1 id="contact-title">Contactez-nous</h1>
+    <p>Une question sur MEKA, une idée de partenariat ou un retour à partager ? Écrivez à l’équipe de Meka Lab.</p>
+    <% if @contact_email %>
+      <p><%= mail_to @contact_email, @contact_email, class: "contact-email" %></p>
+    <% end %>
+  </div>
+  <% if notice %>
+    <div>
+      <p role="status" class="feedback"><%= notice %></p>
+      <%= link_to "Retour à l’accueil →", root_path, class: "button" %>
+    </div>
+  <% else %>
+    <%= form_with model: @message, url: contact_messages_path, class: "signup-form" do |form| %>
+      <% if @message.errors.any? || alert %>
+        <div role="alert" class="feedback" tabindex="-1" autofocus>
+          <%= alert || "Vérifiez les champs signalés et votre adresse e-mail." %>
+        </div>
+      <% end %>
+      <div>
+        <%= form.label :name, "Nom complet" %>
+        <%= form.text_field :name, required: true, maxlength: 120, autocomplete: "name" %>
+      </div>
+      <div>
+        <%= form.label :email, "Adresse e-mail" %>
+        <%= form.email_field :email, required: true, maxlength: 254, autocomplete: "email" %>
+      </div>
+      <div class="full-width">
+        <%= form.label :subject, "Objet" %>
+        <%= form.text_field :subject, required: true, maxlength: 160 %>
+      </div>
+      <div class="full-width">
+        <%= form.label :body, "Message" %>
+        <%= form.text_area :body, required: true, maxlength: 5000, rows: 6 %>
+      </div>
+      <%= form.button class: "button full-width" do %>Envoyer le message <span aria-hidden="true">→</span><% end %>
+    <% end %>
+  <% end %>
+</section>
