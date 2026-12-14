@@ -1,5 +1,5 @@
 <% content_for :title, "Experts · Offres de mission · MeKalio" %>
-<% content_for :description, "Découvrez nos offres pour les enseignants du primaire et les annotateurs de données en Afrique de l’Ouest. Participez à l’entraînement de nos IA éducatives en français." %>
+<% content_for :description, "Découvrez les missions proposées par MeKalio et mettez votre expertise au service de l’entraînement et de l’évaluation de nos modèles d’IA éducative." %>
 <% content_for :body_class, "expert-page" %>
 
 <section class="hero" aria-labelledby="expert-heading">
@@ -9,7 +9,7 @@
   <div class="wrap stage">
     <div class="intro">
       <h1 id="expert-heading">Nous recrutons des experts pour entraîner nos IA éducatives</h1>
-      <p>En Afrique de l’Ouest, aidez nos modèles à mieux comprendre les erreurs des élèves et à leur proposer des explications adaptées.</p>
+      <p>Aidez nos modèles à mieux comprendre les erreurs des élèves et à leur proposer des explications adaptées.</p>
       <div class="actions">
         <a class="button" href="#offres">Voir les offres <span aria-hidden="true">↓</span></a>
       </div>
@@ -19,18 +19,18 @@
 
 <section id="offres" class="wrap block" aria-labelledby="offers-title">
   <h2 id="offers-title">Offres en cours</h2>
-  <% if alert %>
-    <p class="feedback" role="alert"><%= alert %></p>
+  <% if submission_alert %>
+    <p class="feedback" role="alert"><%= submission_alert %></p>
   <% end %>
   <ul class="job-list">
-    <% ExpertApplication::POSITIONS.each do |position, title| %>
+    <% ExpertApplication::POSITIONS.each do |position, opening| %>
       <li>
         <%= link_to expert_position_path(position), class: "job-link" do %>
           <div>
-            <h3><%= title %></h3>
-            <p><%= position == "enseignant" ? "Évaluez les explications de l’IA et proposez des pistes pour guider les élèves." : "Classez et vérifiez les données utilisées pour entraîner nos modèles." %></p>
+            <h3><%= opening.title %></h3>
+            <p><%= opening.summary %></p>
           </div>
-          <%= render "job_meta" %>
+          <%= render "job_meta", opening: opening %>
           <span class="job-arrow" aria-hidden="true">↗</span>
         <% end %>
       </li>

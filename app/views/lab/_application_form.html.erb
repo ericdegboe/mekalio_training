@@ -1,8 +1,8 @@
 <%= form_with model: application, url: expert_applications_path(anchor: "candidature"), id: "expert-form", class: "signup-form" do |form| %>
   <%= form.hidden_field :position %>
-  <% if application.errors.any? || alert %>
+  <% if application.errors.any? || submission_alert %>
     <div role="alert" class="feedback" tabindex="-1" autofocus>
-      <%= alert || "Vérifiez les informations suivantes." %>
+      <%= submission_alert || "Vérifiez les informations suivantes." %>
       <% if application.errors.any? %>
         <ul>
           <% application.errors.attribute_names.each do |field| %>

@@ -1,12 +1,12 @@
 class LabController < ApplicationController
-  before_action :return_to_workspace
+  add_flash_types :submission_notice, :submission_alert
   before_action :load_contact
   rate_limit to: 5, within: 10.minutes, only: :apply,
-    with: -> { redirect_to experts_path, alert: "Trop de tentatives. Réessayez dans dix minutes." }
+    with: -> { redirect_to experts_path, submission_alert: "Trop de tentatives. Réessayez dans dix minutes." }
   rate_limit to: 5, within: 10.minutes, only: :join_beta, name: "beta",
-    with: -> { redirect_to beta_path(anchor: "inscription"), alert: "Trop de tentatives. Réessayez dans dix minutes." }
+    with: -> { redirect_to beta_path(anchor: "inscription"), submission_alert: "Trop de tentatives. Réessayez dans dix minutes." }
   rate_limit to: 5, within: 10.minutes, only: :create_contact_message, name: "contact",
-    with: -> { redirect_to contact_path, alert: "Trop de tentatives. Réessayez dans dix minutes." }
+    with: -> { redirect_to contact_path, submission_alert: "Trop de tentatives. Réessayez dans dix minutes." }
 
   def show
   end
@@ -40,7 +40,7 @@ class LabController < ApplicationController
   def create_contact_message
     @message = ContactMessage.new(params.expect(contact_message: %i[name email subject body]))
     if @message.save
-      redirect_to contact_path, status: :see_other, notice: "Merci, votre message a bien été transmis à l’équipe de MeKalio."
+      redirect_to contact_path, status: :see_other, submission_notice: "Merci, votre message a bien été transmis à l’équipe de MeKalio."
     else
       render :contact, status: :unprocessable_entity
     end
@@ -82,17 +82,13 @@ class LabController < ApplicationController
     @legal_url = ENV["MEKA_LAB_LEGAL_URL"].presence
   end
 
-  def return_to_workspace
-    redirect_to(current_user.can_access_admin_space? ? admin_root_path : expert_root_path) if logged_in?
-  end
-
   def confirm_receipt
     redirect_to expert_position_path(@application.position, anchor: "candidature"), status: :see_other,
-      notice: "Merci pour votre candidature. Nous vous contacterons si votre profil est retenu. Pour chaque offre, nous conservons le premier envoi par adresse e-mail."
+      submission_notice: "Merci pour votre candidature. Nous vous contacterons si votre profil est retenu. Pour chaque offre, nous conservons le premier envoi par adresse e-mail."
   end
 
   def confirm_beta_signup
     redirect_to beta_path(anchor: "inscription"), status: :see_other,
-      notice: "Merci pour votre inscription à la bêta de #{@signup.model_label}. Nous vous contacterons par e-mail lorsqu’une place sera disponible."
+      submission_notice: "Merci pour votre inscription à la bêta de #{@signup.model_label}. Nous vous contacterons par e-mail lorsqu’une place sera disponible."
   end
 end

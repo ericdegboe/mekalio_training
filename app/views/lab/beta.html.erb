@@ -11,7 +11,7 @@
       <h1 id="beta-heading">Testez nos modèles en avant-première</h1>
       <p>La bêta est ouverte pour MEKA 1, notre premier modèle dédié à l’enseignement primaire en Afrique de l’Ouest. Essayez-le en classe ou à la maison et partagez vos observations.</p>
       <div class="actions">
-        <a class="button" href="#inscription"><%= notice ? "Voir la confirmation" : "Rejoindre le programme bêta" %> <span aria-hidden="true">↓</span></a>
+        <a class="button" href="#inscription"><%= submission_notice ? "Voir la confirmation" : "Rejoindre le programme bêta" %> <span aria-hidden="true">↓</span></a>
       </div>
     </div>
   </div>
@@ -20,16 +20,16 @@
 <section id="inscription" aria-labelledby="signup-title">
   <div class="wrap block">
     <h2 id="signup-title">Votre inscription</h2>
-    <% if notice %>
+    <% if submission_notice %>
       <div>
-        <p role="status" class="feedback"><%= notice %></p>
+        <p role="status" class="feedback"><%= submission_notice %></p>
         <%= link_to "Retour à l’accueil →", root_path, class: "button" %>
       </div>
     <% else %>
       <%= form_with model: @signup, url: beta_signups_path(anchor: "inscription"), class: "signup-form" do |form| %>
-        <% if @signup.errors.any? || alert %>
+        <% if @signup.errors.any? || submission_alert %>
           <div role="alert" class="feedback" tabindex="-1" autofocus>
-            <%= alert || "Vérifiez les informations suivantes." %>
+            <%= submission_alert || "Vérifiez les informations suivantes." %>
             <% if @signup.errors.any? %>
               <ul>
                 <% @signup.errors.attribute_names.each do |field| %>

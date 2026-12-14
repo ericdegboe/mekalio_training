@@ -42,9 +42,9 @@ class PublicLabTest < ActionDispatch::IntegrationTest
       assert_select ".hero + #specialisation + #apprentissages" do
         assert_select ".model-intro" do
           assert_select "h2", /Découvrez MEKA[[:space:]]1/
-          assert_select "p:first-of-type", /Notre premier modèle, MEKA 1, a été spécialement entraîné pour enseigner/
-          assert_select "p", /mathématiques, la lecture et la pensée critique.*dès le primaire/
-          assert_select "p", /explications et ses outils au niveau de chaque élève.*maîtrise la notion/
+          assert_select "p:first-of-type", /MEKA 1 est notre premier modèle.*élèves du primaire en Afrique de l’Ouest/
+          assert_select "p", /mathématiques, la lecture et la pensée critique/
+          assert_select "p", /indice ou reformule la question/
           assert_select "a[href=?]", meka_one_path, /En savoir plus sur MEKA 1/
         end
         assert_select ".subjects article", count: 3
@@ -61,7 +61,7 @@ class PublicLabTest < ActionDispatch::IntegrationTest
         assert_select "section", count: 2
         assert_select "svg[aria-hidden=true]", count: 2
         assert_select "svg .touch, svg [transform^=matrix]", count: 0
-        assert_select "p", /enseignants du primaire et des annotateurs de données/
+        assert_select "p", /experts de différentes disciplines/
         assert_select "a[href=?]", experts_path, /Voir les offres/
         assert_select "a[href=?]", beta_path, /Rejoindre le programme bêta/
       end
@@ -83,6 +83,48 @@ class PublicLabTest < ActionDispatch::IntegrationTest
     end
     get login_path
     assert_response :success
+  end
+
+  test "MeKalio's mission is general and regional details belong to specific projects and openings" do
+    { root_path => ".hero, #specialisation, #participer", experts_path => ".hero", contact_path => "#contact" }.each do |path, selector|
+      get path
+      assert_response :success
+      assert_select selector, text: /Afrique de l’Ouest|primaire/, count: 0
+      assert_no_match(/Afrique de l’Ouest|primaire|MEKA 1/, css_select("meta[name=description]").first["content"])
+    end
+
+    [ meka_one_path, konibench_path ].each do |path|
+      get path
+      assert_match(/primaire en Afrique de l’Ouest/, css_select("meta[name=description]").first["content"])
+    end
+    get beta_path
+    assert_select ".intro p", /MEKA 1.*primaire en Afrique de l’Ouest/
+    ExpertApplication::POSITIONS.each_key do |position|
+      get expert_position_path(position)
+      assert_select ".job-meta", /Afrique de l’Ouest.*Français/m
+      assert_match(/Afrique de l’Ouest.*Français/, css_select("meta[name=description]").first["content"])
+    end
+  end
+
+  test "each opening groups the description beside the application form" do
+    ExpertApplication::POSITIONS.each_key do |position|
+      get expert_position_path(position)
+      assert_select ".job-heading a[href=?]", experts_path(anchor: "offres"), /Toutes les offres/
+      assert_select ".job-layout > .job-description" do
+        assert_select "section > h2", count: 4
+        assert_select "h2#mission-title", "Votre mission"
+        assert_select "section[aria-labelledby=mission-title]", text: /MEKA[[:space:]]*1/, count: 0
+        assert_select "h2#expectations-title", "Ce que nous attendons"
+        assert_select "h2#requirements-title", "Niveau minimum"
+        assert_select "h2#compensation-title", "Rémunération"
+        assert_select "section[aria-labelledby=compensation-title]" do
+          assert_select "p", count: 1
+          assert_select "p", "Chaque mission est rémunérée au forfait. Avant d’accepter la mission, vous connaîtrez le montant total proposé, les critères de validation, le mode de règlement et le délai de paiement."
+        end
+        assert_select "h3", count: 0
+      end
+      assert_select ".job-description + #candidature form#expert-form"
+    end
   end
 
   test "previous benchmark links still reach KoniBench" do
@@ -152,9 +194,9 @@ class PublicLabTest < ActionDispatch::IntegrationTest
     assert_select ".actions a[href='#offres']"
     assert_select "#offres .job-link", count: 2
     assert_select "form", count: 0
-    ExpertApplication::POSITIONS.each do |position, title|
+    ExpertApplication::POSITIONS.each do |position, opening|
       assert_select "#offres a[href=?]", expert_position_path(position) do
-        assert_select "h3", title
+        assert_select "h3", opening.title
         assert_select ".job-meta", /Afrique de l’Ouest.*Français/m
       end
     end
@@ -166,7 +208,6 @@ class PublicLabTest < ActionDispatch::IntegrationTest
     get expert_position_path("enseignant")
     assert_response :success
     assert_select "h1", "Enseignant du primaire"
-    assert_select "h3", "Niveau minimum"
     assert_select "#expert_application_position[value=enseignant]"
     assert_select "#expert_application_grades option[value=Terminale]", count: 0
     assert_select "form[action=?]", expert_applications_path(anchor: "candidature") do
@@ -181,15 +222,29 @@ class PublicLabTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "role specific destinations and public logout" do
+  test "all roles can browse the public site as visitors without losing their session" do
+    paths = [ contact_path, root_path, lab_path, meka_one_path, konibench_path, experts_path,
+              expert_position_path("enseignant"), expert_position_path("annotateur"), beta_path ]
+    public_pages = paths.to_h do |path|
+      get path
+      assert_response :success
+      [ login_path, logout_path, admin_root_path, expert_root_path ].each do |private_path|
+        assert_select "a[href=?]", private_path, count: 0
+      end
+      [ path, css_select("body").first.to_html ]
+    end
+
     %w[teacher admin viewer].each do |role|
       sign_in_as(role)
       destination = role == "teacher" ? expert_root_path : admin_root_path
       assert_redirected_to destination
-      [ root_path, lab_path, login_path, experts_path, expert_position_path("annotateur"), beta_path, meka_one_path, konibench_path, contact_path ].each do |path|
+      public_pages.each do |path, body|
         get path
-        assert_redirected_to destination
+        assert_response :success
+        assert_equal body, css_select("body").first.to_html, "#{role} visiting #{path}"
       end
+      get login_path
+      assert_redirected_to destination
       delete logout_path
       assert_redirected_to root_path
       follow_redirect!
@@ -197,9 +252,28 @@ class PublicLabTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "signed-in users can submit public forms and see their confirmations" do
+    sign_in_as("teacher")
+    message = { name: "Awa", email: "awa@example.org", subject: "Projet école", body: "Un projet éducatif" }
+    [
+      [ contact_messages_path, { contact_message: message }, contact_path ],
+      [ beta_signups_path, { beta_signup: beta_profile }, beta_path(anchor: "inscription") ],
+      [ expert_applications_path, { expert_application: expert_profile }, expert_position_path("enseignant", anchor: "candidature") ]
+    ].each do |path, attributes, confirmation|
+      post path, params: attributes
+      assert_redirected_to confirmation
+      follow_redirect!
+      assert_response :success
+      assert_select "[role=status]", /Merci/
+    end
+    get admin_root_path
+    assert_redirected_to expert_root_path
+  end
+
   test "visitors can contact the team and only admins can read messages" do
     get contact_path
     assert_response :success
+    assert_select "#contact p", /Une question sur nos modèles/
     assert_select "form[action=?]", contact_messages_path do
       assert_select "input[required]", count: 3
       assert_select "textarea[required]"
@@ -284,7 +358,6 @@ class PublicLabTest < ActionDispatch::IntegrationTest
     get expert_position_path("annotateur")
     assert_response :success
     assert_select "h1", "Annotateur de données"
-    assert_select "h3", "Niveau minimum"
     assert_select "#expert_application_position[value=annotateur]"
     assert_select "select[multiple]", count: 0
     assert_select "a[href='#candidature']", /Postuler/

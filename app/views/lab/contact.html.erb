@@ -1,24 +1,24 @@
 <% content_for :title, "Contact · MeKalio" %>
-<% content_for :description, "Écrivez à MeKalio pour poser une question, proposer un partenariat ou partager votre expérience avec MEKA." %>
+<% content_for :description, "Contactez l’équipe de MeKalio pour poser une question sur nos modèles d’IA éducative, proposer un partenariat ou partager votre expérience." %>
 
 <section id="contact" class="wrap block split" aria-labelledby="contact-title">
   <div>
     <h1 id="contact-title">Contactez-nous</h1>
-    <p>Une question sur MEKA, une idée de partenariat ou un retour à partager ? Écrivez à l’équipe de MeKalio.</p>
+    <p>Une question sur nos modèles, une idée de partenariat ou une expérience à partager ? Écrivez à l’équipe de MeKalio.</p>
     <% if @contact_email %>
       <p><%= mail_to @contact_email, @contact_email, class: "contact-email" %></p>
     <% end %>
   </div>
-  <% if notice %>
+  <% if submission_notice %>
     <div>
-      <p role="status" class="feedback"><%= notice %></p>
+      <p role="status" class="feedback"><%= submission_notice %></p>
       <%= link_to "Retour à l’accueil →", root_path, class: "button" %>
     </div>
   <% else %>
     <%= form_with model: @message, url: contact_messages_path, class: "signup-form" do |form| %>
-      <% if @message.errors.any? || alert %>
+      <% if @message.errors.any? || submission_alert %>
         <div role="alert" class="feedback" tabindex="-1" autofocus>
-          <%= alert || "Vérifiez les champs signalés et votre adresse e-mail." %>
+          <%= submission_alert || "Vérifiez les champs signalés et votre adresse e-mail." %>
         </div>
       <% end %>
       <div>

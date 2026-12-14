@@ -1018,6 +1018,29 @@ a:hover {
   padding: 26px 28px;
 }
 
+.login-panel {
+  width: min(100%, 440px);
+  min-width: 0;
+}
+
+.login-panel > .app-wordmark {
+  width: 192px;
+  margin: 0 auto 28px;
+}
+
+.login-panel .auth-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  border-radius: 14px;
+  padding: clamp(20px, 6vw, 32px);
+}
+
+.login-panel .field-label { margin-bottom: 8px; }
+.login-panel .input, .login-panel .btn { min-height: 44px; }
+.login-panel .btn { margin-top: 4px; }
+.login-panel .flash-banner { border-radius: 8px; }
+
 .mini-stat {
   background: var(--bg-elevated);
   border-radius: 8px 8px 0 0;

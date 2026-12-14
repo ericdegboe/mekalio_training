@@ -1,5 +1,6 @@
-<% content_for :title, "#{@application.position_title} · Experts · MeKalio" %>
-<% content_for :description, "Découvrez la mission d’#{@application.position_title.downcase} en Afrique de l’Ouest et postulez pour entraîner les IA éducatives de MeKalio en français." %>
+<% opening = @application.opening %>
+<% content_for :title, "#{opening.title} · Experts · MeKalio" %>
+<% content_for :description, "#{opening.title} · #{opening.region} · #{opening.language}. #{opening.summary}" %>
 <% content_for :body_class, "interior job-page" %>
 
 <section class="wrap job-heading" aria-labelledby="job-title">
@@ -7,55 +8,63 @@
     <span aria-hidden="true">←</span> Toutes les offres
   <% end %>
   <div>
-    <h1 id="job-title"><%= @application.position_title %></h1>
-    <a class="button" href="#candidature"><%= notice ? "Voir la confirmation" : "Postuler" %> <span aria-hidden="true">↓</span></a>
+    <h1 id="job-title"><%= opening.title %></h1>
+    <a class="button" href="#candidature"><%= submission_notice ? "Voir la confirmation" : "Postuler" %> <span aria-hidden="true">↓</span></a>
   </div>
-  <%= render "job_meta" %>
+  <%= render "job_meta", opening: opening %>
 </section>
 
-<section class="wrap block split job-description" aria-labelledby="mission-title">
-  <div>
-    <h2 id="mission-title">Votre mission</h2>
-    <% if @application.teacher? %>
-      <p>Vous relisez des échanges entre un élève du primaire et un tuteur IA. Vous identifiez ce que l’élève a compris et jugez si la réponse du tuteur l’aide à avancer par lui-même.</p>
-      <h3>Un exemple</h3>
-      <p>Un élève écrit « 107 » pour représenter un paquet de dix bâtonnets et sept bâtonnets isolés. Le tuteur lui donne la réponse. Quel indice proposeriez-vous pour que l’élève corrige lui-même son erreur ?</p>
-    <% else %>
-      <p>Vous lisez des exercices et des échanges pédagogiques en français. Vous attribuez à chaque exemple les catégories prévues par le guide d’annotation et signalez les données à revoir.</p>
-      <h3>Un exemple</h3>
-      <p>Un élève demande de l’aide pour calculer 8 + 5. Le tuteur répond « Combien faut-il ajouter à 8 pour arriver à 10 ? ». Vous classez cette réponse comme un indice et relevez les mots qui justifient votre choix.</p>
-    <% end %>
+<div class="wrap block split job-layout">
+  <div class="job-description">
+    <section aria-labelledby="mission-title">
+      <h2 id="mission-title">Votre mission</h2>
+      <% if @application.teacher? %>
+        <p>Vous participez à l’entraînement de nos modèles d’IA éducative. Vous vous appuyez sur votre expérience en classe pour évaluer les échanges entre un tuteur IA et des élèves du primaire en Afrique de l’Ouest.</p>
+        <p>À partir de la réponse de l’élève, vous repérez ce qu’il a compris et ce qui le bloque encore. Vous jugez ensuite si l’aide du tuteur lui permet de poursuivre son raisonnement et de trouver lui-même la solution.</p>
+      <% else %>
+        <p>Vous préparez les données qui servent à entraîner et à évaluer nos modèles d’IA éducative. Vous relisez des exercices et des échanges en français entre des élèves du primaire et un tuteur IA.</p>
+        <p>À l’aide d’un guide d’annotation, vous classez les interventions du tuteur selon le type d’aide apportée à l’élève. Votre travail permet à l’équipe de comparer les réponses du modèle et de repérer les situations où son aide reste insuffisante.</p>
+      <% end %>
+    </section>
+    <section aria-labelledby="expectations-title">
+      <h2 id="expectations-title">Ce que nous attendons</h2>
+      <% if @application.teacher? %>
+        <ul>
+          <li>Repérer l’étape où l’élève rencontre une difficulté en mathématiques ou en lecture.</li>
+          <li>Vérifier que les explications du tuteur sont justes et que le vocabulaire convient au niveau de la classe.</li>
+          <li>Proposer une question, un indice ou une autre façon d’expliquer la notion si l’élève reste bloqué.</li>
+          <li>Justifier vos corrections en précisant ce que l’élève devrait pouvoir faire seul après votre intervention.</li>
+        </ul>
+      <% else %>
+        <ul>
+          <li>Lire l’ensemble de l’échange pour comprendre la demande de l’élève avant de classer la réponse du tuteur.</li>
+          <li>Appliquer les mêmes critères aux situations similaires et relever les passages qui justifient votre choix.</li>
+          <li>Repérer les doublons, les consignes incomplètes et les incohérences entre un exercice et sa réponse.</li>
+          <li>Signaler les cas ambigus et préciser quelle information manque pour décider du classement.</li>
+        </ul>
+      <% end %>
+    </section>
+    <section aria-labelledby="requirements-title">
+      <h2 id="requirements-title">Niveau minimum</h2>
+      <% if @application.teacher? %>
+        <p>Vous avez enseigné dans une classe du primaire et connaissez le programme suivi par vos élèves. Vous savez expliquer par écrit, en français, pourquoi vous choisissez une approche pédagogique pour répondre à une difficulté précise.</p>
+      <% else %>
+        <p>Vous lisez et rédigez avec précision en français. Vous savez suivre des consignes détaillées, comparer deux textes et utiliser un formulaire en ligne pour enregistrer vos choix et les justifier en quelques phrases.</p>
+      <% end %>
+    </section>
+    <section aria-labelledby="compensation-title">
+      <h2 id="compensation-title">Rémunération</h2>
+      <p>Chaque mission est rémunérée au forfait. Avant d’accepter la mission, vous connaîtrez le montant total proposé, les critères de validation, le mode de règlement et le délai de paiement.</p>
+    </section>
   </div>
-  <div>
-    <h2>Ce que nous attendons</h2>
-    <% if @application.teacher? %>
-      <ul>
-        <li>Repérer les erreurs de raisonnement en mathématiques ou les difficultés de lecture.</li>
-        <li>Proposer des explications adaptées au niveau de la classe et au vocabulaire des élèves.</li>
-        <li>Justifier vos corrections en vous appuyant sur votre pratique en classe.</li>
-      </ul>
-      <h3>Niveau minimum</h3>
-      <p>Avoir enseigné dans une classe du primaire, connaître le programme suivi par vos élèves et savoir expliquer votre démarche en français.</p>
-    <% else %>
-      <ul>
-        <li>Appliquer les mêmes critères à des exemples similaires.</li>
-        <li>Repérer les incohérences, les doublons et les passages incomplets.</li>
-        <li>Signaler les cas ambigus et expliquer ce qui rend le classement difficile.</li>
-      </ul>
-      <h3>Niveau minimum</h3>
-      <p>Savoir lire et rédiger avec précision en français, suivre une consigne détaillée et utiliser un formulaire en ligne pour classer des exemples.</p>
-    <% end %>
-  </div>
-</section>
 
-<section id="candidature" aria-labelledby="application-title">
-  <div class="wrap block">
+  <section id="candidature" aria-labelledby="application-title">
     <h2 id="application-title">Votre candidature</h2>
-    <% if notice %>
-      <p role="status" class="feedback"><%= notice %></p>
+    <% if submission_notice %>
+      <p role="status" class="feedback"><%= submission_notice %></p>
       <%= link_to "Voir les autres offres →", experts_path(anchor: "offres"), class: "button" %>
     <% else %>
       <%= render "application_form", application: @application %>
     <% end %>
-  </div>
-</section>
+  </section>
+</div>

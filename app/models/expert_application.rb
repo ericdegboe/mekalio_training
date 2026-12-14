@@ -1,7 +1,16 @@
 class ExpertApplication < ApplicationRecord
+  Position = Data.define(:title, :summary, :region, :language)
   POSITIONS = {
-    "enseignant" => "Enseignant du primaire",
-    "annotateur" => "Annotateur de données"
+    "enseignant" => Position.new(
+      title: "Enseignant du primaire",
+      summary: "Évaluez les explications de l’IA et proposez des pistes pour guider les élèves.",
+      region: "Afrique de l’Ouest", language: "Français"
+    ),
+    "annotateur" => Position.new(
+      title: "Annotateur de données",
+      summary: "Classez et vérifiez les données utilisées pour entraîner nos modèles.",
+      region: "Afrique de l’Ouest", language: "Français"
+    )
   }.freeze
 
   normalizes :email, with: ->(value) { value.strip.downcase }
@@ -23,8 +32,12 @@ class ExpertApplication < ApplicationRecord
     position == "enseignant"
   end
 
-  def position_title
+  def opening
     POSITIONS.fetch(position)
+  end
+
+  def position_title
+    opening.title
   end
 
   private

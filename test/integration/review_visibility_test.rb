@@ -75,6 +75,9 @@ class ReviewVisibilityTest < ActionDispatch::IntegrationTest
   test "login does not advertise starter accounts" do
     get login_path
     assert_response :success
+    assert_select ".login-panel > img[alt='MEKALIO'] + form.auth-card[action=?]", login_path
+    assert_select ".login-panel a", count: 0
+    assert_not_includes response.body, "Pilotage modèles"
     assert_select "input[type=password]", count: 1
     assert_not_includes response.body, "Comptes locaux de démonstration"
     assert_not_includes response.body, "mekalio-admin-2026"

@@ -220,7 +220,7 @@ textarea { resize: vertical }
 .expert-page .stage { min-height: clamp(520px, 43vw, 730px); padding-bottom: 70px }
 .expert-page .hero-photo::after { background: linear-gradient(#070e15aa,transparent 35%), linear-gradient(90deg,#060c11ce,#060c1199 38%,transparent 72%) }
 .expert-page .intro h1 { font-size: clamp(2.4rem, 4.3vw, 4.9rem) }
-#offres, .job-description { padding-block: clamp(52px, 5vw, 84px) }
+#offres { padding-block: clamp(52px, 5vw, 84px) }
 .job-list { list-style: none; margin: 36px 0 0; padding: 0; border-bottom: 1px solid var(--line) }
 .job-link {
   display: grid; grid-template-columns: 1fr auto auto; gap: 6%; align-items: center;
@@ -241,14 +241,24 @@ textarea { resize: vertical }
 .job-heading > div:first-of-type { margin: 36px 0 20px; display: flex; gap: 24px; align-items: center; justify-content: space-between }
 .job-heading h1 { font-size: clamp(2.55rem, 5vw, 5.65rem) }
 .job-heading .button { flex-shrink: 0 }
-.job-description h2 { font-size: clamp(1.9rem, 2.8vw, 3rem) }
-.job-description h3 { margin-top: 32px; color: #006858; font-size: 1.35rem }
-.job-description h3 + p { margin-top: 10px }
+.job-layout {
+  --form-padding: clamp(22px, 2.6vw, 44px);
+  gap: 6%; padding-block: clamp(28px, 3vw, 52px) clamp(56px, 6vw, 100px);
+}
+.job-layout h2 { font-size: clamp(1.9rem, 2.8vw, 3rem) }
+.job-description { padding-top: var(--form-padding) }
+.job-description section + section { margin-top: clamp(36px, 3.4vw, 60px) }
 .job-description ul { color: var(--muted); padding-left: 1.2em; margin: 21px 0 0; font-size: clamp(1.05rem, 1.31vw, 1.32rem) }
 .job-description li + li { margin-top: 10px }
-.signup-page .block, #candidature .block { padding-block: clamp(44px, 4.4vw, 72px); max-width: 780px }
+#candidature { min-width: 0; container-type: inline-size; padding: var(--form-padding); scroll-margin-top: 16px }
+#candidature h2 { margin-bottom: 28px }
+#expert-form { column-gap: 16px; align-items: end }
+@container (max-width: 470px) {
+  #expert-form { grid-template-columns: minmax(0, 1fr) }
+}
+.signup-page .block { padding-block: clamp(44px, 4.4vw, 72px); max-width: 780px }
 .signup-page .hero + section, #candidature { background: var(--paper) }
-.signup-page h2, #candidature h2 { margin-bottom: clamp(28px, 3vw, 44px) }
+.signup-page h2 { margin-bottom: clamp(28px, 3vw, 44px) }
 .signup-form { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 24px }
 .signup-form .full-width, .signup-form .feedback { grid-column: 1 / -1 }
 .signup-form :is(input:not([type=submit]), select, textarea), .multi > button {
@@ -316,6 +326,8 @@ footer nav a { white-space: nowrap; padding-block: 8px }
   .job-arrow { grid-column: 2; grid-row: 1; width: 40px; height: 40px; font-size: 1.3rem }
   .job-heading { max-width: 610px; padding-top: 20px }
   .job-heading > div:first-of-type { flex-direction: column; align-items: start; margin-top: 20px }
+  .job-layout.block { padding-block: 40px 52px }
+  .job-description { padding-top: 0 }
   .job-meta { font-size: .94rem; gap: 10px 18px }
   header nav { min-height: 70px; gap: 16px }
   .contact-link { margin-left: auto }
