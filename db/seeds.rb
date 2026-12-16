@@ -7,3 +7,10 @@
 #   ["Action", "Comedy", "Drama", "Horror"].each do |genre_name|
 #     MovieGenre.find_or_create_by!(name: genre_name)
 #   end
+
+%w[Recherche Modèles Évaluation Pédagogie Actualités].each do |name|
+  PublicationCategory.find_or_create_by!(name: name)
+end
+PublicationAuthor.find_or_create_by!(name: "MeKalio")
+
+load Rails.root.join("db/publications/konibench.rb")

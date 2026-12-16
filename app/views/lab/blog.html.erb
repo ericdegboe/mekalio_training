@@ -1,0 +1,13 @@
+<% content_for :title, "Blog · MeKalio" %>
+<% content_for :body_class, "interior journal" %>
+<% content_for :description, "Nos recherches, nos avancées et nos réflexions sur l’intelligence artificielle au service de l’éducation." %>
+<%= render "press/styles" %>
+
+<div class="wrap blog-index">
+  <h1 class="blog-heading">Blog</h1>
+  <% if @articles.present? %>
+    <%= render "press/cards", articles: @articles, heading: :h2 %>
+  <% else %>
+    <p>Nos premières publications arrivent bientôt.</p>
+  <% end %>
+</div>

@@ -21,11 +21,12 @@
           <img src="<%= logo %>" alt="MEKALIO" width="442" height="78">
         <% end %>
         <div id="links">
-          <%= link_to "MEKA 1", meka_one_path %>
+          <%= link_to "MEKA 1", meka_one_path, aria: { current: ("page" if action_name == "model") } %>
           <%= link_to "KoniBench", konibench_path, aria: { current: ("page" if action_name == "konibench") } %>
-          <%= link_to "Experts", experts_path, aria: { current: ("page" if action_name == "experts") } %>
+          <%= link_to "Blog", blog_path, aria: { current: ("page" if action_name.in?(%w[blog article preview])) } %>
+          <%= link_to "Recrutement", experts_path, aria: { current: ("page" if action_name.in?(%w[experts expert_position apply])) } %>
         </div>
-        <%= link_to contact_path, class: "contact-link" do %>Contact <span aria-hidden="true">↗</span><% end %>
+        <%= link_to "Contact", contact_path, class: "contact-link" %>
         <button class="menu" type="button" aria-controls="links" aria-expanded="false" aria-label="Menu">☰</button>
       </nav>
     </header>
@@ -45,7 +46,8 @@
         <nav aria-label="Pied de page">
           <%= link_to "MEKA 1", meka_one_path %>
           <%= link_to "KoniBench", konibench_path %>
-          <%= link_to "Experts", experts_path %>
+          <%= link_to "Blog", blog_path %>
+          <%= link_to "Recrutement", experts_path %>
           <%= link_to "Programme bêta", beta_path %>
           <%= link_to "Contact", contact_path %>
           <%= link_to "Mentions légales", @legal_url if @legal_url %>

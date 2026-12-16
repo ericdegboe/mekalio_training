@@ -1,12 +1,13 @@
-<% total = results.fetch("situations").fetch("Ensemble du test") %>
+<% overall = "Ensemble du test" %>
+<% total = results.fetch("situations").fetch(overall) %>
 <section id="resultats" aria-labelledby="results-title">
   <div class="wrap block">
     <div class="bench-heading">
       <div>
         <h2 id="results-title">Résultats de référence</h2>
-        <p><%= results.fetch("benchmark") %> · <time datetime="<%= results.fetch("date_utc") %>">13 décembre 2026</time> (UTC)</p>
+        <p><%= results.fetch("benchmark") %> · <time datetime="<%= results.fetch("date_utc") %>">15 décembre 2026</time></p>
       </div>
-      <label class="bench-filter" hidden>Résultats par matière ou épreuve
+      <label class="bench-filter" hidden>Filtrer par matière ou compétence
         <select id="bench-filter">
           <% results.fetch("situations").each do |name, count| %>
             <option value="<%= name %>" data-total="<%= count %>"><%= name %> (<%= count %>)</option>
@@ -14,32 +15,47 @@
         </select>
       </label>
     </div>
-    <p>Ces deux modèles donnent un point de repère pour la version 1.0. Le taux correspond au nombre de réponses acceptées divisé par le nombre de situations sélectionnées dans le test confidentiel. <a href="#bareme">Consulter le barème</a></p>
-    <p id="bench-pair-note" hidden>Pour les paires, ce tableau compte chaque réponse séparément. Le test complémentaire par paire vérifie aussi que le tuteur adapte son aide aux deux erreurs.</p>
+    <% unless local_assigns[:experience] %>
+      <p>Les six modèles cloud ont reçu les mêmes scénarios. Le taux indique la part des scénarios acceptés, chacun compté une seule fois. La moyenne inclut aussi les scénarios rejetés. <a href="#bareme">Revoir le barème</a></p>
+    <% end %>
     <div class="bench-chart" aria-live="polite">
-      <% results.fetch("resultats").each do |group, models| %>
-        <table>
-          <caption><%= group %></caption>
-          <thead><tr><th scope="col">Modèle</th><th scope="col">Réponses acceptées</th><th scope="col">Taux</th></tr></thead>
-          <tbody>
-            <% models.each do |model| %>
-              <% count = model.fetch("acceptees").fetch("Ensemble du test") %>
-              <% rate = 100.0 * count / total %>
-              <tr data-scores="<%= model.fetch("acceptees").to_json %>">
-                <th scope="row"><%= model.fetch("modele") %><small><%= model.fetch("configuration") %></small></th>
-                <td><div class="bench-measure">
-                  <span class="bench-bar" aria-hidden="true"><span style="width: <%= rate %>%"></span></span>
-                  <span class="bench-count"><%= count %> / <%= total %></span>
-                </div></td>
-                <td class="bench-rate"><%= number_with_precision(rate, precision: 1, separator: ",", round_mode: :half_even) %> %</td>
-              </tr>
-            <% end %>
-          </tbody>
-        </table>
-      <% end %>
+      <table aria-labelledby="results-title">
+        <% unless local_assigns[:experience] %>
+          <caption>Modèles cloud</caption>
+        <% end %>
+        <thead><tr><th scope="col">Modèle</th><th scope="col">Scénarios acceptés</th><th scope="col">Taux</th><th scope="col">Moyenne sur 5</th></tr></thead>
+        <tbody>
+          <% results.fetch("resultats").each do |model| %>
+            <% scores = model.fetch("scores").fetch(overall) %>
+            <% count = scores.fetch("acceptees") %>
+            <% rate = 100.0 * count / total %>
+            <tr data-scores="<%= model.fetch("scores").to_json %>">
+              <th scope="row"><%= model.fetch("modele") %><small><%= model.fetch("fournisseur") %></small></th>
+              <td><div class="bench-measure">
+                <span class="bench-bar" aria-hidden="true"><span style="width: <%= rate %>%"></span></span>
+                <span class="bench-count"><%= count %> / <%= total %></span>
+              </div></td>
+              <td class="bench-rate"><%= number_with_precision(rate, precision: 1, separator: ",", round_mode: :half_even) %> %</td>
+              <td class="bench-mean"><%= number_with_precision(scores.fetch("somme_notes").fdiv(total), precision: 2, separator: ",", round_mode: :half_even) %><span> / 5</span></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
     </div>
-    <p class="bench-note">MeKalio conçoit ce test et développe aussi des tuteurs IA. Le juge automatique, <%= results.fetch("juge") %>, appartient à la même famille que Claude Sonnet 5.5, ce qui peut introduire un biais.</p>
-    <p class="bench-note">Le fichier contient les effectifs par matière et par épreuve. Il permet de recalculer chaque taux. Pour reproduire l’évaluation de bout en bout, il faudrait aussi avoir accès aux situations confidentielles.</p>
-    <a class="model-link" href="/lab/konibench-primary-v1.json" download>Télécharger les résultats agrégés (JSON) <span aria-hidden="true">↓</span></a>
+    <% unless local_assigns[:experience] %>
+      <p class="bench-note">Nous évaluons les réponses brutes avant toute correction par l’application. Le juge, <%= results.fetch("juge") %> (effort élevé), appartient à la même famille que GPT-6.2 Sol. Cette proximité peut introduire un biais.</p>
+      <p class="bench-note">Les résultats décrivent la qualité du tutorat dans des échanges simulés. Pour savoir ce que l’élève a retenu, il faudrait l’observer sur un nouvel exercice, puis quelques jours plus tard. Les écarts sur de petits groupes, notamment les 16 cas d’outils, sont à interpréter avec prudence.</p>
+    <% end %>
+    <a class="model-link" href="/lab/konibench-primary-v1-1.json" download>Télécharger les résultats cloud (JSON) <span aria-hidden="true">↓</span></a>
+    <% unless local_assigns[:experience] %>
+      <div class="bench-method bench-archive">
+        <details>
+          <summary>Résultats de l’épreuve autonome · v1.0</summary>
+          <p>Le 13 décembre 2026, Claude Sonnet 5.5 a obtenu 209 réponses acceptées sur 240 et GPT-5.6 en a obtenu 135. Le juge Claude Opus 5.5 appartient à la même famille que Claude Sonnet 5.5.</p>
+          <p>Cette épreuve utilise huit critères pondérés, avec un seuil de 72 points sur 100 et aucun défaut bloquant. Le barème et les situations diffèrent de l’épreuve hybride. Les taux ne se comparent pas directement.</p>
+          <a class="model-link" href="/lab/konibench-primary-v1.json" download>Télécharger les résultats autonomes (JSON) <span aria-hidden="true">↓</span></a>
+        </details>
+      </div>
+    <% end %>
   </div>
 </section>

@@ -1,0 +1,45 @@
+<svg class="kb-origin-art" viewBox="0 0 510 360" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <linearGradient id="kb-card-mint" x2=".85" y2="1">
+      <stop stop-color="#c2ffe1"/><stop offset="1" stop-color="#4dbea2"/>
+    </linearGradient>
+    <linearGradient id="kb-card-gold" x2=".1" y2="1">
+      <stop stop-color="#ffdc83"/><stop offset="1" stop-color="#f79239"/>
+    </linearGradient>
+    <pattern id="kb-card-grid" width="20" height="20" patternUnits="userSpaceOnUse">
+      <path d="M0 20V0H20" stroke="#bcd6e0" stroke-width="1.2"/>
+    </pattern>
+  </defs>
+  <g transform="rotate(-21 162 205)">
+    <rect x="54" y="85" width="204" height="234" rx="18" fill="#34816e"/>
+    <rect x="54" y="78" width="204" height="234" rx="18" fill="url(#kb-card-mint)"/>
+    <path d="M68 106H236M68 139H236M68 172H236M68 205H236M68 238H236M68 271H236" stroke="#195c51" stroke-opacity=".24"/>
+    <path d="M76 171L100 111L122 171M85 150H113M162 145C139 119 118 176 145 171Q156 170 162 149M164 139V171" stroke="#0b5245" stroke-width="7"/>
+    <path d="M76 205H150M76 238H135M76 271H159" stroke="#187563" stroke-width="6"/>
+  </g>
+  <g transform="rotate(21 348 205)">
+    <rect x="252" y="85" width="204" height="234" rx="18" fill="#bf622a"/>
+    <rect x="252" y="78" width="204" height="234" rx="18" fill="url(#kb-card-gold)"/>
+    <circle cx="358" cy="138" r="32" fill="#fff1bb"/>
+    <path d="M398 108L433 169H363Z" fill="#e96e4a" stroke="#a24526" stroke-width="3"/>
+    <rect x="360" y="197" width="65" height="65" rx="5" fill="#ffefbe" stroke="#ba6326" stroke-width="3" transform="rotate(10 392 230)"/>
+    <circle cx="371" cy="256" r="28" fill="#df633c"/>
+  </g>
+  <g transform="rotate(-3 255 188)">
+    <rect x="143" y="63" width="224" height="266" rx="18" fill="#202327" opacity=".18"/>
+    <rect x="143" y="56" width="224" height="266" rx="18" fill="#aec4c7"/>
+    <rect x="143" y="49" width="224" height="266" rx="18" fill="#fffdf5"/>
+    <rect x="143" y="49" width="224" height="266" rx="18" fill="url(#kb-card-grid)"/>
+    <path d="M210 102C170 82 227 65 223 88C221 103 184 104 194 122C205 139 242 119 210 102ZM242 103H268M255 90V116M316 81H288L286 101C316 89 324 125 299 126Q290 127 284 121" stroke="#244477" stroke-width="6.5"/>
+    <% [8, 5].each_with_index do |count, row| %>
+      <% count.times do |i| %>
+        <use href="#kb-mango" transform="translate(<%= 255 + (i - (count - 1) / 2.0) * 24 %> <%= 161 + row * 31 %>) scale(.59)"/>
+      <% end %>
+    <% end %>
+    <path d="M223 241L238 228V272M258 234C279 214 303 239 271 249C300 245 292 281 259 269" stroke="#244477" stroke-width="7"/>
+    <path d="M293 217C255 199 197 218 198 254C199 297 290 300 309 262C323 234 290 210 252 211" stroke="#087860" stroke-width="4.5"/>
+  </g>
+  <path d="M119 28L133 48M157 12L161 37M88 57L109 67" stroke="#ffb848" stroke-width="5"/>
+  <path d="M402 21Q404 44 423 46Q404 49 402 70Q399 49 380 46Q399 44 402 21Z" fill="#a2eac3"/>
+  <path d="M463 252Q465 270 480 272Q465 274 463 291Q461 274 446 272Q461 270 463 252Z" fill="#fff"/>
+</svg>

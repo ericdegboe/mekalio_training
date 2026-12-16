@@ -1,0 +1,35 @@
+<% content_for :title, "Publications · MeKalio" %>
+<% content_for :breadcrumb, "Publications" %>
+<div class="page-header pub-actions">
+  <h1 class="page-title">Publications</h1>
+  <%= link_to "Voir le blog ↗", blog_path, target: "_blank", class: "btn" %>
+  <% if current_user.can_write_admin? %>
+    <%= link_to "Auteurs", admin_publication_credits_path(kind: "auteurs"), class: "btn" %>
+    <%= link_to "Catégories", admin_publication_credits_path(kind: "categories"), class: "btn" %>
+    <%= link_to "+ Nouvel article", new_admin_publication_path, class: "btn btn-primary" %>
+  <% end %>
+</div>
+<section class="card-flush table-wrap">
+  <table class="data-table pub-table">
+    <thead><tr><th>Article</th><th>Catégorie</th><th>Statut</th><th>Publication (UTC)</th><th>Actions</th></tr></thead>
+    <tbody>
+      <% @publications.each do |article| %>
+        <tr>
+          <td>
+            <strong><%= article.title %></strong>
+            <% if article == @feature %><span class="badge badge-amber">À la une</span><% end %>
+            <div class="field-help"><%= article.authors.map(&:name).join(", ") %></div>
+          </td>
+          <td><%= article.category&.name || "—" %></td>
+          <td><span class="badge <%= { "Publié" => "badge-green", "Programmé" => "badge-iris" }.fetch(article.status, "badge-muted") %>"><%= article.status %></span></td>
+          <td><%= article.published_at&.strftime("%d/%m/%Y · %H:%M") || "—" %></td>
+          <td><div class="pub-actions">
+            <%= link_to "Aperçu ↗", preview_admin_publication_path(article), target: "_blank", class: "btn btn-sm" %>
+            <%= link_to "Modifier", edit_admin_publication_path(article), class: "btn btn-sm" if current_user.can_write_admin? %>
+          </div></td>
+        </tr>
+      <% end %>
+      <% if @publications.empty? %><tr><td colspan="5">Aucun article pour le moment.</td></tr><% end %>
+    </tbody>
+  </table>
+</section>

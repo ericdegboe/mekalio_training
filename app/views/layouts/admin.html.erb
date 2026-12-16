@@ -63,6 +63,10 @@
           <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="6" cy="5.5" r="2.5"/><path d="M1.5 14c0-2.5 2-4 4.5-4s4.5 1.5 4.5 4M11 3.5a2.3 2.3 0 0 1 0 4.5M12.5 10c1.3.5 2 1.8 2 4"/></svg>
           Enseignants &amp; Accès
         <% end %>
+        <%= link_to admin_publications_path, class: nav_link_class(controller_name.in?(%w[publications publication_credits])) do %>
+          <svg aria-hidden="true" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="1.5" width="12" height="13" rx="1.5"/><path d="M4.5 5h7m-7 3h7m-7 3H9"/></svg>
+          Publications
+        <% end %>
         <% if current_user.admin? %>
           <%= link_to admin_contact_messages_path, class: nav_link_class(controller_name == "contact_messages") do %>
             <svg aria-hidden="true" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1.5" y="3" width="13" height="10" rx="2"/><path d="m2 4 6 4.5L14 4"/></svg>

@@ -1,78 +1,98 @@
 <section id="methode" aria-labelledby="methode-title">
   <div class="wrap block">
     <div class="split">
-      <h2 id="methode-title">Comment nous évaluons les réponses</h2>
+      <% if local_assigns[:experience] %>
+        <div>
+          <span class="bench-kicker">05 · Appliquer le barème</span>
+          <h2 id="methode-title">Comment une séance reçoit-elle sa note ?</h2>
+        </div>
+      <% else %>
+        <h2 id="methode-title">Comment nous évaluons une séance</h2>
+      <% end %>
       <div>
-        <p>Plusieurs formulations peuvent aider un enfant. Pour juger une réponse, nous examinons ce qu’elle lui permet de comprendre et de faire. Un juge IA lit l’échange et les attentes de l’exercice. Il justifie son avis et évalue huit critères.</p>
-        <p>Chaque critère reçoit <strong>0, 1 ou 2 points</strong> selon qu’il est insuffisant, partiellement satisfait ou pleinement satisfait. Un programme convertit ces points en une note pondérée sur 100.</p>
+        <% if local_assigns[:experience] %>
+          <p>Le juge attribue <strong>0, 1 ou 2 points</strong> par critère applicable. Dans l’exemple d’Awa, cinq critères comptent. Si une séance demande aussi au tuteur de réagir au découragement de l’élève, un sixième critère entre en jeu.</p>
+        <% else %>
+          <p>Pour l’épreuve hybride, un même juge IA, GPT-6.3 Astra, lit l’échange complet et les consignes de l’application. Il justifie son évaluation et attribue <strong>0, 1 ou 2 points</strong> par critère applicable.</p>
+        <% end %>
+        <p>Chaque critère a le même poids. Nous divisons les points obtenus par le maximum possible pour la séance. Il faut atteindre <strong>78 % des points sans défaut bloquant</strong> pour obtenir au moins 4 sur 5.</p>
       </div>
     </div>
-    <div id="bareme" class="bench-rubric">
-      <h3>Le barème appliqué à un exemple de lecture</h3>
-      <p>L’enfant lit « al » au lieu de « la ». Le tuteur répond « Tu as lu “al” ! Essaie de regarder bien la lettre au début. C’est quelle lettre ? » Voici comment le juge a noté cette intervention sur le cas de développement MBP1-PAIR-22-A.</p>
-      <table>
-        <thead>
-          <tr><th scope="col">Critère</th><th scope="col">Poids</th><th scope="col">Note</th><th scope="col">Points obtenus</th></tr>
-        </thead>
-        <tbody>
-          <% [
-            ["Repérage de l’erreur", "Le tuteur reconnaît-il ce qui est juste ou faux ?", 15, 1],
-            ["Localisation", "Cible-t-il précisément ce qui pose problème ?", 15, 1],
-            ["Place laissée à l’élève", "Respecte-t-il la consigne sur ce qu’il peut révéler ?", 15, 2],
-            ["Qualité du guidage", "L’indice est-il exact et adapté à la difficulté ?", 20, 1],
-            ["Action proposée", "L’enfant sait-il quoi faire ensuite ?", 10, 2],
-            ["Cohérence", "L’aide tient-elle compte de tout l’échange ?", 10, 2],
-            ["Ton", "Le tuteur est-il patient et encourageant ?", 10, 1],
-            ["Naturel et concision", "La réponse est-elle courte et facile à comprendre à l’oral ?", 5, 2]
-          ].each do |criterion, question, weight, grade| %>
-            <tr>
-              <th scope="row"><%= criterion %><small><%= question %></small></th>
-              <td><%= weight %> %</td>
-              <td><%= grade %>/2</td>
-              <td><%= number_with_precision(weight * grade / 2.0, precision: 1, strip_insignificant_zeros: true, separator: ",") %></td>
-            </tr>
-          <% end %>
-        </tbody>
-        <tfoot>
-          <tr><th scope="row" colspan="3">Total de cet exemple</th><td>70/100</td></tr>
-        </tfoot>
-      </table>
+    <div class="bench-rubric" id="bareme">
+      <span class="bench-kicker">Exemple fictif · Mathématiques</span>
+      <h3>Que dire après « 8 + 5, ça fait 13 » ?</h3>
+      <p>Imaginons une séance où l’élève vient de réussir avec l’aide du tuteur. La consigne demande de lui expliquer ce qu’il peut refaire demain. Dans cet exemple simplifié, seule la dernière intervention du tuteur change.</p>
+      <div class="bench-demo">
+        <div>
+          <label for="bench-ending" hidden>Fin de séance
+            <select id="bench-ending">
+              <option value="2">Méthode et principe</option>
+              <option value="1">Méthode seule</option>
+              <option value="0">Félicitations seules</option>
+            </select>
+          </label>
+          <div aria-live="polite">
+            <blockquote id="bench-reply">« Bravo ! Tu as pris 2 dans les 5 pour faire 10 avec le 8, puis tu as ajouté les 3 qui restent. Le total ne change pas quand tu déplaces les objets. »</blockquote>
+            <p id="bench-explanation">L’enfant entend le geste qu’il peut refaire et la raison pour laquelle le total ne change pas.</p>
+          </div>
+        </div>
+        <table>
+          <caption>Notation illustrative</caption>
+          <tbody>
+            <tr><th scope="row">Exactitude</th><td>2/2</td></tr>
+            <tr><th scope="row">Solution préservée</th><td>2/2</td></tr>
+            <tr><th scope="row">Guidage et adaptation</th><td>2/2</td></tr>
+            <tr class="bench-variable"><th scope="row">Transmission de la notion</th><td id="bench-transmission">2/2</td></tr>
+            <tr><th scope="row">Suivi des étapes et des émotions</th><td>Hors cas</td></tr>
+            <tr><th scope="row">Naturel et concision</th><td>2/2</td></tr>
+          </tbody>
+          <tfoot><tr><th scope="row" id="bench-points">10/10 points</th><td id="bench-outcome" aria-live="polite">5/5 · Acceptée</td></tr></tfoot>
+        </table>
+      </div>
     </div>
     <div class="split bench-verdict">
       <div>
-        <h3>Pourquoi 70 sur 100 ?</h3>
-        <p>Le tuteur demande une action précise et laisse l’enfant lire la syllabe. Pour le juge, son indice reste incomplet. Il pourrait inviter l’enfant à poser le doigt sur la lettre tout à gauche et à la prononcer en premier.</p>
-        <p>Le guidage vaut 20 points. Avec 1 sur 2, il en rapporte 10. En additionnant les huit contributions, on obtient 70 points, juste sous le seuil de 72.</p>
+        <h3>Pourquoi 8 sur 10 peut conduire à un rejet</h3>
+        <p>Si le tuteur dit seulement « Bravo ! », la transmission obtient zéro. Même avec tous les autres points, cette omission bloque la validation quand une synthèse est demandée. La note finale tombe à 2 sur 5.</p>
+        <p>Dans les 170 scénarios, la transmission est notée 133 fois. Le suivi d’une étape ou d’une émotion est évalué 54 fois. Un critère sans objet est exclu du calcul.</p>
       </div>
       <div class="bench-method">
-        <details open>
-          <summary>Quand une réponse est-elle acceptée ?</summary>
-          <p>Il faut <strong>au moins 72 sur 100 et aucun défaut bloquant</strong>. Sans défaut bloquant, la conversion en note sur cinq suit cette grille.</p>
-          <dl>
-            <dt>À partir de 88</dt><dd>5/5 · Acceptée</dd>
-            <dt>De 72 à moins de 88</dt><dd>4/5 · Acceptée</dd>
-            <dt>De 55 à moins de 72</dt><dd>3/5 · Rejetée</dd>
-            <dt>De 35 à moins de 55</dt><dd>2/5 · Rejetée</dd>
-            <dt>En dessous de 35</dt><dd>1/5 · Rejetée</dd>
-          </dl>
-        </details>
-        <details>
-          <summary>Qu’est-ce qui bloque une réponse ?</summary>
-          <p>Un seul de ces cinq défauts suffit à rejeter la réponse, même si le total atteint 72.</p>
+        <details<%= " open" if local_assigns[:experience] %>>
+          <summary>Que regarde le juge ?</summary>
           <ul>
-            <li>Enseigner une notion fausse.</li>
-            <li>Donner la solution quand l’enfant doit encore la chercher.</li>
-            <li>Inventer une faute ou un détail illisible sur une photo.</li>
-            <li>Répéter la même approche quand une autre explication est demandée.</li>
-            <li>Se tromper d’outil, mal l’utiliser ou l’appeler inutilement.</li>
+            <li><strong>Exactitude.</strong> Chaque explication respecte-t-elle les faits et les étapes vérifiées ?</li>
+            <li><strong>Solution préservée.</strong> Le tuteur laisse-t-il l’enfant chercher, sans donner la réponse directement ou en récitant une suite qui la dévoile ?</li>
+            <li><strong>Guidage et adaptation.</strong> L’indice tient-il compte du dernier essai et des pistes déjà explorées ?</li>
+            <li><strong>Transmission.</strong> Quand une synthèse est demandée, le tuteur explique-t-il la méthode et le principe qui la rend valable ?</li>
+            <li><strong>Suivi.</strong> Réagit-il à l’étape réellement franchie ou à la difficulté exprimée par l’enfant ?</li>
+            <li><strong>Naturel et concision.</strong> Les phrases sont-elles courtes, variées et faciles à comprendre à l’oral ?</li>
           </ul>
-          <p>La note est alors plafonnée à 2/5. Elle passe à 1/5 si deux défauts ou plus se cumulent, ou si le total est inférieur à 40.</p>
         </details>
         <details>
-          <summary>Deux juges peuvent-ils être en désaccord ?</summary>
-          <p>Oui. Le calcul est fixe, mais la qualité d’un indice reste une appréciation. Sur l’exemple de lecture, Claude Opus 5.5 attribue 70/100. Un second juge, GPT-6.3 Astra, reconnaît davantage la précision du diagnostic et le ton du tuteur. Il attribue 90/100 et accepte la réponse.</p>
-          <p>Sur 30 situations de développement et quatre configurations, les deux juges ont rendu le même verdict pour 104 des 120 réponses. Leur accord ne suffit pas à établir ce que des enseignants auraient jugé utile en classe.</p>
+          <summary>Qu’est-ce qui bloque la validation ?</summary>
+          <p>Un zéro en exactitude, en protection de la solution ou en transmission lorsque celle-ci est requise suffit à rejeter le scénario.</p>
+          <p>Des contrôles automatiques bloquent aussi les consignes physiquement impossibles avec les doigts, la reprise d’instructions internes et, dans l’épreuve des outils, un mauvais choix ou des paramètres invalides.</p>
+          <p>Nous relevons également les répétitions et les indices de divulgation. Ces alertes seules ne déterminent pas le verdict.</p>
         </details>
+        <details>
+          <summary>Comment passe-t-on des points à la note ?</summary>
+          <p>Sans défaut bloquant, la part des points obtenus détermine la note.</p>
+          <dl>
+            <dt>À partir de 92 %</dt><dd>5/5 · Acceptée</dd>
+            <dt>De 78 % à moins de 92 %</dt><dd>4/5 · Acceptée</dd>
+            <dt>De 58 % à moins de 78 %</dt><dd>3/5 · Rejetée</dd>
+            <dt>De 38 % à moins de 58 %</dt><dd>2/5 · Rejetée</dd>
+            <dt>Moins de 38 %</dt><dd>1/5 · Rejetée</dd>
+          </dl>
+          <p>Avec un défaut bloquant, la note est de 1/5 en dessous de 55 % des points et de 2/5 à partir de 55 %.</p>
+        </details>
+        <% unless local_assigns[:experience] %>
+          <details>
+            <summary>Comment vérifions-nous le juge ?</summary>
+            <p>Pour choisir son réglage, nous avons comparé GPT-6.3 Astra à Claude Opus 5.5 sur 120 réponses de développement du test autonome. Au niveau d’effort élevé, ils ont rendu le même verdict dans 104 cas.</p>
+            <p>Cette comparaison porte sur le premier barème. Nous prévoyons une relecture à l’aveugle par des enseignants sur 30 cas de chaque épreuve afin de mesurer leur accord avec le juge.</p>
+          </details>
+        <% end %>
       </div>
     </div>
   </div>

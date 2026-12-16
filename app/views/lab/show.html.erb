@@ -44,7 +44,7 @@
   <section aria-labelledby="recruitment-title">
     <%= render "training_data" %>
     <h2 id="recruitment-title">Contribuez à l’avenir de l’IA éducative</h2>
-    <p>Nous collaborons avec des experts de différentes disciplines pour entraîner, évaluer et améliorer nos modèles d’IA éducative.</p>
+    <p>Nous collaborons avec des professionnels de différentes disciplines pour entraîner, évaluer et améliorer nos modèles d’IA éducative.</p>
     <%= link_to experts_path, class: "button" do %>Voir les offres <span aria-hidden="true">↗</span><% end %>
   </section>
   <section aria-labelledby="beta-title">
@@ -54,3 +54,6 @@
     <%= link_to beta_path, class: "button" do %>Rejoindre le programme bêta <span aria-hidden="true">↗</span><% end %>
   </section>
 </div>
+
+<%= render "press/styles" %>
+<%= render "press/collection", articles: @latest, title: "Dernières publications" %>

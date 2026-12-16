@@ -3,8 +3,12 @@ Rails.application.routes.draw do
 
   root "lab#show"
 
+  get "/blog", to: "lab#blog", as: :blog
+  get "/blog/:slug", to: "lab#article", as: :article
+  get "/blog/:slug/couverture", to: "lab#cover", as: :article_cover
   get "/meka-1", to: "lab#model", as: :meka_one
   get "/meca-1", to: redirect("/meka-1")
+  get "/konibench/experience", to: redirect("/konibench"), as: :konibench_experience
   get "/konibench", to: "lab#konibench", as: :konibench
   get "/mekabench", to: redirect("/konibench")
   get "/lab/mekabench-primary-v1.json", to: redirect("/lab/konibench-primary-v1.json")
@@ -26,6 +30,11 @@ Rails.application.routes.draw do
 
   namespace :admin do
     root to: "overview#index"
+    resources :publications, except: :show do
+      get :preview, on: :member
+    end
+    resources :publication_credits, path: "publications/gestion/:kind", only: %i[index create update destroy],
+      constraints: { kind: /auteurs|categories/ }
     get "/catalogue", to: "catalogue#index", as: :catalogue
     resources :notions, only: %i[show]
     resources :exercises, only: %i[index show]

@@ -1,0 +1,93 @@
+.journal > header, .journal #links { background: white; color: var(--ink) }
+.journal header .brand img { filter: brightness(0) }
+.journal .contact-link { border-color: var(--line) }
+.journal .contact-link:hover { background: var(--paper) }
+.journal .wrap:not(nav):not(footer *) { max-width: 1240px }
+.blog-index, .post-collection, .essay { padding-bottom: clamp(76px, 9vw, 146px); overflow-wrap: anywhere }
+.blog-index, .essay-heading { padding-top: clamp(36px, 4.25vw, 72px) }
+.blog-heading { padding-bottom: clamp(48px, 5vw, 84px); text-align: center; font-size: clamp(3rem, 5vw, 5rem) }
+.essay-heading > p { margin: 25px auto 0; max-width: 33em; font-size: clamp(1.12rem, 1.55vw, 1.45rem); line-height: 1.45; text-wrap: balance }
+.post-photo { aspect-ratio: 1.6; overflow: hidden; border-radius: 12px; background: var(--paper) }
+.post-photo img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .55s ease }
+.post-blank { display: grid; place-items: center }
+.post-blank img { width: 20%; height: auto }
+.post-card:hover img { transform: scale(1.03) }
+.post-meta { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px 14px; font-size: .9rem; font-weight: 500; letter-spacing: -.01em }
+.post-meta time { color: #656565; font-weight: 400 }
+.post-link { display: inline-flex; align-items: center; gap: 9px; font-size: .96rem; font-weight: 500 }
+.post-link span { transition: transform .2s; font-size: 1.2em }
+.post-link:hover span { transform: translateX(4px) }
+.post-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 52px clamp(22px, 2.4vw, 40px) }
+.post-card :is(h2,h3) { letter-spacing: -.035em; font-size: clamp(1.35rem,1.85vw,1.9rem); line-height: 1.19; text-wrap: balance }
+.post-card .post-meta { margin: 19px 0 10px }
+
+.journal .post-grid { gap: clamp(16px, 1.65vw, 26px) }
+.journal .post-card {
+  position: relative;
+  display: grid;
+  align-items: end;
+  border-radius: 5px;
+  overflow: hidden;
+  color: white;
+  background: var(--ink);
+}
+.journal .post-card::before { content: ""; grid-area: 1 / 1; padding-top: 82% }
+.journal .post-photo { position: absolute; inset: 0; aspect-ratio: auto; border-radius: 0 }
+.journal .post-photo img:is([src="/lab/eleve-tablette.webp"], [src="/lab/konibench-evaluation.webp"], [src="/lab/beta-famille.webp"]) { object-position: right center }
+.journal .post-caption {
+  position: relative;
+  grid-area: 1 / 1;
+  padding: 100px clamp(20px, 2vw, 30px) clamp(22px, 2vw, 30px);
+  background: linear-gradient(to top, rgb(0 0 0 / .84), rgb(0 0 0 / .6) calc(100% - 90px), transparent);
+}
+.journal .post-card .post-meta { margin: 0 0 10px; gap: 4px 12px; font-size: .86rem }
+.journal .post-card .post-meta time { color: #f0f0f0 }
+.journal .post-card :is(h2,h3) { font-size: clamp(1.4rem, 1.96vw, 1.82rem); line-height: 1.13 }
+
+.post-bar { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 18px; margin-bottom: 36px }
+.post-bar h2 { font-size: clamp(2rem, 3.2vw, 3.2rem) }
+.post-collection { padding-top: clamp(54px,6vw,88px); border-top: 1px solid #e8e8e8 }
+
+.essay-heading { margin: auto; padding-bottom: clamp(36px, 3.5vw, 60px); text-align: center }
+.essay-heading .post-meta { justify-content: center; margin-top: 20px }
+.essay-heading h1 { font-size: clamp(2.5rem, 5.2vw, 5.25rem); line-height: 1.04; max-width: 15em; margin: 0 auto; letter-spacing: -.055em }
+.essay-heading .essay-preview { font-size: .92rem; color: #73540d; margin: 0 auto 20px }
+.essay-cover { display: block; width: 100%; aspect-ratio: 2.18; object-fit: cover; border-radius: 14px; margin-bottom: clamp(48px,6vw,96px) }
+.essay-layout { display: grid; grid-template-columns: 1fr minmax(0, 680px) 1fr; align-items: start }
+.essay-sections { position: sticky; top: 52px; display: grid; gap: 16px; padding-right: 18%; font-size: .9rem; color: #707070; line-height: 1.35; max-height: 80vh; overflow: auto }
+.essay-sections a:hover, .essay-sections a[aria-current] { color: black }
+.essay-copy { grid-column: 2; font-size: clamp(1.1rem, 1.37vw, 1.24rem); line-height: 1.65; letter-spacing: -.012em }
+.essay-copy :is(h2,h3) { margin: 2em 0 .72em; line-height: 1.17; scroll-margin-top: 40px }
+.essay-copy h2 { font-size: 1.8em }
+.essay-copy h3 { font-size: 1.3em }
+.essay-copy p, .essay-copy ul, .essay-copy ol { margin: 0 0 1.28em }
+.essay-copy :first-child { margin-top: 0 }
+.essay-copy :last-child { margin-bottom: 0 }
+.essay-copy a { text-decoration: underline; text-decoration-color: #aaa; text-underline-offset: .2em }
+.essay-copy a:hover { text-decoration-color: currentColor }
+.essay-copy blockquote { margin: 1.6em 0; padding-left: 1.1em; border-left: 2px solid #ccc; color: var(--muted) }
+.essay-table { overflow-x: auto; margin-bottom: 1.6em }
+.essay-table table { border-collapse: collapse; text-align: left; font-size: .9em; width: 100% }
+.essay-table :is(td,th) { min-width: 9em; padding: 12px 14px 12px 0; border-bottom: 1px solid var(--line); vertical-align: top }
+#references { padding-top: 32px; border-top: 1px solid var(--line); margin-top: 4em; font-size: .9em; scroll-margin-top: 40px }
+#references h2 { font-size: 1.5em }
+.essay-ten { background: #f7f7f5; border-radius: 14px; margin: 2em 0; padding: 36px 12px; text-align: center }
+.essay-ten div { display: flex; justify-content: center; gap: min(.9vw,8px) }
+.essay-ten i { width: min(4.5vw,26px); aspect-ratio: 1; background: #17695d; border-radius: 50%; transition: margin .45s }
+.essay-ten .second { background: #efa338 }
+.essay-ten:not(.split-ten) i:nth-child(9), .split-ten i:nth-child(11) { margin-left: 7% }
+.essay-ten figcaption { margin: 24px 0 16px; font-size: 1.35em; font-variant-numeric: tabular-nums }
+.essay-ten button { background: var(--ink); color: white; font-size: .9rem; border-radius: 30px; padding: 10px 20px }
+@media(max-width: 1190px) {
+  .essay-sections { display: none }
+}
+@media(max-width: 900px) {
+  .post-grid { grid-template-columns: repeat(2,minmax(0,1fr)) }
+}
+@media(max-width: 690px) {
+  .post-grid { grid-template-columns: 1fr; gap: 40px }
+  .essay-cover { aspect-ratio: 1.45 }
+  .essay-heading h1 { font-size: clamp(2.18rem, 9.3vw, 3.5rem) }
+  .essay-heading > p { margin-top: 18px }
+  .essay-copy h2 { font-size: 1.55em }
+}

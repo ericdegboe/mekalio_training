@@ -1,0 +1,31 @@
+<% total = situations.fetch("Ensemble du test") %>
+<% subjects = ["Mathématiques", "Lecture et écriture", "Pensée critique"] %>
+<% criteria = ["Exactitude", "Solution préservée", "Guidage et adaptation",
+               "Transmission de la notion", "Suivi des étapes et des émotions", "Naturel et concision"] %>
+<div class="kb-figures">
+  <ul class="kb-totals" aria-label="KoniBench en chiffres">
+    <li><strong><%= total %></strong>Scénarios</li>
+    <li><strong>408</strong>Interventions par modèle</li>
+    <li><strong><%= criteria.size %></strong>Critères</li>
+  </ul>
+  <figure class="kb-subjects">
+    <figcaption>Répartition des scénarios</figcaption>
+    <div class="kb-subject-bar" aria-hidden="true">
+      <% subjects.each do |subject| %>
+        <span style="flex-grow: <%= situations.fetch(subject) %>"></span>
+      <% end %>
+    </div>
+    <ul>
+      <% subjects.each do |subject| %>
+        <% count = situations.fetch(subject) %>
+        <li><%= subject %> <b><%= count %></b> <span><%= (100.0 * count / total).round %> %</span></li>
+      <% end %>
+    </ul>
+  </figure>
+  <h4>Critères d’évaluation</h4>
+  <ol class="kb-criteria">
+    <% criteria.each do |criterion| %>
+      <li><%= criterion %></li>
+    <% end %>
+  </ol>
+</div>

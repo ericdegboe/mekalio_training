@@ -1,0 +1,99 @@
+<% content_for :title, "Rédaction · MeKalio" %>
+<% content_for :breadcrumb, "Publications / Rédaction" %>
+<div class="page-header pub-actions">
+  <h1 class="page-title"><%= @publication.persisted? ? "Modifier l’article" : "Nouvel article" %></h1>
+  <%= link_to "← Publications", admin_publications_path, class: "btn" %>
+</div>
+<% if @publication.errors.any? %>
+  <div class="flash-banner flash-alert" role="alert">
+    <% @publication.errors.each do |error| %>
+      <p><%= error.attribute == :base ? error.message : {
+        title: "Donnez un titre à l’article (180 caractères maximum).", category: "Sélectionnez une catégorie.",
+        authors: "Sélectionnez au moins un auteur.", body: "Ajoutez le texte de l’article.",
+        summary: "Ajoutez une introduction."
+      }.fetch(error.attribute, error.full_message) %></p>
+    <% end %>
+  </div>
+<% end %>
+<%= form_with model: [:admin, @publication], class: "pub-editor", data: { turbo: false } do |f| %>
+  <div class="pub-stack">
+    <section class="card pub-stack">
+      <div>
+        <%= f.label :title, "Titre", class: "field-label" %>
+        <%= f.text_field :title, required: true, maxlength: 180, class: "input" %>
+      </div>
+      <div>
+        <%= f.label :summary, "Introduction", class: "field-label" %>
+        <%= f.text_area :summary, rows: 3, class: "textarea" %>
+        <p class="field-help">Elle apparaît sous le titre et dans la sélection à la une.</p>
+      </div>
+      <div>
+        <%= f.label :body, "Texte de l’article", class: "field-label" %>
+        <%= f.text_area :body, rows: 20, class: "textarea" %>
+        <p class="field-help">Markdown · ## Intertitre · **gras** · [texte](https://…) · tableaux · [passage-a-dix] seul sur une ligne pour la démonstration interactive.</p>
+      </div>
+      <div>
+        <%= f.label :sources, "Références (facultatif)", class: "field-label" %>
+        <%= f.text_area :sources, rows: 3, class: "textarea", placeholder: "- [Titre de la publication](https://…)" %>
+      </div>
+    </section>
+  </div>
+  <div class="pub-stack">
+    <section class="card pub-stack">
+      <div class="pub-actions">
+        <strong><%= @publication.status %></strong>
+        <%= f.button "Prévisualiser ↗", name: :intent, value: "preview", formtarget: "_blank", class: "btn btn-sm" %>
+      </div>
+      <% if @publication.published_at? %>
+        <%= f.button "Enregistrer les modifications", name: :intent, value: "save", class: "btn btn-primary" %>
+        <%= f.button "Repasser en brouillon", name: :intent, value: "draft", class: "btn" %>
+      <% else %>
+        <%= f.button "Enregistrer le brouillon", name: :intent, value: "draft", class: "btn" %>
+      <% end %>
+      <% unless @publication.published_at&.past? %>
+        <%= f.button "Publier maintenant", name: :intent, value: "publish", class: "btn btn-primary" %>
+        <div>
+          <%= label_tag :schedule, "Date et heure de publication (UTC)", class: "field-label" %>
+          <%= datetime_local_field_tag :schedule, params[:schedule] || @publication.published_at&.strftime("%Y-%m-%dT%H:%M"), class: "input" %>
+          <%= f.button "Programmer", name: :intent, value: "schedule", class: "btn btn-sm pub-schedule" %>
+        </div>
+      <% end %>
+      <div>
+        <label><%= f.check_box :featured %> Mettre à la une du blog</label>
+        <p class="field-help">La dernière mise à la une publiée est prioritaire. À défaut, le dernier article publié est affiché.</p>
+      </div>
+    </section>
+    <section class="card pub-stack">
+      <div>
+        <%= f.label :category_id, "Catégorie", class: "field-label" %>
+        <%= f.collection_select :category_id, PublicationCategory.order(:id), :id, :name, { include_blank: "Choisir…" }, class: "select" %>
+      </div>
+      <fieldset><legend class="field-label">Auteurs</legend>
+        <%= f.collection_check_boxes :author_ids, PublicationAuthor.order(:name), :id, :name do |author| %>
+          <%= author.label { author.check_box + " " + author.text } %>
+        <% end %>
+      </fieldset>
+    </section>
+    <section class="card pub-stack">
+      <div>
+        <%= f.label :cover, "Couverture", class: "field-label" %>
+        <% choices = Publication::GALLERY.invert %>
+        <% choices["Fichier importé"] = "upload" if @publication.cover == "upload" %>
+        <%= f.select :cover, choices, { include_blank: "Sans couverture" }, class: "select" %>
+      </div>
+      <% if (src = publication_cover(@publication, preview: true)) %><img src="<%= src %>" alt=""><% end %>
+      <div>
+        <%= f.label :upload, "Ou importer une image", class: "field-label" %>
+        <%= f.file_field :upload, accept: "image/jpeg,image/png,image/webp" %>
+        <p class="field-help">JPEG, PNG ou WebP · 5 Mo maximum · format paysage</p>
+      </div>
+      <div>
+        <%= f.label :cover_alt, "Description de l’image", class: "field-label" %>
+        <%= f.text_field :cover_alt, class: "input" %>
+      </div>
+    </section>
+  </div>
+<% end %>
+<% if @publication.persisted? %>
+  <%= button_to "Supprimer l’article", admin_publication_path(@publication), method: :delete, form: { data: { turbo_confirm: "Supprimer définitivement cet article ?" } }, class: "btn btn-danger" %>
+<% end %>

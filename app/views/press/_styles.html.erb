@@ -1,0 +1,3 @@
+<% content_for :lab_head do %>
+  <%= stylesheet_link_tag "/lab/blog.css?v=#{Rails.public_path.join('lab/blog.css').mtime.to_i}", skip_pipeline: true %>
+<% end %>

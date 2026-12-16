@@ -1,0 +1,46 @@
+<% models = results.fetch("resultats").sort_by do |model|
+     counts = model.fetch("maths_trois_erreurs")
+     passed = counts.fetch("4") + counts.fetch("5")
+     total_points = counts.sum { |grade, count| grade.to_i * count }
+     [-passed, -total_points]
+   end %>
+<% sessions = models.first.fetch("maths_trois_erreurs").values.sum %>
+<section id="comparaison" class="kb-compare" aria-labelledby="kb-insight">
+  <div class="wrap kb-step">
+    <h2 id="kb-insight" tabindex="-1"></h2>
+    <figure class="kb-chart">
+      <figcaption class="kb-chart-key">
+        <h3>Nombre de séances par note</h3>
+        <div class="kb-legend">
+          <% (1..5).each do |grade| %>
+            <span data-grade="<%= grade %>"><%= grade %>/5</span>
+          <% end %>
+        </div>
+      </figcaption>
+      <% models.each do |model| %>
+        <% counts = model.fetch("maths_trois_erreurs") %>
+        <% passed = counts.fetch("4") + counts.fetch("5") %>
+        <div class="kb-chart-row">
+          <strong><%= model.fetch("modele") %></strong>
+          <div class="kb-stack">
+            <% (1..5).each do |grade| %>
+              <% count = counts.fetch(grade.to_s) %>
+              <% label = "#{grade}/5 · #{count} #{count > 1 ? 'séances' : 'séance'}" %>
+              <span class="kb-segment" role="img" aria-label="<%= label %>" title="<%= label %>"
+                    data-grade="<%= grade %>" data-count="<%= count %>" style="flex-grow: <%= count %>"><%= count %></span>
+            <% end %>
+          </div>
+          <span class="kb-passed"><%= passed %>/<%= sessions %> réussies</span>
+        </div>
+      <% end %>
+    </figure>
+
+    <p class="kb-note">* <strong>Une séance est réussie si la note est supérieure ou égale à 4/5.</strong> Vous avez choisi parmi des réponses déjà notées pour une seule séance. Chaque IA a rédigé ses réponses aux mêmes <%= sessions %> exercices de mathématiques. Un juge IA les a ensuite évaluées.</p>
+    <details class="kb-interventions">
+      <summary>Comprendre ma note et mes quatre interventions</summary>
+      <p id="kb-verdict"></p>
+      <p id="kb-rule"></p>
+      <ol id="kb-review"></ol>
+    </details>
+  </div>
+</section>

@@ -1,0 +1,47 @@
+<% article = @publication %>
+<% content_for :title, "#{article.title} · MeKalio" %>
+<% content_for :description, article.summary.to_s %>
+<% content_for :body_class, "interior journal" %>
+<%= render "press/styles" %>
+<% content_for :lab_head do %>
+  <%= javascript_include_tag "/lab/blog.js?v=#{Rails.public_path.join('lab/blog.js').mtime.to_i}", skip_pipeline: true, defer: true %>
+<% end %>
+<% body = publication_text(article.body) %>
+<% headings = body.css("h2") %>
+<article class="wrap essay">
+  <div class="essay-heading">
+    <% if @preview %><p class="essay-preview">Aperçu privé</p><% end %>
+    <h1><%= article.title.presence || "Sans titre" %></h1>
+    <p><%= article.summary %></p>
+    <%= render "press/meta", article: article %>
+  </div>
+  <% if (src = publication_cover(article, preview: @preview)) %>
+    <img class="essay-cover" src="<%= src %>" alt="<%= article.cover_alt %>" fetchpriority="high">
+  <% end %>
+  <div class="essay-layout">
+    <% if headings.size > 1 %>
+      <nav class="essay-sections" aria-label="Sommaire">
+        <% headings.each do |heading| %>
+          <a href="#<%= heading["id"] %>"><%= heading.text %></a>
+        <% end %>
+        <% if article.sources.present? %><a href="#references">Références</a><% end %>
+      </nav>
+    <% end %>
+    <div class="essay-copy">
+      <% body.children.each do |node| %>
+        <% if node.name == "p" && node.text.strip == "[passage-a-dix]" %>
+          <%= render "press/ten" %>
+        <% else %>
+          <%= node.to_html.html_safe %>
+        <% end %>
+      <% end %>
+      <% if article.sources.present? %>
+        <section id="references">
+          <h2>Références</h2>
+          <%= publication_text(article.sources).to_html.html_safe %>
+        </section>
+      <% end %>
+    </div>
+  </div>
+</article>
+<%= render "press/collection", articles: @related, title: "À lire aussi" %>

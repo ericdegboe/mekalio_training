@@ -1,0 +1,24 @@
+<% title = @authors ? "Auteurs" : "Catégories" %>
+<% content_for :title, "#{title} · MeKalio" %>
+<% content_for :breadcrumb, "Publications / #{title}" %>
+<div class="page-header pub-actions">
+  <h1 class="page-title"><%= title %></h1>
+  <%= link_to "← Publications", admin_publications_path, class: "btn" %>
+</div>
+<section class="card pub-stack pub-credits">
+  <%= form_with url: @list, class: "pub-actions" do %>
+    <%= text_field_tag :name, nil, required: true, maxlength: @authors ? 100 : 50, class: "input", aria: { label: "Nom à ajouter" }, placeholder: @authors ? "Nom de l’auteur" : "Nom de la catégorie" %>
+    <%= submit_tag "Ajouter", class: "btn btn-primary" %>
+  <% end %>
+  <p class="field-help">Renommer une entrée met à jour tous les articles associés. Seules les entrées inutilisées peuvent être supprimées.</p>
+  <% @entries.each do |entry| %>
+    <% path = admin_publication_credit_path(kind: params[:kind], id: entry.id) %>
+    <div class="pub-actions">
+      <%= form_with url: path, method: :patch, class: "pub-actions" do %>
+        <%= text_field_tag :name, entry.name, required: true, id: "name-#{entry.id}", maxlength: @authors ? 100 : 50, class: "input", aria: { label: "Renommer #{entry.name}" } %>
+        <%= submit_tag "Renommer", class: "btn" %>
+      <% end %>
+      <%= button_to "Supprimer", path, method: :delete, class: "btn btn-danger", form: { data: { turbo_confirm: "Supprimer cette entrée ?" } } %>
+    </div>
+  <% end %>
+</section>

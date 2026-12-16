@@ -1,0 +1,15 @@
+<div class="post-grid">
+  <% articles.each do |article| %>
+    <%= link_to article_path(article.slug), class: "post-card" do %>
+      <% if (src = publication_cover(article)) %>
+        <div class="post-photo"><img src="<%= src %>" alt="<%= article.cover_alt %>" loading="lazy"></div>
+      <% else %>
+        <div class="post-photo post-blank" aria-hidden="true"><img src="/lab/favicon.svg" alt=""></div>
+      <% end %>
+      <div class="post-caption">
+        <%= render "press/meta", article: article %>
+        <%= content_tag local_assigns.fetch(:heading, :h3), article.title %>
+      </div>
+    <% end %>
+  <% end %>
+</div>

@@ -1,15 +1,15 @@
 class ExpertApplication < ApplicationRecord
-  Position = Data.define(:title, :summary, :region, :language)
+  Position = Data.define(:title, :summary, :region, :language, :work_schedule)
   POSITIONS = {
     "enseignant" => Position.new(
       title: "Enseignant du primaire",
       summary: "Évaluez les explications de l’IA et proposez des pistes pour guider les élèves.",
-      region: "Afrique de l’Ouest", language: "Français"
+      region: "Afrique de l’Ouest", language: "Français", work_schedule: "Temps partiel"
     ),
     "annotateur" => Position.new(
       title: "Annotateur de données",
       summary: "Classez et vérifiez les données utilisées pour entraîner nos modèles.",
-      region: "Afrique de l’Ouest", language: "Français"
+      region: "Afrique de l’Ouest", language: "Français", work_schedule: "Temps partiel"
     )
   }.freeze
 

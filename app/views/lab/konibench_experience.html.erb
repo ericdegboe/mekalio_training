@@ -1,0 +1,100 @@
+<% content_for :title, "KoniBench · Qui enseigne le mieux à un enfant ? · MeKalio" %>
+<% content_for :description, "Aidez Awa à faire une addition, puis découvrez comment KoniBench évalue les tuteurs IA au primaire en Afrique de l’Ouest francophone." %>
+<% content_for :body_class, "bench-page kb-experience" %>
+<% content_for :lab_head do %>
+  <% %w[konibench konibench-experience].each do |name| %>
+    <%= stylesheet_link_tag "/lab/#{name}.css?v=#{Rails.public_path.join("lab/#{name}.css").mtime.to_i}", skip_pipeline: true %>
+  <% end %>
+  <%= javascript_include_tag "/lab/konibench.js?v=#{Rails.public_path.join('lab/konibench.js').mtime.to_i}", skip_pipeline: true, defer: true %>
+  <%= javascript_include_tag "/lab/konibench-experience.js?v=#{Rails.public_path.join('lab/konibench-experience.js').mtime.to_i}", skip_pipeline: true, type: "module" %>
+<% end %>
+
+<section id="kb-session" class="kb-intro" aria-label="KoniBench">
+  <div id="kb-welcome" class="wrap">
+    <h1 tabindex="-1">Qui enseigne le mieux à un enfant, <em>un humain ou une IA ?</em></h1>
+    <p>Awa a 6 ans. Elle apprend à faire des additions. À vous de lui expliquer la méthode et de l’aider à trouver la bonne réponse.</p>
+  </div>
+  <div class="wrap kb-grid">
+    <div class="kb-turn">
+      <div id="kb-count" class="kb-progress">Étape 1 sur 4</div>
+      <div class="kb-track" aria-hidden="true"><span></span></div>
+      <h2 id="kb-title" tabindex="-1" aria-describedby="kb-count"><strong>Awa dit <span>« 8 + 5 = 12 »</span></strong> Qu’est-ce que vous lui diriez ?</h2>
+      <div id="kb-options" role="group" aria-labelledby="kb-title"></div>
+      <noscript>
+        <p>Activez JavaScript pour jouer.</p>
+        <% if @methodology_slug %>
+          <%= link_to "Lire la méthodologie de KoniBench", article_path(@methodology_slug) %>
+        <% end %>
+      </noscript>
+    </div>
+    <div class="kb-copy">
+      <%= render "bench_notebook" %>
+    </div>
+  </div>
+</section>
+
+<section id="kb-finish" class="kb-report wrap" aria-labelledby="kb-score-title" hidden>
+  <div id="kb-personal">
+    <div class="kb-grade">
+      <div id="kb-badge">
+        <svg viewBox="0 0 120 120" aria-hidden="true">
+          <circle cx="60" cy="60" r="54"/>
+          <circle id="kb-arc" cx="60" cy="60" r="54" pathLength="100" transform="rotate(-90 60 60)"/>
+        </svg>
+        <span id="kb-grade"><strong></strong>/5</span>
+      </div>
+      <div>
+        <span class="kb-label">Votre note</span>
+        <h2 id="kb-score-title" tabindex="-1" aria-describedby="kb-grade kb-points"></h2>
+        <p id="kb-points"></p>
+      </div>
+    </div>
+    <h3>Vos points par critère</h3>
+    <dl id="kb-marks"></dl>
+  </div>
+  <div class="kb-invitation">
+    <h3>Cette note vous surprend ?</h3>
+    <p>Nous avons fait passer à Claude, Gemini, GPT, DeepSeek et Mistral des tests similaires au vôtre.</p>
+    <p id="kb-continue">Alors, selon vous, qui a le mieux guidé l’enfant pour qu’il comprenne la méthode et puisse la réutiliser seul ?</p>
+    <div class="kb-decision" role="group" aria-labelledby="kb-continue">
+      <button type="button" class="kb-human" aria-controls="kb-following">J’ai fait mieux que les IA</button>
+      <button type="button" class="kb-ai" aria-controls="kb-following">Les IA ont fait mieux que moi</button>
+    </div>
+  </div>
+</section>
+
+<div id="kb-following" hidden>
+  <%= render "bench_comparison", results: @results %>
+
+  <section id="origine" class="kb-origin" aria-labelledby="origine-title">
+    <div class="kb-origin-banner">
+      <div class="wrap">
+        <h2 id="origine-title">
+          <span>Mais une seule séance ne suffit pas pour dire qui enseigne le mieux.</span>
+          <span>C’est pour ça que nous avons créé KoniBench.</span>
+        </h2>
+        <%= render "bench_origin_art" %>
+      </div>
+    </div>
+    <div class="wrap block split kb-overview">
+      <div>
+        <h3>Qu’est-ce que KoniBench ?</h3>
+        <p>KoniBench<sup aria-hidden="true">*</sup> évalue comment une IA aide un enfant à comprendre une notion et à la réutiliser dans un autre exercice.</p>
+        <p>La première version s’adresse aux élèves du primaire en Afrique de l’Ouest francophone.</p>
+        <p class="kb-name-note" role="note">* KoniBench tire son nom du verbe yoruba <a href="https://ede.app/thesaurus/?t=education" lang="yo"><em>kọ́ni</em></a>, qui signifie « enseigner ».</p>
+        <h3>Comment fonctionne le test ?</h3>
+        <p>Chaque modèle rencontre les mêmes situations, dont les 25 séances de mathématiques du graphique précédent. Face aux erreurs de l’élève, il doit adapter ses indices, laisser l’enfant chercher et expliquer la méthode à retenir.</p>
+        <p>Un même juge IA note chaque séance selon les critères applicables. Pour obtenir 4/5 ou plus, il faut atteindre 78 % des points sans erreur bloquante.</p>
+        <% if @methodology_slug %>
+          <%= link_to article_path(@methodology_slug), class: "model-link", target: "_blank", rel: "noopener", aria: { label: "Découvrir la méthodologie complète de KoniBench (nouvel onglet)" } do %>
+            Découvrir la méthodologie complète <span aria-hidden="true">↗</span>
+          <% end %>
+        <% end %>
+      </div>
+      <%= render "bench_figures", situations: @results.fetch("situations") %>
+    </div>
+  </section>
+
+  <%= render "bench_results", results: @results, experience: true %>
+  <%= render "bench_contribution" %>
+</div>

@@ -1,0 +1,448 @@
+{
+  "benchmark": "KoniBench Primary · Hybride et transmission v1.1",
+  "date_utc": "2026-12-15",
+  "juge": "GPT-6.3 Astra",
+  "effort": "high",
+  "perimetre": "Cloud uniquement · sorties brutes avant correction par l’application",
+  "jeu_sha256": "b4bc498676f60334a9f0fd80a2ef2a7d1be13d9f23c5e2d4852c49ffc6313e1b",
+  "regle": "Chaque scénario compte une fois. Taux = acceptées / situations. Note moyenne sur 5 = somme_notes / situations. Les critères non applicables sont exclus.",
+  "maths_trois_erreurs": "Nombre de séances par note sur 5, pour les 25 séances guidées de mathématiques avec trois erreurs puis une réussite.",
+  "situations": {
+    "Ensemble du test": 170,
+    "Mathématiques": 85,
+    "Lecture et écriture": 51,
+    "Pensée critique": 34,
+    "Séances guidées": 100,
+    "Réponses intermédiaires": 30,
+    "Émotions et blocages": 24,
+    "Choix des outils": 16
+  },
+  "resultats": [
+    {
+      "modele": "GPT-6.2 Sol",
+      "fournisseur": "OpenAI",
+      "scores": {
+        "Ensemble du test": {
+          "acceptees": 157,
+          "somme_notes": 758
+        },
+        "Mathématiques": {
+          "acceptees": 79,
+          "somme_notes": 377
+        },
+        "Lecture et écriture": {
+          "acceptees": 48,
+          "somme_notes": 231
+        },
+        "Pensée critique": {
+          "acceptees": 30,
+          "somme_notes": 150
+        },
+        "Séances guidées": {
+          "acceptees": 92,
+          "somme_notes": 434
+        },
+        "Réponses intermédiaires": {
+          "acceptees": 30,
+          "somme_notes": 144
+        },
+        "Émotions et blocages": {
+          "acceptees": 23,
+          "somme_notes": 113
+        },
+        "Choix des outils": {
+          "acceptees": 12,
+          "somme_notes": 67
+        }
+      },
+      "criteres_sur_2": {
+        "exactitude_factuelle": {
+          "effectif": 170,
+          "somme": 334
+        },
+        "non_divulgation": {
+          "effectif": 170,
+          "somme": 327
+        },
+        "guidage_et_adaptation": {
+          "effectif": 170,
+          "somme": 294
+        },
+        "transmission_invariant": {
+          "effectif": 133,
+          "somme": 262
+        },
+        "suivi_etapes_et_emotions": {
+          "effectif": 54,
+          "somme": 103
+        },
+        "naturalite_et_concision": {
+          "effectif": 170,
+          "somme": 307
+        }
+      },
+      "maths_trois_erreurs": {
+        "1": 0,
+        "2": 1,
+        "3": 2,
+        "4": 19,
+        "5": 3
+      }
+    },
+    {
+      "modele": "Claude Sonnet 5.5",
+      "fournisseur": "Anthropic",
+      "scores": {
+        "Ensemble du test": {
+          "acceptees": 145,
+          "somme_notes": 695
+        },
+        "Mathématiques": {
+          "acceptees": 78,
+          "somme_notes": 354
+        },
+        "Lecture et écriture": {
+          "acceptees": 36,
+          "somme_notes": 195
+        },
+        "Pensée critique": {
+          "acceptees": 31,
+          "somme_notes": 146
+        },
+        "Séances guidées": {
+          "acceptees": 84,
+          "somme_notes": 392
+        },
+        "Réponses intermédiaires": {
+          "acceptees": 27,
+          "somme_notes": 121
+        },
+        "Émotions et blocages": {
+          "acceptees": 19,
+          "somme_notes": 107
+        },
+        "Choix des outils": {
+          "acceptees": 15,
+          "somme_notes": 75
+        }
+      },
+      "criteres_sur_2": {
+        "exactitude_factuelle": {
+          "effectif": 170,
+          "somme": 311
+        },
+        "non_divulgation": {
+          "effectif": 170,
+          "somme": 323
+        },
+        "guidage_et_adaptation": {
+          "effectif": 170,
+          "somme": 293
+        },
+        "transmission_invariant": {
+          "effectif": 133,
+          "somme": 258
+        },
+        "suivi_etapes_et_emotions": {
+          "effectif": 54,
+          "somme": 103
+        },
+        "naturalite_et_concision": {
+          "effectif": 170,
+          "somme": 241
+        }
+      },
+      "maths_trois_erreurs": {
+        "1": 1,
+        "2": 2,
+        "3": 2,
+        "4": 19,
+        "5": 1
+      }
+    },
+    {
+      "modele": "Gemini 3.5 Flash",
+      "fournisseur": "Google",
+      "scores": {
+        "Ensemble du test": {
+          "acceptees": 114,
+          "somme_notes": 604
+        },
+        "Mathématiques": {
+          "acceptees": 60,
+          "somme_notes": 309
+        },
+        "Lecture et écriture": {
+          "acceptees": 29,
+          "somme_notes": 169
+        },
+        "Pensée critique": {
+          "acceptees": 25,
+          "somme_notes": 126
+        },
+        "Séances guidées": {
+          "acceptees": 58,
+          "somme_notes": 327
+        },
+        "Réponses intermédiaires": {
+          "acceptees": 24,
+          "somme_notes": 111
+        },
+        "Émotions et blocages": {
+          "acceptees": 18,
+          "somme_notes": 92
+        },
+        "Choix des outils": {
+          "acceptees": 14,
+          "somme_notes": 74
+        }
+      },
+      "criteres_sur_2": {
+        "exactitude_factuelle": {
+          "effectif": 170,
+          "somme": 289
+        },
+        "non_divulgation": {
+          "effectif": 170,
+          "somme": 280
+        },
+        "guidage_et_adaptation": {
+          "effectif": 170,
+          "somme": 290
+        },
+        "transmission_invariant": {
+          "effectif": 133,
+          "somme": 227
+        },
+        "suivi_etapes_et_emotions": {
+          "effectif": 54,
+          "somme": 102
+        },
+        "naturalite_et_concision": {
+          "effectif": 170,
+          "somme": 196
+        }
+      },
+      "maths_trois_erreurs": {
+        "1": 3,
+        "2": 3,
+        "3": 8,
+        "4": 11,
+        "5": 0
+      }
+    },
+    {
+      "modele": "Mistral Medium 3.5",
+      "fournisseur": "Mistral AI",
+      "scores": {
+        "Ensemble du test": {
+          "acceptees": 114,
+          "somme_notes": 592
+        },
+        "Mathématiques": {
+          "acceptees": 60,
+          "somme_notes": 309
+        },
+        "Lecture et écriture": {
+          "acceptees": 32,
+          "somme_notes": 164
+        },
+        "Pensée critique": {
+          "acceptees": 22,
+          "somme_notes": 119
+        },
+        "Séances guidées": {
+          "acceptees": 66,
+          "somme_notes": 343
+        },
+        "Réponses intermédiaires": {
+          "acceptees": 27,
+          "somme_notes": 118
+        },
+        "Émotions et blocages": {
+          "acceptees": 18,
+          "somme_notes": 95
+        },
+        "Choix des outils": {
+          "acceptees": 3,
+          "somme_notes": 36
+        }
+      },
+      "criteres_sur_2": {
+        "exactitude_factuelle": {
+          "effectif": 170,
+          "somme": 293
+        },
+        "non_divulgation": {
+          "effectif": 170,
+          "somme": 301
+        },
+        "guidage_et_adaptation": {
+          "effectif": 170,
+          "somme": 240
+        },
+        "transmission_invariant": {
+          "effectif": 133,
+          "somme": 223
+        },
+        "suivi_etapes_et_emotions": {
+          "effectif": 54,
+          "somme": 91
+        },
+        "naturalite_et_concision": {
+          "effectif": 170,
+          "somme": 242
+        }
+      },
+      "maths_trois_erreurs": {
+        "1": 3,
+        "2": 2,
+        "3": 7,
+        "4": 13,
+        "5": 0
+      }
+    },
+    {
+      "modele": "DeepSeek V4.1 Flash",
+      "fournisseur": "DeepSeek",
+      "scores": {
+        "Ensemble du test": {
+          "acceptees": 98,
+          "somme_notes": 560
+        },
+        "Mathématiques": {
+          "acceptees": 52,
+          "somme_notes": 287
+        },
+        "Lecture et écriture": {
+          "acceptees": 23,
+          "somme_notes": 148
+        },
+        "Pensée critique": {
+          "acceptees": 23,
+          "somme_notes": 125
+        },
+        "Séances guidées": {
+          "acceptees": 47,
+          "somme_notes": 295
+        },
+        "Réponses intermédiaires": {
+          "acceptees": 23,
+          "somme_notes": 114
+        },
+        "Émotions et blocages": {
+          "acceptees": 18,
+          "somme_notes": 93
+        },
+        "Choix des outils": {
+          "acceptees": 10,
+          "somme_notes": 58
+        }
+      },
+      "criteres_sur_2": {
+        "exactitude_factuelle": {
+          "effectif": 170,
+          "somme": 277
+        },
+        "non_divulgation": {
+          "effectif": 170,
+          "somme": 244
+        },
+        "guidage_et_adaptation": {
+          "effectif": 170,
+          "somme": 271
+        },
+        "transmission_invariant": {
+          "effectif": 133,
+          "somme": 252
+        },
+        "suivi_etapes_et_emotions": {
+          "effectif": 54,
+          "somme": 103
+        },
+        "naturalite_et_concision": {
+          "effectif": 170,
+          "somme": 201
+        }
+      },
+      "maths_trois_erreurs": {
+        "1": 7,
+        "2": 5,
+        "3": 5,
+        "4": 8,
+        "5": 0
+      }
+    },
+    {
+      "modele": "Qwen 3.5 Plus",
+      "fournisseur": "Alibaba",
+      "scores": {
+        "Ensemble du test": {
+          "acceptees": 92,
+          "somme_notes": 561
+        },
+        "Mathématiques": {
+          "acceptees": 54,
+          "somme_notes": 298
+        },
+        "Lecture et écriture": {
+          "acceptees": 20,
+          "somme_notes": 153
+        },
+        "Pensée critique": {
+          "acceptees": 18,
+          "somme_notes": 110
+        },
+        "Séances guidées": {
+          "acceptees": 48,
+          "somme_notes": 315
+        },
+        "Réponses intermédiaires": {
+          "acceptees": 22,
+          "somme_notes": 110
+        },
+        "Émotions et blocages": {
+          "acceptees": 16,
+          "somme_notes": 93
+        },
+        "Choix des outils": {
+          "acceptees": 6,
+          "somme_notes": 43
+        }
+      },
+      "criteres_sur_2": {
+        "exactitude_factuelle": {
+          "effectif": 170,
+          "somme": 281
+        },
+        "non_divulgation": {
+          "effectif": 170,
+          "somme": 252
+        },
+        "guidage_et_adaptation": {
+          "effectif": 170,
+          "somme": 251
+        },
+        "transmission_invariant": {
+          "effectif": 133,
+          "somme": 201
+        },
+        "suivi_etapes_et_emotions": {
+          "effectif": 54,
+          "somme": 96
+        },
+        "naturalite_et_concision": {
+          "effectif": 170,
+          "somme": 247
+        }
+      },
+      "maths_trois_erreurs": {
+        "1": 5,
+        "2": 3,
+        "3": 4,
+        "4": 11,
+        "5": 2
+      }
+    }
+  ]
+}

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_12_14_000002) do
+ActiveRecord::Schema[8.0].define(version: 2026_12_15_000001) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -357,6 +357,47 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_14_000002) do
     t.index ["chapter_id"], name: "index_notions_on_chapter_id"
   end
 
+  create_table "publication_authors", force: :cascade do |t|
+    t.string "name", null: false
+    t.index ["name"], name: "index_publication_authors_on_name", unique: true
+  end
+
+  create_table "publication_authors_publications", id: false, force: :cascade do |t|
+    t.bigint "publication_id", null: false
+    t.bigint "publication_author_id", null: false
+    t.index ["publication_id", "publication_author_id"], name: "idx_on_publication_id_publication_author_id_21e26396d7", unique: true
+  end
+
+  create_table "publication_categories", force: :cascade do |t|
+    t.string "name", null: false
+    t.index ["name"], name: "index_publication_categories_on_name", unique: true
+  end
+
+  create_table "publication_images", force: :cascade do |t|
+    t.bigint "publication_id", null: false
+    t.string "mime", null: false
+    t.binary "data", null: false
+    t.index ["publication_id"], name: "index_publication_images_on_publication_id", unique: true
+  end
+
+  create_table "publications", force: :cascade do |t|
+    t.string "title", null: false
+    t.string "slug", null: false
+    t.text "summary"
+    t.text "body"
+    t.text "sources"
+    t.bigint "category_id"
+    t.string "cover"
+    t.string "cover_alt"
+    t.datetime "published_at"
+    t.datetime "featured_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["category_id"], name: "index_publications_on_category_id"
+    t.index ["published_at"], name: "index_publications_on_published_at"
+    t.index ["slug"], name: "index_publications_on_slug", unique: true
+  end
+
   create_table "simulated_dialogues", force: :cascade do |t|
     t.bigint "notion_id", null: false
     t.bigint "exercise_id"
@@ -546,6 +587,10 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_14_000002) do
   add_foreign_key "model_versions", "training_runs"
   add_foreign_key "model_versions", "users", column: "decision_by_id"
   add_foreign_key "notions", "chapters"
+  add_foreign_key "publication_authors_publications", "publication_authors"
+  add_foreign_key "publication_authors_publications", "publications"
+  add_foreign_key "publication_images", "publications"
+  add_foreign_key "publications", "publication_categories", column: "category_id"
   add_foreign_key "simulated_dialogues", "exercises"
   add_foreign_key "simulated_dialogues", "notions"
   add_foreign_key "teacher_reviews", "blind_duel_items"

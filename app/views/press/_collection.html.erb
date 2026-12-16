@@ -1,0 +1,9 @@
+<% if articles.present? %>
+  <section class="wrap post-collection">
+    <div class="post-bar">
+      <h2><%= title %></h2>
+      <%= link_to blog_path, class: "post-link" do %>Voir toutes les publications <span aria-hidden="true">→</span><% end %>
+    </div>
+    <%= render "press/cards", articles: articles %>
+  </section>
+<% end %>

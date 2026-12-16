@@ -21,6 +21,21 @@ class PublicLabTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "main navigation identifies only the active section" do
+    {
+      meka_one_path => "MEKA 1", konibench_path => "KoniBench", blog_path => "Blog",
+      experts_path => "Recrutement", expert_position_path("enseignant") => "Recrutement",
+      expert_position_path("annotateur") => "Recrutement"
+    }.each do |path, label|
+      get path
+      assert_response :success
+      assert_select "#links a[aria-current]", count: 1
+      assert_select "#links a[aria-current=page]", label
+    end
+    get root_path
+    assert_select "#links a[aria-current]", count: 0
+  end
+
   test "visitors see the lab on the root and cannot reach workspaces" do
     [ root_path, lab_path ].each do |path|
       get path
@@ -51,24 +66,26 @@ class PublicLabTest < ActionDispatch::IntegrationTest
         assert_select ".subjects article svg[aria-hidden=true]", count: 3
         assert_select "details", count: 0
       end
-      assert_select "#links a", count: 3
+      assert_select "#links a", count: 4
+      assert_select "#links a[href=?]", blog_path, "Blog"
+      assert_select "footer a[href=?]", blog_path, "Blog"
       assert_select "#links a[href=?]", konibench_path, "KoniBench"
       assert_select "footer a[href=?]", konibench_path, "KoniBench"
-      assert_select "header nav a[href=?]", contact_path, /Contact/
+      assert_select "header nav a.contact-link[href=?]", contact_path, "Contact"
       assert_select "header nav a[href=?]", login_path, count: 0
       assert_select "footer a[href=?]", contact_path
       assert_select "#apprentissages + #participer" do
         assert_select "section", count: 2
         assert_select "svg[aria-hidden=true]", count: 2
         assert_select "svg .touch, svg [transform^=matrix]", count: 0
-        assert_select "p", /experts de différentes disciplines/
+        assert_select "p", /professionnels de différentes disciplines/
         assert_select "a[href=?]", experts_path, /Voir les offres/
         assert_select "a[href=?]", beta_path, /Rejoindre le programme bêta/
       end
       assert_select "#links a[href=?]", meka_one_path, "MEKA 1"
       assert_select ".actions a[href=?]", meka_one_path, /Découvrir notre modèle MEKA 1/
-      assert_select "header nav a[href=?]", experts_path, "Experts"
-      assert_select "footer a[href=?]", experts_path
+      assert_select "header nav a[href=?]", experts_path, "Recrutement"
+      assert_select "footer a[href=?]", experts_path, "Recrutement"
       assert_select "footer a[href=?]", beta_path
       assert_select ".reading text", count: 16, text: /\A[LIRE]\z/
       assert_select ".reading .answer", count: 8
@@ -101,8 +118,9 @@ class PublicLabTest < ActionDispatch::IntegrationTest
     assert_select ".intro p", /MEKA 1.*primaire en Afrique de l’Ouest/
     ExpertApplication::POSITIONS.each_key do |position|
       get expert_position_path(position)
-      assert_select ".job-meta", /Afrique de l’Ouest.*Français/m
-      assert_match(/Afrique de l’Ouest.*Français/, css_select("meta[name=description]").first["content"])
+      assert_select "title", /Recrutement/
+      assert_select ".job-meta", /Afrique de l’Ouest.*Français.*Temps partiel/m
+      assert_match(/Afrique de l’Ouest.*Français.*Temps partiel/, css_select("meta[name=description]").first["content"])
     end
   end
 
@@ -128,36 +146,102 @@ class PublicLabTest < ActionDispatch::IntegrationTest
   end
 
   test "previous benchmark links still reach KoniBench" do
+    get konibench_experience_path
+    assert_redirected_to konibench_path
     get "/mekabench"
     assert_redirected_to konibench_path
     get "/lab/mekabench-primary-v1.json"
     assert_redirected_to "/lab/konibench-primary-v1.json"
     get contact_path(source: "mekabench")
-    assert_select "#contact_message_subject[value=?]", "KoniBench Primary v1.0"
+    assert_select "#contact_message_subject[value=?]", "KoniBench Primary v1.1"
   end
 
-  test "KoniBench explains the protocol before the two reference results" do
+  test "KoniBench opens the interactive session and compares the public cloud scores" do
+    load Rails.root.join("db/publications/konibench.rb")
+    get konibench_path
+    assert_select "meta[name=robots][content=noindex]", count: 0
+    assert_response :success
+    assert_select "#links a[aria-current=page]", "KoniBench"
+    assert_select "#kb-welcome h1", /Qui enseigne le mieux à un enfant, un humain ou une IA/
+    assert_select "#kb-start", count: 0
+    assert_select "#kb-welcome p", /Awa a 6 ans.*additions.*À vous/
+    assert_select "#kb-session .kb-turn:not([hidden])" do
+      assert_select "#kb-count", "Étape 1 sur 4"
+      assert_select ".kb-track span"
+      assert_select "#kb-title", "Awa dit « 8 + 5 = 12 » Qu’est-ce que vous lui diriez ?"
+      assert_select "#kb-title strong", "Awa dit « 8 + 5 = 12 »"
+      assert_select "#kb-options"
+    end
+    assert_select "#kb-session .kb-copy > svg:only-child"
+    assert_select "#kb-session + #kb-finish[hidden]" do
+      assert_select "#kb-personal #kb-marks"
+      assert_select "#kb-badge #kb-grade"
+      assert_select ".kb-invitation p", text: /Claude, Gemini, GPT, DeepSeek et Mistral.*tests similaires/
+      assert_select "#kb-continue", /qui a le mieux guidé l’enfant/
+      assert_select ".kb-decision button[aria-controls=kb-following]:not([aria-pressed])", count: 2 do |buttons|
+        assert_equal ["J’ai fait mieux que les IA", "Les IA ont fait mieux que moi"], buttons.map(&:text)
+      end
+      assert_select "#kb-restart, #kb-review, #resultats, #comparaison", count: 0
+    end
+    assert_select "#kb-finish + #kb-following[hidden]" do
+      assert_select "#comparaison:first-child h2#kb-insight[tabindex='-1'] + figure.kb-chart"
+      assert_select "#comparaison .kb-label, #origine #kb-insight", count: 0
+      assert_select "#comparaison + #origine h2", /Mais une seule séance.*créé KoniBench/m
+      assert_select "#origine .kb-origin-banner h2 + svg.kb-origin-art[aria-hidden=true]"
+      assert_select ".kb-overview h3 + p sup", "*"
+      assert_select ".kb-overview .kb-name-note [lang=yo]", "kọ́ni"
+      assert_select ".bench-feedback:last-child"
+      assert_select "#exemple, #epreuves, #passation, .kb-judge, #methode, #bareme, a[href='#bareme']", count: 0
+      assert_select "#origine .kb-overview", /Afrique de l’Ouest francophone/
+      assert_select ".kb-overview.split > *", count: 2
+      assert_select ".kb-figures .kb-totals strong", count: 3 do |figures|
+        assert_equal %w[170 408 6], figures.map(&:text)
+      end
+      assert_select ".kb-subject-bar span", count: 3
+      assert_select ".kb-subjects li", count: 3 do |subjects|
+        assert_equal ["Mathématiques 85 50 %", "Lecture et écriture 51 30 %", "Pensée critique 34 20 %"], subjects.map(&:text)
+      end
+      assert_select ".kb-criteria li", count: 6
+      assert_select ".kb-overview > div:first-child p", /juge IA.*4\/5.*78/
+      assert_select "#resultats caption, #resultats .bench-archive, #resultats .block > p", count: 0
+      assert_select "#resultats table[aria-labelledby=results-title]"
+      assert_select ".kb-overview a[target='_blank'][rel=noopener][href=?]", article_path("konibench"), /méthodologie complète/
+      assert_select "#comparaison details:not([open]) #kb-review"
+      assert_select "#origine + #resultats #bench-filter option", count: 8
+      assert_select "#comparaison select", count: 0
+      assert_select "#comparaison .kb-chart + .kb-note", /^\* Une séance est réussie.*supérieure ou égale à 4\/5.*Vous avez choisi.*25 exercices/
+      results = JSON.parse(Rails.public_path.join("lab/konibench-primary-v1-1.json").read).fetch("resultats")
+      assert_select "#comparaison figure.kb-chart", count: 1
+      assert_select ".kb-legend span", count: 5 do |labels|
+        assert_equal %w[1/5 2/5 3/5 4/5 5/5], labels.map(&:text)
+      end
+      assert_select "#comparaison .kb-chart-row", count: 6 do |rows|
+        assert_equal ["GPT-6.2 Sol", "Claude Sonnet 5.5", "Mistral Medium 3.5", "Qwen 3.5 Plus", "Gemini 3.5 Flash", "DeepSeek V4.1 Flash"],
+          rows.map { |row| row.at_css("strong").text }
+        by_name = results.index_by { |result| result.fetch("modele") }
+        rows.each do |row|
+          model = by_name.fetch(row.at_css("strong").text)
+          counts = model.fetch("maths_trois_erreurs")
+          assert_equal 25, counts.values.sum
+          assert_select row, "strong", model.fetch("modele")
+          assert_select row, ".kb-passed", "#{counts.fetch('4') + counts.fetch('5')}/25 réussies"
+          assert_select row, ".kb-stack", count: 1
+          assert_select row, ".kb-stack .kb-segment", count: 5
+          counts.each do |grade, count|
+            assert_select row, ".kb-segment[data-grade='#{grade}'][data-count='#{count}']", count.to_s
+          end
+        end
+      end
+    end
+    assert_select "#kb-additional", count: 0
+    assert_select ".bench-chart tbody tr", count: 6
+    assert_select "a[href=?]", contact_path(source: "konibench"), count: 1
+  end
+
+  test "KoniBench shows only cloud references and invites educators to contribute" do
     get konibench_path
     assert_response :success
-    assert_select "h1", "KoniBench"
-    assert_select "#links a[aria-current=page]", "KoniBench"
-    assert_select "#bench-filter option", count: 10
-    assert_select ".hero .actions a[href='#exemple']"
-    assert_select "#origine aside:last-child" do
-      assert_select "[lang=yo]", "kọ́ni"
-      assert_select "p", /yoruba.*enseigner/
-      assert_select "a", "MRBench"
-      assert_select "a", "TutorBench"
-      assert_select "a", "DrawEduMath"
-    end
-    assert_select "#origine", /Afrique de l’Ouest francophone/
-    assert_select "#origine .button", count: 0
-    assert_select "#exemple .bench-pair article", count: 2
-    assert_select "#exemple .bench-retry h3", /après plusieurs explications/
-    assert_select "#epreuves article", count: 6
-    assert_select "#methode #bareme tbody tr", count: 8
-    assert_select "#bareme tfoot td", "70/100"
-    assert_select "#methode details", count: 3
+    assert_select "#bench-filter option", count: 8
     assert_select ".bench-feedback" do
       assert_select "h2#feedback-title + svg[aria-hidden=true]"
       assert_select "h2#feedback-title", "Améliorons KoniBench ensemble"
@@ -165,20 +249,31 @@ class PublicLabTest < ActionDispatch::IntegrationTest
       assert_select "p", /Afrique de l’Ouest/
       assert_select "a.button[href=?]", contact_path(source: "konibench"), /Contribuer à KoniBench/
     end
-    assert_select "main > #methode + #resultats + .bench-feedback + #origine:last-child"
-    assert_select "main", text: /Gemma|MEKA 1/, count: 0
-    assert_select ".bench-chart tbody tr", count: 2
+    assert_select "#resultats + .bench-feedback"
+    assert_select "main", text: /Gemma|MEKA 1|Llama|Ministral|meka-primary1|Mobile/i, count: 0
+    assert_select ".bench-chart tbody tr", count: 6
     assert_select ".bench-chart th[scope=row]", /Claude Sonnet 5\.5/
-    assert_select ".bench-chart th[scope=row]", /GPT-5\.6/
-    assert_select ".bench-count", "209 / 240"
-    assert_select ".bench-count", "135 / 240"
-    data = JSON.parse(Rails.public_path.join("lab/konibench-primary-v1.json").read)
-    assert_equal "KoniBench Primary v1.0", data.fetch("benchmark")
-    assert_equal [ "Claude Sonnet 5.5", "GPT-5.6" ], data.fetch("resultats").values.flatten.pluck("modele")
-    assert_select "a[download][href='/lab/konibench-primary-v1.json']"
+    assert_select ".bench-chart th[scope=row]", /GPT-6\.2 Sol/
+    assert_select ".bench-count", "157 / 170"
+    assert_select ".bench-count", "145 / 170"
+    assert_select ".bench-count", text: "114 / 170", count: 2
+    assert_select "a[download][href='/lab/konibench-primary-v1-1.json']"
+    data = JSON.parse(Rails.public_path.join("lab/konibench-primary-v1-1.json").read)
+    assert_equal [170, 85, 51, 34, 100, 30, 24, 16], data.fetch("situations").values
+    assert_equal ["GPT-6.2 Sol", "Claude Sonnet 5.5", "Gemini 3.5 Flash", "Mistral Medium 3.5", "DeepSeek V4.1 Flash", "Qwen 3.5 Plus"], data.fetch("resultats").pluck("modele")
+    assert_equal [157, 145, 114, 114, 98, 92], data.fetch("resultats").map { |m| m.dig("scores", "Ensemble du test", "acceptees") }
+    data.fetch("resultats").each do |model|
+      scores = model.fetch("scores")
+      assert_equal data.fetch("situations").keys, scores.keys
+      %w[acceptees somme_notes].each do |metric|
+        values = scores.values.pluck(metric)
+        assert_equal values.first, values[1..3].sum
+        assert_equal values.first, values[4..7].sum
+      end
+    end
     assert_select "a[href=?]", contact_path(source: "konibench"), count: 1
     get contact_path(source: "konibench")
-    assert_select "#contact_message_subject[value=?]", "KoniBench Primary v1.0"
+    assert_select "#contact_message_subject[value=?]", "KoniBench Primary v1.1"
   end
 
   test "the model page is empty and experts can browse the two openings" do
@@ -190,14 +285,15 @@ class PublicLabTest < ActionDispatch::IntegrationTest
     assert_select "main", text: /\A\s*\z/
     get experts_path
     assert_response :success
-    assert_select ".hero h1", /recrutons des experts pour entraîner nos IA éducatives/
+    assert_select "title", "Recrutement · MeKalio"
+    assert_select ".hero h1", /recrutons pour entraîner nos modèles d’IA éducative/
     assert_select ".actions a[href='#offres']"
     assert_select "#offres .job-link", count: 2
     assert_select "form", count: 0
     ExpertApplication::POSITIONS.each do |position, opening|
       assert_select "#offres a[href=?]", expert_position_path(position) do
         assert_select "h3", opening.title
-        assert_select ".job-meta", /Afrique de l’Ouest.*Français/m
+        assert_select ".job-meta", /Afrique de l’Ouest.*Français.*Temps partiel/m
       end
     end
     get expert_position_path("absent")

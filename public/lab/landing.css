@@ -40,12 +40,16 @@ header nav { min-height: 86px; justify-content: space-between; font-size: .94rem
 nav .brand { min-width: 0 }
 .brand img { display: block; width: 6em; max-width: 100%; height: auto }
 #links { gap: clamp(24px, 3vw, 52px) }
-#links a, footer a:not(.brand) { position: relative }
-:is(#links a,footer a:not(.brand))::after {
+#links a[aria-current="page"] { font-weight: 600 }
+@media (hover: hover) {
+  #links a:not([aria-current]):hover { opacity: .8 }
+}
+footer a:not(.brand) { position: relative }
+footer a:not(.brand)::after {
   content: ""; position: absolute; inset: auto 0 -4px; height: 1px; background: currentColor;
   transform: scaleX(0); transform-origin: left; transition: transform .35s;
 }
-:is(#links a,footer a:not(.brand)):hover::after { transform: scaleX(1) }
+footer a:not(.brand):hover::after { transform: scaleX(1) }
 .contact-link, .button { gap: 16px; width: fit-content; transition: background .25s, color .25s }
 .contact-link, .button { border-radius: 4px; padding-inline: 21px; min-height: 49px; font-weight: 500; border: 0 }
 .contact-link { border: 1px solid #fffc; padding-inline: 16px; min-height: 40px }
@@ -53,10 +57,9 @@ nav .brand { min-width: 0 }
 .button { background: var(--ink); color: white }
 .button:hover { background: #303a42 }
 .hero .button:hover, #apprentissages .button:hover { background: #e4e8ec }
-.button span, .model-link span, .contact-link span { font-size: 1.25em; line-height: 1; transition: transform .35s }
+.button span, .model-link span { font-size: 1.25em; line-height: 1; transition: transform .35s }
 .actions .button:hover span { transform: translateY(3px) }
 .model-link:hover span, #apprentissages .button:hover span { transform: translateX(4px) }
-.contact-link:hover span { transform: translate(2px,-2px) }
 .menu { display: none }
 
 .hero { position: relative; background: #10181e; color: white; isolation: isolate }
@@ -230,6 +233,7 @@ textarea { resize: vertical }
 .job-link p { font-size: 1.06rem; margin-top: 10px; max-width: 53ch }
 .job-meta, .job-meta span { display: flex; align-items: center; gap: 8px }
 .job-meta { flex-wrap: wrap; gap: 10px 28px; color: var(--muted) }
+.job-meta span { white-space: nowrap }
 .job-meta svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round }
 .job-arrow {
   display: grid; place-items: center; border: 1px solid var(--line); border-radius: 50%;
@@ -298,19 +302,22 @@ textarea { resize: vertical }
 .multi [role=option]:is(:hover, :focus-visible) { background: var(--paper); outline-offset: -2px }
 .multi [aria-selected=true] { background: #edf1f4; font-weight: 500 }
 .multi [aria-selected=true]::after { content: "✓" }
-footer { color: white; background: #000; padding-block: clamp(72px, 9vw, 156px) clamp(44px, 5vw, 88px) }
-footer .brand, .footer-logo { display: block; width: 100% }
-.footer-logo { height: auto; overflow: visible }
+footer { color: white; background: #000; padding-block: clamp(28px, 3vw, 48px) }
+footer .wrap { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px }
+footer .brand { display: flex; align-items: center; flex: 0 0 6em; min-height: 40px }
+.footer-logo { display: block; width: 100%; height: auto; overflow: visible }
 footer nav {
-  justify-content: center;
+  justify-content: flex-end;
   flex-wrap: wrap;
-  margin-top: clamp(44px, 6vw, 100px);
-  gap: 16px clamp(32px, 5vw, 88px);
-  font-size: clamp(1rem, 1.3vw, 1.3rem);
+  gap: 4px clamp(20px, 2.4vw, 40px);
+  font-size: .94rem;
 }
 footer nav a { white-space: nowrap; padding-block: 8px }
 @media(max-width: 1100px) {
   :root { --page: 90% }
+  .job-link { grid-template-columns: 1fr auto; gap: 18px 12px; align-items: start }
+  .job-link .job-meta { grid-column: 1 / -1 }
+  .job-arrow { grid-column: 2; grid-row: 1; width: 40px; height: 40px; font-size: 1.3rem }
   .split { gap: 6% }
   .intro p { max-width: 90% }
   .actions { font-size: .9rem }
@@ -321,9 +328,6 @@ footer nav a { white-space: nowrap; padding-block: 8px }
   .expert-page .stage { min-height: 0; padding-bottom: 46px }
   .expert-page .hero-photo::after { background: linear-gradient(#000b,transparent 36%,transparent 56%,#10181e 100%) }
   .expert-page .intro h1 { font-size: clamp(2rem, 7.7vw, 3.5rem) }
-  .job-link { grid-template-columns: 1fr auto; gap: 18px 12px; align-items: start }
-  .job-link .job-meta { grid-column: 1 / -1 }
-  .job-arrow { grid-column: 2; grid-row: 1; width: 40px; height: 40px; font-size: 1.3rem }
   .job-heading { max-width: 610px; padding-top: 20px }
   .job-heading > div:first-of-type { flex-direction: column; align-items: start; margin-top: 20px }
   .job-layout.block { padding-block: 40px 52px }
@@ -357,20 +361,24 @@ footer nav a { white-space: nowrap; padding-block: 8px }
   #participer p { margin: 16px 0 24px }
   .invitation-art { margin-bottom: 20px }
 
-  footer nav { gap: 10px 5vw }
+  footer nav { display: grid; grid-template-columns: repeat(3, max-content); justify-items: end }
+}
+@media(max-width: 640px) {
+  footer .wrap { gap: 14px }
+  footer .brand { flex-basis: min(30vw, 144px) }
+  footer nav { grid-template-columns: repeat(2, max-content); gap: 2px 4vw; font-size: .88rem }
 }
 @media(max-width: 540px) {
   :root { --page: 89% }
   .brand { font-size: 1.4rem }
   .signup-form { grid-template-columns: minmax(0, 1fr) }
-  .contact-link { min-height: 36px; font-size: .87rem; padding-inline: 13px; gap: 9px }
+  .contact-link { min-height: 36px; font-size: .87rem; padding-inline: 13px }
   .intro p { font-size: 1.02rem }
   .actions { gap: 6px; align-items: flex-start; flex-direction: column }
   .button { padding-inline: 14px; min-height: 46px }
-  footer nav { font-size: .9rem; gap: 6px 4vw }
 }
 @media(max-width: 370px) {
-  footer nav { display: grid; grid-template-columns: auto auto; column-gap: 10vw; text-align: center }
+  footer nav { grid-template-columns: max-content }
 }
 @media(prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto }

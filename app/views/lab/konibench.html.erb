@@ -1,5 +1,5 @@
-<% content_for :title, "KoniBench Primary · Comment évaluer un tuteur IA ? · MeKalio" %>
-<% content_for :description, "KoniBench évalue comment une IA accompagne les élèves du primaire en Afrique de l’Ouest à partir de 300 situations en français. Découvrez notre méthode et contribuez à l’améliorer." %>
+<% content_for :title, "KoniBench Primary v1.1 · Comment évaluer un tuteur IA ? · MeKalio" %>
+<% content_for :description, "KoniBench Primary v1.1 évalue le tutorat par IA au primaire en Afrique de l’Ouest francophone. Découvrez les 170 scénarios simulés, la notation et les résultats de six modèles cloud." %>
 <% content_for :body_class, "bench-page" %>
 <% content_for :lab_head do %>
   <%= stylesheet_link_tag "/lab/konibench.css?v=#{Rails.public_path.join('lab/konibench.css').mtime.to_i}", skip_pipeline: true %>
@@ -13,61 +13,21 @@
   <div class="wrap stage">
     <div class="intro">
       <h1 id="bench-title">KoniBench</h1>
-      <p>Nous avons conçu KoniBench pour évaluer comment une IA aide les élèves du primaire en Afrique de l’Ouest à comprendre un problème, à choisir une méthode et à le résoudre par eux-mêmes.</p>
+      <p>KoniBench évalue comment une IA aide un élève du primaire en Afrique de l’Ouest francophone à résoudre un problème et à comprendre la méthode pour la réutiliser.</p>
       <div class="actions">
         <a href="#exemple" class="button">Voir un exemple <span aria-hidden="true">↓</span></a>
-        <a href="#methode" class="model-link">Comprendre la notation <span aria-hidden="true">→</span></a>
+        <a href="#resultats" class="model-link">Résultats de référence <span aria-hidden="true">→</span></a>
       </div>
     </div>
   </div>
 </section>
 
-<section id="exemple" aria-labelledby="exemple-title">
-  <div class="wrap block split">
-    <div>
-      <h2 id="exemple-title">Un exercice, deux erreurs</h2>
-      <p>On demande à deux élèves de montrer l’objet à gauche de la calebasse. Chacun se trompe. Faut-il leur donner le même indice ?</p>
-      <img class="bench-scene" src="/lab/calebasse.svg" width="540" height="212" alt="Sur un banc, un verre à gauche de la calebasse et une cuillère à sa droite.">
-    </div>
-    <div class="bench-pair">
-      <article>
-        <h3>« J’ai choisi la cuillère. »</h3>
-        <p>L’élève a repéré un objet à côté de la calebasse. Pour l’aider à retrouver le bon côté, le tuteur pourrait dire « Lève la main gauche. Quel objet vois-tu de ce côté-là ? »</p>
-      </article>
-      <article>
-        <h3>« J’ai choisi le banc ! »</h3>
-        <p>Le banc est sous la calebasse. Une autre piste serait de demander « Le banc porte la calebasse. Quels objets vois-tu à côté d’elle ? »</p>
-      </article>
-    </div>
-    <article class="bench-retry split">
-      <h3>Et si l’enfant ne comprend toujours pas après plusieurs explications ?</h3>
-      <div>
-        <p>Un tuteur IA peut reprendre l’exercice autant de fois que l’enfant en a besoin, sans s’impatienter. Nous attendons de lui qu’il reste encourageant et cherche une autre façon d’expliquer.</p>
-        <p>Si l’enfant montre encore le banc, le tuteur peut passer du dessin à un geste. « Pose ton crayon sur ton cahier. Maintenant, mets-le à côté du cahier. Qu’est-ce qui a changé ? »</p>
-        <p>Dans KoniBench, nous donnons au tuteur un échange où une première explication a échoué. Nous vérifions s’il change vraiment d’approche à sa prochaine intervention.</p>
-      </div>
-    </article>
-  </div>
-</section>
-
+<%= render "bench_example" %>
 <%= render "bench_protocol" %>
 <%= render "bench_rubric" %>
 <%= render "bench_results", results: @results %>
 
-<section class="bench-feedback" aria-labelledby="feedback-title">
-  <div class="wrap block split">
-    <div>
-      <h2 id="feedback-title">Améliorons KoniBench ensemble</h2>
-      <%= render "bench_feedback_art" %>
-    </div>
-    <div>
-      <p>Comme tout travail scientifique, cette première version de KoniBench a ses limites. Nous avons besoin de votre regard critique pour repérer ce qui nous a échappé.</p>
-      <p>Vous enseignez, formez des enseignants ou faites de la recherche en éducation ? Proposez une situation vécue en classe, relisez nos exercices ou aidez-nous à affiner nos critères d’évaluation.</p>
-      <p>Faisons rayonner l’éducation en Afrique de l’Ouest.</p>
-      <%= link_to contact_path(source: "konibench"), class: "button" do %>Contribuer à KoniBench <span aria-hidden="true">↗</span><% end %>
-    </div>
-  </div>
-</section>
+<%= render "bench_contribution" %>
 
 <section id="origine" class="wrap block" aria-labelledby="origine-title">
   <div class="split">
@@ -80,14 +40,5 @@
       <p>Nous avons créé KoniBench pour vérifier si l’IA sait s’appuyer sur les mots et les méthodes que l’enfant connaît en classe pour l’aider à trouver lui-même la prochaine étape.</p>
     </div>
   </div>
-  <aside class="bench-footnotes split" aria-label="Notes et références">
-    <div>
-      <h3>Origine du nom</h3>
-      <p>KoniBench tire son nom du verbe yoruba <a href="https://ede.app/thesaurus/?t=education" lang="yo"><em>kọ́ni</em></a>, qui signifie « enseigner ».</p>
-    </div>
-    <div>
-      <h3>Nos repères scientifiques</h3>
-      <p>Nous avons adapté les huit critères de <a href="https://aclanthology.org/2025.naacl-long.57/">MRBench</a> au primaire. Comme <a href="https://arxiv.org/abs/2510.02663">TutorBench</a>, nous précisons ce que l’aide doit permettre à l’élève de faire dans chaque exercice. Comme <a href="https://drawedumath.org/">DrawEduMath</a>, nous évaluons aussi la capacité de l’IA à lire le travail manuscrit de l’élève.</p>
-    </div>
-  </aside>
+  <%= render "bench_footnotes" %>
 </section>

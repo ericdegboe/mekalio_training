@@ -9,13 +9,39 @@ class LabController < ApplicationController
     with: -> { redirect_to contact_path, submission_alert: "Trop de tentatives. Réessayez dans dix minutes." }
 
   def show
+    @latest = Publication.published.includes(:category).limit(3)
+  end
+
+  def blog
+    @articles = Publication.published.includes(:category)
+    return if params[:categorie].blank?
+
+    category = PublicationCategory.find { |entry| entry.name.parameterize == params[:categorie] }
+    raise ActiveRecord::RecordNotFound unless category
+    @articles = @articles.where(category: category)
+  end
+
+  def article
+    @publication = Publication.published.includes(:category).find_by!(slug: params[:slug])
+    @related = Publication.published.includes(:category).where.not(id: @publication.id).reorder(nil)
+      .in_order_of(:category_id, [ @publication.category_id ], filter: false)
+      .order(published_at: :desc, id: :desc).limit(3)
+    render "press/article"
+  end
+
+  def cover
+    article = Publication.published.find_by!(slug: params[:slug], cover: "upload")
+    image = article.image || raise(ActiveRecord::RecordNotFound)
+    send_data image.data, type: image.mime, disposition: "inline"
   end
 
   def model
   end
 
   def konibench
-    @results = JSON.parse(Rails.public_path.join("lab/konibench-primary-v1.json").read)
+    @results = JSON.parse(Rails.public_path.join("lab/konibench-primary-v1-1.json").read)
+    @methodology_slug = Publication.published.where(slug: Publication::KONIBENCH_SLUG).pick(:slug)
+    render :konibench_experience
   end
 
   def experts
@@ -34,7 +60,7 @@ class LabController < ApplicationController
 
   def contact
     @message = ContactMessage.new
-    @message.subject = "KoniBench Primary v1.0" if %w[konibench mekabench].include?(params[:source])
+    @message.subject = "KoniBench Primary v1.1" if %w[konibench mekabench].include?(params[:source])
   end
 
   def create_contact_message
