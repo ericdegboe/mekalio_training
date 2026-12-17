@@ -1,5 +1,5 @@
 class BetaSignup < ApplicationRecord
-  MODELS = { "meka-1" => "MEKA 1" }.freeze
+  MODELS = { "meka-1" => "MEKA Primary 1" }.freeze
   PROFILES = [ "Parent", "Éducateur", "Étudiant" ].freeze
 
   normalizes :first_name, :interests, with: ->(value) { value.strip }

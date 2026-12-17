@@ -1,13 +1,18 @@
 require "test_helper"
 
 class PublicLabTest < ActionDispatch::IntegrationTest
+  setup do
+    load Rails.root.join("db/publications/meka_primary_1.rb")
+    @model_path = article_path("meka-primary-1")
+  end
+
   def sign_in_as(role)
     user = User.create!(role: role, email: "#{role}@example.org", name: role, password: "local-test-password", active: true)
     post login_path, params: { email: user.email, password: "local-test-password" }
   end
 
   test "public pages use the MeKalio name and wordmark" do
-    [ root_path, meka_one_path, konibench_path, experts_path, expert_position_path("enseignant"), expert_position_path("annotateur"), beta_path, contact_path ].each do |path|
+    [ root_path, @model_path, konibench_path, experts_path, expert_position_path("enseignant"), expert_position_path("annotateur"), beta_path, contact_path ].each do |path|
       get path
       assert_response :success
       assert_select "title", /MeKalio/
@@ -23,7 +28,7 @@ class PublicLabTest < ActionDispatch::IntegrationTest
 
   test "main navigation identifies only the active section" do
     {
-      meka_one_path => "MEKA 1", konibench_path => "KoniBench", blog_path => "Blog",
+      @model_path => "MEKA Primary 1", konibench_path => "KoniBench", blog_path => "Blog",
       experts_path => "Recrutement", expert_position_path("enseignant") => "Recrutement",
       expert_position_path("annotateur") => "Recrutement"
     }.each do |path, label|
@@ -56,11 +61,11 @@ class PublicLabTest < ActionDispatch::IntegrationTest
       assert_select "#specialisation > div > p", count: 2
       assert_select ".hero + #specialisation + #apprentissages" do
         assert_select ".model-intro" do
-          assert_select "h2", /Découvrez MEKA[[:space:]]1/
-          assert_select "p:first-of-type", /MEKA 1 est notre premier modèle.*élèves du primaire en Afrique de l’Ouest/
+          assert_select "h2", /Découvrez MEKA Primary[[:space:]]1/
+          assert_select "p:first-of-type", /MEKA Primary 1 est notre premier modèle.*élèves du primaire en Afrique de l’Ouest/
           assert_select "p", /mathématiques, la lecture et la pensée critique/
           assert_select "p", /indice ou reformule la question/
-          assert_select "a[href=?]", meka_one_path, /En savoir plus sur MEKA 1/
+          assert_select "a[href=?]", @model_path, /En savoir plus sur MEKA Primary 1/
         end
         assert_select ".subjects article", count: 3
         assert_select ".subjects article svg[aria-hidden=true]", count: 3
@@ -82,8 +87,8 @@ class PublicLabTest < ActionDispatch::IntegrationTest
         assert_select "a[href=?]", experts_path, /Voir les offres/
         assert_select "a[href=?]", beta_path, /Rejoindre le programme bêta/
       end
-      assert_select "#links a[href=?]", meka_one_path, "MEKA 1"
-      assert_select ".actions a[href=?]", meka_one_path, /Découvrir notre modèle MEKA 1/
+      assert_select "#links a[href=?]", @model_path, "MEKA Primary 1"
+      assert_select ".actions a[href=?]", @model_path, /Découvrir MEKA Primary 1/
       assert_select "header nav a[href=?]", experts_path, "Recrutement"
       assert_select "footer a[href=?]", experts_path, "Recrutement"
       assert_select "footer a[href=?]", beta_path
@@ -92,7 +97,7 @@ class PublicLabTest < ActionDispatch::IntegrationTest
       assert_select "form, #demo, .duel, .eyebrow", count: 0
       assert_select "footer a[href=?]", login_path, count: 0
       assert_select "footer a[href=?] .footer-symbol use", root_path, count: 4
-      assert_select "footer .brand + nav a[href=?]", meka_one_path
+      assert_select "footer .brand + nav a[href=?]", @model_path
     end
     [ admin_root_path, expert_root_path, admin_experts_path, admin_contact_messages_path ].each do |path|
       get path
@@ -107,15 +112,15 @@ class PublicLabTest < ActionDispatch::IntegrationTest
       get path
       assert_response :success
       assert_select selector, text: /Afrique de l’Ouest|primaire/, count: 0
-      assert_no_match(/Afrique de l’Ouest|primaire|MEKA 1/, css_select("meta[name=description]").first["content"])
+      assert_no_match(/Afrique de l’Ouest|primaire|MEKA Primary 1/, css_select("meta[name=description]").first["content"])
     end
 
-    [ meka_one_path, konibench_path ].each do |path|
+    [ @model_path, konibench_path ].each do |path|
       get path
       assert_match(/primaire en Afrique de l’Ouest/, css_select("meta[name=description]").first["content"])
     end
     get beta_path
-    assert_select ".intro p", /MEKA 1.*primaire en Afrique de l’Ouest/
+    assert_select ".intro p", /MEKA Primary 1.*primaire en Afrique de l’Ouest/
     ExpertApplication::POSITIONS.each_key do |position|
       get expert_position_path(position)
       assert_select "title", /Recrutement/
@@ -131,7 +136,7 @@ class PublicLabTest < ActionDispatch::IntegrationTest
       assert_select ".job-layout > .job-description" do
         assert_select "section > h2", count: 4
         assert_select "h2#mission-title", "Votre mission"
-        assert_select "section[aria-labelledby=mission-title]", text: /MEKA[[:space:]]*1/, count: 0
+        assert_select "section[aria-labelledby=mission-title]", text: /MEKA(?: Primary)?[[:space:]]*1/, count: 0
         assert_select "h2#expectations-title", "Ce que nous attendons"
         assert_select "h2#requirements-title", "Niveau minimum"
         assert_select "h2#compensation-title", "Rémunération"
@@ -250,7 +255,7 @@ class PublicLabTest < ActionDispatch::IntegrationTest
       assert_select "a.button[href=?]", contact_path(source: "konibench"), /Contribuer à KoniBench/
     end
     assert_select "#resultats + .bench-feedback"
-    assert_select "main", text: /Gemma|MEKA 1|Llama|Ministral|meka-primary1|Mobile/i, count: 0
+    assert_select "main", text: /Gemma|MEKA Primary 1|Llama|Ministral|meka-primary1|Mobile/i, count: 0
     assert_select ".bench-chart tbody tr", count: 6
     assert_select ".bench-chart th[scope=row]", /Claude Sonnet 5\.5/
     assert_select ".bench-chart th[scope=row]", /GPT-6\.2 Sol/
@@ -276,13 +281,38 @@ class PublicLabTest < ActionDispatch::IntegrationTest
     assert_select "#contact_message_subject[value=?]", "KoniBench Primary v1.1"
   end
 
-  test "the model page is empty and experts can browse the two openings" do
+  test "legacy model links lead to the editable announcement and beta signup" do
     get "/meca-1"
     assert_redirected_to meka_one_path
-    get meka_one_path
+    follow_redirect!
+    assert_redirected_to @model_path
+    follow_redirect!
     assert_response :success
-    assert_select "title", /MEKA 1/
-    assert_select "main", text: /\A\s*\z/
+    assert_select "article h1", "MEKA Primary One"
+    assert_select ".essay-heading > p", /Notre premier modèle d’IA entraîné spécialement pour enseigner/
+    assert_select ".essay-copy .essay-ten", count: 1
+    assert_select ".essay-copy a[href=?]", konibench_path
+    assert_select ".essay-copy a[href=?]", article_path("konibench")
+    assert_select ".essay-copy a[href=?]", beta_path(anchor: "inscription")
+    get blog_path
+    assert_select ".post-card[href=?] h2", @model_path, "MEKA Primary One"
+    assert_select "#links a[aria-current=page]", "Blog"
+  end
+
+  test "withdrawing the announcement keeps links usable without publishing a draft" do
+    article = Publication.find_by!(slug: "meka-primary-1")
+    article.update!(title: "Relecture", published_at: nil)
+    assert_no_difference("Publication.count") { load Rails.root.join("db/publications/meka_primary_1.rb") }
+    assert_equal "Relecture", article.reload.title
+    assert_nil article.published_at
+    get root_path
+    assert_select "a[href=?]", @model_path, count: 0
+    assert_select "#links a[href=?]", root_path(anchor: "apprentissages"), "MEKA Primary 1"
+    get meka_one_path
+    assert_redirected_to root_path(anchor: "apprentissages")
+  end
+
+  test "experts can browse the two openings" do
     get experts_path
     assert_response :success
     assert_select "title", "Recrutement · MeKalio"
@@ -319,7 +349,7 @@ class PublicLabTest < ActionDispatch::IntegrationTest
   end
 
   test "all roles can browse the public site as visitors without losing their session" do
-    paths = [ contact_path, root_path, lab_path, meka_one_path, konibench_path, experts_path,
+    paths = [ contact_path, root_path, lab_path, @model_path, konibench_path, experts_path,
               expert_position_path("enseignant"), expert_position_path("annotateur"), beta_path ]
     public_pages = paths.to_h do |path|
       get path
@@ -545,7 +575,7 @@ class PublicLabTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select ".hero a[href='#inscription']"
     assert_select "form[action=?]", beta_signups_path(anchor: "inscription") do
-      assert_select "#beta_signup_model_key[required] option[value='meka-1'][selected]", "MEKA 1"
+      assert_select "#beta_signup_model_key[required] option[value='meka-1'][selected]", "MEKA Primary 1"
       assert_select "input[type=email][required]"
       assert_select "input[type=tel][required]"
       assert_select "#beta_signup_first_name[required]"
@@ -560,7 +590,7 @@ class PublicLabTest < ActionDispatch::IntegrationTest
           assert_response :see_other
           assert_redirected_to beta_path(anchor: "inscription")
           follow_redirect!
-          assert_select "[role=status]", /Merci.*MEKA 1/
+          assert_select "[role=status]", /Merci.*MEKA Primary 1/
           assert_select "form", count: 0
         end
       end
@@ -585,7 +615,7 @@ class PublicLabTest < ActionDispatch::IntegrationTest
     assert_includes response.body, signup.email
     assert_includes response.body, signup.phone
     assert_includes response.body, signup.interests
-    assert_select "summary", /MEKA 1 · Awa · testbeta@example.org/
+    assert_select "summary", /MEKA Primary 1 · Awa · testbeta@example.org/
     assert_includes response.body, "Parent, Éducateur"
     assert_includes response.body, "Sénégal"
   end
@@ -624,7 +654,7 @@ class PublicLabTest < ActionDispatch::IntegrationTest
     assert_response :unprocessable_entity
     assert_select "form [role=alert]"
     assert_select "input[type=email][value=invalid]"
-    assert_select "#beta_signup_model_key option[selected]", "MEKA 1"
+    assert_select "#beta_signup_model_key option[selected]", "MEKA Primary 1"
     assert_select "#beta_signup_profiles option[selected]", count: 2
   end
 end

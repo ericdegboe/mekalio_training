@@ -1,3 +1,27 @@
+// Only public instructions are used for the previews. A gallery thumbnail
+// stays on the first screen and must never contain a nested button.
+function mountPrimarySequence(el, spec) {
+  const masked = spec.mask_after_reading === true;
+  const first = spec.state;
+  const next = masked ? { ...first, texte: "Texte caché", question: spec.recall_question || first.question } : spec.next_state;
+  const screen = document.createElement("div");
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "btn btn-sm";
+  screen.setAttribute("aria-live", "polite");
+  let advanced = false, viewed = false;
+  const draw = () => {
+    const initial = masked && viewed ? { ...first, question: next.question } : first;
+    screen.innerHTML = window.MekalioToolsSvg.renderTool(spec.tool_id, advanced ? next : initial);
+    button.textContent = masked
+      ? (advanced ? "Revoir le texte" : "Masquer le texte")
+      : (advanced ? "Revoir la première étape" : "Après la réponse, montrer la suite");
+  };
+  button.onclick = () => { viewed = true; advanced = !advanced; draw(); };
+  draw();
+  el.replaceChildren(screen, button);
+}
+
 // Mekalio Lab UI interactions: SVG scenes, blind review controls, shortcuts
 function mountScenes(root = document) {
   if (window.MekalioScenes) {
@@ -16,8 +40,13 @@ function mountScenes(root = document) {
       if (!raw) return;
       try {
         const spec = JSON.parse(raw);
+        if (spec.tool_id === "support_primaire" && (spec.next_state || spec.mask_after_reading) &&
+            el.getAttribute("aria-hidden") !== "true" && !el.closest("a")) {
+          mountPrimarySequence(el, spec);
+          return;
+        }
         el.innerHTML = window.MekalioToolsSvg.renderTool(spec.tool_id, spec.state || {});
-        if (el.dataset.sceneLabel) {
+        if (el.dataset.sceneLabel && spec.tool_id !== "support_primaire") {
           el.querySelector("svg")?.setAttribute("aria-label", el.dataset.sceneLabel);
         }
       } catch (_err) {

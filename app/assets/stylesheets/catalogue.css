@@ -47,3 +47,18 @@
 }
 .catalogue-unit-code { color: var(--text-secondary); }
 
+
+.catalogue-units a { grid-template-columns: minmax(5ch,max-content) 1fr auto; }
+.knowledge-units { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+.knowledge-focus { display:grid; gap:16px; grid-template-columns:1fr 1.45fr 1fr; align-items:start; margin-block:18px; line-height:1.55; scroll-margin-top:6rem; }
+.knowledge-focus article { border-top:4px solid var(--accent); }
+.knowledge-focus h2 { font-size:18px; line-height:1.3; margin:0 0 14px; }
+.knowledge-focus article h2 { font-size:22px; margin-top:12px; }
+.knowledge-focus p { margin:4px 0 14px; }
+.knowledge-links .mini-stat { margin-bottom:10px; }
+.knowledge-links a { font-weight:750; }
+.knowledge-focus summary { cursor:pointer; margin-bottom:10px; }
+@media(max-width:1050px) {
+  .knowledge-focus { grid-template-columns:minmax(0,1fr); }
+  .knowledge-focus article { order:-1; }
+}

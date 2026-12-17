@@ -14,3 +14,4 @@ end
 PublicationAuthor.find_or_create_by!(name: "MeKalio")
 
 load Rails.root.join("db/publications/konibench.rb")
+load Rails.root.join("db/publications/meka_primary_1.rb")

@@ -67,6 +67,7 @@ class Exercise < ApplicationRecord
     case metadata["phase"]
     when "transfer" then ["IND", "Vérification autonome"]
     when "retention" then ["RET", "Rappel différé"]
+    when "assessment" then ["ASMT", "Bilan"]
     else ["PRAC", "Exercice d’entraînement"]
     end
   end
@@ -76,6 +77,9 @@ class Exercise < ApplicationRecord
   end
 
   def bilan_item_codes
+    if metadata["source"] == PrimaryCurriculumImporter::SOURCE && bilan?
+      return [code]
+    end
     codes = Array(metadata["curriculum_source_codes"]).grep(/\ACI-(?:MATH|READ|CT)-\d{2}-ASMT-[AB]-\d+\z/)
     return codes if codes.any?
 
@@ -146,6 +150,7 @@ class Exercise < ApplicationRecord
 
   def split_label
     return EVALUATION_USAGES.fetch(evaluation_usage) if ai_benchmark?
+    return pedagogical_role.last if bilan? && metadata["phase"].in?(%w[transfer retention])
 
     { "train" => "Entraînement", "bilan" => "Bilan fin niveau" }.fetch(split, split)
   end
@@ -155,7 +160,20 @@ class Exercise < ApplicationRecord
     tool_state = metadata["tool_state"]
     return nil unless tool_id && tool_state.is_a?(Hash)
 
-    { "tool_id" => tool_id, "state" => tool_state }
+    spec = { "tool_id" => tool_id, "state" => tool_state }
+    if tool_id == "support_primaire" && metadata["source"] == PrimaryCurriculumImporter::SOURCE
+      card = metadata.fetch("fiche")
+      if (second = card["etapes"]&.second)
+        spec["next_state"] = { "discipline" => "CT", "texte" => second.fetch("scene"), "question" => second.fetch("consigne") }
+      elsif card["masquer_apres_lecture"]
+        spec["mask_after_reading"] = true
+        if (parts = card["oral"]).is_a?(Array) && parts.size >= 3
+          spec["state"] = tool_state.merge("question" => parts.take(2).join(" "))
+          spec["recall_question"] = parts.drop(2).join(" ")
+        end
+      end
+    end
+    spec
   end
 
   def scene_display_title

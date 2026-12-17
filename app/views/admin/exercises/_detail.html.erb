@@ -45,6 +45,7 @@
       </div>
     <% end %>
 
+    <% unless tool_spec&.key?("next_state") || tool_spec&.key?("mask_after_reading") %>
     <% if @exercise.metadata["consigne"].present? %>
       <div>
         <div class="text-subtle" style="font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em">Consigne audio enfant</div>
@@ -56,6 +57,7 @@
       <div class="text-subtle" style="font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em"><%= @exercise.metadata["consigne"].present? ? "Scène affichée à l’écran" : "Consigne exacte" %></div>
       <div style="font-size: 14.5px; font-weight: 500; margin-top: 4px"><%= @exercise.prompt_text %></div>
     </div>
+    <% end %>
 
     <% if (cp = @exercise.metadata["contrast_case"]).is_a?(Hash) %>
       <div class="mini-stat" style="border: 1px solid var(--accent-border, var(--border-strong))">
@@ -86,13 +88,44 @@
       </div>
     <% end %>
 
-    <% if @exercise.expected_answer.present? %>
+    <% primary = @exercise.metadata["source"] == PrimaryCurriculumImporter::SOURCE %>
+    <% if primary %>
+      <% card = @exercise.metadata.fetch("fiche") %>
+      <div><strong>Support à préparer</strong> · <%= PrimaryCurriculumImporter.tool_label(card.fetch("outil")) %></div>
+      <details class="mini-stat">
+        <summary>Corrigé et accompagnement pour l’adulte</summary>
+        <p><strong>Réponse attendue</strong> · <%= @exercise.expected_answer %></p>
+    <% elsif @exercise.expected_answer.present? %>
       <div class="mini-stat">
         <div class="text-subtle" style="font-size: 12px">Réponse attendue / Description scène</div>
         <div style="margin-top: 4px"><%= @exercise.expected_answer %></div>
       </div>
     <% end %>
 
+    <% if primary %>
+      <div class="mini-stat">
+        <% if card["etapes"].present? %>
+          <p>Recueillir la première réponse avant de montrer la suite. Garder une trace des deux réponses.</p>
+        <% end %>
+        <% if card["oral"].present? %>
+          <details><summary>Consignes orales à donner successivement</summary>
+            <ol><% card["oral"].each do |part| %><li><%= part %></li><% end %></ol>
+          </details>
+        <% end %>
+        <% if card["audio_adulte"].present? %>
+          <details><summary>À lire à voix haute, hors de la vue de l’enfant</summary><%= card["audio_adulte"] %></details>
+        <% end %>
+        <% if card["masquer_apres_lecture"] %><p>Masquer le support après la lecture.</p><% end %>
+        <% {"mode" => "Modalité", "modalite" => "Modalité", "geste" => "Utilisation du support", "justification" => "Justification", "critere" => "Critère de réussite", "appui" => "Appui pour la reprise", "debat" => "Discussion après la réponse", "reponse_debat" => "Piste de discussion"}.each do |key, label| %>
+          <% if card[key].present? %><p><strong><%= label %></strong> · <%= card[key] %></p><% end %>
+        <% end %>
+        <p><strong>Erreur possible</strong> · <%= card.fetch("erreur") %></p>
+        <% if @exercise.bilan? %>
+          <p>Passation sans aide. Réserver la relance à la reprise après observation.</p>
+          <details><summary>Reprise</summary><%= card.fetch("relance") %></details>
+        <% end %>
+      </div>
+    <% end %>
     <% if @exercise.metadata["hint"].present? %>
       <div class="mini-stat">
         <div class="text-subtle" style="font-size: 12px">Indice coach (sans divulgation)</div>
@@ -106,6 +139,7 @@
         <div style="margin-top: 4px"><%= @exercise.pedagogical_intent %></div>
       </div>
     <% end %>
+    <% if primary %></details><% end %>
   </section>
 
   <section class="card col-side">

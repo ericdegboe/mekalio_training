@@ -1,7 +1,24 @@
 module Admin
   class CatalogueController < BaseController
+    def knowledge
+      @nodes = ImportBatch.where(source: PrimaryCurriculumImporter::SOURCE, status: "completed")
+        .order(id: :desc).pick(Arel.sql("sync_report -> 'graphe'"))
+      raise ActiveRecord::RecordNotFound unless @nodes
+      grades = PrimaryCurriculumImporter::CLASSES
+      @subjects = { "MATH" => "Mathématiques", "READ" => "Lecture", "CT" => "Pensée critique" }
+      @choice = @nodes[params[:unite]]
+      raise ActiveRecord::RecordNotFound if params[:unite].present? && !@choice
+
+      @grade_filter = params[:classe].presence_in(grades)
+      @grade_filter = nil if @choice && @choice["classe"] != @grade_filter
+      @choice ||= @nodes["CE2-M24"] unless @grade_filter
+      @choice ||= @nodes.values.select { |n| !@grade_filter || n["classe"] == @grade_filter }
+        .min_by { |n| [grades.index(n["classe"]), @subjects.keys.index(n["matiere"]), n["id"]] }
+    end
+
     def index
       if params[:grade_level_id].blank?
+        @has_graph = ImportBatch.exists?(source: PrimaryCurriculumImporter::SOURCE, status: "completed")
         @classes = GradeLevel.ordered
         @subjects_by_grade = Subject.ordered.joins(:chapters)
           .select("subjects.*", "chapters.grade_level_id AS catalogue_grade_id")

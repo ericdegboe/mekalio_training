@@ -1,0 +1,77 @@
+<% content_for :title, "Arbre des connaissances · MeKalio" %>
+<% content_for :breadcrumb, "Catalogue Mekalio" %>
+<%= link_to "← Catalogue", admin_catalogue_path %>
+<header class="page-header">
+  <h1 class="page-title">Arbre des connaissances</h1>
+</header>
+<% if @choice %>
+  <% map_nodes = @nodes.transform_values { |n| n.slice("id", "title", "classe", "matiere", "invariant", "prerequis", "passerelles", "rappels") } %>
+  <section class="knowledge-map" data-knowledge-admin aria-label="Carte interactive des acquis">
+    <script type="application/json"><%= raw json_escape({nodes: map_nodes, selected: @choice.fetch("id"), grade: @grade_filter.to_s}.to_json) %></script>
+  </section>
+<% end %>
+<div id="knowledge-details">
+<% if (node = @choice) %>
+  <% jump = ->(key) { admin_knowledge_path(unite: key, classe: @grade_filter, anchor: "fiche") } %>
+  <section id="fiche" class="knowledge-focus" aria-label="Relations de la notion">
+    <% [["prerequis", "Acquis à vérifier"], ["centre", ""], ["debloque", "Notions qui s’appuient dessus"]].each do |key, label| %>
+      <% if key == "centre" %>
+        <article class="card">
+          <span class="badge badge-iris"><%= node["id"] %> · <%= @subjects[node["matiere"]] %></span>
+          <h2><%= node["title"] %></h2>
+          <% if node["positionnement"].present? %><p class="text-muted"><%= node["positionnement"] %></p><% end %>
+          <strong>Ce qui reste vrai</strong>
+          <p><%= node["invariant"] %></p>
+          <strong><%= node["classe"] == "CI" ? "Méthode" : "Ce qu’on réutilise" %></strong>
+          <p><%= node["transfert"] %></p>
+          <% if node["institutionnalisation"] != node["invariant"] %>
+            <details><summary>Institutionnalisation</summary><p><%= node["institutionnalisation"] %></p></details>
+          <% end %>
+          <%= link_to "Ouvrir l’unité", admin_notion_path(node["notion_id"], from: "catalogue", tab: "unit"), class: "btn btn-sm" %>
+          <% if node["apres"] %>
+            <p>Suite du parcours · <%= link_to node["apres"], jump.call(node["apres"]) %></p>
+          <% end %>
+        </article>
+      <% else %>
+        <section class="knowledge-links">
+          <h2><%= label %></h2>
+          <% if node[key].empty? %>
+            <p class="text-muted"><%= key == "prerequis" ? "Point d’entrée du parcours." : "Aucune suite directe déclarée." %></p>
+          <% end %>
+          <% node[key].each do |id| %>
+            <% other = @nodes.fetch(id) %>
+            <div class="mini-stat">
+              <%= link_to "#{id} · #{other['title']}", jump.call(id) %>
+              <p><%= other[key == "prerequis" ? "invariant" : "transfert"] %></p>
+            </div>
+          <% end %>
+        </section>
+      <% end %>
+    <% end %>
+  </section>
+  <% { "atelier" => "Atelier des trois matières", "defi" => "Défi facultatif de mathématiques" }.each do |kind, title| %>
+    <% next unless (host = node["#{kind}_id"]) %>
+    <% workshop = @nodes.fetch(host).fetch(kind) %>
+    <details class="card">
+      <summary><strong><%= title %></strong> · <%= workshop["texte"].lines.first.delete_prefix("# ") %></summary>
+      <p>Accéder aux notions mobilisées</p>
+      <nav class="knowledge-units">
+        <% workshop["unites"].each do |id| %>
+          <%= link_to id, jump.call(id), title: @nodes.fetch(id)["title"] %>
+        <% end %>
+      </nav>
+      <div class="curriculum-document"><%= curriculum_document(workshop["texte"]) %></div>
+    </details>
+  <% end %>
+  <% { "passerelles" => "Passerelles facultatives", "rappels" => "Acquis à réactiver si utiles", "reemplois" => "Réemplois possibles plus tard" }.each do |field, caption| %>
+    <% next if node[field].blank? %>
+    <section class="card">
+      <h2 class="card-title"><%= caption %></h2>
+      <% node[field].each do |bridge| %>
+        <p><%= link_to "#{bridge['id']} · #{@nodes.fetch(bridge['id'])['title']}", jump.call(bridge["id"]) %> · <%= bridge["usage"] %></p>
+      <% end %>
+    </section>
+  <% end %>
+  <p class="text-muted">Les liens proposent des acquis à observer. La leçon suivante dans le calendrier peut travailler une autre compétence.</p>
+<% end %>
+</div>

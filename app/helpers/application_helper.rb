@@ -9,10 +9,10 @@ module ApplicationHelper
   def curriculum_code_legend(section, document, subject)
     case section
     when "exercices"
-      return { "PRAC" => "Exercice d’entraînement" } if document.match?(/\bCI-(?:MATH|READ|CT)-\d{2}-PRAC-/)
+      return { "PRAC" => "Exercice d’entraînement" } if document.match?(/\b(?:CI|CP2|CE1|CE2|CM1|CM2)-(?:MATH|READ|CT)-\d{2}-PRAC-/)
       { "ENT" => "Exercice d’entraînement" } if subject == "lecture"
     when "evaluation"
-      if document.match?(/\bCI-(?:MATH|READ|CT)-\d{2}-ASMT-/)
+      if document.match?(/\b(?:CI|CP2|CE1|CE2|CM1|CM2)-(?:MATH|READ|CT)-\d{2}-ASMT-/)
         { "ASMT" => "Bilan", "IND" => "Vérification autonome", "RET" => "Rappel différé" }
       elsif subject == "lecture"
         { "BIL-A / BIL-B" => "Bilan, forme A ou B", "VA" => "Vérification autonome", "RD" => "Rappel différé" }
@@ -36,7 +36,7 @@ module ApplicationHelper
     remaining_bilan_cards = bilan_cards.dup
     fragment.css("table").each do |table|
       first_cells = table.css("tbody tr > td:first-child")
-      if first_cells.any? && first_cells.all? { |cell| cell.text.strip.match?(/\ACI-(?:MATH|READ|CT)-\d{2}-(?:PRAC|ASMT|IND|RET)-/) }
+      if first_cells.any? && first_cells.all? { |cell| cell.text.strip.match?(/\A(?:CI|CP2|CE1|CE2|CM1|CM2)-(?:MATH|READ|CT)-\d{2}-(?:PRAC|ASMT|IND|RET)-/) }
         table["class"] = "curriculum-identified-table"
       end
       headings = table.css("thead th").map(&:text)
@@ -51,6 +51,14 @@ module ApplicationHelper
           cells.first.add_child(tag.div(link))
         end
       end
+    end
+    fragment.css("p strong, h3, h4, h5").each do |heading|
+      reference = heading.text.strip.split.first
+      next unless reference&.match?(/\A(?:CP2|CE1|CE2|CM1|CM2)-(?:MATH|READ|CT)-/)
+      next unless (exercise = remaining_bilan_cards.delete(reference))
+      heading["id"] = reference
+      heading.add_next_sibling(tag.span(" · ".html_safe + link_to("Voir la fiche", admin_exercise_path(exercise, from: "catalogue"),
+        data: { turbo_frame: "_top" }, aria: { label: "Voir la fiche #{exercise.code}" })))
     end
     fragment.to_html.html_safe
   end

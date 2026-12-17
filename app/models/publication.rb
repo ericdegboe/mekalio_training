@@ -1,5 +1,6 @@
 class Publication < ApplicationRecord
   KONIBENCH_SLUG = "konibench".freeze
+  MEKA_PRIMARY_1_SLUG = "meka-primary-1".freeze
 
   GALLERY = {
     "eleve-tablette" => "Élève et tablette", "enseignant-tablette" => "Enseignant et tablette",

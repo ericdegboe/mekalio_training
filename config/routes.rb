@@ -35,6 +35,7 @@ Rails.application.routes.draw do
     end
     resources :publication_credits, path: "publications/gestion/:kind", only: %i[index create update destroy],
       constraints: { kind: /auteurs|categories/ }
+    get "/catalogue/connaissances", to: "catalogue#knowledge", as: :knowledge
     get "/catalogue", to: "catalogue#index", as: :catalogue
     resources :notions, only: %i[show]
     resources :exercises, only: %i[index show]

@@ -2011,8 +2011,314 @@
   }
 
   // Routeur unifié : Maths (M01–M22) + Lecture (L01–L12) + Pensée critique (PC01–PC12)
+  // Only the visible material and prompt enter this renderer. In particular a
+  // blank, hidden cell or missing factor must survive the preview unchanged.
+  function renderPrimary(state) {
+    const theme = {
+      MATH: ["Mathématiques", "#155f67", "#e4f4f1"],
+      READ: ["Lecture", "#50409c", "#efebfd"],
+      CT: ["Pensée critique", "#92460f", "#ffefda"]
+    };
+    const [label, ink, wash] = theme[state.discipline] || ["Activité", "#16465f", "#eef5fb"];
+    const scene = String(state.texte ?? ""), question = String(state.question ?? "");
+    const type = (x,y,s,size=16,color="#192d42",bold=500,anchor="start") =>
+      `<text x="${x}" y="${y}" text-anchor="${anchor}" font-family="${FONT}" font-size="${size}" font-weight="${bold}" fill="${color}">${esc(s)}</text>`;
+    const rect = (x,y,w,h,fill,r=6,stroke="none") =>
+      `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" stroke="${stroke}" fill="${fill}"/>`;
+    const dot = (x,y,r,fill) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}"/>`;
+    const ctx = typeof document === "undefined" ? null : document.createElement("canvas").getContext("2d");
+    const wrap = (s, size, weight) => {
+      if (ctx) ctx.font = weight + " " + size + "px " + FONT;
+      const measure = v => ctx ? ctx.measureText(v).width : Array.from(v).length * size * .65;
+      const lines = [];
+      for (const p of s.split(/\r?\n/)) {
+        let row = "";
+        for (const word of p.trim().split(/\s+/)) {
+          const candidate = row ? row + " " + word : word;
+          if (measure(candidate) <= 344) { row = candidate; continue; }
+          if (row) lines.push(row);
+          row = "";
+          for (const c of word) {
+            if (measure(row + c) > 344) { lines.push(row); row = ""; }
+            row += c;
+          }
+        }
+        lines.push(row);
+      }
+      return lines;
+    };
+    let y = 54;
+    let body = rect(16,12,368,26,wash) + type(26,30,label,13,ink,800);
+    let m, stimulus = scene, cards = [];
+    if (state.discipline === "READ") {
+      if ((m=scene.match(/^(.*◻.*)\n(.+   ·   .+)$/))) {
+        stimulus=m[1]; cards=m[2].split("   ·   ");
+      } else if (!scene.includes("\n") && scene.includes("   ·   ")) {
+        stimulus=""; cards=scene.split("   ·   ").map(v=>v.replace(/^« (.*) »$/, "$1"));
+      } else if ((m=scene.match(/^([\s\S]+)\n\nCartes · (.+)$/))) {
+        stimulus=m[1]; cards=m[2].split(" · ");
+      } else if ((m=scene.match(/^([\s\S]+)\n\nDeux bandes à comparer · « (.+?) » et « (.+) »\.$/))) {
+        stimulus=m[1]; cards=m.slice(2);
+      } else if ((m=scene.match(/^Fenêtre (.+?) · cartes (.+)\.$/))) {
+        stimulus=m[1]; cards=m[2].split(" / ");
+      } else if ((m=scene.match(/^Deux lignes silencieuses\. 1\. (.+?)\s+2\. (.+)\.$/))) {
+        stimulus=m[1]+"\n"+m[2];
+      } else if ((m=scene.match(/^Étiquettes silencieuses (.+)\.$/))) {
+        stimulus=""; cards=m[1].split(" · ");
+      } else if (scene.startsWith("Tuiles mobiles · ")) {
+        stimulus=""; cards=[...scene.matchAll(/« (.*?) »/g)].map(t=>t[1]);
+        if (!cards.length) stimulus=scene;
+      } else if ((m=scene.match(/^(?:Bande muette|Phrase sans modèle sonore|Phrase lue seul) « (.+) »$/))) {
+        stimulus=m[1];
+      }
+    }
+    const large = stimulus.length <= 32;
+    const size = large ? 23 : 16;
+    for (const line of stimulus ? wrap(stimulus,size,large ? 700 : 500) : []) {
+      y += size+7;
+      body += type(large ? 200 : 24, y, line, size, "#182d41",large ? 700 : 500, large ? "middle" : "start");
+    }
+    y += 16;
+    if(cards.length) {
+      if (cards.length<=3 && cards.every(c=>c.length<=6)) {
+        const width=352/cards.length;
+        cards.forEach((v,i)=>{
+          const x=24+i*width;
+          body += rect(x+3,y,width-6,45,wash,8,ink)+type(x+width/2,y+29,v,18,ink,700,"middle");
+        });
+        y+=53;
+      } else {
+        for (const card of cards) {
+          const lines=wrap(card,16,700);
+          body+=rect(22,y,356,lines.length*22+16,wash,8,ink);
+          lines.forEach((v,i)=>{body+=type(200,y+24+22*i,v,16,ink,700,"middle");});
+          y+=lines.length*22+23;
+        }
+      }
+    }
+    if (state.discipline === "MATH") {
+      if ((m = scene.match(/^(Bande|Scores|Cartes) · ([\d□? •]+)$/))) {
+        const nums = m[2].split(" • ");
+        const dx = 352 / nums.length;
+        if (nums.length <= 8 && nums.every(v => v.length * 9 < dx - 6)) {
+          nums.forEach((v,i) => {
+            body += rect(26+i*dx,y,dx-5,33,wash,5,ink) + type(24+(i+.5)*dx,y+22,v,15,ink,800,"middle");
+          });
+          y += 43;
+        }
+      } else if ((m=scene.match(/^Lots de (\d+) et (\d+) cartes/))) {
+        const max=Math.max(+m[1],+m[2]);
+        for(const value of m.slice(1)) {
+          body += type(28,y+17,value,14,ink,700)+rect(100,y,268*value/max,22,ink,2);
+          y+=30;
+        }
+        y+=7;
+      } else if ((m=scene.match(/^Tableau des livres lus · groupe A (\d+), groupe B (\d+)/))) {
+        ["A","B"].forEach((item,i)=>{
+          const x=28+i*174;
+          body += rect(x,y,169,64,wash)+type(x+84,y+22,"Groupe "+item,14,ink,600,"middle")+type(x+84,y+49,m[i+1],21,ink,800,"middle");
+        });
+        y+=76;
+      } else if ((m=scene.match(/^Ruban posé de (\d+) cm à (\d+) cm/))) {
+        const end=Math.ceil((+m[2]+1)/5)*5, dx=340/end;
+        body += rect(30+m[1]*dx,y,(m[2]-m[1])*dx,13,ink,1) + rect(30,y+17,340,34,wash);
+        for(let k=0;k<=end;k++) {
+          body += rect(30+k*dx,y+17,1,k%5?7:13,ink,0);
+          if(k%5===0) body+=type(30+k*dx,y+45,k,11,ink,600,"middle");
+        }
+        y+=62;
+      } else if ((m=scene.match(/^(\d+) noix entre (\d+) amis à égalité/)) && +m[1]<=60 && +m[2]<=10) {
+        for(let j=0;j<+m[1];j++) body+=dot(40+(j%15)*22,y+9+Math.floor(j/15)*17,5,ink);
+        y+=Math.ceil(m[1]/15)*17+10;
+        for(let j=0;j<+m[2];j++) body+=rect(26+j*(350/m[2]),y,350/m[2]-5,38,wash,10,ink);
+        y+=50;
+      } else if ((m=scene.match(/^Deux paniers contiennent (\d+) et (\d+) /)) && Math.max(+m[1],+m[2])<=18) {
+        for (const n of m.slice(1)) {
+          body+=type(48,y+17,n,15,ink,700,"end");
+          for(let j=0;j<+n;j++)body+=rect(60+j*17,y,16,22,wash,2,ink);
+          y+=31;
+        }
+      } else if ((m = scene.match(/^Deux bols contiennent (\d+) et (\d+) /) ||
+                  scene.match(/^Deux paniers contiennent des .+?\. Il y en a (\d+) dans le premier et (\d+) dans le second\./)) && +m[1] <= 20 && +m[2] <= 20) {
+        [Number(m[1]),Number(m[2])].forEach((n,k) => {
+          const left = 25+k*180;
+          body += rect(left,y,168,62,wash,15,ink);
+          for(let j=0;j<Math.min(n,20);j++) body += dot(left+16+15*(j%10),y+19+23*Math.floor(j/10),5.5,ink);
+        });
+        y += 72;
+      } else if ((m = scene.match(/^(\d+) rangées de (\d+) graines/)) && +m[1]<=10 && +m[2]<=10) {
+        for (let i=0;i<+m[1];i++) {
+          for (let j=0;j<+m[2];j++) body += dot(200+(j-(+m[2]-1)/2)*20,y+8,5,ink);
+          y += 16;
+        }
+        y += 8;
+      } else if ((m = scene.match(/Une bande en (\d+) cases égales dont (\d+) coloriée/)) && +m[1] > 0 && +m[1] <= 100) {
+        const n = Math.min(Number(m[1]),100), w=344/n;
+        for(let j=0;j<n;j++) body += rect(28+w*j,y,w,34,j<+m[2]?ink:"#fff",0,"#819d9a");
+        y += 46;
+      } else if ((m=scene.match(/^Diagramme des paniers .*lundi (\d+), mardi (\d+), mercredi (\d+)\./))) {
+        const values=m.slice(1).map(Number), max=Math.max(...values), step=Math.min(17,155/max);
+        const bottom=y+step*max;
+        for(let j=0;j<=max;j++) {
+          body+=rect(53,bottom-j*step,315,1,j?"#bbd1d2":ink,0);
+          if(j%2===0) body+=type(46,bottom-j*step+4,j,11,ink,600,"end");
+        }
+        ["Lundi","Mardi","Mercredi"].forEach((day,i)=>{
+          const h=step*values[i], center=103+i*105;
+          body+=rect(center-20,bottom-h,40,h,ink,0)+type(center,bottom+19,day,14,ink,700,"middle");
+        });
+        y=bottom+34;
+      } else if ((m=scene.match(/^À gauche, deux sacs de (\d+) et (\d+) kg\. Un seul sac à droite\. La balance est en équilibre\./) ||
+                  scene.match(/^Un sac de (\d+) kg équilibre deux sacs dont un de (\d+) kg\./))) {
+        // L'horizontalité n'est donnée que si elle est annoncée dans l'énoncé.
+        const kg=n=>n+" kg";
+        const pans=scene.startsWith("À gauche")?[[kg(m[1]),kg(m[2])],["?"]]:[[kg(m[1])],[kg(m[2]),"?"]];
+        pans.forEach((blocks,i)=>{
+          const mid=105+190*i;
+          blocks.forEach((label,j)=>{
+            const x=mid+71*(j-(blocks.length-1)/2);
+            body+=rect(x-33,y,66,35,wash,9,ink)+type(x,y+23,label,14,ink,700,"middle");
+          });
+          body+=rect(mid-75,y+35,150,5,ink,2)+rect(mid-2,y+40,4,10,ink);
+        });
+        body+=rect(86,y+49,228,5,ink,2)+rect(196,y+54,8,20,ink,1)+rect(172,y+73,56,6,ink);
+        y+=90;
+      } else if ((m=scene.match(/^On (?:verse|remplit exactement une jarre vide de \d+ L avec) (\d+) seaux /)) && +m[1]<=12) {
+        const cap=scene.match(/seaux pleins de (\d+) L/);
+        for(let i=0;i<+m[1];i++) {
+          const x=26+(i%6)*58, top=y+Math.floor(i/6)*58;
+          body+='<path d="M'+x+' '+top+'h50l-5 42h-40z" fill="'+wash+'" stroke="'+ink+'"/>';
+          body+=type(x+25,top+26,cap?cap[1]+" L":"?",14,ink,700,"middle");
+        }
+        y+=58*Math.ceil(+m[1]/6);
+      } else if ((m=scene.match(/^(?:(?:Début|Fin|Départ|Arrivée) à |Atelier de |De )(\d+) h(?: (\d+))?[ .]/))) {
+        const h=Number(m[1]), min=Number(m[2]||0), cy=y+71;
+        const xy=(t,r)=>[200+r*Math.sin(t*2*Math.PI),cy-r*Math.cos(t*2*Math.PI)];
+        body+=dot(200,cy,69,ink)+dot(200,cy,67,wash);
+        for(let i=1;i<=60;i++) {
+          const [a,b]=xy(i/60,63);
+          body+=dot(a,b,i%5?0.7:1.8,ink);
+          if(i%5===0) {
+            const [x,z]=xy(i/60,51);
+            body+=type(x,z+4,i/5,12,ink,600,"middle");
+          }
+        }
+        for(const [v,len,stroke] of [[(h+min/60)/12,32,5],[min/60,44,2]]) {
+          const [a,b]=xy(v,len);
+          body+='<line x1="200" y1="'+cy+'" x2="'+a+'" y2="'+b+'" stroke="'+ink+'" stroke-width="'+stroke+'" stroke-linecap="round"/>';
+        }
+        body+=dot(200,cy,3,ink);
+        body+=type(200,cy+86,m[0].trim().replace(/\.$/,""),14,ink,700,"middle");
+        y+=172;
+      } else if ((m = scene.match(/Une graduation vaut (\d+) livres.*A monte de (\d+) graduations et B de (\d+)/))) {
+        const max = Math.max(+m[2],+m[3]), step = Math.min(14,116/max);
+        const h = step*max;
+        for (let j=0;j<=max;j++) body += rect(80,y+h-j*step,240,1,"#bccfce",0);
+        ["A","B"].forEach((v,i)=>{
+          body += rect(122+i*110,y+h-m[i+2]*step,48,m[i+2]*step,ink,0) + type(146+i*110,y+h+19,v,14,ink,800,"middle");
+        });
+        body += type(64,y+h+4,"0",12,ink);
+        y += h+30;
+      } else if (/^(Sur un quadrillage|Plan · colonne|Deux traits de \d+ et \d+ carreaux)/.test(scene)) {
+        // Les contours peuvent partir dans chacun des quatre sens.
+        // Laisser assez de cases sans révéler les dimensions par le cadre.
+        const plan = scene.startsWith("Plan");
+        const side = plan ? 25 : 18, pitch = 10, len = pitch*side, x = 200-len/2;
+        for (let j=0;j<=side;j++) {
+          const shade = j%5===0 ? "#82aeaf" : "#cde1df";
+          body += rect(x+j*pitch,y,1,len+1,shade,0)+rect(x,y+j*pitch,len+1,1,shade,0);
+        }
+        if ((m=scene.match(/^Plan · colonne (\d+), ligne (\d+)/))) {
+          body += dot(x+(+m[1]-.5)*pitch,y+len-(+m[2]-.5)*pitch,4,ink);
+          for (const k of [1,5,10,15,20,25]) {
+            body += type(x-6,y+len-(k-.5)*pitch+4,k,11,ink,600,"end");
+            body += type(x+(k-.5)*pitch,y+len+14,k,11,ink,600,"middle");
+          }
+          if ((m=scene.match(/Arrivée en colonne (\d+), ligne (\d+)/))) {
+            body += rect(x+(+m[1]-1)*pitch+1,y+len-(+m[2])*pitch+1,8,8,"#a54815",0);
+          }
+        } else if (scene.startsWith("Sur un quadrillage")) {
+          body += dot(x+(scene.includes("cases à gauche")?len-pitch:pitch),y+(scene.includes("vers le bas")?pitch:len-pitch),4,ink);
+        }
+        y += len + 28;
+      }
+    } else if (state.discipline === "CT" && (scene.startsWith("Cartes du jeu") ||
+               scene.includes("Étiquette de chaque objet") || scene.includes("Chaque objet a un seul point de couleur"))) {
+      const suit={"soleil":"☀","cœur":"♥","fleur":"✿","losange":"◆","disque":"●","triangle":"▲","anneau":"○","carré":"■","croix":"✚","point":"•","lune":"☾","étoile":"★"};
+      const paint={gris:"#bfc6cc",bleu:"#6eb0ed",noir:"#131c26",jaune:"#f9da59",vert:"#77c98a",orange:"#ffa44e",violet:"#b699ec",blanc:"#fff",rouge:"#ed6b6b",rose:"#f4adda"};
+      const dots=scene.includes("Chaque objet a un seul point de couleur");
+      const deck=dots ? [...scene.matchAll(/ · (\d+) ([a-z]+)/g)].map(([,id,color])=>["",id,"point",color])
+                      : [...scene.matchAll(/(\d+) ([a-zœé]+) sur fond ([a-z]+)/g)];
+      if(deck.length===4 && deck.every(m=>suit[m[2]] && paint[m[3]])) {
+        deck.forEach(([,id,shape,color],i)=>{
+          const x=26+i*88, fg=!dots&&color==="noir"?"white":"#142433";
+          if(dots){
+            body+=rect(x,y,81,80,"white",7,ink)+type(x+7,y+16,id,12,fg,700)+dot(x+40,y+36,16,fg)+dot(x+40,y+36,15,paint[color])+type(x+40,y+72,color,12,fg,700,"middle");
+            return;
+          }
+          body+=rect(x,y,81,80,paint[color],7,ink)+type(x+7,y+16,id,12,fg,700)+type(x+40,y+49,suit[shape],31,fg,600,"middle")+type(x+40,y+72,color,12,fg,700,"middle");
+        });
+        y+=90;
+        if(scene.includes("cinquième pièce est entièrement sous un tissu")) {
+          body+=rect(26,y,345,32,"#334155")+type(198,y+22,"5 · sous le tissu",14,"white",700,"middle");
+          y+=42;
+        }
+      }
+    } else if (state.discipline === "CT" && (m=scene.match(/dans une des (\d+) enveloppes numérotées/)) && +m[1]<=15) {
+      const n=+m[1], cols=Math.min(n,5);
+      const opened=scene.match(/Enveloppes ouvertes et vides · ([^.]+)/);
+      const shown=opened ? opened[1].match(/\d+/g) || [] : [];
+      for(let i=0;i<n;i++){
+        const x=25+(i%cols)*350/cols, w=350/cols-5, top=y+Math.floor(i/cols)*46;
+        body+=rect(x,top,w,40,shown.includes(String(i+1))?"white":wash,4,ink);
+        if(shown.includes(String(i+1)))body+=type(x+w/2,top+34,"vide",12,ink,500,"middle");
+        else body+='<path d="M'+x+' '+(top+10)+'l'+(w/2)+' 25l'+(w/2)+' -25" stroke="'+ink+'" fill="none"/>';
+        body+=type(x+w/2,top+18,i+1,16,ink,700,"middle");
+      }
+      y+=Math.ceil(n/cols)*46+5;
+    } else if (state.discipline === "CT" && /^Exposition d[e’]/.test(scene)) {
+      const stands = [...scene.matchAll(/n° (\d+) — (\d+) jetons pour (\d+) places/g)];
+      if (stands.length > 1 && stands.every((v,i) => +v[1] === i+1)) {
+        for (const [, id, cost, places] of stands) {
+          body += rect(24,y,352,30,wash) + type(38,y+20,"N° "+id,14,ink,800);
+          body += type(130,y+20,cost+" jetons",15) + type(264,y+20,places+" places",15);
+          y += 35;
+        }
+        y += 4;
+      } else {
+        const options=[...scene.matchAll(/n° (\d+) — (abri|sans abri), (rampe|sans rampe), (près du banc|loin du banc)/g)];
+        if(options.length===3) {
+          for(const [,id,cover,ramp,bench] of options) {
+            body+=rect(24,y,352,32,wash)+type(34,y+21,id,14,ink,800);
+            body+=type(57,y+21,cover,14)+type(146,y+21,ramp,14)+type(249,y+21,bench,14);
+            y+=38;
+          }
+        }
+      }
+    } else if (state.discipline === "CT" && /par case\. 1 /.test(scene)) {
+      const cells = [...scene.matchAll(/(?:\. |· )(\d+) ([^·.]+)/g)];
+      if (cells.length>1 && cells.every((v,i) => +v[1]===i+1 && v[2].length<19)) {
+        const cols = cells.length<=4 ? 2 : 3;
+        cells.forEach((v,i)=>{
+          const x=24+(i%cols)*352/cols, top=y+Math.floor(i/cols)*50;
+          const mark=v[2].trim(), hidden=/ferm|cach/.test(mark);
+          body += rect(x,top,352/cols-4,46,hidden ? "#334155":wash);
+          body += type(x+8,top+15,v[1],11,hidden?"white":ink,800);
+          body += type(x+176/cols-2,top+33,hidden ? "?" : mark,14,hidden?"white":ink,700,"middle");
+        });
+        y += Math.ceil(cells.length/cols)*50+8;
+      }
+    }
+    const steps = wrap(question,16,700);
+    body += rect(15,y,370,steps.length*23+20,wash,8);
+    steps.forEach((line,j) => body += type(25,y+25+j*23,line,16,ink,700));
+    y += steps.length*23+35;
+    return svgWrap(body,{height:y,label:scene+" "+question});
+  }
+
   function renderTool(toolId, state = {}) {
     switch (toolId) {
+      case "support_primaire": return renderPrimary(state);
       case "scene_spatiale": return renderSceneSpatiale(state);
       case "batonnets_cailloux": return renderBatonnetsCailloux(state);
       case "collections_bulles": return renderCollectionsBulles(state);

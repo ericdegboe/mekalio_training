@@ -36,6 +36,7 @@ class LabController < ApplicationController
   end
 
   def model
+    redirect_to helpers.primary_model_path
   end
 
   def konibench

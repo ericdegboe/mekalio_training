@@ -72,3 +72,26 @@ Depuis **Missions → Créer une mission**, l’administrateur choisit un type, 
 ```sh
 bin/rails test
 ```
+
+## Du CP2 au CM2 et arbre depuis le CI
+
+Le [catalogue primaire](../meka_01/programme/primaire/README.md) contient le manifeste, les cours et les fiches. La première année reste gérée par le service CI. Les imports suivants s’appuient sur ses 46 unités. Les trois matières et le CI doivent donc déjà exister dans la base cible. Le répertoire frère `meka_01` est utilisé par défaut. La variable `MEKA01_ROOT` permet de choisir un autre emplacement.
+
+Dans **Catalogue → Arbre des connaissances**, choisir une classe pour afficher uniquement ses notions et les liens entre elles. **Toutes les classes** rétablit les liens entre années. **Voir la fiche complète** ouvre la fiche de la notion sélectionnée. Depuis une unité, **Acquis et suites** permet de revenir aux liens. Les notions CP2 à CM2 ont des codes préfixés par la classe pour conserver séparément les anciens essais.
+
+La [carte interactive](../meka_01/programme/primaire/README.md#explorer-les-points) reprend les données du dernier lot terminé. La vue **3D** s’ouvre par défaut. Faire glisser pour tourner, choisir un point pour zoomer, puis **Isoler les liens** pour étudier ses voisins. Les points sont bleu ciel en mathématiques, roses en lecture et jaunes en pensée critique. Les flèches blanches indiquent les prérequis, les tirets vert menthe les passerelles et les pointillés rouges les réemplois. La pointe désigne la notion qui mobilise l’acquis.
+
+La vue **2D** permet de déplacer la carte à plat. **Liens directs** permet de remonter à un acquis antérieur par un chemin de prérequis. **Proximité** compare les vecteurs d’acquis par l’indice de Jaccard pondéré. Les calculs s’effectuent dans le navigateur. Le programme `outils/visualiser.py` intègre `knowledge_space.js`, `knowledge_map.js` et leur feuille de style à la version hors ligne.
+
+Dans les [fiches relues du CP au CM2](../meka_01/programme/primaire/REVUE_CP_CM2.md), les réponses attendues et les conseils sont regroupés dans un volet réservé à l’adulte. Les vignettes montrent la première étape. Dans la fiche, le bouton de suite révèle la seconde situation après une première réponse. Pour une restitution, masquer le texte avant de poser la question, puis le rouvrir. Les intitulés de matériel décrivent le support à préparer.
+
+En développement local, après reconstruction et contrôle du manifeste, ces deux commandes importent le catalogue et contrôlent le rendu.
+
+```sh
+bin/rails runner script/import_primary_local.rb
+bin/rails runner script/check_primary_rendering.rb
+```
+
+La première commande vérifie le contenu des documents et des fiches dans la transaction puis répète l’import. Une révision locale conserve les versions précédentes. Un brouillon généré et non attribué est archivé si une nouvelle version de la même unité le remplace. Un avis ou une affectation existante bloque ce remplacement automatique. Le reçu local conserve les lots antérieurs. La seconde commande ne fait que lire la base.
+
+La tâche générique `mekalio:import_primary` appelle le service transactionnel seul. Elle ne réalise pas les contrôles supplémentaires du script local ni l’archivage de ses anciens brouillons. Les fiches de vérification, rappel et bilan sont isolées de l’entraînement de l’enfant. Les objets complets comprennent les réponses et les indications destinées aux adultes. Utiliser uniquement la projection de scène publique pour l’enfant. L’import ne produit aucune affectation, notification ou validation pédagogique.

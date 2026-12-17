@@ -2,5 +2,10 @@
 <% content_for :topbar_breadcrumb do %>
   <%= render "admin/catalogue/path", grade: @notion.grade_level, subject: @notion.subject, unit: @notion %>
 <% end %>
-<header class="page-header"><h1 class="page-title"><%= @unit.title %></h1></header>
+<header class="page-header"><h1 class="page-title"><%= @unit.title %></h1>
+  <% if ImportBatch.exists?(source: PrimaryCurriculumImporter::SOURCE, status: "completed") %>
+    <% ref = @notion.grade_level.code == "CI" ? "CI-#{@notion.code}" : @notion.code %>
+    <%= link_to "Acquis et suites", admin_knowledge_path(unite: ref), class: "btn btn-sm" if @notion.chapter.code.start_with?("MEKA-") || CiCurriculumImporter::UNITS.any? { |u| u[:chapter] == @notion.chapter.code && u[:code] == @notion.code } %>
+  <% end %>
+</header>
 <%= render "curriculum_unit" %>

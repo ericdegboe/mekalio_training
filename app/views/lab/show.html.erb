@@ -14,11 +14,13 @@
 <section id="apprentissages" aria-labelledby="model-title">
   <div id="recherche" class="wrap block split">
     <div class="model-intro">
-      <h2 id="model-title">Découvrez MEKA&nbsp;1</h2>
-      <p>MEKA 1 est notre premier modèle d’IA. Nous l’avons conçu pour accompagner les élèves du primaire en Afrique de l’Ouest.</p>
+      <h2 id="model-title">Découvrez MEKA Primary&nbsp;1</h2>
+      <p>MEKA Primary 1 est notre premier modèle d’IA. Nous l’avons conçu pour accompagner les élèves du primaire en Afrique de l’Ouest.</p>
       <p>Il se concentre sur les mathématiques, la lecture et la pensée critique. Ses exemples s’inspirent du quotidien des élèves et des pratiques de classe de la région.</p>
-      <p>Comme un tuteur, MEKA 1 part de ce que l’élève a déjà compris. Si l’élève hésite, il lui donne un indice ou reformule la question pour l’aider à avancer par lui-même.</p>
-      <%= link_to meka_one_path, class: "button" do %>En savoir plus sur MEKA 1 <span aria-hidden="true">→</span><% end %>
+      <p>Comme un tuteur, MEKA Primary 1 part de ce que l’élève a déjà compris. Si l’élève hésite, il lui donne un indice ou reformule la question pour l’aider à avancer par lui-même.</p>
+      <% if primary_model_published? %>
+        <%= link_to primary_model_path, class: "button" do %>En savoir plus sur MEKA Primary 1 <span aria-hidden="true">→</span><% end %>
+      <% end %>
     </div>
     <div class="subjects">
       <article>

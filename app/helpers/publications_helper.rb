@@ -1,6 +1,15 @@
 module PublicationsHelper
   MONTHS = %w[janvier février mars avril mai juin juillet août septembre octobre novembre décembre].freeze
 
+  def primary_model_published?
+    return @primary_model_published if defined?(@primary_model_published)
+    @primary_model_published = Publication.published.exists?(slug: Publication::MEKA_PRIMARY_1_SLUG)
+  end
+
+  def primary_model_path
+    primary_model_published? ? article_path(Publication::MEKA_PRIMARY_1_SLUG) : root_path(anchor: "apprentissages")
+  end
+
   def publication_date(date)
     tag.time("#{date.day} #{MONTHS[date.month - 1]} #{date.year}", datetime: date.iso8601) if date
   end

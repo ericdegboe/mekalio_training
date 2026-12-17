@@ -5,6 +5,7 @@
 <%= render "admin/catalogue/path", grade: @grade, subject: @subject if @grade %>
 <header class="page-header">
   <h1 class="page-title"><%= title %></h1>
+  <%= link_to "Arbre des connaissances", admin_knowledge_path, class: "btn btn-sm" if @has_graph %>
 </header>
 
 <% if @classes %>
