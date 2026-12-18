@@ -10,7 +10,7 @@ class Ci::LessonsController < Ci::BaseController
   end
 
   def overview
-    render json: Ci::Path.overview(@child).merge(demo: Ci::Replay.enabled?(@child))
+    render json: Ci::Path.overview(@child).merge(demo: Ci::Replay.enabled?(@child), targeted: Ci::TargetedReplay.subjects_for(@child))
   end
 
   def current
@@ -21,7 +21,7 @@ class Ci::LessonsController < Ci::BaseController
     gestures = params[:gestures]
     raise Ci::Answer::Invalid unless gestures.nil? || gestures.is_a?(ActionController::Parameters)
     render json: Ci::Answer.new(@child, params[:subject], replay: replay?).call(
-      turn: params[:turn], answer: params[:answer], gestures: gestures&.to_unsafe_h || {}, help: params[:help] == true)
+      turn: params[:turn], answer: params[:answer], gestures: gestures&.to_unsafe_h || {}, help: params[:help] == true, change: params[:change] == true)
   end
 
   def observe
@@ -48,7 +48,7 @@ class Ci::LessonsController < Ci::BaseController
   end
 
   def replay?
-    return params[:replay].to_i if %w[2 3].include?(params[:replay])
+    return params[:replay].to_i if %w[2 3 4 5 6 7].include?(params[:replay])
     params[:replay] == "1"
   end
 

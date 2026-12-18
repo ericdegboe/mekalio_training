@@ -22,21 +22,21 @@ class AdminBenchmarksTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "Claude Sonnet 5.5"
     assert_includes response.body, "Gemma 4 E4B (base sans LoRA)"
     assert_includes response.body, "65.3%"
-    assert_match %r{Rang Global</div>\s*<div[^>]*>#5\s*<span[^>]*>/ 12</span>}, response.body
+    assert_match %r{Rang Global</div>\s*<div[^>]*>#8\s*<span[^>]*>/ 15</span>}, response.body
     assert_match %r{Rang Mobile</div>\s*<div[^>]*>#1\s*<span[^>]*>/ 6</span>}, response.body
 
-    # Switch to MEKA Primary 2.1 -> rank dynamically moves to #3 Global and #1 Mobile
+    # Switch to MEKA Primary 2.1 -> rank dynamically moves to #6 Global and #1 Mobile
     get admin_benchmarks_path, params: { benchmark: "konibench_v1_1", lora: "meka_primary2_1" }
     assert_response :success
     assert_includes response.body, "MEKA Primary 2.1 (Plan B · Co-finaliste)"
     assert_includes response.body, "67.1%"
-    assert_match %r{Rang Global</div>\s*<div[^>]*>#3\s*<span[^>]*>/ 12</span>}, response.body
+    assert_match %r{Rang Global</div>\s*<div[^>]*>#6\s*<span[^>]*>/ 15</span>}, response.body
 
-    # Switch to MEKA Primary 1.1 -> rank dynamically drops to #7 Global
+    # Switch to MEKA Primary 1.1 -> rank dynamically drops to #10 Global
     get admin_benchmarks_path, params: { benchmark: "konibench_v1_1", lora: "meka_primary1" }
     assert_response :success
     assert_includes response.body, "48.8%"
-    assert_match %r{Rang Global</div>\s*<div[^>]*>#7\s*<span[^>]*>/ 12</span>}, response.body
+    assert_match %r{Rang Global</div>\s*<div[^>]*>#10\s*<span[^>]*>/ 15</span>}, response.body
 
     # Switch to all_meka comparison mode + inspect Bloc D probe
     get admin_benchmarks_path, params: { benchmark: "konibench_v1_1", lora: "all_meka", bloc: "D", league: "meka" }

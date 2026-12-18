@@ -16,6 +16,18 @@ class KoniBenchLoader
       tag: "v1_1_claude_sonnet_5_5", display_name: "Claude Sonnet 5.5", model_id: "anthropic/claude-sonnet-5.5",
       league: "cloud", role: "proprietary_giant", size_label: "Frontier Cloud", offline: false
     },
+    "mistral_5_flash" => {
+      tag: "v1_1_mistral_5_flash", display_name: "Mistral 5 Flash (OW)", model_id: "mistralai/mistral-5-flash",
+      league: "cloud", role: "open_source_giant", size_label: "422B/24B MoE", offline: false
+    },
+    "qwen4_max" => {
+      tag: "v1_1_qwen4_max", display_name: "Qwen4-Max (OW)", model_id: "qwen/qwen4-max",
+      league: "cloud", role: "open_source_giant", size_label: "Open-Weights Cloud", offline: false
+    },
+    "mistral_5_nano" => {
+      tag: "v1_1_mistral_5_nano", display_name: "Mistral 5 Nano (OW)", model_id: "mistralai/mistral-5-nano",
+      league: "cloud", role: "open_source_giant", size_label: "95B/6.7B MoE", offline: false
+    },
     "gemini_3_5_flash" => {
       tag: "v1_1_gemini_3_5_flash", display_name: "Gemini 3.5 Flash", model_id: "google/gemini-3.5-flash",
       league: "cloud", role: "proprietary_giant", size_label: "Cloud Flash", offline: false

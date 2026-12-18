@@ -8,7 +8,7 @@ class Ci::SceneFeedbackTest < ActiveSupport::TestCase
     child = child_for_test
     child.update!(progress: { "maths" => { "active" => { "unit" => unit, "index" => index, "role" => "PRAC" } } })
     t = Ci::Path.new(child, "maths").current
-    fake = tutor_with(body: JSON.generate(message: { content: text }))
+    fake = native_tutor_with(body: JSON.generate(message: { content: text }))
     Ci::Answer.new(child, "maths", tutor: fake).call(turn: t[:turn], answer: wrong ? "85" : t.dig(:item, :answer))
     child.attempts.sole.exchanges.sole
   end
@@ -23,7 +23,7 @@ class Ci::SceneFeedbackTest < ActiveSupport::TestCase
     child = child_for_test
     child.update!(progress: { "lecture" => { "active" => { "unit" => "L02", "index" => 0, "role" => "PRAC" } } })
     t = Ci::Path.new(child, "lecture").current
-    fake = tutor_with(body: JSON.generate(message: { content: "Ça fait deux petits morceaux." }))
+    fake = native_tutor_with(body: JSON.generate(message: { content: "Ça fait deux petits morceaux." }))
     Ci::Answer.new(child, "lecture", tutor: fake).call(turn: t[:turn], answer: "4")
     assert_equal "Décompte prématuré", child.attempts.sole.exchanges.sole.rejection
   end
@@ -61,8 +61,8 @@ class Ci::SceneFeedbackTest < ActiveSupport::TestCase
     child.update!(progress: { "maths" => { "active" => { "unit" => "M22", "index" => 4, "role" => "FREE" } } })
     cursor = Ci::Path.new(child, "maths").current
     assert_equal "mardi", cursor.dig(:item, :answer)
-    reply = Ci::Answer.new(child, "maths", tutor: tutor_with).call(turn: cursor[:turn], answer: "lundi")
-    result = Ci::Answer.new(child, "maths", tutor: tutor_with).call(turn: reply.dig(:next, :turn), answer: "mardi")
+    reply = Ci::Answer.new(child, "maths", tutor: native_tutor_with).call(turn: cursor[:turn], answer: "lundi")
+    result = Ci::Answer.new(child, "maths", tutor: native_tutor_with).call(turn: reply.dig(:next, :turn), answer: "mardi")
     assert_includes result[:feedback], "Mardi vient juste avant mercredi."
   end
 

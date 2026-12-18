@@ -16,11 +16,21 @@ class Ci::Memory
     cutoff = WINDOW.ago
     rows.order(:id).pluck(:skill, :item_code, :kind, :correct, :number, :created_at,
       Arel.sql("intervention->'selected'->>'name'"), Arel.sql("intervention->'selected'->>'title'"),
-      Arel.sql("jsonb_array_length(observations)")).each do |skill, item, kind, correct, number, at, tool, title, events|
+      Arel.sql("jsonb_array_length(observations)"), Arel.sql("intervention ? 'carry'"),
+      :outcome).each do |skill, item, kind, correct, number, at, tool, title, events, carry, outcome|
       @recent << [at, correct] if at >= cutoff
+      # One continuing workshop is one exposure. Score it at the end of
+      # the sequence, even when a later hint needed no additional gesture.
+      if carry && events.positive? && outcome == "retry"
+        if events > 1 && (entry = @viewed.delete(skill))
+          entry[:stat][:used] += 1
+          @last[skill] = @waiting[skill] = @retention[skill] = entry
+        end
+        next
+      end
       viewed = @viewed[skill]
       if viewed && viewed[:item] == item && number > 1 && !correct.nil?
-        observe(viewed[:stat], :visual, correct)
+        observe(viewed[:stat], :visual, correct) if correct || !Ci::Harness.adaptive?(campaign)
         @viewed.delete(skill)
       end
       prior = @last[skill]
@@ -44,6 +54,7 @@ class Ci::Memory
           @retention.delete(skill)
         end
       end
+      next if outcome == "demonstrated" && Ci::Harness.adaptive?(campaign)
       next unless tool && events > 0
       stat = (@stats[skill] ||= {})[tool] ||= { title: title, seen: 0, used: 0,
         visual: [0, 0], immediate: [0, 0], transfer: [0, 0], retention: [0, 0] }

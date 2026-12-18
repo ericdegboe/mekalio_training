@@ -35,9 +35,8 @@ class Ci::DialogueReplay < Ci::Path
   def initialize(child, subject)
     raise ActiveRecord::RecordNotFound unless self.class.enabled?(child)
     super
-    ids = child.family.children.order(:id).limit(PROFILES).ids
-    raise Ci::Answer::Invalid unless ids.size == PROFILES && first_open == units.size
-    @queue = self.class.plan(subject, ids.index(child.id))
+    raise Ci::Answer::Invalid unless first_open == units.size
+    @queue = self.class.plan(subject, profile_slot)
     @position = @errors = 0
     @number = 1
     log = child.attempts.where(subject: subject, campaign: self.class::CAMPAIGN).order(:id)
@@ -49,12 +48,22 @@ class Ci::DialogueReplay < Ci::Path
       if outcome == "retry"
         @number += 1
       else
-        @queue << entry unless @errors == entry[:target_errors]
+        @queue << entry if entry[:target_errors] && @errors != entry[:target_errors]
+        if is_a?(Ci::PilotV2) && outcome == "demonstrated" && !@queue[@position + 1]&.dig(:transfer)
+          variant = entry[:skill][:items].find { |i| i[:code] != code }
+          @queue.insert(@position + 1, entry.merge(item: variant, target_errors: nil, transfer: true)) if variant
+        end
         @position += 1
         @number = 1
         @errors = 0
       end
     end
+  end
+
+  def profile_slot
+    ids = child.family.children.order(:id).limit(PROFILES).ids
+    raise Ci::Answer::Invalid unless ids.size == PROFILES
+    ids.index(child.id)
   end
 
   def current
@@ -75,9 +84,13 @@ class Ci::DialogueReplay < Ci::Path
   def payload
     entry = @queue[@position]
     return { finished: true, replay: self.class::MODE } unless entry
-    target = entry.fetch(:target_errors)
-    label = "#{entry[:item][:code]} · objectif #{target} erreur#{'s' if target > 1}"
-    super.merge(replay: self.class::MODE, target_errors: target, label: label, index: @position + 1, total: @queue.length)
+    target = entry[:target_errors]
+    label = if target
+      "#{entry[:item][:code]} · objectif #{target} erreur#{'s' if target > 1}"
+    else
+      "Mémoire · #{entry[:item][:code]}"
+    end
+    super.merge(replay: self.class::MODE, target_errors: target, answer_number: @errors + 1, label: label, index: @position + 1, total: @queue.length)
   end
 
   def review!(_code)

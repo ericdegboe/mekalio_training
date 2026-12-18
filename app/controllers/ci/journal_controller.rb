@@ -2,7 +2,7 @@
 
 class Ci::JournalController < Ci::BaseController
   before_action :require_family!, :unlock_journal!
-  FILTERS = %i[child_id subject unit kind result exchange stage campaign origin tool errors item_code].freeze
+  FILTERS = %i[child_id subject unit kind result exchange stage campaign origin tool errors item_code recall].freeze
 
 
   # Each controller supplies its authorized relation before filters or aggregates.
@@ -30,8 +30,9 @@ class Ci::JournalController < Ci::BaseController
       tool_names = attempts.distinct.pluck(Arel.sql("intervention->'selected'->>'name'")).compact.sort
       @choices = {
         child_id: ["Enfant", @children],
-        campaign: ["Parcours", [["Habituel", "course"], ["Relecture guidée", "replay"], ["Dialogue · deux appels", "dialogue"], ["Un seul appel", "combined"]]],
-        stage: ["Phase de MEKA", [["Décision ou validation", "choice"], ["Après affichage", "display"], ["Après geste", "gesture"]]],
+        campaign: ["Parcours", [["Habituel", "course"], ["Relecture guidée", "replay"], ["Dialogue · deux appels", "dialogue"], ["Un seul appel", "combined"], ["Pilote mémoire", "pilot"], ["Mémoire v2", "pilot2"], ["Relecture ciblée", "cible34"], ["Gemma 4 E4B · ciblée", "gemma34"]]],
+        stage: ["Phase de MEKA", [["Décision ou validation", "choice"], ["Après affichage", "display"], ["Après geste", "gesture"], ["Reformulation", "repair"]]],
+        recall: ["Mémoire", [["Avec rappel", "yes"], ["Atelier conservé", "carry"]]],
         origin: ["Choix de l’atelier", [["MEKA", "meka"], ["Application", "rails"], ["Indice seul", "text"]]],
         tool: ["Atelier", tool_names.map { |name| [name.tr("_", " ").capitalize, name] }],
         errors: ["Erreur n°", (1..4).map { |n| [n.to_s, n.to_s] }],
@@ -42,25 +43,32 @@ class Ci::JournalController < Ci::BaseController
         exchange: ["Appel à MEKA", [["Avec appel", "yes"], ["Sans appel", "no"]] + STATUS.map { |key, label| [label, key] }]
       }
       attempts = attempts.where(@filters.slice("child_id", "subject", "unit", "kind", "item_code"))
+      attempts = attempts.where("intervention ? 'recall'") if @filters[:recall] == "yes"
+      attempts = attempts.where("intervention ? 'carry'") if @filters[:recall] == "carry"
       attempts = attempts.where(correct: VERDICTS.fetch(@filters[:result])) if VERDICTS.key?(@filters[:result])
       if Ci::DialogueComparison::MODES.key?(@filters[:campaign])
         @comparison = Ci::DialogueComparison.new(attempts)
       end
       attempts = with_exchange_filter(attempts, @filters[:exchange])
       attempts = attempts.where(campaign: Ci::CombinedReplay::CAMPAIGN) if @filters[:campaign] == "combined"
+      attempts = attempts.where(campaign: Ci::GemmaReplay::CAMPAIGN) if @filters[:campaign] == "gemma34"
+      attempts = attempts.where(campaign: Ci::TargetedReplay::CAMPAIGN) if @filters[:campaign] == "cible34"
+      attempts = attempts.where(campaign: Ci::PilotV2::CAMPAIGN) if @filters[:campaign] == "pilot2"
+      attempts = attempts.where(campaign: Ci::PilotReplay::CAMPAIGN) if @filters[:campaign] == "pilot"
       attempts = attempts.where(campaign: Ci::DialogueReplay::CAMPAIGN) if @filters[:campaign] == "dialogue"
       attempts = attempts.where(campaign: nil) if @filters[:campaign] == "course"
       attempts = attempts.where(campaign: Ci::Replay::CAMPAIGN) if @filters[:campaign] == "replay"
       attempts = attempts.where("intervention->>'origin' = ?", @filters[:origin]) if @filters[:origin]
       attempts = attempts.where("intervention->'selected'->>'name' = ?", @filters[:tool]) if @filters[:tool]
       attempts = attempts.where(correct: false).where("activity->>'errors' = ?", @filters[:errors]) if @filters[:errors]
-      @workshops = attempts.where.not(intervention: {}).group(Arel.sql("intervention->>'origin'")).count
-      @handled = attempts.where("jsonb_array_length(observations) > 1").count
+      @workshops = attempts.where.not(intervention: {}).where("intervention->>\x27origin\x27 != \x27text\x27 OR correct IS NOT TRUE").group(Arel.sql("intervention->>'origin'")).count
+      @handled = attempts.where.not(outcome: "demonstrated").where("jsonb_array_length(observations) > 1").count
       @scores = attempts.group(:correct).count
       @total = @scores.values.sum
       calls = Ci::Exchange.where(attempt_id: attempts.select(:id))
       @calls = calls.group(:status).count
       @speech_stats = calls.where(stage: "speech").group(:status).count
+      @repairs = calls.where(stage: "repair").group(:status).count
       @reactions = calls.where(stage: "speech").where("position > 0").count
       @pages = [1, (@total.to_f / PAGE_SIZE).ceil].max
       @page = params[:page].to_s.to_i.clamp(1, @pages)
@@ -86,6 +94,7 @@ class Ci::JournalController < Ci::BaseController
 
     def with_exchange_filter(scope, filter)
       calls = case @filters[:stage]
+      when "repair" then Ci::Exchange.where(stage: "repair")
       when "choice" then Ci::Exchange.where(stage: "choice")
       when "display" then Ci::Exchange.where(stage: "speech", position: 0)
       when "gesture" then Ci::Exchange.where(stage: "speech").where("position > 0")

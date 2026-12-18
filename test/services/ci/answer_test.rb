@@ -29,7 +29,8 @@ class Ci::AnswerTest < ActiveSupport::TestCase
     assert_equal "retry", help[:outcome]
     assert_equal 2, help.dig(:next, :number)
     assert_equal item[:code], help.dig(:next, :item, :code)
-    assert_includes attempt.exchanges.sole.request_body, "AIDE_DEMANDEE"
+    assert_empty attempt.exchanges
+    assert_equal "hint", attempt.activity["intent"]
     assert_empty help.keys.map(&:to_s) & %w[expected answer request_body response_body]
     next_step = answer(item[:answer])
     assert_equal "assisted", next_step[:outcome]
@@ -70,12 +71,12 @@ class Ci::AnswerTest < ActiveSupport::TestCase
       assert_equal "retry", result[:outcome]
       refute_includes result[:feedback], first[:answer]
     end
-    assert_raises(Ci::Answer::Invalid) { answer(nil, help: true) }
+    assert_equal "retry", answer(nil, help: true)[:outcome]
     result = answer(wrong)
     assert_equal "demonstrated", result[:outcome]
     assert_includes result[:feedback], first[:answer]
     assert_equal "IND", result.dig(:next, :role)
-    assert_equal [1, 2, 3, 4], @child.attempts.order(:id).pluck(:number)
+    assert_equal [1, 2, 3, 4, 5], @child.attempts.order(:id).pluck(:number)
   end
 
   test "assessments give no help, no model exchange and no answer on failure" do

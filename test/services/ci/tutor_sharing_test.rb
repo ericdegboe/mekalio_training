@@ -78,11 +78,11 @@ class Ci::TutorSharingTest < ActiveSupport::TestCase
     attempts = [@child, sibling].map do |child|
       [submit(child, help: true), submit(child, wrong: true), submit(child)]
     end
-    assert_equal 6, @requests.size
-    assert_equal @requests.first(3), @requests.last(3)
+    assert_equal 2, @requests.size
+    assert_equal @requests.first, @requests.last
     assert_equal %w[retry retry assisted], attempts.first.map(&:outcome)
-    assert_equal 6, attempts.flatten.map { |attempt| attempt.exchanges.sole.id }.uniq.size
-    assert_equal ["meka"], attempts.flatten.map(&:guidance).uniq
+    assert_equal 2, attempts.map { |set| set.last.exchanges.sole.id }.uniq.size
+    attempts.each { |set| assert_equal %w[app app meka], set.map(&:guidance) }
   end
 
   test "an invented demonstration is kept in the audit trail, never shown or shared" do

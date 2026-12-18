@@ -63,7 +63,7 @@ class Ci::PortalController < Ci::BaseController
       Ci::Catalog::SUBJECTS.each_key do |subject|
         @memory[[child.id, subject]] = Ci::Memory.new(child, subject).stats
         if Ci::Replay.enabled?(child)
-          { "replay" => Ci::Replay::CAMPAIGN, **Ci::DialogueComparison::MODES }.each do |mode, campaign|
+          { "replay" => Ci::Replay::CAMPAIGN, "pilot" => Ci::PilotReplay::CAMPAIGN, "pilot2" => Ci::PilotV2::CAMPAIGN, **Ci::DialogueComparison::MODES }.each do |mode, campaign|
             @memory[[child.id, subject, mode]] = Ci::Memory.new(child, subject, campaign: campaign).stats
           end
         end

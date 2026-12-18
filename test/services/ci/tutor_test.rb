@@ -9,7 +9,7 @@ class Ci::TutorTest < ActiveSupport::TestCase
   test "the exact request exists before transport and the raw reply is preserved alongside the feedback" do
     raw_reply = JSON.pretty_generate(message: { content: "  Écoute le début de la phrase.  " }, done: true)
     transmitted = nil
-    fake = tutor_with do |raw|
+    fake = native_tutor_with do |raw|
       transmitted = raw
       pending = @child.attempts.sole.exchanges.sole
       assert_equal "pending", pending.status
@@ -35,7 +35,7 @@ class Ci::TutorTest < ActiveSupport::TestCase
     assert_includes body["messages"].sole["content"], first[:audio]
     refute_includes transmitted, @child.nickname
     refute_includes transmitted, @child.family.email
-    answer(first[:answer])
+    answer(first[:answer], tutor: native_tutor_with)
     history = JSON.parse(@child.attempts.order(:id).last.exchanges.sole.request_body)["messages"]
     assert_equal %w[user assistant user], history.pluck("role")
     assert_equal ["Jo", attempt.feedback], history.first(2).pluck("content")
@@ -49,7 +49,7 @@ class Ci::TutorTest < ActiveSupport::TestCase
       ["Rejoue l’enregistrement et", "length", "Réponse tronquée"]
     ].each do |reply, reason, rejection|
       raw = JSON.generate(message: { content: reply }, done_reason: reason)
-      result = answer("Jo", tutor: tutor_with(body: raw))
+      result = answer("Jo", tutor: native_tutor_with(body: raw))
       exchange = Ci::Attempt.find(result[:id]).exchanges.sole
       assert_equal raw, exchange.response_body
       assert_equal ["rejected", rejection], [exchange.status, exchange.rejection]
@@ -62,7 +62,7 @@ class Ci::TutorTest < ActiveSupport::TestCase
   test "the bridge through ten keeps the verified steps private, including number words" do
     @child.update!(progress: { "maths" => { "active" => { "unit" => "M15", "index" => 0, "role" => "PRAC" } } })
     ["Écris 14.", "Écris quatorze.", "Essaie avec 9 + 1 = 11."].each do |feedback|
-      fake = tutor_with(body: JSON.generate(message: { content: feedback }))
+      fake = native_tutor_with(body: JSON.generate(message: { content: feedback }))
       cursor = Ci::Path.new(@child, "maths")
       result = Ci::Answer.new(@child, "maths", tutor: fake).call(turn: cursor.current[:turn], answer: "85")
       exchange = Ci::Attempt.find(result[:id]).exchanges.sole
@@ -82,7 +82,7 @@ class Ci::TutorTest < ActiveSupport::TestCase
       [nil, nil, /Timeout::Error/]
     ]
     cases.each do |status, raw, error|
-      fake = status ? tutor_with(code: status, body: raw) : tutor_with { raise Timeout::Error }
+      fake = status ? native_tutor_with(code: status, body: raw) : native_tutor_with { raise Timeout::Error }
       result = answer("Jo", tutor: fake)
       exchange = Ci::Attempt.find(result[:id]).exchanges.sole
       assert_equal "error", exchange.status

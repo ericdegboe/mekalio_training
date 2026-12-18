@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_12_18_000002) do
+ActiveRecord::Schema[8.0].define(version: 2026_12_18_000003) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -154,9 +154,10 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_18_000002) do
     t.integer "position"
     t.text "delivered_text"
     t.index ["attempt_id", "position"], name: "index_ci_speech_receipts", unique: true, where: "((stage)::text = 'speech'::text)"
+    t.index ["attempt_id", "position"], name: "unique_ci_repair", unique: true, where: "((stage)::text = 'repair'::text)"
     t.index ["attempt_id"], name: "index_ci_exchanges_on_attempt_id"
     t.index ["status"], name: "index_ci_exchanges_on_status"
-    t.check_constraint "stage::text = 'choice'::text AND \"position\" IS NULL OR stage::text = 'speech'::text AND \"position\" IS NOT NULL AND \"position\" >= 0 AND \"position\" <= 64", name: "ci_exchange_stage"
+    t.check_constraint "stage::text = 'choice'::text AND \"position\" IS NULL OR (stage::text = ANY (ARRAY['speech'::character varying, 'repair'::character varying]::text[])) AND \"position\" IS NOT NULL AND \"position\" >= 0 AND \"position\" <= 64", name: "ci_exchange_stage"
   end
 
   create_table "ci_families", force: :cascade do |t|

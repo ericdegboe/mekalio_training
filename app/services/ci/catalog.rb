@@ -32,6 +32,7 @@ class Ci::Catalog
 
   def self.public_item(item, turn)
     data = item.slice(:code, :prompt, :audio, :ui, :scene, :options)
+    data[:audio_only] = true if item[:ui] == "lecture" && Ci::ReadingState.new(item).audio_only?
     data[:options] = data[:options].shuffle(random: Random.new(turn.to_i(16))) if data[:options]
     data
   end

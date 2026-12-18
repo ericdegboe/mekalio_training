@@ -3,6 +3,15 @@
 # Translate an acknowledged workshop receipt, never a proposed answer. Only the
 # server's workshop configuration and bounded indices enter the description.
 class Ci::GestureContext
+  def facts
+    description
+    @facts || {}
+  end
+
+  def retained_events
+    @events.map { |e| e.slice("action", "value") }
+  end
+
   def initialize(attempt, position)
     @subject = attempt.subject
     @tool = attempt.intervention["selected"] || {}
@@ -15,6 +24,10 @@ class Ci::GestureContext
     @events = attempt.observations.take(position + 1)
     return unless @events.length == position + 1
     @action, @value = @events.last.values_at("action", "value")
+    if !@tool["reveal"] && (prior = attempt.intervention["track"]).present?
+      @events = prior + @events.drop(1)
+      @action, @value = @events.last.values_at("action", "value")
+    end
     # A resumed page renders the original scene again before the first gesture.
     @events = @events.drop(@events.rindex { |e| e["resume"] == true } || 0)
     @events = @events.drop((@events.rindex { |e| e["action"] == "recommencer" } || -1) + 1)
@@ -60,7 +73,8 @@ class Ci::GestureContext
   end
 
   def side
-    return unless %w[supposer_cachette observer_cachette placer_fanion].include?(@action)
+    return if @action == "agrandir_vue" && !number?(@value, 1..2)
+    return unless %w[agrandir_vue supposer_cachette observer_cachette placer_fanion].include?(@action)
     option(%w[gauche droite], 1) { |label| label }
   end
 
@@ -68,7 +82,7 @@ class Ci::GestureContext
     return false unless side
     # Only compare the side attributed to a completed action, not a new
     # suggestion to explore the opposite side in the next sentence.
-    statements = text.scan(/(?:tu (?:as|viens de)|(?:objet|bille|fanion|drapeau) (?:est|se trouve))[^.!?;:]{0,80}?\b(gauche|droite)\b/i)
+    statements = text.scan(/(?:tu (?:as|viens de)|(?:objet|bille|fanion|drapeau|image) (?:est|se trouve))[^.!?;:]{0,80}?\b(gauche|droite)\b/i)
     statements.any? { |label,| label.downcase != side }
   end
 
@@ -102,6 +116,11 @@ class Ci::GestureContext
 
   def scene
     return "Le modèle de la démonstration est visible." if @tool["reveal"]
+    if @mode == "bridge"
+      @facts = { inside: @data["a"], outside: @data["b"], empty: 10 - @data["a"] }
+    elsif @name == "droite_numerique"
+      @facts = { marker: @data["start"], step: 1 }
+    end
     case @name
     when "mots_position" then "La consigne exacte de ce petit jeu est « Place le ballon #{POSITIONS.fetch(@data["layout"]).first}. »"
     when "repere_mobile" then "Le ballon peut être placé #{POSITIONS.fetch(@data["layout"]).join(' ou ')}."
@@ -126,7 +145,8 @@ class Ci::GestureContext
     when "rythme", "motif_sonore" then "Une suite de soleils et de lunes est à poursuivre."
     when "bande_syllabes" then "Une bande vide permet de marquer les #{@data['unit'] == 'mot' ? 'mots' : 'syllabes'}."
     when "frise_recit" then @data["clips"] ? "Le récit est découpé en #{@data['clips'].length} passages à réécouter." : "Les phrases peuvent être lues séparément."
-    when "ecoute_lente" then "Deux boutons proposent une lecture lente ou normale."
+    when "ecoute_lente" then "Les deux vitesses lisent uniquement « #{@data['speech']} »."
+    when "montrer_fente_regle_unique" then "Exemple différent. Une machine accepte les étoiles, l’autre les cartes bleues."
     when "rail_fusion" then @mode == "dictee" ? "Des lettres séparées peuvent être posées sur un rail." : "Des syllabes peuvent être séparées et réunies."
     when "trier_par_famille" then "Des cartes peuvent être déplacées entre la table et deux paniers."
     when "encadrer_fait_visible" then "Sur la photo, on peut toucher #{photo.join(', ')}."
@@ -182,6 +202,8 @@ class Ci::GestureContext
           return unless fixed + moved.length == capacity && number?(i, 0...loose) &&
             !moved.include?(i) && !counted.include?(i)
           counted << i
+        elsif action == "reponse_reste"
+          return unless fixed + moved.length == capacity && number?(i, 0..9)
         elsif action == "case_mangue" && number?(i, fixed...capacity)
           counted.clear
           if i == fixed + moved.size
@@ -194,6 +216,16 @@ class Ci::GestureContext
         else
           return
         end
+      end
+      @facts = { inside: fixed + moved.size, outside: loose - moved.size, empty: capacity - fixed - moved.size, counted: counted.size }
+      if @action == "reponse_reste"
+        rest = loose - moved.length
+        ok = @value == rest
+        @verified_step = { attendu: rest.to_s, reponse: @value, statut_etape: ok ? "JUSTE" : "FAUX",
+          suite: ok ? "Le reste est juste. Demande combien font dix et #{rest} ensemble." :
+            "Invite à recompter les fruits restés en bas, sans dire leur nombre." }
+        @verified_step[:reste_compte] = rest if ok
+        return "pour les mangues en bas, l’enfant propose #{@value}. La boîte contient dix mangues"
       end
       if counted.any?
         if counted.size + moved.size == loose
@@ -259,6 +291,7 @@ class Ci::GestureContext
       end
       return unless current.between?(limit == 5 ? 1 : 0, limit)
     end
+    @facts = { marker: current, step: step }
     verb = { "taille_pas" => "le pas choisi est", "avancer" => "le pion a avancé de", "reculer" => "le pion a reculé de" }
     "#{verb[@action]} #{step}. Le pion est sur #{current}"
   end
@@ -420,7 +453,9 @@ class Ci::GestureContext
     when "ordonner_etiquettes" then "l’enfant a ajouté un mot au brouillon"
     when "poser_lettre" then "l’enfant a placé une lettre sur le rail"
     when "retirer_carte" then "l’enfant a retiré la dernière carte"
-    when "placer_etiquette" then "l’enfant a essayé une étiquette dans la place vide"
+    when "placer_etiquette"
+      label = Array(@data["choices"]).find { |choice| choice == @value }
+      label ? "l’enfant essaie l’étiquette « #{label} » sans valider" : "l’enfant a essayé une étiquette dans la place vide"
     when "observer_lettre" then "l’enfant a agrandi la lettre numéro #{@value}" if number?(@value, 1..@data["word"].to_s.length)
     when "masquer_lettre" then option(%w[réaffichée cachée]) { |state| "la lettre a été #{state}" }
     when "comparer_casse" then "l’enfant a rapproché une lettre du modèle"
@@ -467,7 +502,9 @@ class Ci::GestureContext
     when "noter_observation"
       card, test, state = coordinates(/\A([1-9])_([12])_([012])\z/)
       "l’enfant a marqué « #{['à vérifier', 'oui', 'non'][state]} » pour la carte #{card}, critère #{test}" if card
-    when "essayer_machine" then "l’enfant a testé la carte #{@value} dans les deux machines" if number?(@value, 1..3)
+    when "essayer_machine"
+      option(["étoile sur bleu, acceptée par les deux machines", "étoile sur rouge, acceptée seulement par la machine des étoiles",
+        "lune sur rouge, refusée par les deux machines"], 1) { |result| "carte testée, #{result}" }
     when "encadrer_detail" then option(photo, 1) { |detail| "l’enfant a touché #{detail} sur la photo" }
     when "instant_film" then option(["l’avant", "l’action", "l’après"], 1) { |time| "l’enfant a choisi #{time} dans le film" }
     when "histoire" then option(["la première histoire", "la seconde histoire", "la photo"], 1) { |part| "l’enfant a choisi #{part}" }

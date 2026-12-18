@@ -24,11 +24,27 @@ class Ci::Attempt < ApplicationRecord
       end
       raise Ci::Answer::Stale unless position == observations.length
       raise Ci::Answer::Stale if owner.attempts.where(subject: subject, campaign: campaign).where("id > ?", id).exists?
-      raise Ci::Answer::Invalid unless position.zero? || Ci::WorkshopEvents.allowed?(subject, selected, action)
+      if position.positive? && (plan = selected["plan"])
+        raise Ci::Answer::Invalid unless action == "etape_demo" && value.is_a?(Integer) && value.between?(1, plan.fetch("steps").length)
+        silent = true
+      else
+        raise Ci::Answer::Invalid unless position.zero? || Ci::WorkshopEvents.allowed?(subject, selected, action)
+      end
       receipt = { action: action, value: value, at: Time.current.iso8601(3) }
       receipt[:resume] = true if position.positive? && resume
       receipt[:silent] = true if position.positive? && silent
-      update!(observations: observations + [receipt])
+      self.observations = observations + [receipt]
+      if action == "reponse_reste" && !Ci::GestureContext.new(self, position).verified_step&.key?(:reponse)
+        self.observations = observations.take(position)
+        raise Ci::Answer::Invalid
+      end
+      if Ci::Harness.adaptive?(campaign) && !selected["reveal"]
+        context = Ci::GestureContext.new(self, position)
+        snapshot = context.facts.dup
+        snapshot[:verified] = context.verified_step if position.positive? && context.verified_step
+        observations.last["learning"] = snapshot if snapshot.any?
+      end
+      save!
     end
   end
 end

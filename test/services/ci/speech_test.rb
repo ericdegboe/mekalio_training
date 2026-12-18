@@ -31,6 +31,53 @@ class Ci::SpeechTest < ActiveSupport::TestCase
     end
   end
 
+  test "a story hint names the real passage, rejects fabricated quotes and keeps the question" do
+    @child.update!(progress: { lecture: { active: { unit: "L01", index: 0, role: "PRAC" }, skills: { "L01.1" => { cycle: 1 } } } })
+    result = answer("Awa")
+    a = Ci::Attempt.find(result[:id])
+    a.observe!("frise_recit", "affiche", nil, 0)
+    response = reply("Écoute encore le passage 2 : « Awa, Awa, Awa ».")
+    spoken = voice { |_| response }.for_receipt(a, 0)
+    exchange = a.exchanges.sole
+    messages = JSON.parse(exchange.request_body).fetch("messages")
+    assert_equal "1. Awa s’assoit. 2. Léa dit bonjour à Sami. À qui Léa dit-elle bonjour ?", messages.first["content"]
+    assert_includes assert_ci_contract(messages)["objectif_immediat"], "passage 2"
+    assert_equal "Citation absente du récit", exchange.rejection
+    assert_equal "Réécoute le passage 2. À qui Léa dit-elle bonjour ?", spoken[:text]
+    assert_equal "fallback", spoken[:source]
+  end
+
+  test "a repairable rejection in ordinary practice goes straight to verified guidance" do
+    @child.update!(progress: { maths: { active: { unit: "M15", index: 0, role: "PRAC" } } })
+    turn = Ci::Path.new(@child, "maths").current.fetch(:turn)
+    Ci::Answer.new(@child, "maths", tutor: tutor_with).call(turn: turn, answer: "95")
+    a = @child.attempts.sole
+    a.observe!("boite_dix", "affiche", nil, 0)
+    response = reply("La boîte est déjà pleine.")
+    spoken = voice { |_| response }.for_receipt(a, 0)
+    exchange = a.exchanges.sole
+    assert_equal "speech", exchange.stage
+    assert_equal "Boîte encore ouverte", exchange.rejection
+    assert_equal "fallback", spoken[:source]
+    assert_includes spoken[:text], "case libre"
+  end
+
+  test "partial credit acknowledges the actual object and still requires the proof" do
+    @child.update!(progress: { pensee: { active: { unit: "PC01", index: 0, role: "PRAC" }, skills: { "PC01.1" => { cycle: 1 } } } })
+    turn = Ci::Path.new(@child, "pensee").current.fetch(:turn)
+    Ci::Answer.new(@child, "pensee", tutor: tutor_with).call(turn: turn, answer: "À droite · le support")
+    a = @child.attempts.sole
+    a.observe!(a.intervention.dig("selected","name"), "affiche", nil, 0)
+    response = reply("Oui, c'est bien ce plat-là, garde-le dans ta tête. Maintenant, cherche le petit détail qui te fait dire « l'orange, c'est ici ».")
+    spoken = voice { |_| response }.for_receipt(a, 0)
+    assert_equal "meka", spoken[:source]
+    assert_equal "PARTIEL", assert_ci_contract(JSON.parse(a.exchanges.sole.request_body)["messages"])["statut"]
+    state = Ci::LearningState.new(a, Ci::PilotV2.plan("pensee", 1).first[:item], Ci::GestureContext.new(a, 0), 0)
+    assert state.issue("Oui, c’est bien ce chapeau-là. Cherche le détail.")
+    assert state.issue("Oui, c’est bien ce plat-là à gauche. Cherche le détail.")
+    assert state.issue("Oui, c’est bien ce plat-là.")
+  end
+
   def workshop
     chosen = {function: {name: "frise_recit", arguments: {}}}
     native = tutor_with(body: JSON.generate(message: { content: "", tool_calls: [chosen] }))
@@ -68,14 +115,15 @@ class Ci::SpeechTest < ActiveSupport::TestCase
 
   test "a confirmed workshop and its gesture each produce a live response once, including on reload" do
     a = workshop
-    assert_equal 1, a.exchanges.size
+    assert_empty a.exchanges
     sent = []
     replies = [reply("Quel prénom entends-tu au début ?"), reply("Tu as réécouté le début. Qui parle ?")]
     speaker = voice { |body| sent << JSON.parse(body); replies.shift }
     a.observe!("frise_recit", "affiche", nil, 0)
     first = speaker.for_receipt(a, 0)
     assert_equal "meka", first[:source]
-    assert_equal %w[user assistant tool user], sent.first["messages"].pluck("role")
+    assert_equal %w[user user], sent.first["messages"].pluck("role")
+    assert_includes sent.first["messages"].last["content"], '"reponse_enfant":"Jo"'
     refute sent.first.key?("tools")
     assert_equal first, speaker.for_receipt(a, 0)
     a.observe!("frise_recit", "reecouter_etape", 1, 1, silent: true)
@@ -86,6 +134,7 @@ class Ci::SpeechTest < ActiveSupport::TestCase
     assert_equal second[:text], a.reload.feedback
     assert_equal [first[:text], second[:text]], a.exchanges.where(stage: "speech").order(:position).pluck(:delivered_text)
     assert_equal 2, sent.length
+    assert_includes sent.first.to_json, "FAUX"
     assert_includes sent.last.to_json, "AIDE_DEMANDEE"
     refute_includes sent.last.to_json, "statut_etape"
     assert_includes sent.last.to_json, first[:text]

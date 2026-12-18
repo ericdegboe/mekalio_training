@@ -53,13 +53,17 @@ class Ci::LanguageCheck
     # In a spoken explanation a preposition may replace that separator.
     if (parts = expected.match(/\AÀ (gauche|droite) · le (dessin|support)\z/i))
       side, detail = parts.captures
+      evidence = text.split(/[.!?]/).last.to_s
+      return true if evidence.match?(/(?:à|de) #{side}\b.{0,22}(?:le |un )?dessin/i) && detail == "dessin" &&
+        !evidence.match?(/ne |n.est|pas |aucun|#{side == "droite" ? "gauche" : "droite"}/i)
       return false if text.match?(/\b#{side == "droite" ? "gauche" : "droite"}\b/i)
-      return text.match?(/\bà #{side}\s*[,·:]?\s*(?:(?:sur|dans) )?le #{detail}\b/i)
+      return false if text.match?(/(?:pas|ni|sans) (?:sur )?(?:le |de )?#{detail}\b/i)
+      return text.match?(/\bà #{side}\s*[,·:]?\s*(?:(?:sur|dans) )?le #{detail}\b/i) || text.match?(/\b(?:de|à) #{side}\b.{0,38}\ble #{detail}\b/i)
     end
     if expected.match?(/\A[\p{L}\d]+\z/)
       return text.match?(/(?<![[:alnum:]])#{Regexp.escape(expected)}(?![[:alnum:]])/i)
     end
-    text.downcase.include?(expected.downcase)
+    text.downcase.tr("’", "'").include?(expected.downcase.tr("’", "'"))
   end
 
   def self.math_scene(item)
@@ -83,7 +87,12 @@ class Ci::LanguageCheck
     case scene[:type].to_s
     when "compare"
       quantities = scene.values_at(:a, :b)
-      if text.scan(/\b\d+\b/).any? { |n| !quantities.include?(n.to_i) }
+      comparison = text.gsub(/\b(\d+) (dizaines?|unités?|centaines?)\b/i) do |part|
+        n, label = Regexp.last_match.captures
+        divisor = label.downcase.start_with?("cent") ? 100 : (label.downcase.start_with?("diz") ? 10 : 1)
+        quantities.any? { |q| [q / divisor, q / divisor % 10].include?(n.to_i) } ? "" : part
+      end
+      if comparison.scan(/\b\d+\b/).any? { |n| !quantities.include?(n.to_i) }
         return "Quantité différente de la comparaison"
       end
       if quantities.first != quantities.last && text.match?(/la même quantité|autant (?:à|de)|sont égaux/i)
@@ -133,7 +142,43 @@ class Ci::LanguageCheck
   BREAKS = /(?<!\p{L})(?:\p{L}{1,6}[-‐‑–])+(?:\p{L}{1,7})(?!\p{L})/u
   QUOTED_SEQUENCE = /[«"“]\s*\p{L}{1,6}\s*[»"”](?:\s*,?\s*puis\s+[«"“]\s*\p{L}{1,6}\s*[»"”])+/iu
   ORDINARY = /\A(?:[\p{L}]+-(?:tu|t-il|il|elle|ils|elles|toi|le|la|les|moi|nous|vous|on|y|en|ce|ci|là|t-on|t-elle)|peut-être|au-dessus|au-dessous|après-midi|tout-petit|est-ce|vas-y|côte-à-côte|bien-être)\z/
-  def self.check(text, subject, item, tool)
+  def self.story_issue(text, item, tool, recall)
+    clips = tool.dig("data", "clips")
+    if clips && text.match?(/image a changé|changé à l.écran|ce que tu vois/i)
+      return "Réécoute sans changement d’image"
+    end
+    passages = clips || tool.dig("data", "sentences")
+    return if passages.blank?
+    text.scan(/\b(?:passage|phrase)\s*(\d+)\b/i).each do |n,|
+      return "Passage inexistant" unless n.to_i.between?(1, passages.size)
+    end
+    text.scan(/[«“"]([^»”"]+)[»”"]/) do |quote,|
+      n = Regexp.last_match.pre_match[/\b(?:passage|phrase)\s*(\d+)\s*[:;,–-]?\s*\z/i, 1]
+      next if !n && [tool["title"], recall&.dig("atelier"), recall&.dig("exercice")].include?(quote.strip)
+      sources = n ? [passages[n.to_i - 1]] : passages + [item[:prompt]]
+      return "Citation absente du récit" unless sources.compact.any? { |source| includes_text?(source, quote) }
+    end
+    nil
+  end
+
+  def self.check(text, subject, item, tool, recall: nil)
+    return "Geste hors écran" if text.match?(/ardoise|(?:prends|pose) (?:un|ton|le) crayon|raconter avec tes mains|dessine les deux images|souffle (?:dessus|sur)|cache.{0,24}avec (?:la|ta) main/i)
+    if tool&.dig("name") == "frise_recit"
+      problem = story_issue(text, item, tool, recall)
+      return problem if problem
+    end
+    if tool&.dig("name") == "montrer_fente_regle_unique" && !tool["reveal"] && text.match?(/\b(?:rond[es]*|cercle|carré|forme)\b|pas les étoiles|la machine (?:attend|a refusé|a accepté)|machine.{0,25}(?:accepte|prend).{0,15}rouge/i)
+      return "Règle étrangère aux deux machines affichées"
+    end
+    if tool&.dig("name") == "ecoute_lente" && !tool["reveal"] &&
+        (quote = text.match(/(?:tu (?:vas )?entend|écoute|réécoute).{0,25}«([^»]+)»/i)) &&
+        !includes_text?(tool.dig("data", "speech").to_s, quote[1])
+      return "Extrait absent de l’enregistrement"
+    end
+    if subject == "pensee" && item[:answer] == "🟥" && item[:prompt].include?("les ronds ou les rouges") &&
+        text.match?(/carré rouge.{0,28}(?:(?<!n’)est rond|deux règles|aucune règle)|rond rouge.{0,30}(?:une seule|aucune) règle/i)
+      return "Propriétés de la carte incorrectes"
+    end
     if subject == "pensee"
       if item.dig(:scene, :type) == "track" && text.match?(/drapeau (?:de départ|(?:est|montre|marque|indique|représente|sert de) [^.!?]{0,22}départ)/i)
         return "Le drapeau est une prévision"
@@ -162,7 +207,7 @@ class Ci::LanguageCheck
       return "Lettres attendues dans la dictée" if item.dig(:scene, :order) == "" && text.match?(/objets? réels?/i)
       if item[:prompt].to_s.match?(/son entendu|syllabe entendue/i)
         words = item[:audio].to_s.downcase.scan(/\p{L}+/)
-        text.scan(/comme (?:dans )?(?:le mot )?[«"“]?([\p{L}]+)/i).each do |word,|
+        text.scan(/comme (?:dans )?(?:le mot |une? )?[«"“]?\s*([\p{L}]+)/i).each do |word,|
           return "Exemple sonore hors de la fiche" unless words.include?(word.downcase)
         end
       end

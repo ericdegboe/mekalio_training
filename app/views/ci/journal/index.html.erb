@@ -46,7 +46,10 @@
     </section>
   <% end %>
   <% if @speech_stats.any? %>
-    <p>Pour ces exercices, <b><%= @speech_stats.fetch("accepted", 0) %> paroles de MEKA</b> sur <%= @speech_stats.values.sum %> demandes de parole, dont <%= @reactions %> demandes après un geste.</p>
+    <p>Pour ces exercices, <b><%= @speech_stats.fetch("accepted", 0) %> paroles acceptées au premier appel</b> sur <%= @speech_stats.values.sum %> demandes de parole, dont <%= @reactions %> demandes après un geste.</p>
+    <% if @repairs.any? %>
+      <p>Reformulations acceptées · <b><%= @repairs.fetch("accepted", 0) %> sur <%= @repairs.values.sum %></b></p>
+    <% end %>
   <% end %>
   <h2><%= @total %> <%= @total > 1 ? "interactions" : "interaction" %></h2>
   <% if @attempts.empty? %>
@@ -58,7 +61,7 @@
   <% guidance = { "meka" => "MEKA", "shared" => "MEKA · réponse partagée", "fallback" => "Message de secours", "app" => "Application", "pending" => "En attente" } %>
   <% outcome = { "retry" => "Nouvel essai", "demonstrated" => "Exemple expliqué", "assisted" => "Réussite avec aide", "revisit" => "Retour à la découverte", "correct" => "Réussite" } %>
   <% @attempts.each do |attempt| %>
-    <% mode = Ci::DialogueComparison::MODES.key(attempt.campaign) %>
+    <% mode = attempt.campaign == Ci::GemmaReplay::CAMPAIGN ? "gemma34" : attempt.campaign == Ci::TargetedReplay::CAMPAIGN ? "cible34" : attempt.campaign == Ci::PilotV2::CAMPAIGN ? "pilot2" : attempt.campaign == Ci::PilotReplay::CAMPAIGN ? "pilot" : Ci::DialogueComparison::MODES.key(attempt.campaign) %>
     <% version = @versions[attempt.curriculum_unit_version_id] %>
     <% verdict = { true => "Juste", false => "À reprendre", nil => "Aide demandée" }.fetch(attempt.correct) %>
     <details class="cj-attempt" id="tentative-<%= attempt.id %>">
@@ -69,7 +72,7 @@
         </span>
         <span class="cj-lesson">
           <b><%= attempt.activity["title"].presence || attempt.skill %></b>
-          <span><%= Ci::Catalog::SUBJECTS[attempt.subject] %> · <%= attempt.unit %> · <%= mode ? (mode == "combined" ? "Un appel" : "Dialogue") : (attempt.campaign ? "Relecture" : Ci::Catalog::KINDS[attempt.kind]) %></span>
+          <span><%= Ci::Catalog::SUBJECTS[attempt.subject] %> · <%= attempt.unit %> · <%= mode ? ({ "combined" => "Un appel", "pilot" => "Mémoire", "pilot2" => "Mémoire v2", "cible34" => "Relecture ciblée", "gemma34" => "Gemma 4 E4B · ciblée" }.fetch(mode, "Dialogue")) : (attempt.campaign ? "Relecture" : Ci::Catalog::KINDS[attempt.kind]) %></span>
         </span>
         <span class="cj-result">
           <b class="<%= 'cj-ok' if attempt.correct %>"><%= verdict %></b>
@@ -104,6 +107,16 @@
         <% end %>
         <% if attempt.intervention.present? %>
           <% record = attempt.intervention %>
+          <% if attempt.activity["transfer"] %><p>Nouvel exercice après une démonstration</p><% end %>
+          <% if record["partial"] %><p>Acquis partiel · <%= record.dig("partial","acquis") %></p><% end %>
+          <% if (plan = record.dig("selected","plan")) %>
+            <h3>Démonstration guidée</h3>
+            <ol><% plan.fetch("steps").each do |step| %><li><%= step %></li><% end %></ol>
+          <% end %>
+          <% if record["decision"] %><p>Décision · <%= record["decision"] %></p><% end %>
+          <% if (memory = record["recall"]) %>
+            <p>Rappel de l’essai n° <%= memory["source_id"] %> · <%= [memory["exercice"], memory["atelier"], memory["lien"]].compact.join(" · ") %></p>
+          <% end %>
           <h3>Atelier · <%= record.dig("selected", "title") || "Indice seul" %></h3>
           <p><%= { "meka" => "Choisi par MEKA", "rails" => "Choisi par l’application", "text" => "Réponse sans outil" }.fetch(record["origin"]) %>
             <% if record["selected"] %>
@@ -124,7 +137,7 @@
         <% end %>
         <% (attempt.exchanges.to_a + [shared].compact).sort_by(&:id).each do |call| %>
           <section class="cj-call">
-            <h3>Réponse de MEKA · <%= call.stage == "speech" ? (call.position.zero? ? "Affichage" : "Geste #{call.position}") : (attempt.correct ? "Validation" : (mode == "combined" ? "Outil et phrase" : "Choix de l’atelier")) %> · <%= @states.fetch(call.status, call.status) %></h3>
+            <h3>Réponse de MEKA · <%= call.stage == "repair" ? "Reformulation · #{call.position}" : call.stage == "speech" ? (call.position.zero? ? "Affichage" : "Geste #{call.position}") : (attempt.correct ? "Validation" : (mode == "combined" ? "Outil et phrase" : "Choix de l’atelier")) %> · <%= @states.fetch(call.status, call.status) %></h3>
             <div class="cj-meta">
               <%= call.model %> · Appel n° <%= call.id %>
               <% if call.http_status %> · HTTP <%= call.http_status %><% end %>

@@ -310,14 +310,29 @@
       const count = add(stage, "equation")
       const cells = grid(stage, 5)
       const loose = bridge ? grid(stage, 5) : null
+      const rest = bridge && !reveal ? add(stage, "rest") : null
+      let solved = false
+      if (rest) {
+        add(rest, "hint", "Combien de mangues restent en bas ?")
+        const choices = grid(rest, 5)
+        range(10).forEach(n => titled(button(choices, String(n), "reponse_reste", n, () => {
+          solved = n === data.b - moved.size
+          draw()
+          if (!solved) say("Recompte les mangues du bas.")
+        }), "En bas · " + n))
+      }
       const active = new Set(range(data.start || 0))
       function draw() {
         if (bridge) {
           count.textContent = fixed + " + " + (moved.size || "?") + " = " + (moved.size ? fixed + moved.size : 10)
-          if (!fullBox()) say("Touche une mangue orange.")
+          if (rest) rest.hidden = !fullBox() || solved
+          if (solved) {
+            count.textContent = "10 + " + (data.b - moved.size) + " = ?"
+            say("Dans le calcul du haut, écris le total des mangues.")
+          } else if (!fullBox()) say("Touche une mangue orange.")
           else if (counted.size + moved.size < data.b) say("Touche une à une les mangues du bas pour les compter.")
           else say(reveal ? "Tu as compté toutes les mangues." : "Dans le calcul du haut, écris le total des mangues.")
-          if (counted.size) count.textContent = "10 + " + counted.size + " = " + (reveal && counted.size + moved.size === data.b ? answer : "?")
+          if (!solved && counted.size) count.textContent = "10 + " + counted.size + " = " + (reveal && counted.size + moved.size === data.b ? answer : "?")
         } else say("Une mangue par case. Tu peux aussi en enlever.")
         for (const [i, el] of Array.from(cells.children).entries()) {
           const full = bridge ? i < fixed + moved.size : active.has(i)
@@ -326,7 +341,7 @@
           if (bridge) el.disabled = i < fixed || (!full && i !== fixed + moved.size)
         }
         if (loose) [...loose.children].forEach((el, i) => {
-          el.disabled = moved.has(i) || counted.has(i)
+          el.disabled = solved || moved.has(i) || counted.has(i)
           el.classList.toggle("mt-counted", counted.has(i))
           if (counted.has(i)) {
             el.textContent = counted.get(i)
@@ -340,6 +355,7 @@
       range(data.capacity).forEach(i => {
         const b = button(cells, "", "case_mangue", i, () => {
           if (bridge) {
+            solved = false
             counted.clear()
             if (i >= fixed + moved.size) moved.add(range(data.b).find(k => !moved.has(k)))
             else moved.delete([...moved][i - fixed])

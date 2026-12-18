@@ -12,7 +12,7 @@ class Ci::TutorContractFilterTest < ActiveSupport::TestCase
     current = Ci::Path.new(child, "pensee").current
     explanation = "Plusieurs solutions peuvent atteindre le même but. Tu as trouvé une bonne solution !"
     body = JSON.generate(message: { content: explanation })
-    result = Ci::Answer.new(child, "pensee", tutor: tutor_with(body: body))
+    result = Ci::Answer.new(child, "pensee", tutor: native_tutor_with(body: body))
       .call(turn: current[:turn], answer: current.dig(:item, :answer))
     attempt = child.attempts.sole
     exchange = attempt.exchanges.sole
@@ -36,7 +36,7 @@ class Ci::TutorContractFilterTest < ActiveSupport::TestCase
     ].each do |text, reason|
       @child = child_for_test
       reply = text.gsub("%s", task.dig(:item, :answer))
-      result = answer(nil, help: true, tutor: tutor_with(body: JSON.generate(message: { content: reply })))
+      result = answer(nil, help: true, tutor: native_tutor_with(body: JSON.generate(message: { content: reply })))
       exchange = @child.attempts.sole.exchanges.sole
       assert_equal ["rejected", reason], [exchange.status, exchange.rejection], reply
       assert_equal "fallback", result[:guidance]

@@ -24,7 +24,7 @@ class Ci::ReadingCheck
     (?:(?:la\s+lettre|un|une)\s+)?([a-zéèê])\b
   /x
   END_OF_WORD = /\b(?:le groupe|le son|le trou)(?: (?:on|om|ou|eu|au))? (?:est|se trouve) (?:en fin|à la fin) (?:du|de) mot\b|pas de lettre après|rien (?:ne suit|après)|suivi d'aucune lettre/
-  WRITTEN = /\b(?:on (?:écrit|met|choisit)|s'écrit|complète avec|la réponse est) (?:le groupe |les (?:deux )?lettres )?(om|on|ou|au|eu)\b/
+  WRITTEN = /\b(?:on (?:écrit|met|choisit)|s'écrit|complète avec|la réponse est) (?:le groupe |les (?:deux )?lettres )?(?:(?:bien|ici|donc|avec|plutôt|seulement) )*(om|on|ou|au|eu)\b/
 
   def self.check(text, item)
     pair = item[:answer]
@@ -37,6 +37,9 @@ class Ci::ReadingCheck
     # Quoted chunks « pa », « u », « me » and pa-u-me are the same split.
     line = line.gsub(/\s*[»”"]\s*,\s*(?:puis |et )?[«“"]\s*/, "-").delete('«»“”"/').squeeze(" ")
 
+    return "Contraste entre graphies non vérifié" if line.match?(/\bjamais [a-z] ou [a-z] collé\b/)
+    return "Deux lettres attendues" if line.match?(/\bsa dernière lettre\b|il manque une (?:seule )?lettre\b/)
+    return "Groupe écrit différent de la réponse" if line.match?(/\b#{Regexp.escape(word)} (?:se termine|finit) (?:par|avec) (?!#{pair}\b)(?:om|on|ou|au|eu)\b/)
     line.scan(LETTERS).each do |letters|
       spelling = letters.gsub(/\b(?:puis|et)\b|[^\p{L}]/, "")
       return "Épellation différente du mot affiché" unless spelling == word

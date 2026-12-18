@@ -13,7 +13,7 @@ class Ci::WorkshopEvents
     "duos" => %w[donner],
     "collections" => %w[ajouter retirer espacer],
     "boite_cinq" => %w[case_mangue],
-    "boite_dix" => %w[case_mangue placer_mangue compter_mangue],
+    "boite_dix" => %w[case_mangue placer_mangue compter_mangue reponse_reste],
     "doigts" => %w[doigt],
     "droite_numerique" => %w[reculer taille_pas avancer],
     "serie_progressive" => %w[mini_calcul],
@@ -88,7 +88,7 @@ class Ci::WorkshopEvents
       mode = selected.dig("data", "mode")
       name = CHALLENGES[mode] if name == "petit_defi"
       return false unless MATHS.key?(name)
-      return false if %w[placer_mangue compter_mangue].include?(action) && mode != "bridge"
+      return false if %w[placer_mangue compter_mangue reponse_reste].include?(action) && mode != "bridge"
       action == "recommencer" || MATHS[name].include?(action)
     when "lecture"
       return false unless LECTURE.key?(name)

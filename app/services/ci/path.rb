@@ -81,7 +81,7 @@ class Ci::Path
     # never become practice material.
     if role == "FREE"
       bank = skill[:bank].fetch("IND") + skill[:bank].fetch("PRAC")
-      offset = state.dig("reviews", unit[:code]).to_i
+      offset = state.dig("reviews", unit[:code]).to_i + st["transfer_offset"].to_i
     else
       bank = skill[:bank].fetch(role)
     end
@@ -101,7 +101,7 @@ class Ci::Path
     if t[:number] > 1 && child.respond_to?(:attempts)
       prior = child.attempts.where(subject: subject, item_code: t[:item][:code], campaign: t[:campaign]).order(id: :desc).first
       if prior&.outcome == "retry" && prior.number == t[:number] - 1
-        result.merge!(workshop: prior.intervention["selected"], advice: prior.feedback, attempt_id: prior.id, observation_count: prior.observations.length)
+        result.merge!(workshop: prior.intervention["selected"], vary: prior.intervention["vary"], advice: prior.feedback, attempt_id: prior.id, observation_count: prior.observations.length)
         if prior.observations.any?
           result[:speech] = prior.exchanges.where.not(delivered_text: nil).order(id: :desc).first&.speech
         end
@@ -138,7 +138,11 @@ class Ci::Path
         st.delete("misses")
         st.delete("errors")
         if role == "FREE"
-          if index + 1 < unit[:skills].length
+          st.delete("transfer_offset") if correct
+          if !correct
+            st["transfer_offset"] = st["transfer_offset"].to_i + 1
+            state["active"] = active
+          elsif index + 1 < unit[:skills].length
             state["active"] = active.merge("index" => index + 1)
           else
             reviews = state["reviews"] ||= {}

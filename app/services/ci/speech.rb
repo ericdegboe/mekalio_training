@@ -14,7 +14,7 @@ class Ci::Speech < Ci::Tutor
     end
     RECEIPT_LOCKS[[attempt.id, position].hash % RECEIPT_LOCKS.size].synchronize do
       attempt.reload
-      prior = attempt.exchanges.find_by(stage: "speech", position: position)
+      prior = attempt.exchanges.where(stage: %w[speech repair], position: position).order(id: :desc).first
       return prior.speech if prior&.delivered_text
       raise Ci::Answer::Stale if attempt.observations.size != position + 1 ||
         attempt.child.attempts.where(subject: attempt.subject, campaign: attempt.campaign).where("id > ?", attempt.id).exists?
@@ -22,13 +22,17 @@ class Ci::Speech < Ci::Tutor
         # A process may have stopped after sending the request. Do not
         # silently overwrite the original request or generate a second one.
         raise Ci::Answer::Stale if prior.created_at > WAIT.ago
-        prior.update!(status: "error", error: "Dialogue interrompu", delivered_text: attempt.feedback)
+        if prior.status == "rejected"
+          prior.update!(delivered_text: attempt.feedback)
+        else
+          prior.update!(status: "error", error: "Dialogue interrompu", delivered_text: attempt.feedback)
+        end
         return prior.speech
       end
       new(attempt, position).call
     end
   rescue ActiveRecord::RecordNotUnique
-    attempt.exchanges.find_by!(stage: "speech", position: position).speech || raise(Ci::Answer::Stale)
+    attempt.exchanges.where(stage: %w[speech repair], position: position).order(id: :desc).first!.speech || raise(Ci::Answer::Stale)
   end
 
   def initialize(attempt, position)
@@ -40,17 +44,25 @@ class Ci::Speech < Ci::Tutor
     @tool = attempt.intervention.fetch("selected")
     @position = position
     @gesture = Ci::GestureContext.new(attempt, position)
-    @step = @gesture.verified_step
+    @step = @gesture.verified_step if position.positive?
+    @state = Ci::LearningState.new(attempt, item, @gesture, position) if Ci::Harness.adaptive?(attempt.campaign)
   end
 
   def call
-    request = JSON.generate(model: MODEL, stream: false, think: false, messages: dialogue,
+    generate(repair: false)
+  end
+
+  private
+
+  def generate(repair:)
+    @repairing = repair
+    request = JSON.generate(model: @model, stream: false, think: false, messages: dialogue,
       options: { temperature: 0, num_predict: 110 })
-    log = @attempt.exchanges.create!(stage: "speech", position: @position, model: MODEL,
+    log = @attempt.exchanges.create!(stage: repair ? "repair" : "speech", position: @position, model: @model,
       endpoint: ENDPOINT.to_s, status: "pending", request_body: request)
     started = Process.clock_gettime(Process::CLOCK_MONOTONIC)
     begin
-      response = transmit(request)
+      response = repair ? Timeout.timeout(5) { transmit(request) } : transmit(request)
       log.update!(response_body: response.body, http_status: response.code.to_i, duration_ms: elapsed(started), status: "received")
       raise IOError, "HTTP #{response.code}" unless response.code.to_i == 200
       payload = JSON.parse(response.body)
@@ -63,7 +75,7 @@ class Ci::Speech < Ci::Tutor
         "Réponse tronquée"
       elsif reply.match?(/(?:<\|?|\b)(?:tool_call|function_call|approches_autorisees|action_observee|reveler_solution|objectif_immediat)\b/i)
         "Consigne interne"
-      elsif @position.positive? && @step&.dig(:statut_etape) != "FAUX" && reply.match?(/pas (?:encore|tout à fait|juste|bon)|essaie (?:encore|à nouveau)|tu t.es trompé|c.est faux|mauvaise réponse|ce n.est pas ça/i)
+      elsif @position.positive? && @step&.dig(:statut_etape) != "FAUX" && reply.match?(/ce n.est (?:encore )?pas|pas (?:encore|tout à fait|juste|bon)|essaie (?:encore|à nouveau)|tu t.es trompé|c.est faux|mauvaise réponse|ce n.est pas ça/i)
         "Verdict sur un geste exploratoire"
       elsif reply.match?(/(?:fais[- ]?le |fais[- ]?la |faire )?gliss(?:e|er)|déplace.+en gardant/i)
         "Atelier manipulable par touches"
@@ -80,15 +92,17 @@ class Ci::Speech < Ci::Tutor
       elsif @gesture.end_of_text? && reply.match?(/(?:ligne|phrase|texte) continue|mot (?:qui (?:vient |est )?(?:juste )?apr[eè]s|suivant|d.après)|(?:viens|vient) (?:juste )?après|avance (?:encore|d.un mot)|ligne suivante/i)
         "Le dernier mot est déjà atteint"
       else
-        reject_reason(reply)
+        reject_reason(reply) || @state&.issue(reply)
+      end
+      if !repair && [Ci::PilotV2::CAMPAIGN, Ci::TargetedReplay::CAMPAIGN, Ci::GemmaReplay::CAMPAIGN].include?(@attempt.campaign) && @state&.repairable?(rejection)
+        log.update!(status: "rejected", rejection: rejection)
+        return generate(repair: true)
       end
       finish(log, rejection ? nil : reply, status: rejection ? "rejected" : "accepted", rejection: rejection)
     rescue JSON::ParserError, TypeError, IOError, Timeout::Error, SystemCallError, SocketError, Net::ProtocolError => e
       finish(log, nil, status: "error", error: "#{e.class} · #{e.message.truncate(300)}", duration_ms: elapsed(started))
     end
   end
-
-  private
 
   def asks_total?(text, rest)
     return false if text.match?(/rempli[rs]|compl[ée]te|manqu|reste-t-il|cases? vide|touche/i)
@@ -104,14 +118,21 @@ class Ci::Speech < Ci::Tutor
   end
 
   def finish(log, reply, **attrs)
-    text = reply || if @gesture.completed_frame?
+    text = reply || @state&.fallback || if !@reveal && (rest = @gesture.verified_step&.dig(:reste_compte))
+      "Il y a 10 mangues dans la boîte et #{rest} en bas. Écris le total."
+    elsif @step&.dig(:statut_etape) == "FAUX"
+      @step[:reponse] ? "Recompte seulement les mangues du bas." : "Reprends ce petit calcul, un pas à la fois."
+    elsif @gesture.completed_frame?
       "La boîte est pleine. Combien de mangues as-tu ajoutées pour faire dix ?"
-    elsif @step&.key?(:reste_compte)
-      "Il y a 10 mangues dans la boîte et #{@step[:reste_compte]} en bas. Écris le total."
+    elsif @tool["name"] == "montrer_fente_regle_unique" && !@reveal
+      "Une machine cherche une étoile et l’autre du bleu. Regarde les deux signes."
     elsif @position.zero? || @reveal
       adapted_hint
     else
       "Regarde ce qui a changé. Que peux-tu essayer maintenant ?"
+    end
+    if !reply && @position.zero? && !@reveal && (memory = @attempt.intervention["recall"])
+      text = "#{Ci::Recollection.question(memory)} #{text}"
     end
     log.transaction do
       log.update!(**attrs, delivered_text: text)
@@ -231,6 +252,10 @@ class Ci::Speech < Ci::Tutor
     if !@reveal && @attempt.unit == "PC03" && @tool.dig("data", "cards")
       question += " Cartes à comparer : #{Ci::LanguageCheck.describe(@tool.dig("data", "cards"))}."
     end
+    if @attempt.skill == "PC03.2" && @attempt.expected == "🟥" && @reveal
+      contract[:etapes_verifiees] = ["Le rond rouge satisfait les deux règles.", "Le carré bleu n’en satisfait aucune.", "Le carré rouge est rouge et n’est pas rond."]
+      contract[:objectif_immediat] = "Explique pourquoi le carré rouge 🟥 vérifie une seule règle. Cite le symbole 🟥."
+    end
     if @reveal && spatial_target
       question += " Le fruit à expliquer est #{spatial_target} (#{@attempt.expected})."
     end
@@ -244,9 +269,53 @@ class Ci::Speech < Ci::Tutor
       question = "Aide-moi à compter sur les doigts de l’écran. Chaque doigt se touche pour le lever ou le replier."
     end
     question = "J’ai fini de compter. Combien font 10 + #{rest} ?" if rest
+    if Ci::Harness.adaptive?(@attempt.campaign)
+      record = @attempt.intervention
+      contract[:reponse_enfant] = @attempt.answer
+      contract[:statut] = "FAUX" if !gesture && @attempt.correct == false && !@reveal
+      if @attempt.subject == "lecture" && @tool.dig("data", "frame")
+        contract[:objectif_immediat] += " Une étiquette posée est un essai. Invite à vérifier sa lecture sans la valider."
+      end
+      contract[:reponses_precedentes] = record["answers"] if record["answers"].present?
+      contract[:aide_demandee] = @attempt.activity["intent"] if @attempt.answer.nil?
+      contract[:memoire] = record.dig("memory", @tool["name"])
+      if !gesture && !@reveal && record["carry"]
+        contract[:politique_tour] = "DECOMPOSITION_GUIDEE"
+        contract[:objectif_immediat] = "#{record['decision']}. Aide autrement à partir de son état actuel. #{task}"
+        if @gesture.verified_step&.key?(:reste_compte)
+          contract[:objectif_immediat] = @gesture.verified_step[:suite]
+        end
+      end
+      if !gesture && !@reveal && record["recall"]
+        contract[:souvenir] = record["recall"].except("source_id", "support_id", "outil", "acquis")
+        contract[:objectif_immediat] += " Le souvenir rappelle seulement la méthode. Utilise les nombres et objets de la question actuelle."
+      end
+      if !@reveal && @tool["name"] == "montrer_fente_regle_unique"
+        contract[:objectif_immediat] = "Aide à tester les deux critères, étoile puis fond bleu. Utilise uniquement l’exemple affiché."
+        contract[:competence] = "Tester les étoiles et les cartes bleues"
+        contract[:methode_cle] = "La première machine prend les étoiles, la seconde les cartes bleues."
+        question = "Deux machines différentes. Une pour les étoiles et une pour les cartes bleues. Cartes disponibles : étoile sur bleu, étoile sur rouge, lune sur rouge."
+      elsif !@reveal && @tool["name"] == "ecoute_lente"
+        question = "Les boutons relisent uniquement « #{@tool.dig('data', 'speech')} ». Ne prétends pas que la réponse est prononcée."
+      end
+      if @reveal && (steps = subtraction_steps)
+        contract[:etapes_verifiees] = steps
+        contract[:objectif_immediat] = "Redis ces deux calculs exacts, dans l’ordre, avec le résultat."
+      end
+    end
+    if !@reveal && @tool.dig("data", "mode") == "bridge" && !gesture && !@attempt.intervention["carry"]
+      contract[:objectif_immediat] = "Invite à toucher une seule mangue orange du bas pour commencer à remplir la boîte."
+    end
+    if !@reveal && @tool["name"] == "permuter_vues"
+      contract[:objectif_immediat] = "Propose de suivre le soleil en touchant le bouton Déplacer."
+    end
+    if !@reveal && (total = @gesture.verified_step&.dig(:reste_compte))
+      contract[:objectif_immediat] = "Demande simplement combien font 10 et #{total} ensemble, sans dire le résultat."
+      question = "Les dix mangues de la boîte et #{total == 1 ? 'la mangue en bas' : "les #{total} mangues en bas"} comptent toutes."
+    end
     user = "Aide-moi avec cet atelier."
     messages = [{ role: "user", content: "#{question} #{user}" }]
-    if @attempt.intervention["origin"] == "meka" && !@reveal && @attempt.campaign != Ci::CombinedReplay::CAMPAIGN
+    if !@state && @attempt.intervention["origin"] == "meka" && !@reveal && @attempt.campaign != Ci::CombinedReplay::CAMPAIGN
       messages << { role: "assistant", content: "", tool_calls: [{ function: { name: @tool.fetch("name"), arguments: {} } }] }
       messages << { role: "tool", tool_name: @tool.fetch("name"), content: observation }
     else
@@ -254,11 +323,19 @@ class Ci::Speech < Ci::Tutor
     end
     # A previous instruction can describe a different side or an obsolete
     # count. The current observation already contains the accumulated moves.
-    if gesture && !@gesture.side && @attempt.subject != "maths"
+    if !@state && gesture && !@gesture.side && @attempt.subject != "maths" && @tool["name"] != "montrer_fente_regle_unique"
       previous = @attempt.exchanges.where.not(delivered_text: nil).order(id: :desc).first
       messages << { role: "assistant", content: previous.delivered_text } if previous
     end
-    messages << { role: "user", content: "[APP: #{JSON.generate(contract.compact)}] #{observation} Parle-moi en une phrase courte." }
+    cue = if contract[:souvenir]
+      "Redis exactement « #{Ci::Recollection.question(contract[:souvenir])} » puis propose un seul geste ici. Aucun résultat."
+    elsif gesture && !@step
+      "Décris ce geste sans le juger. Une phrase courte."
+    else
+      "Parle-moi en une phrase courte."
+    end
+    return @state.messages(contract, question, cue, @repairing) if @state
+    messages << { role: "user", content: "[APP: #{JSON.generate(contract.compact)}] #{observation} #{cue}" }
     messages
   end
 end

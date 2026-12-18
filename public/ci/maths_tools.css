@@ -45,6 +45,10 @@
 .mt-footer .mt-small{min-width:41px;min-height:41px;font-size:22px;color:var(--mt-teal)}
 .mt-grid{display:grid;grid-template-columns:repeat(var(--mt-cols),minmax(0,1fr));gap:5px;width:100%;max-width:330px}
 .mt-key{min-width:39px;flex:1}
+.mt-rest{width:100%;max-width:330px;text-align:center}
+.mt-rest .mt-hint{margin:4px auto 8px;color:var(--mt-teal)}
+.mt-rest .mt-key{min-width:0;min-height:44px;padding:5px}
+.mt-root [hidden]{display:none}
 .mt-key,.mt-value{font-variant-numeric:tabular-nums}
 .mt-row .mt-value{min-width:38%;color:var(--mt-teal)}
 .mt-demo{font-size:18px;color:var(--mt-gold);padding:8px 10px;background:var(--mt-back);border-radius:14px}

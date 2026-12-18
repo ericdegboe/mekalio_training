@@ -6,7 +6,7 @@ class Ci::HarnessTest < ActiveSupport::TestCase
   setup { @child = child_for_test }
 
   def native(name: nil, args: {}, count: 1, text: "")
-    tutor_with do |raw|
+    native_tutor_with do |raw|
       request = JSON.parse(raw)
       fn = { name: name || request.dig("tools", 0, "function", "name"), arguments: args }
       Response.new(JSON.generate(message: { content: text, tool_calls: Array.new(count) { { function: fn } } }), "200")

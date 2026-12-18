@@ -218,7 +218,17 @@ class Ci::BetaRoutesTest < ActionDispatch::IntegrationTest
     submit(child, reply: raw, turn: task[:turn], help: true, gestures: gestures)
     assert_response :success
     attempt = child.attempts.sole
-    call = attempt.exchanges.sole
+    assert_empty attempt.exchanges
+    voice = Class.new(Ci::Speech) do
+      define_method(:transmit) { |_request| RESPONSE.new(raw, "200") }
+    end
+    stub_const(Ci, :Speech, voice) do
+      post "#{ci_child_path(child)}/lecture/atelier", params: {
+        attempt_id: attempt.id, tool: "frise_recit", event: "affiche", position: 0
+      }, as: :json
+      assert_response :success
+    end
+    call = attempt.reload.exchanges.sole
     assert_equal gestures, attempt.gestures
     assert_equal raw, call.response_body
     assert_equal "rejected", call.status
@@ -270,10 +280,10 @@ class Ci::BetaRoutesTest < ActionDispatch::IntegrationTest
     get ci_parent_path
     assert_response :success
     assert_select "section.memories", count: 1
-    get ci_journal_path, params: { child_id: child.id, tool: "frise_recit", origin: "meka", campaign: "course", errors: "1" }
+    get ci_journal_path, params: { child_id: child.id, tool: "frise_recit", origin: "rails", campaign: "course", errors: "1" }
     assert_response :success
     assert_select ".cj-attempt", count: 1
-    assert_includes response.body, "Choisi par MEKA"
+    assert_includes response.body, "Choisi par l’application"
     assert_includes response.body, "reecouter_etape"
     get ci_journal_path, params: { campaign: "replay" }
     assert_select ".cj-attempt", count: 0
@@ -306,6 +316,22 @@ class Ci::BetaRoutesTest < ActionDispatch::IntegrationTest
     assert_journal [], subject: "' OR 1=1 --"
     assert_journal [], unit: "<script>alert(9)</script>"
     refute_includes response.body, "<script>alert(9)</script>"
+  end
+
+  test "pilot filters separate a reminder from keeping the workshop and never include another family" do
+    register
+    child = @family.children.create!(nickname: "Profil")
+    first = logged(child, "maths", "M15", true)
+    second = logged(child, "maths", "M16", false)
+    other = logged(other_family_child, "maths", "M16", false)
+    memory = { source_id: first.id, exercice: "9 + 5", lien: "Dix sert de repère." }
+    [first, other].each { |row| row.update!(campaign: Ci::PilotReplay::CAMPAIGN, intervention: { origin: "text", recall: memory }) }
+    second.update!(campaign: Ci::PilotReplay::CAMPAIGN, intervention: { origin: "rails", carry: first.id, decision: "Indice sur place" })
+    assert_journal [first], campaign: "pilot", recall: "yes"
+    assert_includes response.body, "Dix sert de repère."
+    assert_journal [second], campaign: "pilot", recall: "carry"
+    assert_includes response.body, "Indice sur place"
+    assert_journal [], campaign: "course"
   end
 
   test "the dialogue journal shows the two independent campaign filters and scopes comparisons" do

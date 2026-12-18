@@ -28,11 +28,11 @@
                     <strong><%= skill[:title] %></strong> · <%= skill[:label] %>
                     <% if skill[:due] %> · Rappel le <%= Date.iso8601(skill[:due]).strftime("%d/%m/%Y") %><% end %>
                     <p><%= unit[:skills][n][:method] %> <%= unit[:skills][n][:principle] %></p>
-                    <% [nil, "replay", "dialogue", "combined"].each do |mode| %>
+                    <% [nil, "replay", "dialogue", "combined", "pilot", "pilot2"].each do |mode| %>
                       <% stats = @memory.dig([report[:id], subject[:key], mode].compact, unit[:skills][n][:code]) %>
                       <% next if stats.blank? %>
                       <section class="memories">
-                        <h3><%= { "replay" => "Ateliers de relecture", "dialogue" => "Dialogue · deux appels", "combined" => "Dialogue · un appel" }.fetch(mode, "Ateliers du parcours") %></h3>
+                        <h3><%= { "replay" => "Ateliers de relecture", "dialogue" => "Dialogue · deux appels", "combined" => "Dialogue · un appel", "pilot" => "Pilote mémoire", "pilot2" => "Mémoire v2" }.fetch(mode, "Ateliers du parcours") %></h3>
                         <% if mode %><p>Ces erreurs sont volontaires. Elles ne mesurent pas les acquis de l’enfant.</p><% end %>
                         <% stats.each do |name, stat| %>
                           <div>

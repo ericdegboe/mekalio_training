@@ -10,6 +10,11 @@ class Ci::Tutor
 
   def initialize(attempt, task)
     @attempt, @task = attempt, task
+    @model = if attempt.campaign == Ci::GemmaReplay::CAMPAIGN || (Rails.env.development? && attempt.campaign.nil?)
+      Ci::GemmaReplay::MODEL
+    else
+      MODEL
+    end
     @item, @skill = task.values_at(:item, :skill)
     @reveal = attempt.correct || attempt.outcome == "demonstrated"
   end
@@ -20,8 +25,12 @@ class Ci::Tutor
   LOCKS = Array.new(64) { Mutex.new }.freeze
 
   def call
-    @harness = Ci::Harness.new(@attempt, @task)
-    request = { model: MODEL, stream: false, think: false, options: { temperature: 0, num_predict: 180 },
+    @harness = build_harness
+    if @harness.direct?
+      @harness.record!
+      return @attempt.update!(guidance: "app", feedback: adapted_hint)
+    end
+    request = { model: @model, stream: false, think: false, options: { temperature: 0, num_predict: 180 },
       messages: messages }
     @combined = @attempt.campaign == Ci::CombinedReplay::CAMPAIGN && @harness.tools.any?
     if @combined
@@ -30,11 +39,18 @@ class Ci::Tutor
         demonstration = completed || @attempt.expected
       end
       Ci::CombinedReply.request!(request, @harness.tools, demonstration: demonstration)
+    elsif @harness.adaptive? && @harness.tools.any?
+      @enum = true
+      names = @harness.tools.map { |t| t.dig(:function, :name) }
+      request[:format] = { type: "object", required: ["outil"], additionalProperties: false,
+        properties: { outil: { type: "string", enum: names } } }
+      request[:messages].last[:content] += " Choisis uniquement outil en JSON. " +
+        @harness.tools.map { |t| t[:function].values_at(:name, :description).join(" · ") }.join(" / ")
     elsif @harness.tools.any?
       request[:tools] = @harness.tools
     end
     body = JSON.generate(request)
-    return infer(body) unless @attempt.correct && @attempt.number == 1
+    return infer(body) unless @attempt.correct && @attempt.number == 1 && !@harness.recall
 
     fingerprint = Digest::SHA256.hexdigest("#{@attempt.child.family_id}/#{body}")
     LOCKS[fingerprint.hex % LOCKS.length].synchronize do
@@ -52,8 +68,12 @@ class Ci::Tutor
 
   private
 
+  def build_harness
+    Ci::Harness.new(@attempt, @task)
+  end
+
   def infer(body)
-    exchange = @attempt.exchanges.create!(model: MODEL, endpoint: ENDPOINT.to_s, request_body: body, status: "pending")
+    exchange = @attempt.exchanges.create!(model: @model, endpoint: ENDPOINT.to_s, request_body: body, status: "pending")
     start = Process.clock_gettime(Process::CLOCK_MONOTONIC)
     begin
       response = transmit(body)
@@ -67,6 +87,16 @@ class Ci::Tutor
       reply = bundle ? bundle.text : message["content"].to_s.strip
       calls = bundle ? bundle.call : message["tool_calls"]
       rejection = payload["done_reason"] == "length" ? "Réponse tronquée" : bundle&.problem
+      if @enum
+        parsed = begin
+          JSON.parse(reply)
+        rescue JSON::ParserError
+          nil
+        end
+        rejection ||= "Choix hors format" unless parsed.is_a?(Hash) && parsed.keys == ["outil"] && calls.blank?
+        calls = [{ "function" => { "name" => parsed["outil"], "arguments" => {} } }] unless rejection
+        reply = ""
+      end
       rejection ||= @harness.validate(calls)
       # A native function call can be silent. The first spoken turn follows
       # the browser receipt. Combined replies must supply both fields here.
@@ -93,9 +123,14 @@ class Ci::Tutor
     selected = @attempt.intervention["selected"]
     return @attempt.feedback unless selected
     if selected["reveal"]
+      return selected.dig("plan", "summary") if selected["plan"]
+      if @attempt.skill == "PC03.2" && @attempt.expected == "🟥"
+        return "Le carré rouge est rouge, mais il n’est pas rond. Il vérifie une seule règle."
+      end
       if @attempt.subject == "lecture" && (complete = Ci::LanguageCheck.completed_text(@item))
         return "On complète avec « #{@attempt.expected} ». Lis avec moi « #{complete.delete_suffix('.')} »."
       end
+      return subtraction_steps.join(". ") + "." if subtraction_steps
       if mango_box?
         a, b = @item[:scene].values_at(:a, :b)
         return "On prend #{10 - a} pour aller de #{a} à 10. Il reste #{a + b - 10}. Donc 10 + #{a + b - 10} = #{@attempt.expected}."
@@ -115,8 +150,11 @@ class Ci::Tutor
     when "doigts" then "Lève les doigts un à un. Tu peux aussi les replier."
     when "tableau_du", "fagots" then "Regarde les dizaines et les unités séparément."
     when "deux_paniers" then "Déplace les fruits entre les deux paniers. Le total change-t-il ?"
+    when "permuter_vues" then "Touche « Déplacer » et suis le soleil des yeux."
+    when "montrer_fente_regle_unique" then "Essaie une carte. La première machine cherche une étoile, la seconde une carte bleue."
     when "ecoute_lente" then "Réécoute doucement. Quel détail as-tu remarqué ?"
     else
+      return selected["description"] if @attempt.intervention["carry"]
       @attempt.number > 1 ? "Essayons autrement. Utilise ce nouvel atelier, puis reprends la question." : @attempt.feedback
     end
   end
@@ -124,7 +162,7 @@ class Ci::Tutor
   def transmit(body)
     http = Net::HTTP.new(ENDPOINT.host, ENDPOINT.port, nil)
     http.open_timeout = 2
-    http.read_timeout = 35
+    http.read_timeout = @repairing ? 4 : 35
     http.write_timeout = 5
     http.max_retries = 0
     http.post(ENDPOINT.path, body, "Content-Type" => "application/json")
@@ -169,7 +207,7 @@ class Ci::Tutor
     else
       "Guider un seul geste pour réessayer la consigne"
     end
-    { v: "1.1", mode_tour: "REPONSE_FINALE", statut: status, niveau: "CI-CP1",
+    data = { v: "1.1", mode_tour: "REPONSE_FINALE", statut: status, niveau: "CI-CP1",
       competence: "#{@attempt.skill} #{@skill[:title]}", solution: @attempt.expected, etapes_verifiees: steps,
       methode_cle: @skill[:method], invariant_cle: @item.fetch(:principle, @skill[:principle]), tentative: @attempt.number,
       politique_tour: policy, reveler_solution: !!@reveal,
@@ -177,6 +215,7 @@ class Ci::Tutor
       approches_autorisees: approaches, approches_deja_tentees: [],
       objectif_immediat: @reveal ? nil : objective,
       interdit_de_dire: @reveal ? [] : forbidden, action_observee: nil, eleve: nil }.merge(@harness.context)
+    @harness.adaptive? ? Ci::AppContract.v12(data) : data
   end
 
   def mango_box?
@@ -209,6 +248,32 @@ class Ci::Tutor
 
   def messages
     question = [@item[:audio], @item[:prompt]].compact.uniq.join(" ")
+    if @attempt.correct && @harness.adaptive?
+      support = @harness.last_support
+      idea = @item.fetch(:principle, @skill[:principle])
+      if mango_box?
+        idea = support&.dig("name") == "droite_numerique" ? "Sur la piste, on avance à partir du premier nombre." : "On complète dix puis on ajoute le reste."
+        @attempt.feedback = "Bravo ! #{idea}"
+      end
+      if @attempt.skill == "PC03.2" && @attempt.expected == "🟥"
+        idea = "Le carré rouge est rouge et il n’est pas rond. Il vérifie une seule règle."
+        @attempt.feedback = "Bravo ! #{idea}"
+        question = "Explique en une phrase pourquoi le carré rouge vérifie une seule règle."
+      elsif %w[L12.1 L12.2].include?(@attempt.skill)
+        complete = Ci::LanguageCheck.completed_text(@item)
+        idea = "Dans « #{complete} », on écrit « #{@attempt.answer} »."
+        @attempt.feedback = "Bravo ! #{idea}"
+        question = "#{idea} Relis simplement le mot complet."
+      elsif @attempt.subject == "lecture" && @item.dig(:scene, :text)
+        question += " Texte lu « #{@item.dig(:scene, :text)} »."
+      end
+      memory = @harness.recall&.except(:source_id, :support_id, :outil, :acquis)
+      goal = memory ? "Dis « Comme pour #{memory[:exercice]} » puis rappelle le lien indiqué." : "Rappelle juste l’idée clé sans inventer de souvenir."
+      @attempt.feedback = "Bravo ! Comme pour #{memory[:exercice]}, #{memory[:lien].sub(/\A./, &:downcase)}" if memory
+      facts = { statut: "JUSTE", reponse_enfant: @attempt.answer, invariant_cle: memory&.dig(:lien) || idea,
+        atelier: support&.dig("title"), souvenir: memory }.compact
+      return [{ role: "user", content: "[APP: #{JSON.generate(Ci::AppContract.v12(facts))}] #{question} Je réponds #{@attempt.answer}. Félicite-moi en une phrase de 15 mots. #{goal}" }]
+    end
     if mango_box?
       question += " J’ai #{@item.dig(:scene, :a)} mangues dans la boîte de dix et #{@item.dig(:scene, :b)} mangues en dessous."
     elsif @item[:scene].present?
@@ -230,11 +295,76 @@ class Ci::Tutor
     @harness.history + [{ role: "user", content: "[APP: #{JSON.generate(context)}] #{question}" }]
   end
 
+  def subtraction_steps
+    match = @item[:prompt].match(/\A(\d+) − (\d+) = \?\z/)
+    return unless match && @attempt.unit == "M16"
+    a, b = match.captures.map(&:to_i)
+    return unless a > 10 && a - b < 10
+    ["#{a} − #{a - 10} = 10", "10 − #{b - a + 10} = #{a - b}"]
+  end
+
+  def disclosed?(text, word)
+    escaped = word.split("-").map { |w| Regexp.escape(w) }.join("[ -]")
+    pattern = /(?<![[:alnum:]])#{escaped}(?![[:alnum:]])/i
+    return false unless text.match?(pattern)
+    return true if text.match?(/(?:«\s*|["“]|choisis |écris |réponds |réponse (?:est |c.est )?|solution est |complète avec |ça fait |il y en a |résultat est |[=]\s*)#{pattern}/i)
+    line = text.dup
+    if word == "un" && @attempt.expected == "1"
+      line.gsub!(/\bun (?:doigt|jeton|pas|mot|fruit|objet|bâton|point|pion|groupe|paquet|peu|autre|à un)\b/i, "")
+    elsif @attempt.subject == "lecture" && %w[et le la l on a tu va].include?(word.downcase)
+      line.gsub!(/#{pattern}(?=[’']?\s*\p{L})/i, "")
+    end
+    known = { "doigts" => "deux mains", "duos" => "quatre animaux et quatre cases",
+      "boite_dix" => "boîte de dix", "fagots" => "8 bâtons" }[@tool&.dig("name")]
+    line.gsub!(/#{Regexp.escape(known)}/i, "") if known
+    line.gsub!(/#{Regexp.escape(@item[:prompt].sub(/[.?]\z/, ""))}/i, "") if @item[:prompt].length > word.length + 3
+    line.match?(pattern)
+  end
+
+  def named_card?(text)
+    return false unless @state&.plan&.dig("family") == "rules"
+    description = { "🟥" => /carré rouge/i, "🟦🥁" => /tambour.{0,30}carrée?/i,
+      "🥣☀️" => /bol.{0,24}soleil.{0,20}(?:sans|aucune) fleur/i,
+      "🟨•" => /carré.{0,24}point/i, "🟦☀️" => /carré.{0,24}soleil/i }[@attempt.expected]
+    description && !text.match?(/écarte (?:le carré rouge|le bol|le tambour)|[?]/i) && text.match?(description)
+  end
+
   def reject_reason(text)
+    if text.match?(/cailloux?/i) && [@item[:audio], @item[:prompt], @item.dig(:scene, :icon)].join(" ").exclude?("caillou")
+      return "Cailloux absents de la scène"
+    end
+    if @item[:prompt].to_s.match?(/\A\d+ [−-] \d+ = /) && text.match?(/\bavan[çc]\p{L}*/i)
+      return "Sens de la soustraction"
+    end
+    if text.match?(/tu (?:te souviens|te rappelles|avais déjà|as déjà réussi)|la dernière fois|comme (?:hier|l.autre fois)/i) && !(@attempt.intervention["recall"] || @harness&.recall)
+      return "Souvenir non vérifié"
+    end
+    return "Balisage ou consigne technique" if text.match?(/\b(?:politique_tour|reveler_solution|reponse_enfant|approches_autorisees|objectif_immediat)\b/i)
+    if (memory = @attempt.intervention["recall"] || @harness&.recall&.stringify_keys) && (@attempt.correct || @position == 0)
+      title = memory.fetch("exercice").sub(/\A(?:le|les) /, "")
+      return "Rappel imprécis" unless Ci::LanguageCheck.includes_text?(text, title)
+      if !@reveal && mango_box? && memory["outil"] == "droite_numerique"
+        jump = @item.dig(:scene, :b)
+        return "Pas de l’ancien calcul" if text.scan(/(?:avance|fais) (?:de )?(\d+) pas/i).any? { |n,| n.to_i != jump }
+      end
+    end
+    return "Accord au singulier" if text.match?(/\b(?:les|des|ces) (?:1|une?) mangues?\b/i)
+    return "Félicitation trop longue" if @attempt.correct && Ci::Harness.adaptive?(@attempt.campaign) && text.split.size > 32
+    if subtraction_steps && text.match?(/(?:enlève|retire|recule de|moins|−)\s*(?:10|dix).{0,45}(?:enlève|retire|recule|moins|−)/i)
+      return "Après avoir trop retiré, il faut ajouter"
+    end
     return "Longueur" unless text.length.between?(5, 320)
     return "Balisage ou consigne technique" if text.match?(/[\[\]{}*_]|<[\/!?[:alpha:]]|https?:|@|(?:^\s*|[,;|]\s*|["'])(?:solution|invariant)["']?\s*[:=]|^\s*(assistant|user|system)\b/i)
-    language = Ci::LanguageCheck.check(text, @attempt.subject, @item, @tool)
+    if @reveal && @item.dig(:scene, :type) == "tiles" && @item[:prompt].include?("une seule") &&
+        text.match?(/(?:donc|alors).{0,12}machine (?:prend|accepte) les /i)
+      return "La carte teste une règle sans la prouver"
+    end
+    language = Ci::LanguageCheck.check(text, @attempt.subject, @item, @tool, recall: memory)
     return language if language
+    if @attempt.skill == "PC03.2" && @attempt.expected == "🟥" && @reveal &&
+        (!text.match?(/rouge/i) || !text.match?(/(?:pas|ni|sans) (?:un )?rond|une seule règle/i) || text.match?(/aucune carte/i))
+      return "La distinction entre les deux règles manque"
+    end
     if @attempt.subject == "maths"
       issue = Ci::PlaceValueCheck.check(text)
       return issue if issue
@@ -244,11 +374,18 @@ class Ci::Tutor
       if @attempt.skill == "M11.3" && text.match?(/(?:demande|cherche|trouve).{0,35}(?:qu.on enlève|qu.on a (?:enlevé|retiré)|combien (?:on enlève|il faut enlever))|puis (?:enlève|retire|recule)/i)
         return "Le nombre de départ est inconnu"
       end
-      if text.match?(/cailloux?/i) && [@item[:audio], @item[:prompt], @item.dig(:scene, :icon)].join(" ").exclude?("caillou")
-        return "Cailloux absents de la scène"
-      end
       issue = Ci::LanguageCheck.final_math_issue(text, @item) if @reveal
       return issue if issue
+    end
+    if !@reveal && @attempt.subject == "lecture" && text.match?(/étiquette.{0,45}bien placée|garde (?:ton|cette) étiquette/i)
+      return "Validation prématurée de l’étiquette"
+    end
+    if @attempt.correct && %w[L12.1 L12.2].include?(@attempt.skill)
+      complete = Ci::LanguageCheck.completed_text(@item)
+      issue = Ci::ReadingState.new(@item).issue(text, true)
+      return issue if issue
+      return "Mot complet attendu" unless complete && Ci::LanguageCheck.includes_text?(text, complete)
+      return "Autre graphie dans la conclusion" if text.match?(/jamais|au lieu de|plutôt que|contrairement|collé|devant [bp] ou [bp]/i)
     end
     if @attempt.subject == "lecture" && @item.dig(:scene, :counter)
       counts = text.downcase.scan(/\b(deux|trois|quatre|cinq|six|[1-9])\s+(?:petit[se]*\s+)?(?:morceaux?|syllabes?|mots?|coups?|jetons?|ronds?|parties?|fois)\b/)
@@ -258,7 +395,26 @@ class Ci::Tutor
         return "Décompte différent du corrigé" if n != @attempt.expected.to_i
       end
     end
-    if mango_box? && text.match?(/cailloux?|jetons?|billes?|bâton|pomme|ardoise|doigts? de la main|banane|crayon|bonbon/i)
+    name = @tool&.dig("name") || @harness&.last_support&.dig("name")
+    if mango_box? && name == "boite_dix" && !@reveal
+      return "Mangues à prendre en bas" if text.match?(/pile du dessus|prends?.{0,20}(?:en haut|du haut)/i)
+      if @position == 0 && !@attempt.intervention["carry"]
+        missing = 10 - @item.dig(:scene, :a)
+        text.downcase.scan(/(?:prends?(?:-en)?|ajoute|il manque|déplace|pose)\s+(\d+|une?|deux|trois|quatre|cinq|six|sept|huit|neuf)\b/).each do |n,|
+          return "Complément à dix incorrect" if (SMALL.index(n) || (n == "une" ? 1 : n.to_i)) > missing
+        end
+      end
+    end
+    if mango_box? && text.match?(/rempli.{0,16}boîte.{0,12}avec [6-9]\b/i)
+      return "La boîte pleine contient dix mangues"
+    end
+    if !@state&.plan && mango_box? && name == "droite_numerique" && text.match?(/boîte|mangue/i)
+      return "Matériel absent de la piste"
+    end
+    if mango_box? && name == "boite_dix" && text.match?(/doigts?|garde.les de côté|combien de mangues dans (?:toute )?la boîte|total.{0,25}(?:en haut de|dans) la boîte/i)
+      return "Le total inclut les mangues du bas"
+    end
+    if mango_box? && name != "doigts" && text.match?(/cailloux?|jetons?|billes?|bâton|pomme|ardoise|doigts? de la main|banane|crayon|bonbon/i)
       return "Objet différent des mangues affichées"
     end
     if %w[< > =].include?(@attempt.expected) && @reveal
@@ -268,18 +424,17 @@ class Ci::Tutor
     return "Langage inadapté" if text.match?(/\b(nul.le|nul|idiot|bête|stupide|honte|punition|adresse|téléphone|secret)\b/i)
     return "Verdict contradictoire" if @attempt.correct && text.match?(/pas (encore )?(juste|ça|bon)|trompé|essaie encore|faux/i)
     unless @reveal
-      if @step&.dig(:statut_etape) != "JUSTE" && text.match?(/bravo|bien joué|c.est (juste|exact|ça)|tu as (raison|réussi|trouvé)/i)
+      if @step&.dig(:statut_etape) != "JUSTE" && !(@state&.partial && text.match?(/tu as trouvé la bonne image/i)) && text.match?(/bravo|bien joué|c.est (juste|exact|ça)|tu as (raison|réussi|trouvé)/i)
         return "Verdict contradictoire"
       end
       forbidden.each do |word|
-        match = Regexp.escape(word).gsub("-", "[ -]")
-        return "Réponse dévoilée" if text.match?(/(?<![[:alnum:]])#{match}(?![[:alnum:]])/i)
+        return "Réponse dévoilée" if disclosed?(text, word)
       end
     end
     complete = Ci::LanguageCheck.completed_text(@item) if @attempt.subject == "lecture"
     if complete && @attempt.outcome == "demonstrated"
       return "Lecture complétée absente" unless Ci::LanguageCheck.includes_text?(text, complete)
-    elsif @attempt.outcome == "demonstrated" && !Ci::LanguageCheck.states_answer?(text, @attempt.expected)
+    elsif @attempt.outcome == "demonstrated" && !Ci::LanguageCheck.states_answer?(text, @attempt.expected) && !named_card?(text)
       return "Démonstration incomplète"
     end
     if @reveal && (target = spatial_target)
