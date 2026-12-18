@@ -5,6 +5,8 @@ class Publication < ApplicationRecord
   GALLERY = {
     "eleve-tablette" => "Élève et tablette", "enseignant-tablette" => "Enseignant et tablette",
     "konibench-evaluation" => "KoniBench", "beta-famille" => "Famille",
+    "meka-primary-one" => "MEKA Primary One · Mathématiques et logique",
+    "meka-primary-one-graphes" => "MEKA Primary One · Graphiques en noir et blanc",
     "lecture" => "Lecture", "mathematiques" => "Mathématiques", "pensee-critique" => "Pensée critique",
     "relecture" => "Relecture", "tablette" => "Tablette", "enseignant" => "Enseignant", "eleve" => "Élève"
   }.freeze

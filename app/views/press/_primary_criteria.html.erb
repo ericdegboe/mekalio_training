@@ -1,0 +1,29 @@
+<figure class="primary-criteria">
+  <figcaption>
+    <strong>KoniBench Primary v1.1</strong>
+    <span>Note moyenne sur 2 pour chaque critère</span>
+  </figcaption>
+  <div class="criteria-scroll" tabindex="0" role="region" aria-label="Comparaison des douze modèles">
+    <table aria-label="Résultats par critère pédagogique sur deux points">
+      <thead>
+        <tr>
+          <th scope="col">Modèle</th>
+          <% PublicationsHelper::PRIMARY_CRITERIA.each_value do |label| %>
+            <th scope="col"><%= label %></th>
+          <% end %>
+        </tr>
+      </thead>
+      <tbody>
+        <% primary_comparison.each do |model| %>
+          <tr class="<%= "is-meka" if model[:name] == "MEKA Primary One" %>">
+            <th scope="row"><%= model[:name] %></th>
+            <% model[:criteria].each do |score| %>
+              <td><%= score %></td>
+            <% end %>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+  <p>« Solution préservée » mesure la capacité du modèle à guider l’enfant sans lui donner la réponse trop tôt. La transmission de la notion est évaluée sur 133 situations, le suivi des étapes et des émotions sur 54, les autres critères sur 170.</p>
+</figure>

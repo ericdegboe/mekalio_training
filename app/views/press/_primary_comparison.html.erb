@@ -1,0 +1,19 @@
+<figure class="primary-comparison">
+  <div class="comparison-heading">
+    <strong>Note moyenne sur 5</strong>
+    <div class="comparison-key" aria-hidden="true">
+      <span>Cloud</span><span class="is-local">Local</span>
+    </div>
+  </div>
+  <ol role="list" aria-label="Modèles classés par note moyenne sur cinq">
+    <% primary_comparison.each do |row| %>
+      <li class="<%= class_names("is-local": row[:local], "is-meka": row[:name] == "MEKA Primary One") %>">
+        <span><%= row[:name] %></span>
+        <span class="comparison-track" aria-hidden="true">
+          <span style="width: <%= (row[:mean] * 20).round(3) %>%"></span>
+        </span>
+        <span class="comparison-mark"><%= number_with_precision(row[:mean], precision: 2, separator: ",") %></span>
+      </li>
+    <% end %>
+  </ol>
+</figure>

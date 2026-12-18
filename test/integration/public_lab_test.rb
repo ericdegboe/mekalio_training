@@ -289,13 +289,56 @@ class PublicLabTest < ActionDispatch::IntegrationTest
     follow_redirect!
     assert_response :success
     assert_select "article h1", "MEKA Primary One"
+    assert_select "article img.essay-cover[src='/lab/meka-primary-one-graphes.webp'][alt]"
     assert_select ".essay-heading > p", /Notre premier modèle d’IA entraîné spécialement pour enseigner/
-    assert_select ".essay-copy .essay-ten", count: 1
+    assert_select ".essay-copy > p:has(+ figure.primary-comparison)" do
+      assert_select "a[href=?]", konibench_path, "KoniBench Primary v1.1"
+    end
+    assert_select "figure.primary-comparison + ul > li", count: 2 do |points|
+      assert_match /en tête avec une moyenne de 3,10\/5/, points.first.text
+      assert_match /7ᵉ sur 12/, points.last.text
+    end
+    assert_select "figure.primary-comparison + ul + h2", /Pourquoi avoir construit un modèle spécialisé en pédagogie/
+    assert_select "figure.primary-comparison", count: 1 do
+      assert_select "li .comparison-mark", count: 12 do |marks|
+        assert_equal %w[4,46 4,09 3,55 3,48 3,30 3,29 3,10 2,62 2,49 1,79 1,54 1,41], marks.map(&:text)
+      end
+      assert_select "li.is-meka.is-local .comparison-mark", "3,10"
+      assert_select "figcaption", count: 0
+    end
+    assert_select ".essay-copy .essay-table", count: 0
+    assert_select ".essay-copy .essay-ten", count: 0
+    assert_select ".essay-copy > h2", count: 4
+    assert_select ".essay-copy > h2#section-2", /Comment avons-nous construit MEKA Primary One/
+    assert_select "#section-2 ~ h3", text: "Le fine-tuning"
+    assert_select "#section-2 ~ h3", text: "La Direct Preference Optimization (DPO)"
+    assert_select "h3 + p + figure.primary-breakdown", count: 1
+    assert_select "figure.primary-breakdown + h2#section-3", /Et après MEKA Primary One/
+    assert_select "figure.primary-criteria + h2#section-4", /Participer à la bêta/
+    assert_select "figure.primary-criteria tbody tr", count: 12
+    assert_select "figure.primary-criteria td", count: 72
+    assert_select "figure.primary-criteria tbody tr:first-child td" do |cells|
+      assert_equal %w[1,96 1,92 1,73 1,97 1,91 1,81], cells.map(&:text)
+    end
+    assert_select "figure.primary-criteria tr.is-meka td" do |cells|
+      assert_equal %w[1,49 1,61 1,34 1,29 1,69 1,35], cells.map(&:text)
+    end
+    assert_select "figure.primary-breakdown", count: 1 do
+      assert_select "figure.primary-breakdown > table tbody tr:has(td)", count: 8
+      assert_select ".score-total td small", count: 2 do |counts|
+        assert_equal %w[54/170 83/170], counts.map(&:text)
+      end
+      assert_select "figure.primary-breakdown > table tbody td:last-child" do |cells|
+        assert_equal %w[+0,48 +0,19 +0,94 +0,50 +0,13 +0,60 +0,58 +2,25], cells.map(&:text)
+      end
+      assert_select "details", count: 0
+    end
     assert_select ".essay-copy a[href=?]", konibench_path
     assert_select ".essay-copy a[href=?]", article_path("konibench")
     assert_select ".essay-copy a[href=?]", beta_path(anchor: "inscription")
     get blog_path
     assert_select ".post-card[href=?] h2", @model_path, "MEKA Primary One"
+    assert_select ".post-card[href=?] img[src='/lab/meka-primary-one-graphes.webp']", @model_path
     assert_select "#links a[aria-current=page]", "Blog"
   end
 

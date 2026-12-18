@@ -2,186 +2,97 @@ Qu’est-ce qui permet à un enfant de passer de la compréhension d’une notio
 
 Les premières réponses qui viennent en tête sont évidemment l’intelligence, le talent ou encore la persévérance.
 
-Et oui, tout cela est vrai.
+Maintenant, mettons-nous dans un cadre de classe. Un enseignant s’apprête à introduire une nouvelle notion à ses élèves pour la première fois. Au-delà de l’intelligence de chaque enfant, de son talent, de sa persévérance et des connaissances qu’il a déjà acquises, qu’est-ce qui, dans cet environnement scolaire, peut faire toute la différence dans sa compréhension de cette nouvelle notion ?
 
-Mais maintenant, mettons-nous un peu dans une salle de classe. Un enseignant s’apprête à introduire une nouvelle notion à ses élèves pour la première fois.
+**La pédagogie de l’enseignant.** En se penchant un peu sur la définition de la pédagogie, on comprend pourquoi. La pédagogie désigne un ensemble de méthodes, de pratiques et d’attitudes utilisées pour enseigner et accompagner l’apprentissage. Au-delà de la simple transmission d’informations, elle vise à faire acquérir des connaissances, des compétences, des façons de réfléchir et des postures (savoir, savoir-faire, savoir-penser, savoir-être).
 
-Au-delà de l’intelligence de chaque enfant, de son talent, de sa persévérance et des connaissances qu’il a déjà acquises, qu’est-ce qui, dans cet environnement scolaire, peut faire toute la différence dans sa compréhension de cette nouvelle notion ?
+Et avoir la bonne pédagogie est très loin d’être évident. C’est d’ailleurs ce qui explique parfois la différence de résultats entre les apprenants. Si l’instructeur a une bonne pédagogie, il peut aider ses étudiants à s’approprier les notions qu’il leur enseigne, à les maîtriser et à les mobiliser de façon autonome dans des situations nouvelles. Car donner un cours, aider un apprenant à résoudre un exercice et s’assurer qu’il a acquis les connaissances qu’on voulait lui transmettre sont trois choses différentes.
 
-**La pédagogie de l’enseignant.**
+C’est pour cela que chez MeKalio, nous travaillons sur **MEKA**, une famille de modèles d’IA spécialisés dans l’enseignement. Et aujourd’hui, nous vous présentons le premier de cette famille, **MEKA Primary One**, dont les premiers résultats sont encourageants.
 
-Oui, la pédagogie.
+Nous avons évalué plusieurs modèles en utilisant [KoniBench Primary v1.1](/konibench).
 
-En se penchant un peu sur la définition de la pédagogie, on comprend pourquoi.
+[comparatif-meka-primary-one]
 
-La pédagogie désigne l’ensemble des méthodes, des pratiques et des attitudes utilisées pour enseigner et accompagner l’apprentissage.
+- Parmi les six modèles de la catégorie « Local », **MEKA Primary One arrive en tête avec une moyenne de 3,10/5**. Il devance de 0,48 point le deuxième, Gemma 4 E4B (2,62/5).
+- Quand on ajoute les six modèles cloud, dont ceux d’OpenAI, d’Anthropic et de Google, **MEKA Primary One se classe 7ᵉ sur 12**, à 0,19 point de DeepSeek V4.1 Flash (3,29/5).
 
-Au-delà de la simple transmission d’informations, elle vise à faire acquérir des connaissances, des compétences, des façons de réfléchir et des postures (savoir, savoir-faire, savoir-penser, savoir-être).
+## 1. Pourquoi avoir construit un modèle spécialisé en pédagogie ?
 
-Et avoir la bonne pédagogie est très loin d’être évident. C’est d’ailleurs ce qui explique parfois la différence de résultats entre les apprenants. Si l’instructeur a une bonne pédagogie, il peut mieux aider ses étudiants à comprendre la notion qu’il leur enseigne.
+Comme on l’a vu plus haut, la pédagogie de l’enseignant peut faire toute la différence. Et ce qui complique un peu les choses, c’est qu’une explication qui a permis à 19 élèves d’une classe de comprendre une notion peut ne pas avoir aidé le vingtième.
 
-Car donner un cours et aider un apprenant à acquérir des connaissances sont deux choses différentes.
+En Afrique de l’Ouest, nous avons encore beaucoup de défis à relever dès le primaire. D’après les résultats du [PASEC 2024](https://api-services.pasec.confemen.org/uploads/pasec2024/RESUME_EXECUTIF-PASEC2024-PRIMAIRE-FR-1792710078491-243607605.pdf#page=23), en fin de primaire, environ 74 % des élèves au Bénin, 76 % au Togo et 77 % en Côte d’Ivoire n’atteignaient pas le seuil minimal de compétences en mathématiques.
 
-Mais alors, pourquoi ne pas tout simplement apprendre la bonne pédagogie à tous les instructeurs ?
+Et pourtant, c’est sur ces bases que ces enfants vont devoir s’appuyer pour la suite de leur scolarité.
 
-C’est là que ça devient un peu plus compliqué. Il n’y a pas de pédagogie universelle. Un instructeur peut être la personne parfaite pour 19 apprenants de sa classe et ne pas l’être pour le vingtième, malgré toute sa bonne volonté et tout son savoir-faire.
+Alors, comment peut-on, grâce à l’IA, aider chaque enfant à acquérir ces bases ? C’est la question qu’on s’est posée au début de nos travaux de recherche. Et dès le départ, nous avions deux objectifs.
 
-Et c’est là qu’avec l’essor de l’IA et des grands modèles de langage (LLM), beaucoup se sont dit que le problème de l’éducation était réglé. Chaque apprenant pouvait enfin avoir une IA personnalisée qui l’aiderait à réussir.
+### La performance
 
-L’IA peut produire des supports de cours exceptionnels et résoudre des problèmes très complexes. Avec un bon prompt, vous pouvez même demander à un modèle de pointe de jouer le rôle de l’instructeur et d’utiliser la méthode socratique pour vous enseigner une notion. Et ça, c’est une bonne nouvelle.
+Les grands modèles de langage (LLM) sont époustouflants. Ils peuvent produire des supports de cours, jouer le rôle d’un enseignant et résoudre des problèmes mathématiques extrêmement complexes. En septembre 2026, OpenAI a même publié une [proposition de démonstration pour le problème de Navier-Stokes](https://openai.com/index/navier-stokes-solution/), l’un des sept problèmes du millénaire. Et c’est l’un de ses modèles internes qui l’a produite.
 
-Mais il faut maintenant pouvoir juger si le LLM a été un bon enseignant ou pas. Sa façon d’enseigner rivalise-t-elle avec celle d’un enseignant humain placé dans le même contexte ?
+Alors, est-ce qu’un LLM peut aider un enfant à trouver la bonne réponse à un exercice ? Bien sûr que oui. Est-ce qu’il peut aussi se rendre compte que l’enfant n’a pas compris et trouver une autre façon de lui expliquer la notion ? Oui, il peut le faire aussi.
 
-Et surtout, si notre vingtième apprenant n’a toujours pas compris après trois, quatre ou cinq explications, qu’est-ce que l’IA va lui dire à la sixième ?
+Mais est-ce qu’il y arrive à tous les coups ? Et quand l’enfant finit par trouver la bonne réponse, est-ce que ça veut forcément dire qu’il a acquis la compétence visée ?
 
-C’est ce que nous avons essayé de comprendre ces derniers mois chez MeKalio. Et c’est ce qui nous a conduits à créer **MEKA**, notre famille de modèles spécialisés dans l’enseignement.
+Maintenant, pour savoir ce que l’enfant a réellement appris, il faut aussi le voir à l’œuvre. Si demain on lui donne un autre exercice qui fait appel à la même notion, est-ce qu’il saura le résoudre tout seul ?
 
-Aujourd’hui, nous vous présentons le premier de cette famille, **MEKA Primary 1**.
+### Le coût
 
-## Pourquoi avoir créé un modèle spécialisé ?
+À quoi servirait d’avoir construit un excellent pédagogue si les enfants qui en ont le plus besoin ne pouvaient pas se permettre de l’utiliser ?
 
-Mais alors, si on peut déjà demander à un LLM de jouer le rôle de l’instructeur avec un bon prompt, pourquoi se donner toute cette peine pour entraîner un modèle ?
+Si notre vingtième élève n’a toujours pas compris après cinq explications, est-ce qu’on va lui dire qu’il a épuisé son quota pour la journée ?
 
-C’est une question que nous nous sommes aussi posée.
+Nous voulions que chaque enfant puisse avoir son propre enseignant avec lui, sur son téléphone, sa tablette ou son ordinateur. Et idéalement, qu’il puisse l’utiliser gratuitement.
 
-### 1. Modèle généraliste ou modèle spécialisé ?
+D’où l’intérêt pour nous d’entraîner un modèle plus petit, spécialisé en pédagogie, qui puisse fonctionner directement sur l’appareil de l’enfant. On évite ainsi de faire appel à un serveur chaque fois qu’il a besoin d’une explication.
 
-Les modèles d’IA de pointe sont époustouflants. Ils peuvent écrire du code, analyser des documents, produire des rapports et, sur certaines tâches, faire aussi bien que des professionnels expérimentés. C’est d’ailleurs ce qu’on peut observer sur des benchmarks comme [GDPval](https://openai.com/index/gdpval/).
+Nous disposons également d’une version cloud.
 
-Et quand vous utilisez ces modèles à travers les applications ou les API de leurs fournisseurs, vous ne vous rendez pas forcément compte des ressources qu’il faut pour les faire tourner.
+## 2. Comment avons-nous construit MEKA Primary One ?
 
-MEKA Primary 1 est lui aussi un LLM. Alors, qu’est-ce que nous avons voulu lui apprendre de particulier ?
+Quand on crée un modèle de langage à partir de zéro, on lui fait d’abord lire énormément de textes. On lui donne le début d’une phrase et on lui demande d’en prédire la suite. À force de faire cet exercice, le modèle apprend comment les mots s’emploient et comment les phrases se construisent. Il acquiert aussi des connaissances sur le monde. C’est ce qu’on appelle le **préentraînement**.
 
-Prenons un exemple. Vous demandez à une IA combien font 8 + 5. Elle vous répond 13. Très bien.
+Et comme vous vous en doutez, préparer et entraîner un tel modèle peut prendre plusieurs années et coûter des millions de dollars.
 
-Maintenant, vous lui dites que vous avez demandé à un enfant de 6 ans combien font 8 + 5 et qu’il vous a répondu 12. Vous lui demandez de l’aider à trouver la réponse. Elle lui donne un indice. L’enfant essaie à nouveau et répond 14.
+Nous avons donc décidé de partir d’un modèle à poids ouverts (*open weights*). Nous avons choisi [Gemma 4 E4B](https://huggingface.co/google/gemma-4-E4B-it) de Google.
 
-Et maintenant, qu’est-ce qu’on fait ?
+Alors, qu’est-ce qu’on lui a appris, nous ?
 
-C’est sur ce genre de situations que nous avons choisi de travailler. Prenons un modèle beaucoup plus petit, de 2 à 8 milliards de paramètres, par exemple. Si on l’entraîne spécifiquement à cette tâche, est-ce qu’il peut mieux accompagner cet enfant qu’un modèle beaucoup plus gros ?
+### Le fine-tuning
 
-Sur certaines tâches de raisonnement, [des travaux comme ceux menés sur Orca 2](https://arxiv.org/abs/2311.11045) ont montré que de petits modèles pouvaient rivaliser avec des modèles bien plus grands. Pour l’enseignement, il fallait encore le vérifier. On y reviendra un peu plus loin avec nos résultats.
+Nous avons constitué des corpus d’exercices et d’échanges simulés entre élèves et enseignants en nous inspirant des réalités du primaire en Afrique de l’Ouest francophone. Nous nous en sommes servis pour entraîner le modèle à repérer ce que l’enfant n’a pas compris, à adapter ses explications et à l’aider à retenir la notion enseignée.
 
-Mais la performance n’est pas le seul point.
+### La Direct Preference Optimization (DPO)
 
-### 2. Le coût
+Pour une même situation, on peut avoir plusieurs réponses tout à fait justes. Mais laquelle aidera le mieux l’enfant à comprendre ? Nous avons comparé les réponses deux à deux et indiqué au modèle celle que nous préférions sur le plan pédagogique. C’est à partir de ces préférences que nous avons poursuivi son entraînement.
 
-Combien coûte une explication ?
+[comparatif-meka-gemma]
 
-Quand vous posez une question à une IA et qu’elle vous répond, vous ne vous posez pas forcément la question. Mais quand vous devez donner à chaque enfant la possibilité de se faire expliquer une notion autant de fois qu’il en a besoin, vous commencez à vous la poser.
+## 3. Et après MEKA Primary One ?
 
-Revenons à notre vingtième apprenant. C’est justement lui qui a besoin qu’on lui explique la notion une sixième fois. Est-ce qu’on va lui dire qu’il a épuisé son quota d’explications pour la journée ?
+Nous avons commencé par le primaire. Mais notre vision ne s’arrête pas là. L’enfant qui apprend aujourd’hui à faire ses premières additions aura aussi besoin qu’on l’aide à comprendre une équation au collège et, peut-être un jour, les probabilités à l’université.
 
-Une possibilité est d’utiliser des modèles à poids ouverts (*open weights*) qu’on déploie sur sa propre infrastructure. Mais là encore, il faut payer les machines, les faire tourner et les entretenir. Est-ce que ça revient moins cher ? Ça dépend, entre autres, du nombre d’apprenants qui les utilisent au même moment.
+Nous voulons donc, au fil des prochaines versions de MEKA, accompagner aussi les élèves du secondaire et les étudiants à l’université.
 
-On peut aussi avoir recours à [une approche hybride](https://arxiv.org/abs/2406.18665) et faire appel à différents modèles en fonction de la tâche à accomplir. Toute la difficulté est de trouver le juste milieu entre la qualité de l’aide qu’on veut apporter à l’enfant et ce qu’elle coûte.
+Et vous vous souvenez du préentraînement dont on parlait un peu plus haut ? Dans un avenir très proche, nous voulons **préentraîner nous-mêmes un modèle de la famille MEKA à partir de zéro**. Nous pourrons ainsi choisir, dès cette première étape, les langues, les contenus et les méthodes d’enseignement que nous voulons faire découvrir au modèle.
 
-### 3. Le compute
+Notre ambition, c’est de faire de MEKA une IA experte en enseignement, capable de s’adapter aux besoins de chaque apprenant, d’abord en Afrique de l’Ouest francophone, puis partout dans le monde.
 
-Et si on faisait tout simplement tourner le modèle sur le téléphone de l’apprenant ou de son parent ?
+Et d’une version à l’autre, nous voulons réduire l’écart avec les modèles de pointe d’OpenAI, d’Anthropic et de Google quand il s’agit d’enseigner aux enfants d’Afrique de l’Ouest francophone.
 
-C’est là qu’on se retrouve face à une autre difficulté. Il faut que le téléphone ait suffisamment de mémoire pour charger le modèle et suffisamment de puissance de calcul, le fameux *compute*, pour le faire tourner.
+### Où en sommes-nous aujourd’hui ?
 
-Même quand on peut télécharger les poids d’un modèle, comme c’est le cas pour [DeepSeek-R1 et ses versions plus petites](https://github.com/deepseek-ai/DeepSeek-R1), encore faut-il avoir les ressources nécessaires pour s’en servir.
+Sur les six modèles locaux que nous avons évalués, MEKA Primary One arrive en tête. Mais prenons un critère qui nous tient particulièrement à cœur. Sur la transmission de la notion, notre modèle obtient **1,29 sur 2**, contre **1,97 pour GPT-6.2 Sol**. Une fois que l’enfant a trouvé la bonne réponse, est-ce que MEKA prend le temps de lui expliquer pourquoi sa méthode fonctionne et quand il pourra s’en servir à nouveau ? C’est là qu’on veut encore progresser.
 
-Pour vous donner une idée, si vous prenez un modèle de 35 milliards de paramètres et que vous utilisez deux octets pour stocker chaque paramètre, vous êtes déjà à 70 Go, rien que pour les poids du modèle. On peut réduire cette taille en utilisant moins de bits par paramètre. Mais combien de temps l’enfant va-t-il attendre après avoir validé sa réponse ?
+[criteres-konibench-primary]
 
-Vous voyez un peu pourquoi la taille du modèle a de l’importance pour nous.
+## 4. Participer à la bêta
 
-Nous voulons que, même sur un téléphone avec peu de ressources, notre vingtième apprenant puisse avoir sa sixième explication. Et si possible, qu’elle lui soit plus utile que les cinq premières.
+Les inscriptions à la bêta de MEKA Primary One sont ouvertes. Si vous êtes parent ou enseignant, nous vous invitons à l’essayer en avant-première, à la maison ou en classe, et à partager vos observations avec nous.
 
-## Pourquoi commencer par le primaire ?
+À quel moment l’enfant a-t-il compris ? Quelle explication l’a aidé ? Et si on lui propose un autre exercice le lendemain, arrive-t-il à réutiliser tout seul ce qu’il a appris ?
 
-Pour demander de l’aide à une IA, il faut souvent pouvoir lui expliquer ce qu’on ne comprend pas. À six ans, quand on apprend encore à lire et à écrire, c’est déjà un exercice difficile.
+Le modèle peut se tromper dans ses explications. Pour la bêta, nous demandons donc à un adulte de rester auprès de l’enfant.
 
-Nous sommes partis d’un geste beaucoup plus simple. L’enfant essaie de répondre. Sa tentative donne au tuteur un point de départ, même quand elle se résume à un seul chiffre.
-
-Pour cette première version, nous travaillons en français sur trois apprentissages du primaire en Afrique de l’Ouest francophone.
-
-- **En mathématiques**, l’enfant cherche une méthode qu’il pourra reprendre avec d’autres nombres.
-- **En lecture**, il apprend à retourner au texte pour retrouver un indice. Dans « Sali prête son crayon à Koffi. Il le range dans son sac », quel mot aide à comprendre qui range le crayon ?
-- **En pensée critique**, il apprend à distinguer ce qu’il observe de ce qu’il en déduit.
-
-Reprenons les deux images que vous avez vues sur la tablette au début de cet article. Sur la première, la cour de l’école est sèche. Sur la seconde, une flaque s’est formée devant la porte.
-
-« Il a plu ! » dit un enfant.
-
-C’est tout à fait possible. Mais avant de lui donner raison, j’aimerais qu’on lui pose une petite question.
-
-> Tu vois la flaque. Est-ce que tu as vu la pluie tomber ?
-
-Peut-être que quelqu’un a rincé le sol devant la classe. Ou qu’un seau s’est renversé. Que pourrait-on regarder ailleurs dans la cour pour en savoir plus ?
-
-Ce que j’aimerais que l’enfant retienne de cet exercice, c’est que **ce que je vois et ce que j’imagine pour l’expliquer sont deux choses différentes.**
-
-Nous avons choisi de commencer dans un contexte précis parce que les mots d’une consigne, les objets utilisés pour compter et les méthodes déjà vues en classe changent la façon dont un enfant comprend un indice. Nous voulons travailler avec les familles et les enseignants de la région pour savoir lesquels lui parlent vraiment.
-
-## Quand une bonne réponse arrive en plein milieu du calcul
-
-Revenons à notre addition. Awa doit calculer **8 + 5**. Elle tape 12 sur le clavier et valide. Cette fois-ci, imaginons qu’elle comprenne le premier indice.
-
-L’application vérifie le calcul. Elle indique à MEKA Primary 1 ce qu’Awa a essayé et quelle étape elle doit encore trouver. Voici un exemple de l’aide que nous cherchons à obtenir.
-
-> Tu as déjà 8 mangues. Combien t’en manque-t-il pour en avoir 10 ?
-
-Awa tape **2**. C’est juste. Et pourtant, son addition reste à terminer. Pour l’aider, le tuteur doit se souvenir de la question qu’il vient de poser.
-
-> Oui, tu peux prendre 2 mangues parmi les 5. Combien en reste-t-il à ajouter ?
-
-Si Awa hésite encore, le modèle peut proposer de montrer les quantités. Essayez de compléter la dizaine ci-dessous.
-
-[passage-a-dix]
-
-Quand Awa trouve 13, nous attendons encore une chose du tuteur.
-
-> Tu as séparé les 5 mangues en 2 et 3. Avec les 2 premières, tu as fait 10. Puis tu as ajouté les 3 autres. Tu as changé les groupes, mais tu as gardé toutes les mangues.
-
-La prochaine fois, avec **7 + 5**, Awa devra prendre trois mangues pour arriver à dix. Voilà pourquoi nous tenons à cette dernière explication. Ce qu’elle peut réutiliser, c’est l’idée de compléter la dizaine en gardant la même quantité au total.
-
-## Comment nous entraînons le tuteur
-
-Nous avons construit des exemples de séances autour de 46 unités d’apprentissage. Pour une même notion, nous faisons varier l’erreur, le nombre de tentatives et l’aide que l’enfant a déjà reçue.
-
-Dans un premier temps, le modèle s’exerce à partir d’exemples d’interventions. Ensuite, nous lui présentons des paires de réponses à une même situation pour lui apprendre à privilégier celle qui aide le mieux l’élève à avancer.
-
-Prenons deux indices possibles après une erreur sur 8 + 5. « Ajoute 2 pour arriver à 10 » et « Combien manque-t-il à 8 pour arriver à 10 ? » sont tous deux mathématiquement corrects. Si l’objectif de l’exercice est précisément de trouver ce qui manque à 8, le premier indice fait ce travail à la place de l’enfant. Si Awa vient déjà de répondre 2, lui poser de nouveau la question risque de la dérouter.
-
-**La bonne intervention dépend de ce que l’enfant vient de faire.** C’est ce que nous cherchons à mesurer d’une étape à l’autre.
-
-## Ce que montrent nos premiers tests
-
-Alors, notre modèle a-t-il été un bon enseignant ou pas ?
-
-Pour commencer à répondre à cette question, nous avons créé [KoniBench](/konibench). Vous pouvez y prendre la place du tuteur pendant quatre interventions et découvrir comment nous les évaluons.
-
-Le 15 décembre 2026, nous avons évalué un prototype de MEKA Primary 1 sur les 170 scénarios simulés de l’épreuve hybride de KoniBench Primary v1.1. Un juge IA a noté les réponses du modèle avant les éventuelles corrections de l’application. Une séance est validée à partir de 4 sur 5, sans erreur bloquante.
-
-| Situation | Séances validées |
-| --- | --- |
-| Accompagner l’élève sur plusieurs essais | 37 sur 100 |
-| Interpréter une réponse intermédiaire | 20 sur 30 |
-| Réagir à un blocage ou à une émotion | 15 sur 24 |
-| Choisir et utiliser un outil | 11 sur 16 |
-| **Ensemble** | **83 sur 170** |
-
-Le résultat qui nous intéresse le plus concerne la fin de la séance. Dans 133 situations, le juge a évalué la façon dont le tuteur transmettait la notion. Le modèle a obtenu tous les points sur ce critère dans **44 cas**. Trop souvent, il a rappelé les étapes sans expliquer pourquoi la méthode fonctionnait.
-
-Le modèle peut aussi se tromper dans ses explications. C’est pour cette raison que nous confions à l’application la vérification des réponses aux exercices du catalogue. Cette vérification ne garantit pas l’exactitude de chaque indice. Pour la bêta, nous demandons donc à un adulte de rester auprès de l’enfant.
-
-Est-ce que ces résultats nous permettent de dire que MEKA Primary 1 enseigne mieux qu’un enseignant humain ? Non. Nous n’avons pas encore fait cette comparaison dans les mêmes conditions.
-
-Et il y a une autre question qui, personnellement, m’intéresse encore plus. Est-ce que notre vingtième apprenant a fini par comprendre ?
-
-Dans nos simulations, les réponses de l’élève étaient écrites à l’avance. Pour savoir ce qu’un enfant a réellement appris, il va falloir le laisser essayer à son tour.
-
-[Lire notre méthode d’évaluation et ses limites](/blog/konibench)
-
-## Participer à la bêta
-
-Nous ouvrons les inscriptions aux familles et aux enseignants qui souhaitent essayer MEKA Primary 1 à la maison ou en classe. Les premières séances se dérouleront dans notre application, sur une sélection d’exercices. L’enfant pourra saisir sa réponse et recevoir un indice après une erreur, sans avoir à écrire une question au tuteur.
-
-Si vous essayez la séance avec les mangues, revenez le lendemain avec 7 + 5. L’enfant a-t-il recommencé à compter depuis le début ? A-t-il dessiné les fruits ? A-t-il cherché spontanément combien il manquait pour faire dix ?
-
-Racontez-nous son premier geste. C’est là que nous commencerons à comprendre ce qui lui est resté.
-
-[Rejoindre le programme bêta de MEKA Primary 1](/beta#inscription)
+[Rejoindre le programme bêta de MEKA Primary One](/beta#inscription)

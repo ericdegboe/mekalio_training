@@ -33,6 +33,8 @@
 }
 .journal .post-card::before { content: ""; grid-area: 1 / 1; padding-top: 82% }
 .journal .post-photo { position: absolute; inset: 0; aspect-ratio: auto; border-radius: 0 }
+.journal .post-photo img[src="/lab/meka-primary-one.webp"] { object-position: 87% center }
+.journal .post-photo img[src="/lab/meka-primary-one-graphes.webp"] { object-position: 57% center }
 .journal .post-photo img:is([src="/lab/eleve-tablette.webp"], [src="/lab/konibench-evaluation.webp"], [src="/lab/beta-famille.webp"]) { object-position: right center }
 .journal .post-caption {
   position: relative;
@@ -69,6 +71,76 @@
 .essay-table { overflow-x: auto; margin-bottom: 1.6em }
 .essay-table table { border-collapse: collapse; text-align: left; font-size: .9em; width: 100% }
 .essay-table :is(td,th) { min-width: 9em; padding: 12px 14px 12px 0; border-bottom: 1px solid var(--line); vertical-align: top }
+.primary-comparison {
+  --bar: #77869c;
+  margin: 1.7em 0; padding-block: 1.3em;
+  border-block: 1px solid var(--line); font-size: .95rem; line-height: 1.35;
+}
+.primary-comparison .is-local { --bar: #51a595 }
+.comparison-heading, .comparison-key, .comparison-key span { display: flex; align-items: center; flex-wrap: wrap }
+.comparison-heading { justify-content: space-between; gap: 8px; font-size: 1.1rem }
+.comparison-key { gap: 15px; font-size: .86rem; color: var(--muted) }
+.comparison-key span::before { content: ""; width: 10px; height: 10px; margin-right: 6px; background: var(--bar); border-radius: 2px }
+.primary-comparison ol { margin: 17px 0; list-style: none; padding: 0 }
+.primary-comparison li {
+  display: grid; grid-template-columns: 11em minmax(0, 1fr) 3em;
+  align-items: center; gap: 12px; min-height: 32px; padding-block: 5px;
+}
+.primary-comparison .is-meka {
+  --bar: #006b57;
+  font-weight: 600; color: #005746; background: #e5f6ef;
+  box-shadow: 8px 0 #e5f6ef, -8px 0 #e5f6ef;
+}
+.comparison-track, .comparison-track span { display: block; height: 13px; border-radius: 2px }
+.comparison-track { background: #edf0f2 }
+.comparison-track span { background: var(--bar) }
+.comparison-mark { text-align: right; font-variant-numeric: tabular-nums }
+.primary-comparison + ul { list-style: "–  "; padding-left: 1.2em }
+.primary-comparison + ul li + li { margin-top: .75em }
+:is(.primary-breakdown, .primary-criteria) { margin: 2em 0; font-size: .94em; line-height: 1.4 }
+:is(.primary-breakdown, .primary-criteria) figcaption strong { display: block; font-size: 1.2em; letter-spacing: -.03em }
+:is(.primary-breakdown, .primary-criteria) :is(figcaption span, small, p) { display: block; color: var(--muted); font-size: .86em }
+.primary-breakdown table { table-layout: fixed; width: 100%; margin-top: 1em; border-collapse: collapse; font-variant-numeric: tabular-nums }
+.primary-breakdown :is(th,td) { text-align: right; border-bottom: 1px solid var(--line); padding: .7em .42em }
+.primary-breakdown th { font-weight: 500; text-align: left }
+.primary-breakdown thead th { font-size: .84em; vertical-align: bottom; color: var(--muted) }
+.primary-breakdown thead th:first-child { width: 37% }
+.primary-breakdown thead th:not(:first-child) { text-align: right; text-wrap: balance }
+.primary-breakdown thead th:last-child { width: 16% }
+.primary-breakdown td:nth-child(3) { font-weight: 600; color: #005746 }
+.primary-breakdown small { margin-top: .12em; font-weight: 400 }
+.primary-breakdown .score-total { background: #e5f6ef }
+.primary-breakdown .score-group { font-size: .88em; padding-top: 1.6em; font-weight: 600; color: #005746 }
+.essay-copy :is(.primary-breakdown, .primary-criteria) p { margin: 1em 0 }
+.criteria-scroll { overflow-x: auto; margin-top: 1em }
+.primary-criteria table {
+  width: 100%; min-width: 676px; table-layout: fixed; border-spacing: 0;
+  text-align: center; font-size: .91rem; font-variant-numeric: tabular-nums;
+}
+.primary-criteria :is(th, td) { padding: .85em .22em; border-bottom: 1px solid var(--line) }
+.primary-criteria th { font-weight: 500 }
+.primary-criteria thead th { font-size: .8rem; line-height: 1.24; color: var(--muted); vertical-align: bottom; text-wrap: balance }
+.primary-criteria tr { background: white }
+.primary-criteria th:first-child { position: sticky; left: 0; width: 146px; padding-left: .45em; background: inherit; text-align: left }
+.primary-criteria .is-meka { color: #005746; background: #e5f6ef; font-weight: 600 }
+.primary-criteria .is-meka th { font-weight: inherit }
+@media(max-width: 780px) {
+  .primary-criteria th:first-child { width: 120px; box-shadow: 1px 0 var(--line) }
+  .primary-criteria figcaption span::after { content: " · Faites défiler vers la droite →" }
+}
+@media(max-width: 520px) {
+  .primary-breakdown { font-size: .86rem; letter-spacing: -.015em }
+  .primary-breakdown :is(th,td) { padding-inline: .2em }
+  .primary-breakdown th { hyphens: auto; overflow-wrap: anywhere }
+  .primary-breakdown thead th:first-child { width: 35% }
+  .primary-breakdown thead th:last-child { width: 17% }
+  .primary-breakdown p { font-size: .9rem }
+}
+@media(max-width: 580px) {
+  .primary-comparison li { grid-template-columns: 1fr auto; gap: 4px 10px; padding-block: 6px }
+  .comparison-track { grid-row: 2; grid-column: 1 / -1 }
+  .comparison-track, .comparison-track span { height: 9px }
+}
 #references { padding-top: 32px; border-top: 1px solid var(--line); margin-top: 4em; font-size: .9em; scroll-margin-top: 40px }
 #references h2 { font-size: 1.5em }
 .essay-ten { background: #f7f7f5; border-radius: 14px; margin: 2em 0; padding: 36px 12px; text-align: center }
@@ -87,6 +159,8 @@
 @media(max-width: 690px) {
   .post-grid { grid-template-columns: 1fr; gap: 40px }
   .essay-cover { aspect-ratio: 1.45 }
+  .essay-cover[src="/lab/meka-primary-one.webp"] { aspect-ratio: 1.94 }
+  .essay-cover[src="/lab/meka-primary-one-graphes.webp"] { aspect-ratio: 2.08 }
   .essay-heading h1 { font-size: clamp(2.18rem, 9.3vw, 3.5rem) }
   .essay-heading > p { margin-top: 18px }
   .essay-copy h2 { font-size: 1.55em }

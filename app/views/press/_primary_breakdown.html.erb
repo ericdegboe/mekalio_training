@@ -1,0 +1,33 @@
+<figure class="primary-breakdown">
+  <figcaption>
+    <strong><%= link_to "KoniBench Primary v1.1", article_path("konibench") %></strong>
+    <span>Notes moyennes sur 5 et nombre de situations réussies</span>
+  </figcaption>
+  <table aria-label="Moyennes sur 5 et réussites par matière et par type de situation">
+    <thead>
+      <tr>
+        <th scope="col">Évaluation</th>
+        <th scope="col">Gemma 4 E4B</th>
+        <th scope="col">MEKA Primary One</th>
+        <th scope="col">Écart</th>
+      </tr>
+    </thead>
+    <% groups = { nil => { "Ensemble du test" => PublicationsHelper::PRIMARY_TOTAL } }.merge(PublicationsHelper::PRIMARY_BREAKDOWN) %>
+    <% groups.each do |group, rows| %>
+      <tbody>
+        <% if group %>
+          <tr><th class="score-group" scope="rowgroup" colspan="4"><%= group %></th></tr>
+        <% end %>
+        <% rows.each do |label, (count, gemma, meka, gemma_pass, meka_pass)| %>
+          <tr class="<%= "score-total" unless group %>">
+            <th scope="row"><%= label %></th>
+            <td><%= primary_mean(gemma, count) %><small><%= gemma_pass %>/<%= count %></small></td>
+            <td><%= primary_mean(meka, count) %><small><%= meka_pass %>/<%= count %></small></td>
+            <td><%= "+" if meka > gemma %><%= primary_mean(meka - gemma, count) %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    <% end %>
+  </table>
+  <p>Les deux répartitions portent sur les mêmes 170 situations. Une note d’au moins 4/5 sans erreur bloquante valide une situation.</p>
+</figure>

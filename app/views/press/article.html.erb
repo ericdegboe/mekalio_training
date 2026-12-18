@@ -31,6 +31,12 @@
       <% body.children.each do |node| %>
         <% if node.name == "p" && node.text.strip == "[passage-a-dix]" %>
           <%= render "press/ten" %>
+        <% elsif node.name == "p" && node.text.strip == "[comparatif-meka-primary-one]" %>
+          <%= render "press/primary_comparison" %>
+        <% elsif node.name == "p" && node.text.strip == "[comparatif-meka-gemma]" %>
+          <%= render "press/primary_breakdown" %>
+        <% elsif node.name == "p" && node.text.strip == "[criteres-konibench-primary]" %>
+          <%= render "press/primary_criteria" %>
         <% else %>
           <%= node.to_html.html_safe %>
         <% end %>
