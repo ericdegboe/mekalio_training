@@ -88,8 +88,27 @@
           <div class="text-subtle">Arrêt &amp; Durée</div>
           <div class="mono" style="font-size: 12px; margin-top: 2px"><%= @run.stop_reason %> · <%= @run.duration_human %></div>
         </div>
+        <% if (rc = @run.hyperparameters["cost_breakdown"]).is_a?(Hash) && rc.any? %>
+          <div class="mini-stat">
+            <div class="text-subtle">Coût de la phase</div>
+            <div class="mono" style="font-size: 12px; margin-top: 2px">
+              Direct : <strong><%= format_usd(rc["direct_paid_usd"]) %></strong>
+              (API <%= format_usd(rc["external_api_usd"]) %> + Colab <%= format_usd(rc["colab_usd"]) %><%= rc["colab_cu"] ? " / #{rc['colab_cu']} CU" : "" %>)
+              <% if rc["antigravity_api_equiv_usd"].present? %>
+                <br>Antigravity équiv. API : <%= format_usd(rc["antigravity_api_equiv_usd"]) %> · <strong>Total : <%= format_usd(rc["total_api_equiv_usd"]) %></strong>
+              <% end %>
+            </div>
+          </div>
+        <% end %>
       </div>
     </section>
+
+    <% if @run.notes.present? %>
+      <section class="card">
+        <h2 class="card-title">Notes &amp; Enseignements</h2>
+        <p class="text-secondary" style="margin: 8px 0 0; line-height: 1.55; font-size: 13px"><%= @run.notes %></p>
+      </section>
+    <% end %>
 
     <section class="card">
       <h2 class="card-title">Hyperparamètres</h2>

@@ -31,4 +31,11 @@ namespace :mekalio do
     counts = Exp12ScenesImporter.new(scenes_path: path).run!
     puts "Import scènes paramétriques terminé : #{counts.inspect}"
   end
+
+  desc "Importe toute la lignée MEKA Primary 1.0 → 2.3-final, KoniBench Étage 2 v1.1 et les coûts exacts (idempotent)"
+  task import_exp17: :environment do
+    counts = Exp17MekaPrimaryImporter.new.run!
+    puts "Import MEKA Primary 1.0 → 2.3-final terminé :"
+    counts.each { |k, v| puts "  - #{k}: #{v}" }
+  end
 end

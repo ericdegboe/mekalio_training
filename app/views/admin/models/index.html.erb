@@ -43,9 +43,10 @@
           <th>Modèle</th>
           <th>Dataset</th>
           <th>Statut</th>
-          <th style="text-align: right">Strict 40</th>
-          <th style="text-align: right">Paires</th>
-          <th style="text-align: right">Geste</th>
+          <th style="text-align: right">Strict</th>
+          <th style="text-align: right">Paires / 500</th>
+          <th style="text-align: right">Score /100</th>
+          <th style="text-align: right">Coût (Direct / API)</th>
           <th style="text-align: right">RAM Q4</th>
           <th>Décision / Motif</th>
         </tr>
@@ -68,6 +69,7 @@
             </td>
             <td class="mono" style="text-align: right"><%= m.pairs_passed ? "#{m.pairs_passed}/#{m.pairs_total}" : "—" %></td>
             <td class="mono" style="text-align: right"><%= m.geste_score ? "#{format('%.1f', m.geste_score)}%" : "—" %></td>
+            <td class="mono" style="text-align: right; white-space: nowrap"><%= cost_summary_cell(m.metrics_summary["cost_breakdown"]) %></td>
             <td class="mono text-muted" style="text-align: right"><%= m.quantized_ram_gb ? "#{m.quantized_ram_gb} Go" : "—" %></td>
             <td class="text-secondary" style="font-size: 12px; max-width: 300px"><%= truncate(m.decision_rationale.to_s, length: 130) %></td>
           </tr>

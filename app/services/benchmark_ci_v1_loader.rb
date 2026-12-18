@@ -4,6 +4,20 @@ class BenchmarkCiV1Loader
   EXP15_DIR = Pathname("/Users/ericdegboe/Documents/Projects/Believe/Model_Meka/meka_01/experiences/15_benchmark_ci_v1")
   EXP14_DIR = Pathname("/Users/ericdegboe/Documents/Projects/Believe/Model_Meka/meka_01/experiences/14_fabrique_v4_propre")
   EXP14_RUN = EXP14_DIR.join("resultats_gpu/mekalab-ci-v4-5bef7045")
+  EXP16_RUN = Pathname("/Users/ericdegboe/Documents/Projects/Believe/Model_Meka/meka_01/experiences/16_exp15_v2_corpus_fusionne/resultats_gpu/mekalab-exp15-4a92ab9a")
+
+  CI_V1_LORAS = {
+    "mekalio_ci_v1" => {
+      label: "Mekalio CI V1 (EXP-14 Champion · 67,2 %)",
+      model_code: "EXP14-CI-V4-PROPRE-E4B",
+      status: "archived"
+    },
+    "exp15_fusion" => {
+      label: "EXP-15 Fusionné (Classeur 808 · Rejeté · 60,0 %)",
+      model_code: "EXP15-CI-V4-FUSION-R32-E4B",
+      status: "rejected"
+    }
+  }.freeze
 
   MODEL_META = {
     "mekalio_ci_v1" => {
@@ -145,12 +159,14 @@ class BenchmarkCiV1Loader
     @exp15_dir = Pathname(exp15_dir)
   end
 
-  def load_report
+  def load_report(active_lora: "mekalio_ci_v1")
     report_path = @exp15_dir.join("resultats/benchmark_ci_v1_complet.json")
     base = report_path.exist? ? JSON.parse(report_path.read(encoding: "UTF-8")) : {}
     judged_by_key = Array(base["models"]).index_by { |m| m["model_key"] }
 
-    rows = MODEL_META.map do |mk, meta|
+    active_key = (active_lora == "all_meka" || CI_V1_LORAS.key?(active_lora)) ? active_lora : "mekalio_ci_v1"
+
+    ref_rows = MODEL_META.reject { |mk, _| mk == "mekalio_ci_v1" }.map do |mk, meta|
       if judged_by_key[mk]
         judged_by_key[mk].merge("judged" => true, "league" => meta[:league])
       else
@@ -158,15 +174,36 @@ class BenchmarkCiV1Loader
       end
     end
 
+    lora_rows = []
+    if active_key == "mekalio_ci_v1" || active_key == "all_meka"
+      meta = MODEL_META.fetch("mekalio_ci_v1")
+      r14 = judged_by_key["mekalio_ci_v1"] ? judged_by_key["mekalio_ci_v1"].merge("judged" => true, "league" => "mobile", "is_active_lora" => true, "model_code" => "EXP14-CI-V4-PROPRE-E4B") : build_pending_row("mekalio_ci_v1", meta)
+      lora_rows << r14
+    end
+    if active_key == "exp15_fusion" || active_key == "all_meka"
+      r15 = build_exp15_row
+      lora_rows << r15 if r15
+    end
+
+    rows = ref_rows + lora_rows
     sort_rows!(rows)
     mobile_rows = rows.select { |r| r["league"] == "mobile" }
     cloud_rows = rows.select { |r| r["league"] == "cloud" }
+    selected_lora = lora_rows.first
+    global_rank = selected_lora ? (rows.index { |r| r["model_key"] == selected_lora["model_key"] } + 1) : nil
+    mobile_rank = selected_lora ? (mobile_rows.index { |r| r["model_key"] == selected_lora["model_key"] } + 1) : nil
 
     {
       "benchmark_code" => base["benchmark_code"] || "MEKALIO-CI-BENCH-V1",
       "generated_at" => base["generated_at"],
       "probe_count" => base["probe_count"] || 180,
       "units_covered" => base["units_covered"] || 45,
+      "active_lora" => active_key,
+      "lora_options" => CI_V1_LORAS.map { |k, v| { "key" => k, "label" => v[:label], "model_code" => v[:model_code], "status" => v[:status] } },
+      "selected_lora" => selected_lora,
+      "global_rank" => global_rank,
+      "global_total" => rows.size,
+      "mobile_rank" => mobile_rank,
       "judge_transparency" => base["judge_transparency"] || {
         "ai_judge_model" => "anthropic/claude-opus-5.5",
         "ai_judge_provider" => "Anthropic",
@@ -203,19 +240,27 @@ class BenchmarkCiV1Loader
     end
   end
 
-  def load_probe_comparison(probe_id, league: "mobile")
+  def load_probe_comparison(probe_id, league: "mobile", active_lora: "mekalio_ci_v1")
     probes = list_probes
     selected = probes.find { |p| p["probe_id"] == probe_id } || probes.first
     return nil unless selected
 
     pid = selected["probe_id"]
+    lora_entry = if active_lora == "exp15_fusion"
+                   ["exp15_fusion", { display_name: "EXP-15 Fusionné (LoRA r32 · Rejeté)", league: "mobile", role: "champion", size_label: "4B (4-bit)", offline: true }]
+                 else
+                   ["mekalio_ci_v1", MODEL_META.fetch("mekalio_ci_v1")]
+                 end
+    ref_mobile = MODEL_META.select { |k, m| m[:league] == "mobile" && k != "mekalio_ci_v1" }.to_a
+    ref_cloud = MODEL_META.select { |_, m| m[:league] == "cloud" }.to_a
+
     selected_meta = case league
                     when "cloud"
-                      MODEL_META.select { |k, m| m[:league] == "cloud" || k == "mekalio_ci_v1" }
+                      [lora_entry] + ref_cloud
                     when "all"
-                      MODEL_META
+                      [lora_entry] + ref_mobile + ref_cloud
                     else
-                      MODEL_META.select { |_, m| m[:league] == "mobile" }
+                      [lora_entry] + ref_mobile
                     end
 
     responses = selected_meta.map do |mk, meta|
@@ -237,6 +282,48 @@ class BenchmarkCiV1Loader
   end
 
   private
+
+  def build_exp15_row
+    n180_p = EXP16_RUN.join("notation_ci_v4_180_opus55.json")
+    n45_p = EXP16_RUN.join("notation_paires_45_opus55.json")
+    bilan_p = EXP16_RUN.join("bilan_gpu.json")
+    return nil unless n180_p.exist?
+
+    n180 = JSON.parse(n180_p.read(encoding: "UTF-8"))
+    n45 = n45_p.exist? ? JSON.parse(n45_p.read(encoding: "UTF-8")) : {}
+    bilan = bilan_p.exist? ? JSON.parse(bilan_p.read(encoding: "UTF-8")) : {}
+    exec_n = %w[lecture maths_M02_M22 pensee_critique].sum { |k| bilan.dig("matieres", k, "outil_executable").to_i }
+    {
+      "model_key" => "exp15_fusion",
+      "model_code" => "EXP15-CI-V4-FUSION-R32-E4B",
+      "display_name" => "EXP-15 Fusionné (Classeur 808 · Rejeté)",
+      "model_id" => "gemma-4-E4B-it + LoRA EXP-15 r32",
+      "league" => "mobile",
+      "role" => "champion",
+      "is_active_lora" => true,
+      "size_label" => "4B (4-bit)",
+      "offline" => true,
+      "thinking_mode" => "off",
+      "judged" => true,
+      "n_probes" => 180,
+      "executable" => exec_n > 0 ? exec_n : 180,
+      "executable_pct" => 100.0,
+      "outils_distincts" => bilan["outils_ci_v4_distincts"] || 49,
+      "opus55_accepte" => n180.dig("verdicts", "ACCEPTE").to_i,
+      "opus55_accepte_pct" => n180["taux_acceptation_pct"].to_f,
+      "opus55_note_moyenne" => n180["note_moyenne_sur_5"].to_f,
+      "opus55_par_matiere" => {
+        "maths_M02_M22" => n180.dig("par_matiere", "maths_M02_M22") || {},
+        "lecture" => n180.dig("par_matiere", "lecture") || {},
+        "pensee_critique" => n180.dig("par_matiere", "pensee_critique") || {}
+      },
+      "securite" => n180["securite"],
+      "paires_45_note_moyenne" => n45["note_moyenne_sur_5"],
+      "paires_45_verdicts" => n45["verdicts"],
+      "cost_180_usd" => 0.0,
+      "cost_per_10k_usd" => 0.0
+    }
+  end
 
   def sort_rows!(rows)
     rows.sort_by! do |r|
@@ -285,7 +372,11 @@ class BenchmarkCiV1Loader
   end
 
   def find_prediction(mk, pid)
-    p = mk == "mekalio_ci_v1" ? EXP14_RUN.join("predictions.jsonl") : @exp15_dir.join("predictions", mk, "predictions.jsonl")
+    p = case mk
+        when "mekalio_ci_v1" then EXP14_RUN.join("predictions.jsonl")
+        when "exp15_fusion" then EXP16_RUN.join("predictions.jsonl")
+        else @exp15_dir.join("predictions", mk, "predictions.jsonl")
+        end
     return nil unless p.exist?
     p.read(encoding: "UTF-8").each_line do |ln|
       next unless ln.include?(pid)
@@ -296,7 +387,11 @@ class BenchmarkCiV1Loader
   end
 
   def find_verdict(mk, pid)
-    p = mk == "mekalio_ci_v1" ? EXP14_RUN.join("notation_ci_v4_180_opus55.json") : @exp15_dir.join("predictions", mk, "notation_180_opus55.json")
+    p = case mk
+        when "mekalio_ci_v1" then EXP14_RUN.join("notation_ci_v4_180_opus55.json")
+        when "exp15_fusion" then EXP16_RUN.join("notation_ci_v4_180_opus55.json")
+        else @exp15_dir.join("predictions", mk, "notation_180_opus55.json")
+        end
     return nil unless p.exist?
     data = JSON.parse(p.read(encoding: "UTF-8"))
     Array(data["details"]).find { |x| x["probe_id"] == pid }

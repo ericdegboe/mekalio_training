@@ -167,6 +167,27 @@ module ApplicationHelper
     dt.strftime("%d/%m/%Y %H:%M")
   end
 
+  def format_usd(value)
+    return "—" if value.blank?
+    "$#{format('%.2f', value.to_f)}"
+  end
+
+  def cost_summary_cell(cost)
+    return content_tag(:span, "—", class: "text-subtle") unless cost.is_a?(Hash) && (cost["direct_paid_usd"].present? || cost["total_api_equiv_usd"].present?)
+
+    direct = cost["direct_paid_usd"]
+    full = cost["total_api_equiv_usd"]
+    agy = cost["antigravity_api_equiv_usd"]
+    parts = []
+    parts << content_tag(:div, format_usd(direct), style: "font-weight: 600") if direct.present?
+    if full.present? && agy.to_f > 0
+      parts << content_tag(:div, "API eq #{format_usd(full)}", class: "text-subtle", style: "font-size: 11px")
+    elsif cost["colab_cu"].present?
+      parts << content_tag(:div, "#{format('%.1f', cost['colab_cu'].to_f)} CU", class: "text-subtle", style: "font-size: 11px")
+    end
+    safe_join(parts)
+  end
+
   def tool_label(code)
     case code.to_s
     when "aucun_outil" then "Parole seule (aucun_outil)"

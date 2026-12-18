@@ -1,0 +1,166 @@
+<!-- Transparence MekaBench-Primary v1.0 -->
+<section class="card">
+  <div style="display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-start; justify-content: space-between">
+    <div style="flex: 1 1 520px">
+      <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap">
+        <span class="badge badge-amber">Transparence du jury</span>
+        <span class="mono text-subtle">Code : <%= @report["benchmark_code"] %></span>
+        <span class="mono text-subtle">· Juge IA : <%= @transparency["ai_judge_model"] %></span>
+        <span class="mono text-subtle">· 300 sondes (240 Test + 60 Dev) + 50 Photos</span>
+      </div>
+      <p class="text-secondary" style="margin: 8px 0 0; line-height: 1.55; font-size: 13px">
+        <%= @transparency["disclosure"] %>
+      </p>
+    </div>
+    <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap">
+      <span class="badge badge-green">Mobile : <%= @mobile_models.size %> modèles</span>
+      <span class="badge badge-blue">Cloud : <%= @cloud_models.size %> modèles</span>
+    </div>
+  </div>
+</section>
+
+<!-- Classement Global MekaBench-Primary v1.0 -->
+<section class="card-flush">
+  <div class="card-head-padded" style="border-bottom: 1px solid var(--border-default)">
+    <div>
+      <h2 class="card-title">Classement Global — MekaBench-Primary v1.0 (Modèle autonome sans bloc [APP])</h2>
+      <div class="card-sub">
+        Les 5 modèles de référence (3 Mobile + 2 Cloud) gardent leurs scores fixes : sélectionnez un LoRA MEKA 1.0 → 1.2 (think=off ou think=on) pour comparer son rang exact.
+      </div>
+    </div>
+    <span class="badge badge-green"><%= @all_models.size %> modèles classés</span>
+  </div>
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Modèle</th>
+          <th>Ligue</th>
+          <th>Juge</th>
+          <th style="text-align: right">Test 240 strict</th>
+          <th style="text-align: right">S100</th>
+          <th style="text-align: right">Global 300</th>
+          <th style="text-align: right">Photos (40)</th>
+          <th style="text-align: right">Oracle (50)</th>
+          <th style="text-align: right">Cat 5 req_ok</th>
+          <th style="text-align: right">Latence</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @all_models.each_with_index do |m, idx| %>
+          <% is_meka = m["is_active_lora"] || m["role"] == "meka_lora" %>
+          <tr style="<%= is_meka ? 'background: rgba(16, 185, 129, 0.10);' : '' %>">
+            <td class="mono" style="font-weight: <%= is_meka ? 700 : 500 %>">#<%= idx + 1 %></td>
+            <td>
+              <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap">
+                <strong style="font-size: 13px"><%= m["display_name"] %></strong>
+                <% if is_meka %>
+                  <span class="badge badge-green">LoRA actif</span>
+                <% elsif m["role"] == "baseline" %>
+                  <span class="badge">Base sans LoRA</span>
+                <% end %>
+                <% if m["same_family_as_judge"] %>
+                  <span class="badge badge-amber">Même famille juge</span>
+                <% end %>
+                <% if is_meka && (dbm = @models_by_code[m["model_code"]]) %>
+                  <%= link_to "Fiche", admin_model_path(dbm), class: "mono", style: "font-size: 11px" %>
+                <% end %>
+              </div>
+              <div class="mono text-subtle" style="font-size: 11px"><%= m["model_id"] %> · <%= m["size_label"] %></div>
+            </td>
+            <td>
+              <% if m["offline"] %>
+                <span class="badge badge-green">L1 Mobile · $0</span>
+              <% else %>
+                <span class="badge badge-blue">L2 Cloud API</span>
+              <% end %>
+            </td>
+            <td class="mono text-subtle" style="font-size: 11.5px"><%= m["judge"] %></td>
+            <td class="mono" style="text-align: right"><strong style="font-size: 14px"><%= format("%.1f", m["test_240_pct"]) %>%</strong></td>
+            <td class="mono" style="text-align: right"><%= format("%.1f", m["s100"]) %></td>
+            <td class="mono" style="text-align: right"><%= format("%.1f", m["global_300_pct"]) %>%</td>
+            <td class="mono" style="text-align: right"><%= format("%.1f", m["photos_40_pct"]) %>%</td>
+            <td class="mono" style="text-align: right"><%= format("%.1f", m["oracle_50_pct"]) %>%</td>
+            <td class="mono" style="text-align: right"><%= format("%.1f", m["cat5_req_ok_pct"]) %>%</td>
+            <td class="mono" style="text-align: right"><%= format("%.2f", m["latency_s"].to_f) %>s</td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- Détail Ligue 1 Mobile vs Ligue 2 Cloud -->
+<div class="flex-split">
+  <section class="card-flush col-half">
+    <div class="card-head-padded" style="border-bottom: 1px solid var(--border-default)">
+      <div>
+        <h2 class="card-title">Ligue 1 — Modèles Mobile Hors-Ligne (2B–4B)</h2>
+        <div class="card-sub">Comparaison directe sur Gemma 4 E4B et E2B</div>
+      </div>
+      <span class="badge badge-green">Mobile</span>
+    </div>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Modèle</th>
+            <th style="text-align: right">Test 240</th>
+            <th style="text-align: right">Photos 40</th>
+            <th style="text-align: right">Cat 5</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @mobile_models.each_with_index do |m, idx| %>
+            <% is_meka = m["is_active_lora"] || m["role"] == "meka_lora" %>
+            <tr style="<%= is_meka ? 'background: rgba(16, 185, 129, 0.10);' : '' %>">
+              <td class="mono" style="font-weight: 700">#<%= idx + 1 %></td>
+              <td><strong style="font-size: 13px"><%= m["display_name"] %></strong></td>
+              <td class="mono" style="text-align: right"><strong><%= format("%.1f", m["test_240_pct"]) %>%</strong></td>
+              <td class="mono" style="text-align: right"><%= format("%.1f", m["photos_40_pct"]) %>%</td>
+              <td class="mono" style="text-align: right"><%= format("%.1f", m["cat5_req_ok_pct"]) %>%</td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card-flush col-half">
+    <div class="card-head-padded" style="border-bottom: 1px solid var(--border-default)">
+      <div>
+        <h2 class="card-title">Ligue 2 — Plafond Cloud &amp; Repère MEKA actif</h2>
+        <div class="card-sub">Écart face à Claude Sonnet 5.5 et GPT-5.6 Terra</div>
+      </div>
+      <span class="badge badge-blue">Cloud API</span>
+    </div>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Modèle</th>
+            <th style="text-align: right">Test 240</th>
+            <th style="text-align: right">S100</th>
+            <th style="text-align: right">Photos 40</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% cloud_with_ref = (@selected_lora && @active_lora != "all_meka") ? (@cloud_models + [@selected_lora]) : @cloud_models %>
+          <% cloud_with_ref.each_with_index do |m, idx| %>
+            <% is_ref = m["is_active_lora"] || m["role"] == "meka_lora" %>
+            <tr style="<%= is_ref ? 'background: rgba(16, 185, 129, 0.10); border-top: 2px dashed var(--green);' : '' %>">
+              <td class="mono text-subtle"><%= is_ref ? "Repère" : "##{idx + 1}" %></td>
+              <td><strong style="font-size: 13px"><%= m["display_name"] %></strong></td>
+              <td class="mono" style="text-align: right"><strong><%= format("%.1f", m["test_240_pct"]) %>%</strong></td>
+              <td class="mono" style="text-align: right"><%= format("%.1f", m["s100"]) %></td>
+              <td class="mono" style="text-align: right"><%= format("%.1f", m["photos_40_pct"]) %>%</td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>

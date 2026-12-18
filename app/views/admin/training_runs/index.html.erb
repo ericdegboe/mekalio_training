@@ -4,7 +4,7 @@
 <div class="page-header">
   <div>
     <h1 class="page-title">Historique des entraînements LoRA</h1>
-    <div class="page-subtitle">Chronologie EXP-05 → EXP-10 : base, dataset figé, courbes par époque, checkpoint retenu et SHA-256 des poids</div>
+    <div class="page-subtitle">Chronologie EXP-05 → MEKA Primary V2.3 : base, dataset figé, courbes par époque, checkpoint retenu, coût et SHA-256</div>
   </div>
 </div>
 
@@ -21,6 +21,7 @@
           <th>Quantif. / GPU</th>
           <th style="text-align: right">Meilleure ép.</th>
           <th style="text-align: right">Best eval_loss</th>
+          <th style="text-align: right">Coût (Direct / API)</th>
           <th style="text-align: right">Durée</th>
           <th>SHA adaptateur</th>
         </tr>
@@ -56,6 +57,7 @@
             </td>
             <td class="mono" style="text-align: right; white-space: nowrap">Ep <%= r.best_epoch %> / <%= r.epochs_completed %></td>
             <td class="mono" style="text-align: right; font-weight: 600"><%= r.best_eval_loss ? format("%.4f", r.best_eval_loss) : "—" %></td>
+            <td class="mono" style="text-align: right; white-space: nowrap"><%= cost_summary_cell(r.hyperparameters["cost_breakdown"]) %></td>
             <td class="mono text-muted" style="text-align: right; white-space: nowrap"><%= r.duration_human %></td>
             <td class="mono text-subtle" style="font-size: 12px"><%= r.short_sha %></td>
           </tr>

@@ -41,6 +41,70 @@
   </div>
 </div>
 
+<% if (cost = @model.metrics_summary["cost_breakdown"]).is_a?(Hash) && cost.any? %>
+  <section class="card" style="margin-bottom: 16px">
+    <h2 class="card-title">Coût complet de cette version (API externes + Colab + équivalent API Antigravity)</h2>
+    <div class="kpi-strip" style="margin-top: 10px">
+      <div class="kpi-cell">
+        <div class="kpi-label">APIs externes (exact SQLite)</div>
+        <div class="kpi-value mono"><%= format_usd(cost["external_api_usd"]) %></div>
+      </div>
+      <div class="kpi-cell">
+        <div class="kpi-label">Google Colab GPU/CPU</div>
+        <div class="kpi-value mono"><%= format_usd(cost["colab_usd"]) %></div>
+        <div class="kpi-delta text-muted mono"><%= cost["colab_cu"] ? "#{cost['colab_cu']} CU" : "—" %></div>
+      </div>
+      <div class="kpi-cell">
+        <div class="kpi-label">Direct payé (API + Colab)</div>
+        <div class="kpi-value mono text-green"><%= format_usd(cost["direct_paid_usd"]) %></div>
+      </div>
+      <% if cost["antigravity_api_equiv_usd"].present? %>
+        <div class="kpi-cell">
+          <div class="kpi-label">Tokens Antigravity (équiv. API)</div>
+          <div class="kpi-value mono"><%= format_usd(cost["antigravity_api_equiv_usd"]) %></div>
+          <div class="kpi-delta text-muted mono">Total équiv. API : <%= format_usd(cost["total_api_equiv_usd"]) %></div>
+        </div>
+      <% end %>
+    </div>
+  </section>
+<% end %>
+
+<% if (kb = @model.metrics_summary["konibench_v1_1"]).is_a?(Hash) || (sw = @model.metrics_summary["sweep_500_clean"]).is_a?(Hash) %>
+  <section class="card" style="margin-bottom: 16px">
+    <h2 class="card-title">Détail KoniBench Étage 2 v1.1 &amp; Balayage 500 clean</h2>
+    <div class="flex-split" style="margin-top: 10px">
+      <% if kb.is_a?(Hash) && kb.any? %>
+        <div class="col-half">
+          <div class="text-subtle" style="font-size: 12px; margin-bottom: 6px">KoniBench Étage 2 v1.1 (170 sondes OOD · note <%= kb["note_moyenne_5"] %>/5)</div>
+          <div style="display: flex; flex-wrap: wrap; gap: 6px" class="mono">
+            <% (kb["by_bloc"] || {}).each do |bn, st| %>
+              <span class="badge badge-muted"><%= bn.split("_").first %>: <%= st["pct"] %>% (<%= st["acc"] %>/<%= st["n"] %>)</span>
+            <% end %>
+          </div>
+          <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px" class="mono">
+            <% (kb["subscores_2"] || {}).each do |ck, val| %>
+              <span class="badge badge-iris"><%= ck.tr("_", " ") %>: <%= val %>/2</span>
+            <% end %>
+          </div>
+        </div>
+      <% end %>
+      <% if sw.is_a?(Hash) && sw.any? %>
+        <div class="col-half">
+          <div class="text-subtle" style="font-size: 12px; margin-bottom: 6px">Balayage 500 exercices clean (S3 4 tours · audit 100 %)</div>
+          <div style="display: flex; flex-wrap: wrap; gap: 6px" class="mono">
+            <span class="badge badge-green">S3 propre: <%= sw["full_s3_ok"] %>/500 (<%= sw["full_s3_ok_pct"] %>%)</span>
+            <span class="badge badge-muted">T1: <%= sw["t1_clean_pct"] %>%</span>
+            <span class="badge badge-muted">T4: <%= sw["t4_true_clean_pct"] %>%</span>
+            <% (sw["by_discipline"] || {}).each do |dn, st| %>
+              <span class="badge badge-muted"><%= dn %>: <%= st["pct"] %>%</span>
+            <% end %>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  </section>
+<% end %>
+
 <% if current_user.admin? %>
   <section class="card">
     <h2 class="card-title">Enregistrer une décision sur ce modèle (Admin uniquement)</h2>
@@ -98,7 +162,7 @@
               <td class="mono" style="font-size: 12px; color: var(--accent-soft)"><%= p.outil || "—" %></td>
               <td style="max-width: 340px">
                 <div>« <%= p.message_enfant.presence || truncate(p.raw_output.to_s, length: 140) %> »</div>
-                <% if p.auto_checks.is_a?(Hash) && (p.auto_checks.key?("notation_pedagogique") || p.auto_checks.key?("comparaison_conditions")) %>
+                <% if p.auto_checks.is_a?(Hash) && (p.auto_checks.key?("notation_pedagogique") || p.auto_checks.key?("comparaison_conditions") || p.auto_checks.key?("notation_konibench")) %>
                   <details>
                     <summary>Évaluation IA <span class="sr-only"><%= p.case_code %></span></summary>
                     <% url = prediction_admin_model_path(@model, prediction_id: p.id) %>

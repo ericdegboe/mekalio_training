@@ -87,12 +87,18 @@ Sur les six modèles locaux que nous avons évalués, MEKA Primary One arrive en
 
 [criteres-konibench-primary]
 
-## 4. Participer à la bêta
+## 4. Notre premier produit, MeKalio (bêta)
 
-Les inscriptions à la bêta de MEKA Primary One sont ouvertes. Si vous êtes parent ou enseignant, nous vous invitons à l’essayer en avant-première, à la maison ou en classe, et à partager vos observations avec nous.
+Et concrètement, comment votre enfant va-t-il pouvoir utiliser MEKA Primary One ?
 
-À quel moment l’enfant a-t-il compris ? Quelle explication l’a aidé ? Et si on lui propose un autre exercice le lendemain, arrive-t-il à réutiliser tout seul ce qu’il a appris ?
+Le premier produit que nous avons développé avec ce modèle, c’est **MeKalio**. C’est une application que nous avons conçue pour accompagner les enfants tout au long du primaire en Afrique de l’Ouest francophone. Notre objectif, c’est de les aider à maîtriser, une à une, les notions qu’ils doivent acquérir en mathématiques, en lecture et en pensée critique.
+
+Votre enfant rentre de l’école avec un exercice qu’il n’arrive pas à faire ? Il peut le prendre en photo dans MeKalio. Le rôle de l’application, c’est de l’aider à trouver lui-même la solution, sans lui donner directement la réponse. Et si le premier indice ne l’aide pas, MeKalio essaie de lui expliquer la notion autrement.
+
+Maintenant, comment savoir s’il a vraiment compris ? MeKalio lui propose plusieurs exercices différents qui font appel à la même notion. Avant de passer à la suivante, l’application vérifie qu’il arrive à réutiliser tout seul ce qu’il vient d’apprendre.
+
+Les inscriptions à la bêta sont ouvertes. Si vous êtes parent ou enseignant, nous vous invitons à essayer MeKalio à la maison ou en classe et à partager vos observations avec nous.
 
 Le modèle peut se tromper dans ses explications. Pour la bêta, nous demandons donc à un adulte de rester auprès de l’enfant.
 
-[Rejoindre le programme bêta de MEKA Primary One](/beta#inscription)
+[Rejoindre la bêta de MeKalio](/beta#inscription)

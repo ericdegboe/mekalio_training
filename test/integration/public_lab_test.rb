@@ -314,7 +314,8 @@ class PublicLabTest < ActionDispatch::IntegrationTest
     assert_select "#section-2 ~ h3", text: "La Direct Preference Optimization (DPO)"
     assert_select "h3 + p + figure.primary-breakdown", count: 1
     assert_select "figure.primary-breakdown + h2#section-3", /Et après MEKA Primary One/
-    assert_select "figure.primary-criteria + h2#section-4", /Participer à la bêta/
+    assert_select "figure.primary-criteria + h2#section-4", "4. Notre premier produit, MeKalio (bêta)"
+    assert_select ".essay-sections a[href='#section-4']", "4. Notre premier produit, MeKalio (bêta)"
     assert_select "figure.primary-criteria tbody tr", count: 12
     assert_select "figure.primary-criteria td", count: 72
     assert_select "figure.primary-criteria tbody tr:first-child td" do |cells|
@@ -335,7 +336,7 @@ class PublicLabTest < ActionDispatch::IntegrationTest
     end
     assert_select ".essay-copy a[href=?]", konibench_path
     assert_select ".essay-copy a[href=?]", article_path("konibench")
-    assert_select ".essay-copy a[href=?]", beta_path(anchor: "inscription")
+    assert_select ".essay-copy a[href=?]", beta_path(anchor: "inscription"), "Rejoindre la bêta de MeKalio"
     get blog_path
     assert_select ".post-card[href=?] h2", @model_path, "MEKA Primary One"
     assert_select ".post-card[href=?] img[src='/lab/meka-primary-one-graphes.webp']", @model_path

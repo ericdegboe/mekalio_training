@@ -20,7 +20,9 @@
       <div class="kpi-row">
         <div class="kpi-value"><%= k[:value] %></div>
       </div>
-      <div class="kpi-delta <%= k[:tone] %>"><%= k[:delta] %></div>
+      <% if k[:delta].present? %>
+        <div class="kpi-delta <%= k[:tone] %>"><%= k[:delta] %></div>
+      <% end %>
     </div>
   <% end %>
 </div>
@@ -79,10 +81,13 @@
         </div>
         <div style="display: flex; gap: 12px; font-size: 12px" class="text-secondary">
           <span style="display: flex; align-items: center; gap: 6px">
-            <svg width="16" height="4" aria-hidden="true"><line x1="0" y1="2" x2="16" y2="2" stroke="var(--amber)" stroke-width="2" stroke-dasharray="4 3"/></svg>Eval loss
+            <svg width="16" height="4" aria-hidden="true"><line x1="0" y1="2" x2="16" y2="2" stroke="var(--accent)" stroke-width="2"/></svg>Train
+          </span>
+          <span style="display: flex; align-items: center; gap: 6px">
+            <svg width="16" height="4" aria-hidden="true"><line x1="0" y1="2" x2="16" y2="2" stroke="var(--amber)" stroke-width="2" stroke-dasharray="4 3"/></svg>Eval
           </span>
           <% if @featured_run.final_train_loss.present? %>
-            <span class="mono text-subtle">Train finale : <%= format("%.3f", @featured_run.final_train_loss) %></span>
+            <span class="mono text-subtle">Train moy. : <%= format("%.3f", @featured_run.final_train_loss) %></span>
           <% end %>
         </div>
       </div>

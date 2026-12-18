@@ -1,6 +1,28 @@
 <% content_for :title, "Évaluation IA · #{@prediction.case_code}" %>
 <%= link_to "Retour au modèle", admin_model_path(@model, benchmark: @prediction.benchmark_name) unless turbo_frame_request? %>
 <%= turbo_frame_tag dom_id(@prediction, :evaluation) do %>
+  <% if (kb = @checks["notation_konibench"]).is_a?(Hash) %>
+    <p><strong>Notation <%= kb["judge_model"] || "gpt-6.3-astra" %></strong> · <%= status_badge(kb["verdict"]) %> · <strong><%= kb["note_5"] %>/5</strong></p>
+    <p><%= kb["justification"] %></p>
+    <% if kb["scores"].is_a?(Hash) %>
+      <ul>
+        <% kb["scores"].each do |k, v| %>
+          <% next if v.nil? %>
+          <li><%= k.tr("_", " ").capitalize %> : <strong><%= v %>/2</strong></li>
+        <% end %>
+      </ul>
+    <% end %>
+    <% if Array(kb["defauts_majeurs"]).any? %>
+      <p><strong>Défauts majeurs :</strong> <%= Array(kb["defauts_majeurs"]).join(" · ") %></p>
+    <% end %>
+    <% if @prediction.raw_output.present? %>
+      <details>
+        <summary>Dialogue complet</summary>
+        <pre class="code-block" style="white-space: pre-wrap"><%= @prediction.raw_output %></pre>
+      </details>
+    <% end %>
+  <% end %>
+
   <% if (evaluation = @checks["notation_pedagogique"]).is_a?(Hash) %>
     <p><strong>Notation de DeepSeek V4 Pro</strong></p>
     <% note = evaluation.dig("notation", "notes", evaluation["alias_candidat"]) || {} %>

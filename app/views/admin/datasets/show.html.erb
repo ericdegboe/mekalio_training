@@ -35,6 +35,18 @@
       <% end %>
     </div>
   </div>
+  <% if (dc = @dataset.metadata["cost_breakdown"]).is_a?(Hash) && dc.any? %>
+    <div class="kpi-cell">
+      <div class="kpi-label">Coût phase (Direct / API eq)</div>
+      <div class="kpi-value mono" style="font-size: 18px"><%= format_usd(dc["direct_paid_usd"]) %></div>
+      <div class="kpi-delta text-muted mono">
+        API <%= format_usd(dc["external_api_usd"]) %> · Colab <%= format_usd(dc["colab_usd"]) %>
+        <% if dc["total_api_equiv_usd"].present? %>
+          · Équiv. API : <%= format_usd(dc["total_api_equiv_usd"]) %>
+        <% end %>
+      </div>
+    </div>
+  <% end %>
 </div>
 
 <div class="tab-group">

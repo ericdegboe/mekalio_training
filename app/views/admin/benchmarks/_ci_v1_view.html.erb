@@ -1,0 +1,158 @@
+<!-- En-tête Benchmark CI V1 -->
+<section class="card">
+  <div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; justify-content: space-between">
+    <div style="flex: 1 1 480px">
+      <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap">
+        <strong style="font-size: 15px">Benchmark CI V1 — Ligue Mobile Hors-Ligne &amp; Plafond Cloud</strong>
+        <span class="badge badge-green">Mobile : <%= @report["mobile_judged_count"] %>/<%= @report["mobile_total"] %> notés</span>
+        <span class="badge badge-blue">Cloud : <%= @report["cloud_judged_count"] %>/<%= @report["cloud_total"] %> notés</span>
+      </div>
+      <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 8px">
+        <span class="badge badge-amber">Transparence du jury</span>
+        <span class="mono text-subtle">Juge IA : <%= @transparency["ai_judge_model"] %></span>
+        <span class="mono text-subtle">· Calibrage humain aveugle : <%= @transparency["human_calibration_cases"] %> cas stratifiés</span>
+      </div>
+      <p class="text-secondary" style="margin: 8px 0 0; line-height: 1.55; font-size: 13px">
+        <%= @report["probe_count"] %> situations réservées jamais vues (<%= @report["units_covered"] %>/45 unités CI : Mathématiques, Lecture, Pensée critique) · même prompt exact · même contrat JSON plat 6 clés. <%= @transparency["disclosure"] %>
+      </p>
+    </div>
+    <% if @champion %>
+      <div style="display: flex; gap: 12px; flex-wrap: wrap">
+        <div class="mini-stat" style="text-align: center; min-width: 112px">
+          <div class="text-subtle" style="font-size: 11px">LoRA 4B · Coût</div>
+          <div class="mono text-green" style="font-size: 20px; font-weight: 700">$0.00</div>
+          <div class="mono text-subtle" style="font-size: 11px">pour 10 000 aides · Hors-ligne</div>
+        </div>
+        <div class="mini-stat" style="text-align: center; min-width: 112px">
+          <div class="text-subtle" style="font-size: 11px">Exécutabilité</div>
+          <div class="mono text-green" style="font-size: 20px; font-weight: 700"><%= @champion["executable_pct"] %>%</div>
+          <div class="mono text-subtle" style="font-size: 11px"><%= @champion["outils_distincts"] %> outils actifs</div>
+        </div>
+      </div>
+    <% end %>
+  </div>
+</section>
+
+<!-- LIGUE 1 : Modèles Mobile & Tablette Hors-Ligne -->
+<%= render "league_table",
+  title: "Ligue 1 — Modèles Mobile & Tablette Hors-Ligne (3B à 9B, 4-bit, $0)",
+  subtitle: "Notre vraie catégorie de poids : tous exécutés en 4-bit embarqué sans internet (0 FCFA / élève). Compare notre LoRA 4B actif aux meilleurs open-weights mondiaux (Google, Mistral, Alibaba Qwen, Meta).",
+  badge_text: "Catégorie Mobile / Tablette",
+  badge_class: "badge-green",
+  rows: @mobile_models %>
+
+<!-- LIGUE 2 : Plafond Géants Cloud -->
+<% cloud_with_ref = (@champion && @active_lora != "all_meka") ? (@cloud_models + [@champion]) : @cloud_models %>
+<%= render "league_table",
+  title: "Ligue 2 — Plafond Géants Cloud (100B à 2T, API payante)",
+  subtitle: "Boussole d'exigence face aux modèles géants du marché (100× à 500× plus gros) — avec notre LoRA 4B hors-ligne en ligne de repère pour situer l'écart qualité et le gain de coût.",
+  badge_text: "Référence Plafond Mondial",
+  badge_class: "badge-blue",
+  rows: cloud_with_ref,
+  reference_champion: true %>
+
+<!-- Calibrage humain aveugle (30 cas × 6 candidats A-F) -->
+<section class="card">
+  <div style="display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between; align-items: center">
+    <div style="flex: 1 1 520px">
+      <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap">
+        <span class="badge badge-blue">Juge Humain · Calibrage aveugle</span>
+        <span class="mono text-subtle">30 situations stratifiées (10 Maths · 10 Lecture · 10 Pensée critique) × 6 candidats (A à F)</span>
+      </div>
+      <p class="text-secondary" style="margin: 6px 0 0; font-size: 13px; line-height: 1.5">
+        Pour vérifier l’alignement entre notre juge IA (<strong>Claude Opus 5.5</strong>) et des enseignants humains, le tirage des lettres <strong>A à F</strong> est mélangé indépendamment à chaque situation et scellé dans un fichier séparé — aucun nom de modèle ni note IA n’apparaît dans le classeur de notation.
+      </p>
+    </div>
+    <div style="display: flex; gap: 8px; align-items: center">
+      <% if @blind_xlsx_ready %>
+        <%= link_to "Télécharger le classeur aveugle (.xlsx)", admin_benchmark_blind_calibration_path, class: "btn btn-primary btn-sm" %>
+      <% end %>
+    </div>
+  </div>
+</section>
+
+<!-- Explorateur côte-à-côte sur n'importe laquelle des 180 sondes -->
+<% if @comparison %>
+  <% pr = @comparison["probe"] %>
+  <section class="card">
+    <div style="display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center; margin-bottom: 14px">
+      <div>
+        <h2 class="card-title">Inspecteur côte-à-côte des modèles sur une même situation</h2>
+        <div class="card-sub">Compare mot à mot notre LoRA 4B actif face aux modèles mobile open-weights ou aux géants cloud.</div>
+      </div>
+      <%= form_with url: admin_benchmarks_path, method: :get, local: true, style: "display: flex; gap: 8px; align-items: center; flex-wrap: wrap" do %>
+        <input type="hidden" name="benchmark" value="ci_v1">
+        <input type="hidden" name="lora" value="<%= @active_lora %>">
+        <select name="league" class="select" style="width: auto" onchange="this.form.submit()">
+          <option value="mobile" <%= "selected" if @league_filter == "mobile" %>>Ligue Mobile (7)</option>
+          <option value="cloud" <%= "selected" if @league_filter == "cloud" %>>Plafond Cloud + LoRA (5)</option>
+          <option value="all" <%= "selected" if @league_filter == "all" %>>Tous les modèles (11)</option>
+        </select>
+        <select name="subject" class="select" style="width: auto" onchange="this.form.submit()">
+          <option value="" <%= "selected" if @subject_filter.blank? %>>Toutes matières (180)</option>
+          <option value="maths" <%= "selected" if @subject_filter == "maths" %>>Mathématiques (84)</option>
+          <option value="lecture" <%= "selected" if @subject_filter == "lecture" %>>Lecture (48)</option>
+          <option value="pensee_critique" <%= "selected" if @subject_filter == "pensee_critique" %>>Pensée critique (48)</option>
+        </select>
+        <select name="probe" class="select" style="width: auto; min-width: 260px" onchange="this.form.submit()">
+          <% @probes.each do |p| %>
+            <option value="<%= p['probe_id'] %>" <%= "selected" if p["probe_id"] == pr["probe_id"] %>>
+              <%= p["unit"] %> · <%= p["probe_id"] %> (<%= p["mode"] %>)
+            </option>
+          <% end %>
+        </select>
+        <button type="submit" class="btn btn-sm btn-primary">Voir</button>
+      <% end %>
+    </div>
+
+    <div style="padding: 12px 14px; border-radius: 8px; background: var(--bg-elevated); border: 1px solid var(--border-default); margin-bottom: 16px">
+      <div class="mono text-subtle" style="font-size: 12px; margin-bottom: 6px">
+        <strong><%= pr["probe_id"] %></strong> · Unité <%= pr["unit"] %> · Mode <%= pr["mode"] %> · Réponse attendue : <strong><%= pr["expected_answer"] %></strong>
+      </div>
+      <pre style="margin: 0; white-space: pre-wrap; font-family: inherit; font-size: 13px; line-height: 1.5; max-height: 190px; overflow-y: auto"><%= pr["user_prompt"] %></pre>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px">
+      <% @comparison["responses"].each do |resp| %>
+        <% pred = resp["prediction"] %>
+        <% verd = resp["verdict"] %>
+        <% parsed = pred ? (pred["parse"] || {}) : {} %>
+        <div style="padding: 14px; border-radius: 10px; border: 1px solid <%= resp['role'] == 'champion' ? 'var(--green)' : 'var(--border-default)' %>; background: var(--bg-surface)">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px">
+            <div>
+              <strong style="font-size: 13px"><%= resp["display_name"] %></strong>
+              <span class="mono text-subtle" style="font-size: 11px; margin-left: 4px"><%= resp["size_label"] %></span>
+            </div>
+            <% if verd %>
+              <span class="badge <%= verd['verdict'] == 'ACCEPTE' ? 'badge-green' : 'badge-red' %>">
+                <%= verd["verdict"] %> · <%= verd["note_sur_5"] %>/5
+              </span>
+            <% elsif pred %>
+              <span class="badge badge-amber">Prêt pour juge</span>
+            <% else %>
+              <span class="badge">En attente GPU</span>
+            <% end %>
+          </div>
+          <% if pred %>
+            <div class="mono text-subtle" style="font-size: 11px; margin-bottom: 8px">
+              Outil : <strong><%= parsed["outil_choisi"] || "—" %></strong><%= parsed["parametres_outil"].present? ? "(#{parsed['parametres_outil']})" : "" %>
+              · <%= format("%.2f", pred["secondes"].to_f) %>s
+              · <%= resp["offline"] ? "$0" : "$#{format('%.5f', pred['cost_usd'].to_f)}" %>
+              <% unless parsed["executable"] %>
+                · <span style="color: #dc2626">Non exécutable</span>
+              <% end %>
+            </div>
+            <p style="margin: 0 0 8px; font-size: 13px; line-height: 1.5">« <%= parsed["message_enfant"].presence || pred["sortie_brute"] %> »</p>
+            <% if verd && verd["motif"].present? %>
+              <div class="text-secondary" style="font-size: 12px; padding-top: 8px; border-top: 1px dashed var(--border-default)">
+                <strong>Juge Opus 5.5 :</strong> <%= verd["motif"] %>
+              </div>
+            <% end %>
+          <% else %>
+            <p class="text-subtle" style="margin: 0; font-size: 12px">Exécution Colab L4 en cours…</p>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+  </section>
+<% end %>
