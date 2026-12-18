@@ -91,9 +91,20 @@
     <% primary = @exercise.metadata["source"] == PrimaryCurriculumImporter::SOURCE %>
     <% if primary %>
       <% card = @exercise.metadata.fetch("fiche") %>
-      <div><strong>Support à préparer</strong> · <%= PrimaryCurriculumImporter.tool_label(card.fetch("outil")) %></div>
+      <div style="display: flex; flex-wrap: wrap; gap: 6px; align-items: center">
+        <span><strong>Support à préparer</strong> · <%= PrimaryCurriculumImporter.tool_label(card.fetch("outil")) %></span>
+        <% if card["modalite_app"].present? %>
+          <span class="badge badge-iris"><code><%= card["modalite_app"] %></code></span>
+        <% end %>
+        <% if card.key?("option_cahier_disponible") %>
+          <span class="badge badge-<%= card["option_cahier_disponible"] ? "green" : "muted" %>">Option cahier + photo : <%= card["option_cahier_disponible"] ? "Oui" : "Non" %></span>
+        <% end %>
+        <% if card["difficulte_kumon"].present? %>
+          <span class="badge badge-amber">Palier Kumon <%= card["difficulte_kumon"] %>/5</span>
+        <% end %>
+      </div>
       <details class="mini-stat">
-        <summary>Corrigé et accompagnement pour l’adulte</summary>
+        <summary>Corrigé, contrat app et multi-représentations MEKA</summary>
         <p><strong>Réponse attendue</strong> · <%= @exercise.expected_answer %></p>
     <% elsif @exercise.expected_answer.present? %>
       <div class="mini-stat">
@@ -108,21 +119,60 @@
           <p>Recueillir la première réponse avant de montrer la suite. Garder une trace des deux réponses.</p>
         <% end %>
         <% if card["oral"].present? %>
-          <details><summary>Consignes orales à donner successivement</summary>
+          <details><summary>Étapes audio MEKA (TTS) successives</summary>
             <ol><% card["oral"].each do |part| %><li><%= part %></li><% end %></ol>
           </details>
         <% end %>
-        <% if card["audio_adulte"].present? %>
-          <details><summary>À lire à voix haute, hors de la vue de l’enfant</summary><%= card["audio_adulte"] %></details>
+        <% audio_tts = card["audio_meka"].presence || card["audio_adulte"].presence %>
+        <% if audio_tts %>
+          <details><summary>Audio MEKA (TTS, hors texte visible)</summary><%= audio_tts %></details>
         <% end %>
         <% if card["masquer_apres_lecture"] %><p>Masquer le support après la lecture.</p><% end %>
-        <% {"mode" => "Modalité", "modalite" => "Modalité", "geste" => "Utilisation du support", "justification" => "Justification", "critere" => "Critère de réussite", "appui" => "Appui pour la reprise", "debat" => "Discussion après la réponse", "reponse_debat" => "Piste de discussion"}.each do |key, label| %>
+        <% modalite_text = card["mode"].presence || card["modalite"].presence %>
+        <% if modalite_text %><p><strong>Modalité</strong> · <%= modalite_text %></p><% end %>
+        <% {"geste" => "Utilisation du support", "justification" => "Justification", "critere" => "Critère de réussite", "appui" => "Appui pour la reprise", "debat" => "Discussion après la réponse", "reponse_debat" => "Piste de discussion"}.each do |key, label| %>
           <% if card[key].present? %><p><strong><%= label %></strong> · <%= card[key] %></p><% end %>
         <% end %>
         <p><strong>Erreur possible</strong> · <%= card.fetch("erreur") %></p>
         <% if @exercise.bilan? %>
           <p>Passation sans aide. Réserver la relance à la reprise après observation.</p>
           <details><summary>Reprise</summary><%= card.fetch("relance") %></details>
+        <% end %>
+        <% if (relances = card["relances_progressives"]).is_a?(Array) && relances.any? %>
+          <details><summary>Relances progressives T1 / T2 / T3</summary>
+            <ol><% relances.each do |rel| %><li><%= rel %></li><% end %></ol>
+          </details>
+        <% end %>
+        <% if (approches = card["approches"]).is_a?(Hash) && approches.any? %>
+          <details><summary>Multi-représentations MEKA (Classique · Visuelle · Rampe Kumon · Concrète)</summary>
+            <% if (cls = approches["classique"]).is_a?(Hash) %>
+              <p><strong><%= cls["nom"] || "Classique" %></strong> · <%= cls["description"] %></p>
+            <% end %>
+            <% if (vis = approches["visuelle_singapour"]).is_a?(Hash) %>
+              <p><strong><%= vis["nom"] || "Visuelle / Singapour" %></strong> (<%= vis["famille_support"] %>) · <%= vis["geste_ecran"] || vis["description"] %></p>
+            <% end %>
+            <% if (kum = approches["rampe_kumon"]).is_a?(Hash) %>
+              <p><strong><%= kum["nom"] || "Rampe progressive Kumon" %></strong> · <%= kum["usage"] %></p>
+              <% if (paliers = kum["paliers"]).is_a?(Array) && paliers.any? %>
+                <ol>
+                  <% paliers.each do |p| %>
+                    <li><strong>Palier <%= p["palier"] %> (<%= p["objectif"] %>) :</strong> <%= p["micro_exercice"] %> <em>(attendu : <%= p["attendu"] %>)</em></li>
+                  <% end %>
+                </ol>
+              <% end %>
+            <% end %>
+            <% if (conc = approches["concrete_cahier"]).is_a?(Hash) %>
+              <p><strong><%= conc["nom"] || "Ancrage concret et option cahier" %></strong> · <%= conc["description"] %></p>
+            <% end %>
+          </details>
+        <% end %>
+        <% if (steps = card["etapes_verifiees"]).is_a?(Array) && steps.any? %>
+          <details><summary>Étapes vérifiées et garde-fous [APP]</summary>
+            <ol><% steps.each do |st| %><li><%= st %></li><% end %></ol>
+            <% if (forbid = card["interdit_de_dire"]).is_a?(Array) && forbid.any? %>
+              <p><strong>Interdit de dire</strong> · <%= forbid.join(" · ") %></p>
+            <% end %>
+          </details>
         <% end %>
       </div>
     <% end %>

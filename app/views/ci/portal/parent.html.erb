@@ -1,0 +1,60 @@
+<% unless parent_unlocked? %>
+  <%= form_with url: ci_parent_path, class: "sheet stack unlock" do |f| %>
+    <h2>Accès parent</h2>
+    <%= f.label :password, "Ton mot de passe parent" %>
+    <%= f.password_field :password, required: true, autocomplete: "current-password" %>
+    <%= f.submit "Ouvrir le suivi", class: "primary" %>
+    <%= link_to "Retour aux profils", ci_root_path %>
+  <% end %>
+<% else %>
+  <main class="reports">
+    <div class="row"><h1>Suivi des enfants</h1><%= link_to "Journal des réponses", ci_journal_path, class: "primary" %></div>
+    <p>Chaque acquis se vérifie deux fois, seul puis en bilan. Un rappel est proposé trois jours après le bilan.</p>
+    <p>Pour chaque atelier, les fractions indiquent les réussites sur les essais observés après simple affichage, après manipulation, puis sans aide sur un autre exercice et au rappel. Un tiret indique qu’il manque encore une observation.</p>
+    <%= link_to "Gérer les profils", ci_root_path %>
+    <% @reports.each do |report| %>
+      <section class="sheet report">
+        <h2><%= report[:nickname] %> <small><%= pluralize(@counts.fetch(report[:id], 0), "interaction") %></small></h2>
+        <%= link_to "Voir les réponses", ci_journal_path(child_id: report[:id]) %>
+        <% report[:subjects].each do |subject| %>
+          <details>
+            <summary><%= subject[:title] %> · <%= subject[:completed] %> / <%= subject[:total] %> niveaux</summary>
+            <% subject[:levels].each_with_index do |level, index| %>
+              <% unit = Ci::Catalog.units(subject[:key])[index] %>
+              <details class="unit">
+                <summary><%= level[:code] %> · <%= level[:title] %> <%= "✓" if level[:passed] %></summary>
+                <% level[:skills].each_with_index do |skill, n| %>
+                  <div class="skill">
+                    <strong><%= skill[:title] %></strong> · <%= skill[:label] %>
+                    <% if skill[:due] %> · Rappel le <%= Date.iso8601(skill[:due]).strftime("%d/%m/%Y") %><% end %>
+                    <p><%= unit[:skills][n][:method] %> <%= unit[:skills][n][:principle] %></p>
+                    <% [nil, "replay", "dialogue", "combined"].each do |mode| %>
+                      <% stats = @memory.dig([report[:id], subject[:key], mode].compact, unit[:skills][n][:code]) %>
+                      <% next if stats.blank? %>
+                      <section class="memories">
+                        <h3><%= { "replay" => "Ateliers de relecture", "dialogue" => "Dialogue · deux appels", "combined" => "Dialogue · un appel" }.fetch(mode, "Ateliers du parcours") %></h3>
+                        <% if mode %><p>Ces erreurs sont volontaires. Elles ne mesurent pas les acquis de l’enfant.</p><% end %>
+                        <% stats.each do |name, stat| %>
+                          <div>
+                            <%= link_to stat[:title], ci_journal_path(child_id: report[:id], unit: unit[:code], tool: name, campaign: mode || "course") %>
+                            · <%= pluralize(stat[:seen], "affichage") %> · <%= stat[:used] %> avec geste
+                            <div class="memory-stats">
+                              <% { visual: "Après affichage", immediate: "Après geste", transfer: "Sans aide", retention: "Au rappel" }.each do |key, label| %>
+                                <% next if mode && [:transfer, :retention].include?(key) %>
+                                <span><%= label %> <b><%= stat[key].last.zero? ? "—" : stat[key].join("/") %></b></span>
+                              <% end %>
+                            </div>
+                          </div>
+                        <% end %>
+                      </section>
+                    <% end %>
+                  </div>
+                <% end %>
+              </details>
+            <% end %>
+          </details>
+        <% end %>
+      </section>
+    <% end %>
+  </main>
+<% end %>

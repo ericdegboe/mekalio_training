@@ -1,0 +1,44 @@
+<% if !@family %>
+  <main class="access">
+    <%= render "welcome" %>
+    <%= form_with url: ci_connexion_path, class: "sheet stack" do |f| %>
+      <h2>Espace famille</h2>
+      <%= f.label :email, "Adresse e-mail" %>
+      <%= f.email_field :email, required: true, autocomplete: "email" %>
+      <%= f.label :password, "Mot de passe" %>
+      <%= f.password_field :password, required: true, autocomplete: "current-password" %>
+      <%= f.submit "Me connecter", class: "primary" %>
+      <%= link_to "Créer mon compte parent", ci_inscription_path %>
+    <% end %>
+  </main>
+<% else %>
+  <% avatars = %w[🦁 🐼 🦊 🦋 🐳 🐢] %>
+  <main class="family">
+    <img width="106" src="/ci/portraits/curieux.webp" alt="MEKA">
+    <h1>Qui joue aujourd’hui ?</h1>
+    <div class="profiles">
+      <% @family.children.order(:id).each do |child| %>
+        <%= link_to ci_child_path(child), class: "sheet profile", aria: {label: child.nickname} do %>
+          <span class="face"><%= avatars[child.avatar] %></span><%= child.nickname %>
+        <% end %>
+      <% end %>
+    </div>
+    <% if parent_unlocked? %>
+      <details class="sheet add" <%= "open" unless @family.children.exists? %>>
+        <summary>Ajouter un enfant</summary>
+        <%= form_with url: ci_enfants_path, class: "stack" do |f| %>
+          <%= f.label :nickname, "Surnom" %>
+          <%= f.text_field :nickname, required: true, maxlength: 24, autocomplete: "off" %>
+          <div class="avatars">
+            <% avatars.each_with_index do |icon, idx| %>
+              <label><%= radio_button_tag :avatar, idx, idx == @family.children.size % 6, aria: {label: icon} %><span><%= icon %></span></label>
+            <% end %>
+          </div>
+          <%= f.submit "Créer le profil", class: "primary" %>
+        <% end %>
+      </details>
+    <% else %>
+      <%= link_to "Ajouter un enfant", ci_parent_path %>
+    <% end %>
+  </main>
+<% end %>

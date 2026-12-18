@@ -1,0 +1,11 @@
+<% content_for :styles do %>
+  <% %w[lesson maths lecture pensee passage maths_tools lecture_tools pensee_tools workshops].each do |name| %>
+    <link rel="stylesheet" href="/ci/<%= name %>.css">
+  <% end %>
+  <% %w[art maths lecture pensee passage maths_tools lecture_tools pensee_tools lesson].each do |name| %>
+    <script src="/ci/<%= name %>.js" defer></script>
+  <% end %>
+<% end %>
+<main id="lesson" data-base="<%= ci_child_path(@child) %>">
+  <p class="loading" role="status">Préparons ta séance…</p>
+</main>

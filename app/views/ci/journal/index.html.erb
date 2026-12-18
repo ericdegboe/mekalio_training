@@ -1,0 +1,181 @@
+<main class="cj">
+  <header class="cj-heading">
+    <div>
+      <% if @admin_journal %>
+        <%= link_to "← Administration", admin_root_path %>
+      <% else %>
+        <%= link_to "← Espace parents", ci_parent_path %>
+      <% end %>
+      <h1>Journal du CI</h1>
+      <p>Retrouvez les réponses des enfants et les échanges avec MEKA.</p>
+    </div>
+    <span class="cj-scope"><%= @admin_journal ? "Toutes les familles" : (@family.demonstration? ? "Famille de démonstration" : "Ma famille") %></span>
+  </header>
+
+  <form action="<%= @journal_path %>" method="get" class="cj-filters">
+    <% @choices.each do |field, (label, choices)| %>
+      <div>
+        <%= label_tag field, label %>
+        <%= select_tag field, options_for_select(choices, @filters[field]), include_blank: "Tout" %>
+      </div>
+    <% end %>
+    <div>
+      <%= label_tag :item_code, "Code d’exercice" %>
+      <%= text_field_tag :item_code, @filters[:item_code], placeholder: "M15.1-PRAC-1", maxlength: 40 %>
+    </div>
+    <div class="cj-actions">
+      <button type="submit">Filtrer</button>
+      <%= link_to "Effacer les filtres", @journal_path %>
+    </div>
+  </form>
+
+  <%= render "ci/journal/comparison" if @comparison %>
+  <section aria-label="Résultats de la sélection" class="cj-counts">
+    <div><span>Réponses justes</span><strong><%= @scores[true].to_i %></strong></div>
+    <div><span>À reprendre</span><strong><%= @scores[false].to_i %></strong></div>
+    <div><span>Aides demandées</span><strong><%= @scores[nil].to_i %></strong></div>
+    <div><span>Appels à MEKA</span><strong><%= @calls.values.sum %></strong></div>
+  </section>
+
+  <% if @workshops.any? %>
+    <section class="cj-counts cj-workshops" aria-label="Décisions pédagogiques">
+      <div><span>Ateliers choisis par MEKA</span><strong><%= @workshops["meka"].to_i %></strong></div>
+      <div><span>Ateliers choisis par Rails</span><strong><%= @workshops["rails"].to_i %></strong></div>
+      <div><span>Indices sans atelier</span><strong><%= @workshops["text"].to_i %></strong></div>
+      <div><span>Ateliers manipulés</span><strong><%= @handled %></strong></div>
+    </section>
+  <% end %>
+  <% if @speech_stats.any? %>
+    <p>Pour ces exercices, <b><%= @speech_stats.fetch("accepted", 0) %> paroles de MEKA</b> sur <%= @speech_stats.values.sum %> demandes de parole, dont <%= @reactions %> demandes après un geste.</p>
+  <% end %>
+  <h2><%= @total %> <%= @total > 1 ? "interactions" : "interaction" %></h2>
+  <% if @attempts.empty? %>
+    <p class="cj-empty">
+      <%= @filters.empty? ? "Les réponses apparaîtront ici dès le premier exercice." : "Aucune interaction ne correspond à ces filtres." %>
+    </p>
+  <% end %>
+
+  <% guidance = { "meka" => "MEKA", "shared" => "MEKA · réponse partagée", "fallback" => "Message de secours", "app" => "Application", "pending" => "En attente" } %>
+  <% outcome = { "retry" => "Nouvel essai", "demonstrated" => "Exemple expliqué", "assisted" => "Réussite avec aide", "revisit" => "Retour à la découverte", "correct" => "Réussite" } %>
+  <% @attempts.each do |attempt| %>
+    <% mode = Ci::DialogueComparison::MODES.key(attempt.campaign) %>
+    <% version = @versions[attempt.curriculum_unit_version_id] %>
+    <% verdict = { true => "Juste", false => "À reprendre", nil => "Aide demandée" }.fetch(attempt.correct) %>
+    <details class="cj-attempt" id="tentative-<%= attempt.id %>">
+      <summary>
+        <span class="cj-person">
+          <b><%= attempt.child.nickname %><%= " · n° #{attempt.child_id}" if @admin_journal %></b>
+          <time datetime="<%= attempt.created_at.iso8601 %>"><%= attempt.created_at.strftime("%d/%m/%Y · %H:%M:%S %Z") %></time>
+        </span>
+        <span class="cj-lesson">
+          <b><%= attempt.activity["title"].presence || attempt.skill %></b>
+          <span><%= Ci::Catalog::SUBJECTS[attempt.subject] %> · <%= attempt.unit %> · <%= mode ? (mode == "combined" ? "Un appel" : "Dialogue") : (attempt.campaign ? "Relecture" : Ci::Catalog::KINDS[attempt.kind]) %></span>
+        </span>
+        <span class="cj-result">
+          <b class="<%= 'cj-ok' if attempt.correct %>"><%= verdict %></b>
+          <span><%= guidance.fetch(attempt.guidance, "Application") %></span>
+        </span>
+      </summary>
+      <div class="cj-body">
+        <div class="cj-meta">Interaction n° <%= attempt.id %> · Essai <%= attempt.number %> · <%= outcome.fetch(attempt.outcome, attempt.outcome) %></div>
+        <%= link_to "Voir les essais de cet exercice", "#{@journal_path}?#{ { child_id: attempt.child_id, item_code: attempt.item_code, campaign: mode || (attempt.campaign ? 'replay' : 'course') }.to_query }" %>
+        <h3>Consigne</h3>
+        <p><%= attempt.activity["prompt"] %></p>
+        <% if attempt.activity["audio"].present? && attempt.activity["audio"] != attempt.activity["prompt"] %>
+          <p>🔊 <%= attempt.activity["audio"] %></p>
+        <% end %>
+        <dl class="cj-answers">
+          <div><dt>Réponse de l’enfant</dt><dd><%= attempt.answer.presence || "Aide demandée" %></dd></div>
+          <div><dt>Réponse attendue</dt><dd><%= attempt.expected %></dd></div>
+        </dl>
+        <% turns = attempt.exchanges.sort_by(&:id) %>
+        <% spoken = turns.select { |e| e.delivered_text.present? } %>
+        <% if spoken.any? %>
+          <h3>Dialogue dans l’atelier</h3>
+          <% spoken.each do |call| %>
+            <p><strong><%= call.position.to_i.zero? ? "À l’affichage" : "Geste #{call.position} · #{attempt.observations.dig(call.position, 'action')}" %></strong>
+              · <%= call.status == "accepted" ? "MEKA" : "Message de secours" %> · Appel n° <%= call.id %></p>
+            <p class="cj-quote"><%= call.delivered_text %></p>
+          <% end %>
+        <% else %>
+        <h3>Message affiché · <%= guidance.fetch(attempt.guidance, "Application") %></h3>
+        <p class="cj-quote"><%= attempt.feedback %></p>
+
+        <% end %>
+        <% if attempt.intervention.present? %>
+          <% record = attempt.intervention %>
+          <h3>Atelier · <%= record.dig("selected", "title") || "Indice seul" %></h3>
+          <p><%= { "meka" => "Choisi par MEKA", "rails" => "Choisi par l’application", "text" => "Réponse sans outil" }.fetch(record["origin"]) %>
+            <% if record["selected"] %>
+              · <%= attempt.observations.empty? ? "Affichage non confirmé" : "Affiché · #{pluralize(attempt.observations.size - 1, 'geste')}" %>
+            <% end %>
+          </p>
+          <details><summary>Outils proposés et mémoire avant la réponse</summary><pre><%= JSON.pretty_generate(record) %></pre></details>
+          <% if attempt.observations.present? %>
+            <details><summary>Actions dans l’atelier</summary><pre><%= JSON.pretty_generate(attempt.observations) %></pre></details>
+          <% end %>
+        <% end %>
+
+        <% shared = @shared[attempt.activity["exchange_id"]] %>
+        <% if shared %>
+          <p class="cj-meta">Même demande dans la famille en moins de 15 secondes. L’appel n° <%= shared.id %> est compté une seule fois.</p>
+        <% elsif attempt.exchanges.empty? %>
+          <p class="cj-meta"><%= attempt.guidance == "pending" ? "Appel en attente." : "Cette interaction a été traitée sans appel à MEKA." %></p>
+        <% end %>
+        <% (attempt.exchanges.to_a + [shared].compact).sort_by(&:id).each do |call| %>
+          <section class="cj-call">
+            <h3>Réponse de MEKA · <%= call.stage == "speech" ? (call.position.zero? ? "Affichage" : "Geste #{call.position}") : (attempt.correct ? "Validation" : (mode == "combined" ? "Outil et phrase" : "Choix de l’atelier")) %> · <%= @states.fetch(call.status, call.status) %></h3>
+            <div class="cj-meta">
+              <%= call.model %> · Appel n° <%= call.id %>
+              <% if call.http_status %> · HTTP <%= call.http_status %><% end %>
+              <% if call.duration_ms %> · <%= call.duration_ms %> ms<% end %>
+            </div>
+            <% if call.error.present? %><p class="cj-warning">Erreur · <%= call.error %></p><% end %>
+            <% if call.rejection.present? %><p class="cj-warning">Réponse écartée · <%= call.rejection %></p><% end %>
+            <% if @replies[call.id].present? %><p class="cj-quote"><%= @replies[call.id] %></p><% end %>
+            <details>
+              <summary>Requête exacte envoyée</summary>
+              <div class="cj-meta">POST <%= call.endpoint %></div>
+              <pre><%= call.request_body %></pre>
+            </details>
+            <details>
+              <summary>Réponse brute reçue</summary>
+              <% if call.response_body.nil? %>
+                <p>Pas de réponse enregistrée.</p>
+              <% else %>
+                <pre><%= call.response_body %></pre>
+              <% end %>
+            </details>
+          </section>
+        <% end %>
+        <details>
+          <summary>Exercice et version du catalogue</summary>
+          <p><%= attempt.item_code %> · Acquis <%= attempt.skill %></p>
+          <% if version %>
+            <p><%= version.title %> · Version <%= version.version_number %></p>
+            <p class="cj-meta">SHA-256 · <%= version.content_sha256 %></p>
+          <% else %>
+            <p>Version du catalogue indisponible.</p>
+          <% end %>
+          <pre><%= JSON.pretty_generate(attempt.activity) %></pre>
+        </details>
+        <details>
+          <summary>Gestes enregistrés</summary>
+          <% if attempt.gestures.present? %>
+            <pre><%= JSON.pretty_generate(attempt.gestures) %></pre>
+          <% else %>
+            <p>Aucun geste intermédiaire enregistré.</p>
+          <% end %>
+        </details>
+      </div>
+    </details>
+  <% end %>
+
+  <% if @pages > 1 %>
+    <nav aria-label="Pagination du journal" class="cj-pages">
+      <% if @page > 1 %><%= link_to "← Précédente", "#{@journal_path}?#{@filters.merge(page: @page - 1).to_query}", rel: "prev" %><% end %>
+      <span><%= @page %> / <%= @pages %></span>
+      <% if @page < @pages %><%= link_to "Suivante →", "#{@journal_path}?#{@filters.merge(page: @page + 1).to_query}", rel: "next" %><% end %>
+    </nav>
+  <% end %>
+</main>

@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#14232a">
+  <title>MeKalio · Parcours CI</title>
+  <%= csrf_meta_tags %>
+  <link rel="manifest" href="/app/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/ci/icone-192.png">
+  <link rel="icon" href="/ci/portraits/fier.webp">
+  <link rel="stylesheet" href="/ci/base.css">
+  <link rel="stylesheet" href="/ci/journal.css">
+  <script src="/ci/base.js" defer></script>
+  <%= yield :styles %>
+</head>
+<body>
+  <header class="mast">
+    <a href="<%= ci_root_path %>" class="brand" aria-label="MeKalio"><%= render "ci/portal/wordmark" %></a>
+    <span class="tag">CI · Bêta</span>
+    <% if @family && !@child %>
+      <%= link_to "Parents", ci_parent_path, class: "parents-link" %>
+      <%= button_to "Déconnexion", ci_deconnexion_path, class: "text-button" %>
+    <% elsif @child %>
+      <%= link_to @child.nickname + " ⇄", ci_root_path, class: "parents-link" %>
+    <% end %>
+  </header>
+  <% if flash[:alert] %><p class="alert" role="alert"><%= flash[:alert] %></p><% end %>
+  <%= yield %>
+</body>
+</html>

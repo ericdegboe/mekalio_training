@@ -32,6 +32,12 @@ class PrimaryCurriculumTest < ActionDispatch::IntegrationTest
           {code: "#{g}-#{m}-01-#{role}-01", type: "Comparer", scene: "Jetons #{role}", consigne: "Combien ?",
             reponse: "Deux", outil: "jetons", erreur: "Confusion", relance: "Montre chaque jeton."}
         end
+        if m == "MATH"
+          cards.first.merge!(modalite_app: "saisie_clavier", option_cahier_disponible: false, difficulte_kumon: 1,
+            relances_progressives: ["Montre chaque jeton.", "Utilise deux rangées.", "Compte un premier groupe de deux."],
+            approches: {rampe_kumon: {nom: "Rampe progressive Kumon", usage: "Remédiation",
+              paliers: [{palier: 1, objectif: "Isoler", micro_exercice: "Repère les jetons.", attendu: "Deux"}]}})
+        end
         cards.first.merge!(scene_visible: "Mot à compléter", audio_adulte: "le bateau", scene: "Dictée le bateau") if m == "READ"
         if m == "READ"
           cards[1].merge!(masquer_apres_lecture: true, consigne: "Lis. Cache le texte. Combien ?",
@@ -184,6 +190,12 @@ class PrimaryCurriculumTest < ActionDispatch::IntegrationTest
     assert_select "[data-tool-scene]" do |frames|
       refute_includes frames.first["data-tool-scene"], "bateau"
     end
+    get admin_exercise_path(Exercise.find_by!(code: "CP2-MATH-01-PRAC-01"))
+    assert_response :success
+    assert_select ".badge", /saisie_clavier/
+    assert_select ".badge", /Option cahier \+ photo : Non/
+    assert_select ".badge", /Palier Kumon 1\/5/
+    assert_select "details", /Rampe progressive Kumon/
     path.write("Contenu modifié")
     assert_raises(ArgumentError) { import }
   end

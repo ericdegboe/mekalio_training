@@ -1,0 +1,19 @@
+<main class="access">
+  <%= render "welcome" %>
+  <%= form_with url: ci_familles_path, class: "sheet stack" do |f| %>
+    <h2>Créer mon compte parent</h2>
+    <%= f.label :email, "Adresse e-mail" %>
+    <%= f.email_field :email, required: true, autocomplete: "email" %>
+    <%= f.label :password, "Mot de passe · 10 caractères minimum" %>
+    <%= f.password_field :password, required: true, minlength: 10, maxlength: 72, autocomplete: "new-password" %>
+    <% if Rails.env.production? %>
+      <%= f.label :invitation, "Code d’invitation" %>
+      <%= f.password_field :invitation, required: true %>
+    <% else %>
+      <label class="check"><%= check_box_tag :demo %> Famille de démonstration</label>
+    <% end %>
+    <label class="check"><%= check_box_tag :consent, "1", false, required: true %> J’accepte l’enregistrement des exercices, des réponses et des échanges avec MEKA pour le suivi et l’analyse de cette bêta. J’utiliserai des surnoms.</label>
+    <%= f.submit "Créer mon compte", class: "primary" %>
+    <%= link_to "J’ai déjà un compte", ci_root_path %>
+  <% end %>
+</main>

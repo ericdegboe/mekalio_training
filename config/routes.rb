@@ -28,7 +28,28 @@ Rails.application.routes.draw do
   get "/invitations/:token", to: "invitations#show", as: :invitation
   patch "/invitations/:token", to: "invitations#update"
 
+  namespace :ci, path: "app" do
+    root to: "portal#index"
+    get "inscription", to: "portal#register"
+    post "familles", to: "portal#signup"
+    post "connexion", to: "portal#login"
+    post "deconnexion", to: "portal#logout"
+    get "parent", to: "portal#parent"
+    post "parent", to: "portal#unlock"
+    get "journal", to: "journal#index"
+    post "enfants", to: "portal#create_child"
+    get "enfants/:id", to: "lessons#show", as: :child
+    get "enfants/:id/parcours", to: "lessons#overview"
+    scope "enfants/:id/:subject", constraints: { subject: /maths|lecture|pensee/ } do
+      get "/", to: "lessons#current"
+      post "reponse", to: "lessons#answer"
+      post "atelier", to: "lessons#observe"
+      post "reviser", to: "lessons#review"
+    end
+  end
+
   namespace :admin do
+    get "journal-ci", to: "ci_journal#index", as: :ci_journal
     root to: "overview#index"
     resources :publications, except: :show do
       get :preview, on: :member

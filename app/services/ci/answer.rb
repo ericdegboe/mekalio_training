@@ -1,0 +1,63 @@
+class Ci::Answer
+  class Stale < StandardError; end
+  class Invalid < StandardError; end
+
+  def self.path_class(replay)
+    return Ci::CombinedReplay if replay == 3
+    return Ci::DialogueReplay if replay == 2
+    replay ? Ci::Replay : Ci::Path
+  end
+
+  def initialize(child, subject, tutor: Ci::Tutor, replay: false)
+    @child = child
+    @subject = subject
+    @tutor = tutor
+    @path = self.class.path_class(replay)
+  end
+
+  def call(turn:, answer:, gestures: {}, help: false)
+    @child.with_lock do
+      path = @path.new(@child, @subject)
+      @task = path.current
+      raise Stale unless @task && turn == @task[:turn]
+      role, item, unit, skill = @task.values_at(:role, :item, :unit, :skill)
+      guided = %w[PRAC FREE].include?(role)
+      raise Invalid unless gestures.is_a?(Hash) && JSON.generate(gestures).bytesize <= 8192
+      if help
+        raise Invalid unless guided && @task[:number] < 4
+        answer = nil
+      elsif !answer.is_a?(String) || !(item[:options] ? item[:options].include?(answer) : answer.match?(/\A\d{1,3}\z/))
+        raise Invalid
+      end
+      correct = answer.nil? ? nil : answer == item[:answer]
+      outcome = path.advance!(@task, correct)
+      @attempt = @child.attempts.create!(
+        campaign: @task[:campaign], subject: @subject, unit: unit[:code], skill: skill[:code], item_code: item[:code],
+        curriculum_unit_version: Ci::Catalog.version(unit[:code]), kind: role,
+        activity: Ci::Catalog.public_item(item, turn).merge(source: item[:source], title: skill[:title],
+          errors: @task[:errors] + (correct == false ? 1 : 0), target_errors: @task[:target_errors]).compact,
+        turn: turn, number: @task[:number], gestures: gestures, answer: answer, expected: item[:answer],
+        correct: correct, outcome: outcome, guidance: guided ? "pending" : "app",
+        feedback: feedback(outcome, skill, item))
+      @next = (@task[:campaign] ? @path.new(@child, @subject) : path).payload
+    end
+    # Never hold the child lock during an inference. Every request has a durable parent.
+    @tutor.new(@attempt, @task.except(:target_errors)).call if @attempt.guidance == "pending"
+    workshop = @attempt.intervention["selected"]
+    @next.merge!(workshop: workshop, advice: @attempt.feedback, attempt_id: @attempt.id) if @attempt.outcome == "retry"
+    @attempt.slice(:id, :outcome, :correct, :feedback, :guidance).merge(next: @next, workshop: workshop)
+  end
+
+  private
+
+  def feedback(outcome, skill, item)
+    principle = item.fetch(:principle, skill[:principle])
+    case outcome
+    when "retry" then @task[:number] == 1 ? item[:hint] : skill[:method]
+    when "demonstrated" then "#{skill[:method]} La réponse est « #{item[:answer]} ». Essayons ensemble un autre exemple."
+    when "revisit" then "Reprenons cette idée avec un autre exemple."
+    when "assisted" then "Bravo, tu as trouvé ! #{principle}"
+    else @task[:role] == "PRAC" ? "Bien joué ! #{principle}" : "Bravo !"
+    end
+  end
+end

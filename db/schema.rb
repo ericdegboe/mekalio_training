@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_12_15_000001) do
+ActiveRecord::Schema[8.0].define(version: 2026_12_18_000002) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -93,6 +93,80 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_15_000001) do
     t.index ["grade_level_id", "subject_id", "code"], name: "idx_chapters_unique_code", unique: true
     t.index ["grade_level_id"], name: "index_chapters_on_grade_level_id"
     t.index ["subject_id"], name: "index_chapters_on_subject_id"
+  end
+
+  create_table "ci_attempts", force: :cascade do |t|
+    t.bigint "child_id", null: false
+    t.bigint "curriculum_unit_version_id"
+    t.string "subject", null: false
+    t.string "unit", null: false
+    t.string "skill", null: false
+    t.string "item_code", null: false
+    t.string "kind", null: false
+    t.string "turn", null: false
+    t.integer "number", null: false
+    t.jsonb "activity", default: {}, null: false
+    t.jsonb "gestures", default: {}, null: false
+    t.text "answer"
+    t.text "expected"
+    t.text "feedback"
+    t.boolean "correct"
+    t.string "outcome", null: false
+    t.string "guidance"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.string "campaign"
+    t.jsonb "intervention", default: {}, null: false
+    t.jsonb "observations", default: [], null: false
+    t.index ["child_id", "campaign", "subject", "id"], name: "index_ci_attempts_on_child_id_and_campaign_and_subject_and_id"
+    t.index ["child_id", "created_at"], name: "index_ci_attempts_on_child_id_and_created_at"
+    t.index ["child_id", "turn"], name: "index_ci_attempts_on_child_id_and_turn", unique: true
+    t.index ["child_id"], name: "index_ci_attempts_on_child_id"
+    t.index ["curriculum_unit_version_id"], name: "index_ci_attempts_on_curriculum_unit_version_id"
+    t.index ["unit", "kind"], name: "index_ci_attempts_on_unit_and_kind"
+  end
+
+  create_table "ci_children", force: :cascade do |t|
+    t.bigint "family_id", null: false
+    t.string "nickname", null: false
+    t.integer "avatar", default: 0, null: false
+    t.jsonb "progress", default: {}, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index "family_id, lower((nickname)::text)", name: "index_ci_children_on_family_id_lower_nickname", unique: true
+    t.index ["family_id"], name: "index_ci_children_on_family_id"
+  end
+
+  create_table "ci_exchanges", force: :cascade do |t|
+    t.bigint "attempt_id", null: false
+    t.string "model", null: false
+    t.string "endpoint", null: false
+    t.string "status", null: false
+    t.text "request_body", null: false
+    t.text "response_body"
+    t.text "error"
+    t.text "rejection"
+    t.integer "http_status"
+    t.integer "duration_ms"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.string "stage", default: "choice", null: false
+    t.integer "position"
+    t.text "delivered_text"
+    t.index ["attempt_id", "position"], name: "index_ci_speech_receipts", unique: true, where: "((stage)::text = 'speech'::text)"
+    t.index ["attempt_id"], name: "index_ci_exchanges_on_attempt_id"
+    t.index ["status"], name: "index_ci_exchanges_on_status"
+    t.check_constraint "stage::text = 'choice'::text AND \"position\" IS NULL OR stage::text = 'speech'::text AND \"position\" IS NOT NULL AND \"position\" >= 0 AND \"position\" <= 64", name: "ci_exchange_stage"
+  end
+
+  create_table "ci_families", force: :cascade do |t|
+    t.string "email", null: false
+    t.string "password_digest", null: false
+    t.boolean "demonstration", default: false, null: false
+    t.datetime "consented_at", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index "lower((email)::text)", name: "index_ci_families_on_lower_email", unique: true
   end
 
   create_table "contact_messages", force: :cascade do |t|
@@ -566,6 +640,10 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_15_000001) do
   add_foreign_key "blind_duels", "notions"
   add_foreign_key "chapters", "grade_levels"
   add_foreign_key "chapters", "subjects"
+  add_foreign_key "ci_attempts", "ci_children", column: "child_id"
+  add_foreign_key "ci_attempts", "curriculum_unit_versions"
+  add_foreign_key "ci_children", "ci_families", column: "family_id"
+  add_foreign_key "ci_exchanges", "ci_attempts", column: "attempt_id"
   add_foreign_key "curriculum_unit_versions", "notions"
   add_foreign_key "dataset_versions", "notions"
   add_foreign_key "exercise_versions", "exercises"

@@ -1,0 +1,35 @@
+<details class="cj-attempt" open>
+  <summary><b>Comparaison des deux modes · <%= @comparison.pairs.length %> <%= @comparison.pairs.length == 1 ? "réponse appariée" : "réponses appariées" %></b></summary>
+  <div class="cj-body">
+    <p>Pour chaque nombre d’erreurs prévu, on compte les codes d’exercice distincts dont le scénario a été terminé avec ce nombre d’erreurs. Les filtres de phase, d’atelier et de résultat s’appliquent au journal ci-dessous.</p>
+    <% labels = { "dialogue" => "Deux appels", "combined" => "Un seul appel" } %>
+    <% origins = { "rails" => "Atelier choisi par Rails", "meka" => "Atelier choisi par MEKA" } %>
+    <% labels.each do |mode, label| %>
+      <% progress = @comparison.coverage[mode] %>
+      <h3><%= link_to label, "#{@journal_path}?#{@filters.slice('child_id','subject','unit','item_code').merge(campaign: mode).to_query}" %></h3>
+      <p><%= progress[:counts].each_with_index.map { |n, i| "#{i+1} erreur#{i == 0 ? '' : 's'} · #{n}" }.join(" / ") %> · <b><%= progress[:full] %> exercices avec les quatre cas</b></p>
+      <% if (metric = @comparison.summary[mode]) %>
+        <p>Sur les réponses appariées · Temps HTTP médian <b><%= metric[:median].round %> ms</b>
+          · Ateliers choisis par Rails <b><%= metric[:rails_workshops] %></b>
+          · Phrases de secours <b><%= metric[:fallbacks] %></b></p>
+      <% end %>
+    <% end %>
+    <p>Les erreurs sont appariées dès la première phrase disponible dans les deux modes, même si la séquence est en cours. Chaque paire a le même profil, la même version de l’exercice, le même numéro d’essai et la même réponse.</p>
+    <p>Le temps additionne les durées des appels HTTP à Ollama avant la première phrase, hors rendu de l’écran et réactions aux gestes suivants. La charge de la machine peut varier.</p>
+    <% @comparison.pairs.first(15).each do |row| %>
+      <details>
+        <summary><%= @children.find { |name, id| id == row[:child].to_s }&.first %> · <%= row[:item] %> · Essai <%= row[:number] %> · <%= row[:answer] %></summary>
+        <% if row["combined"][:offered] != row["dialogue"][:offered] %><p>La sélection ou l’ordre des outils diffère entre ces deux essais.</p><% end %>
+        <% labels.each do |mode, label| %>
+          <% turn = row[mode] %>
+          <p><%= link_to label, "#{@journal_path}?#{ {child_id: row[:child], item_code: row[:item], campaign: mode}.to_query }#tentative-#{turn[:id]}" %>
+          · <%= turn[:title] %> · <%= turn[:millis] %> ms
+          · <%= origins.fetch(turn[:workshop_origin], "Origine de l’atelier inconnue") %>
+          · <%= turn[:fallback] ? "Phrase de secours" : "Phrase de MEKA" %></p>
+          <p class="cj-quote"><%= turn[:text] %></p>
+        <% end %>
+      </details>
+    <% end %>
+    <% if @comparison.pairs.length > 15 %><p>Les quinze premières paires sont affichées. Filtrer par code pour en revoir une en particulier.</p><% end %>
+  </div>
+</details>

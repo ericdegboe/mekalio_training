@@ -1,0 +1,34 @@
+.pass-root {
+  container-type:inline-size;
+  width:min(100%,470px);
+  margin-inline:auto;
+}
+.pass-root,.pass-body {display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.pass-root .pass-guide {font:inherit;font-size:clamp(16px,5.2cqw,21px);line-height:1.35;text-align:left;min-height:44px}
+.pass-root .pass-guide::before {content:"◖))";font-size:.75em;color:var(--mint);margin-right:10px}
+.pass-gap,.pass-panel {background:var(--panel);border-radius:21px;padding:12px}
+.pass-gap,.pass-sum,.pass-bridge {text-align:center;font-size:clamp(26px,8cqw,37px);font-weight:1000}
+.pass-gap {display:flex;align-items:center;justify-content:center;gap:10px}
+.pass-answer {display:inline-flex;align-items:center;justify-content:center;background:var(--key);color:var(--mint);width:2.1em;height:1.4em;border:2px solid var(--mint);border-radius:14px}
+.pass-answer:empty::after {content:"";width:2px;height:75%;background:var(--mint)}
+.pass-pad {display:grid;gap:10px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.pass-pad .ci-choice,.pass-pad .ci-btn {font-size:clamp(21px,7cqw,30px);font-weight:1000;padding:4px;min-height:clamp(44px,7svh,65px);border-radius:13px}
+.pass-pad .ci-btn {font-size:clamp(14px,4.5cqw,20px);white-space:nowrap}
+.pass-panel {display:grid;gap:13px;justify-items:center}
+.pass-bridge {color:var(--mint);font-size:clamp(20px,6.5cqw,28px)}
+.pass-box,.pass-loose {width:min(100%,323px);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+.pass-loose {display:flex;justify-content:center;flex-wrap:wrap;row-gap:9px}
+.pass-cell,.pass-fruit,.pass-still {
+  aspect-ratio:1;display:flex;align-items:center;justify-content:center;
+  border-radius:11px;min-width:0;background:var(--card);border:1px solid var(--line)
+}
+.pass-cell:empty {background:#153b3d;border:2px dashed var(--mint)}
+.pass-fruit,.pass-still {width:calc((100% - 20px)/5)}
+.pass-fruit {background:var(--key);box-shadow:0 3px var(--line)}
+.pass-still {background:transparent;border:0}
+.pass-fruit:active {transform:translateY(2px)}
+.pass-fruit:hover {border-color:var(--mint)}
+.pass-fruit.pass-counted {background:var(--mint);opacity:1;color:#103634;font-size:clamp(18px,6.5cqw,28px);font-weight:1000}
+.pass-root .fruit {width:80%;height:80%;pointer-events:none}
+.pass-sum {font-size:clamp(22px,7.5cqw,32px)}
+.pass-sum:empty {display:none}

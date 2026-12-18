@@ -1,0 +1,200 @@
+require "test_helper"
+require_relative "service_support"
+
+class Ci::SpeechTest < ActiveSupport::TestCase
+  include Ci::ServiceSupport
+
+  setup { @child = child_for_test }
+
+  test "the combined prompt distinguishes an initial hint from a final demonstration" do
+    tools = [{ function: { name: "frise_recit", description: "Écoute les passages." } }]
+    prompts = [nil, "Aya"].map do |answer|
+      request = { messages: [{ content: "Qui dit bonjour ?" }] }
+      Ci::CombinedReply.request!(request, tools, demonstration: answer)
+      assert_equal %w[outil phrase], request.dig(:format, :required)
+      request[:messages].last[:content]
+    end
+    assert_includes prompts.first, "ne donne pas la réponse"
+    refute_includes prompts.first, "Aya"
+    assert_includes prompts.last, "réponse exacte « Aya »"
+    refute_includes prompts.last, "donne une seule consigne"
+  end
+
+  def reply(text)
+    Response.new(JSON.generate(message: { content: text }), "200")
+  end
+
+  def voice(&block)
+    Class.new(Ci::Speech) do
+      define_method(:transmit, &block)
+      private :transmit
+    end
+  end
+
+  def workshop
+    chosen = {function: {name: "frise_recit", arguments: {}}}
+    native = tutor_with(body: JSON.generate(message: { content: "", tool_calls: [chosen] }))
+    answer("Jo", tutor: native)
+    @child.attempts.sole
+  end
+
+  test "after the last mango only the total remains, even if an obsolete instruction sounds plausible" do
+    ["Pour remplir la boîte, combien de mangues faut-il en tout ?",
+     "Les 4 mangues du bas et les 6 mangues du haut, ça fait combien ?",
+     "Et maintenant, combien font les 10 mangues de la boîte et les 4 mangues en bas en tout ?"].each_with_index do |sentence, i|
+      @child.update!(progress: { maths: { active: { unit: "M15", index: 0, role: "PRAC" } } })
+      t = Ci::Path.new(@child, "maths").current
+      native = tutor_with(body: JSON.generate(message: { content: "", tool_calls: [{function: {name: "boite_dix", arguments: {}}}] }))
+      result = Ci::Answer.new(@child, "maths", tutor: native).call(turn: t[:turn], answer: "85")
+      a = Ci::Attempt.find(result[:id])
+      a.observe!("boite_dix", "affiche", nil, 0)
+      a.observe!("boite_dix", "placer_mangue", 0, 1)
+      (1..4).each { |n| a.observe!("boite_dix", "compter_mangue", n, n + 1) }
+      response = reply(sentence)
+      spoken = voice { |_body| response }.for_receipt(a, 5)
+      assert_equal(i == 2 ? "meka" : "fallback", spoken[:source])
+      assert_includes a.exchanges.find_by!(position: 5).request_body, "10 + 4 = ?"
+      assert_includes spoken[:text], i == 2 ? "combien font" : "Écris le total"
+      @child = child_for_test
+    end
+  end
+
+  def families
+    @child.family.update!(demonstration: true)
+    skills = Ci::Catalog.units("lecture").flat_map { |u| u[:skills] }
+    @child.update!(progress: { lecture: { skills: skills.to_h { |s| [s[:code], {passed: true}] } } })
+    9.times { |n| @child.family.children.create!(nickname: "Test #{n}") }
+  end
+
+  test "a confirmed workshop and its gesture each produce a live response once, including on reload" do
+    a = workshop
+    assert_equal 1, a.exchanges.size
+    sent = []
+    replies = [reply("Quel prénom entends-tu au début ?"), reply("Tu as réécouté le début. Qui parle ?")]
+    speaker = voice { |body| sent << JSON.parse(body); replies.shift }
+    a.observe!("frise_recit", "affiche", nil, 0)
+    first = speaker.for_receipt(a, 0)
+    assert_equal "meka", first[:source]
+    assert_equal %w[user assistant tool user], sent.first["messages"].pluck("role")
+    refute sent.first.key?("tools")
+    assert_equal first, speaker.for_receipt(a, 0)
+    a.observe!("frise_recit", "reecouter_etape", 1, 1, silent: true)
+    assert_nil speaker.for_receipt(a, 1)
+    a.observe!("frise_recit", "reecouter_etape", 2, 2)
+    second = speaker.for_receipt(a, 2)
+    assert_equal second, Ci::Path.new(@child.reload, "lecture").payload[:speech]
+    assert_equal second[:text], a.reload.feedback
+    assert_equal [first[:text], second[:text]], a.exchanges.where(stage: "speech").order(:position).pluck(:delivered_text)
+    assert_equal 2, sent.length
+    assert_includes sent.last.to_json, "AIDE_DEMANDEE"
+    refute_includes sent.last.to_json, "statut_etape"
+    assert_includes sent.last.to_json, first[:text]
+    refute_includes sent.to_json, @child.nickname
+    assert_equal second, speaker.for_receipt(a, 2)
+    assert_equal 2, sent.length
+  end
+
+  test "an exploration is not a verdict and a new tool is never executed on the speech turn" do
+    a = workshop
+    responses = [Response.new(JSON.generate(message: {content: "", tool_calls: [{ function: { name: "other" } }] }), "200"),
+      reply("Ce n’est pas encore ça."), reply("La réponse est Aya."), Response.new("x", "503")]
+    speaker = voice { |_body| responses.shift }
+    4.times do |i|
+      a.observe!("frise_recit", i.zero? ? "affiche" : "reecouter_etape", i.zero? ? nil : 1, i)
+      assert_equal "fallback", speaker.for_receipt(a, i)[:source]
+    end
+    assert_equal %w[rejected rejected rejected error], a.exchanges.where(stage: "speech").order(:position).pluck(:status)
+    assert_equal "frise_recit", a.intervention.dig("selected", "name")
+    assert_equal "x", a.exchanges.find_by(position: 3).response_body
+  end
+
+  test "combined mode uses one structured call until a real gesture, then pairs the same error across modes" do
+    families
+    t = Ci::CombinedReplay.new(@child, "lecture").payload
+    assert_equal 3, t[:replay]
+    normal = Ci::DialogueReplay.new(@child, "lecture").payload
+    refute_equal normal[:turn], t[:turn]
+    seen = []
+    phrase = "Réécoute le premier passage."
+    response = reply(JSON.generate(outil: "frise_recit", phrase: phrase))
+    combined = tutor_with { |body| seen << JSON.parse(body); response }
+    res = Ci::Answer.new(@child, "lecture", replay: 3, tutor: combined).call(turn: t[:turn], answer: "Jo")
+    a = Ci::Attempt.find(res[:id])
+    assert_equal phrase, res[:feedback]
+    assert_equal "meka", a.intervention["origin"]
+    assert_equal a.intervention["offered"], seen.sole.dig("format","properties","outil","enum")
+    refute seen.sole.key?("tools")
+    a.observe!("frise_recit", "affiche", nil, 0)
+    assert_equal phrase, Ci::Speech.for_receipt(a, 0)[:text]
+    assert_equal 1, a.exchanges.count
+    assert_equal 0, Ci::CombinedReplay.new(@child, "lecture").payload.dig(:speech,:position)
+    response = reply("Tu as réécouté un passage. Quel prénom as-tu entendu ?")
+    speaker = voice { |_body| response }
+    a.observe!("frise_recit", "reecouter_etape", 1, 1)
+    assert_equal 1, speaker.for_receipt(a, 1)[:position]
+    assert_equal 2, a.exchanges.count
+    assert_equal phrase, Ci::Speech.for_receipt(a, 0)[:text]
+    assert_equal normal, Ci::DialogueReplay.new(@child.reload, "lecture").payload
+    native = tutor_with(body: JSON.generate(message: {content: "", tool_calls: [{function: { name: "frise_recit", arguments: {} }}]}))
+    two = Ci::Answer.new(@child, "lecture", replay: 2, tutor: native).call(turn: normal[:turn], answer: "Jo")
+    b = Ci::Attempt.find(two[:id])
+    b.observe!("frise_recit", "affiche", nil, 0)
+    speaker.for_receipt(b, 0)
+    stats = Ci::DialogueComparison.new(@child.attempts)
+    assert_equal 1, stats.pairs.length
+    assert_equal phrase, stats.pairs.first["combined"][:text]
+    assert_equal [0,0,0,0], stats.coverage["combined"][:counts]
+    assert_equal 0, stats.summary["combined"][:fallbacks]
+  end
+
+  test "combined replies cannot inject arbitrary functions, missing words, answers or extra fields" do
+    families
+    ["{}", '{"outil":"secret","phrase":"Clique ici."}', '{"outil":"frise_recit","phrase":"Choisis Aya."}',
+      '{"outil":"frise_recit","phrase":"Attention.","args":{}}'].each do |bad|
+      cursor = Ci::CombinedReplay.new(@child, "lecture").current
+      fake = tutor_with(body: reply(bad).body)
+      result = Ci::Answer.new(@child, "lecture", replay: 3, tutor: fake).call(turn: cursor[:turn], answer: "Jo")
+      a = Ci::Attempt.find(result[:id])
+      assert_equal "rails", a.intervention["origin"]
+      assert_equal "rejected", a.exchanges.sole.status
+      a.observe!(a.intervention.dig("selected", "name"), "affiche", nil, 0)
+      assert_equal "fallback", Ci::Speech.for_receipt(a, 0)[:source]
+      assert_equal 1, a.exchanges.count
+    end
+    assert_equal [0,0,0,0], Ci::DialogueComparison.new(@child.attempts).coverage["combined"][:counts]
+  end
+
+  test "paired turns distinguish the workshop origin from the first spoken phrase" do
+    # Both a rejected choice and a valid abstention leave the choice to Rails.
+    comparison_turn(1, "rails", "rejected", 50, speech: "accepted")
+    comparison_turn(2, "rails", "accepted", 61, speech: "accepted")
+    comparison_turn(3, "meka", "accepted", 80, speech: "error")
+    comparison_turn(4, "meka", "accepted", 90, speech: "accepted")
+    comparison_turn(1, "meka", "accepted", 40)
+    comparison_turn(2, "rails", "rejected", 80)
+    comparison_turn(3, "meka", "accepted", 100)
+    comparison_turn(4, "meka", "accepted", 110)
+
+    stats = Ci::DialogueComparison.new(@child.attempts)
+    turns = stats.pairs.sort_by { |row| row[:number] }
+    assert_equal %w[rails rails meka meka], turns.map { |row| row["dialogue"][:workshop_origin] }
+    assert_equal [false, false, true, false], turns.map { |row| row["dialogue"][:fallback] }
+    assert_equal [false, true, false, false], turns.map { |row| row["combined"][:fallback] }
+    assert_equal({ median: 170.5, rails_workshops: 2, fallbacks: 1 }, stats.summary["dialogue"])
+    assert_equal({ median: 90.0, rails_workshops: 1, fallbacks: 1 }, stats.summary["combined"])
+  end
+
+  private
+
+  def comparison_turn(number, origin, status, millis, speech: nil)
+    campaign = speech ? Ci::DialogueReplay::CAMPAIGN : Ci::CombinedReplay::CAMPAIGN
+    attempt = @child.attempts.create!(subject: "lecture", unit: "L01", skill: "L01.1", item_code: "L01.1-PRAC-1",
+      number: number, turn: "#{campaign}-#{number}", kind: "FREE", outcome: number == 4 ? "demonstrated" : "retry",
+      campaign: campaign, correct: false, answer: "Jo", observations: [{ action: "affiche" }],
+      intervention: { origin: origin, selected: { title: "La frise" } })
+    calls = attempt.exchanges.create_with(model: "Test", endpoint: "test", request_body: "{}")
+    calls.create!(stage: "choice", status: status, duration_ms: millis, delivered_text: ("Première phrase" unless speech))
+    calls.create!(stage: "speech", position: 0, status: speech, duration_ms: 100, delivered_text: "Première phrase") if speech
+    calls.create!(stage: "speech", position: 1, status: "error", duration_ms: 999, delivered_text: "Après un geste")
+  end
+end
