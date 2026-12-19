@@ -113,6 +113,9 @@
       </header>
 
       <main class="page-main">
+        <% if controller_name.in?(%w[catalogue notions scenes exercises dialogues]) %>
+          <p class="text-muted">Catalogue historique · Ces contenus sont conservés pour la relecture et retirés du parcours des enfants.</p>
+        <% end %>
         <% if flash[:notice] %>
           <div class="flash-banner flash-notice"><%= flash[:notice] %></div>
         <% end %>

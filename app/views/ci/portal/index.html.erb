@@ -1,3 +1,7 @@
+<% content_for :coach do %>
+  <strong><%= @family ? "Bonjour !" : "Bienvenue !" %></strong>
+  <%= @family ? "Retrouve ta séance avec ton profil." : "Je suis MEKA. J’accompagne chaque enfant, étape par étape." %>
+<% end %>
 <% if !@family %>
   <main class="access">
     <%= render "welcome" %>
@@ -14,8 +18,7 @@
 <% else %>
   <% avatars = %w[🦁 🐼 🦊 🦋 🐳 🐢] %>
   <main class="family">
-    <img width="106" src="/ci/portraits/curieux.webp" alt="MEKA">
-    <h1>Qui joue aujourd’hui ?</h1>
+    <h1>Qui apprend aujourd’hui ?</h1>
     <div class="profiles">
       <% @family.children.order(:id).each do |child| %>
         <%= link_to ci_child_path(child), class: "sheet profile", aria: {label: child.nickname} do %>
@@ -29,6 +32,8 @@
         <%= form_with url: ci_enfants_path, class: "stack" do |f| %>
           <%= f.label :nickname, "Surnom" %>
           <%= f.text_field :nickname, required: true, maxlength: 24, autocomplete: "off" %>
+          <%= f.label :grade, "Classe de départ · âges indicatifs" %>
+          <%= f.select :grade, Ci::PrimaryProgramme.options, { prompt: "Choisir sa classe" }, required: true %>
           <div class="avatars">
             <% avatars.each_with_index do |icon, idx| %>
               <label><%= radio_button_tag :avatar, idx, idx == @family.children.size % 6, aria: {label: icon} %><span><%= icon %></span></label>

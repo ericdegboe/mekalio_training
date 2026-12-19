@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MeKalio · Aperçu des formats</title>
+  <link rel="stylesheet" href="/ci/base.css">
+  <style>
+    body{height:100dvh;display:flex;flex-direction:column;background:#f1f4f3}
+    nav{padding:10px;display:flex;align-items:center;justify-content:center;gap:4px;background:white;flex-wrap:wrap}
+    nav button,nav a{padding:9px 12px;font-size:15px;border-radius:12px}
+    button[aria-pressed=true]{color:var(--mint);background:var(--panel)}
+    main{position:relative;flex:1;overflow:hidden}
+    iframe{position:absolute;top:50%;left:50%;border:0;background:white;box-shadow:0 6px 30px #17282513}
+  </style>
+</head>
+<body>
+  <nav>
+    <button data-size="390x844">Téléphone</button>
+    <button data-size="768x1024">Tablette</button>
+    <button data-size="1024x768">Paysage</button>
+    <button data-size="1366x768">PC</button>
+    <%= link_to "Ouvrir l’app", ci_child_path(@child, exemple: (params[:exemple] if @example)) %>
+  </nav>
+  <main>
+    <iframe title="Parcours du primaire" src="<%= ci_child_path(@child, exemple: (params[:exemple] if @example)) %>"></iframe>
+  </main>
+  <script>
+    const frame = document.querySelector("iframe")
+    const sizes = document.querySelectorAll("button")
+    function fit() {
+      const box = frame.parentElement
+      const scale = Math.min(1, (box.clientWidth - 16) / frame.width, (box.clientHeight - 16) / frame.height)
+      frame.style.transform = "translate(-50%,-50%) scale(" + scale + ")"
+    }
+    for (const button of sizes) button.addEventListener("click", () => {
+      for (const item of sizes) item.setAttribute("aria-pressed", String(item === button))
+      const [width, height] = button.dataset.size.split("x")
+      frame.width = width
+      frame.height = height
+      fit()
+    })
+    sizes[3].click()
+    new ResizeObserver(fit).observe(frame.parentElement)
+  </script>
+</body>
+</html>

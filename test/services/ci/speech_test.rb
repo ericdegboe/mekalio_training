@@ -31,6 +31,99 @@ class Ci::SpeechTest < ActiveSupport::TestCase
     end
   end
 
+  test "targeted replays isolate memory but send identical choice, speech and gesture requests apart from the model" do
+    @child.family.update!(demonstration: true)
+    skills = Ci::Catalog.units("maths").flat_map { |u| u[:skills] }.to_h { |skill| [skill[:code], { passed: true }] }
+    @child.update!(progress: { maths: { skills: skills } })
+    progress = @child.reload.progress.deep_dup
+    choice = tutor_with(body: JSON.generate(message: { content: JSON.generate(outil: "boite_dix") }))
+    response = reply("Regarde les cases de la boîte.")
+    speaker = voice { |_| response }
+    traces = { 6 => Ci::Tutor::MODEL, 7 => Ci::GemmaReplay::MODEL }.map do |mode, model|
+      path = Ci::Answer.path_class(mode).new(@child, "maths")
+      task = path.payload
+      assert_equal "M08.1-PRAC-1", task.dig(:item, :code)
+      runner = Ci::Answer.new(@child, "maths", replay: mode, tutor: choice)
+      result = runner.call(turn: task[:turn], answer: "2", gestures: { "temps_ms" => 500 })
+      attempt = @child.attempts.find(result[:id])
+      assert_equal "boite_dix", result.dig(:next, :workshop, "name")
+      attempt.observe!("boite_dix", "affiche", nil, 0)
+      speaker.for_receipt(attempt, 0)
+      attempt.observe!("boite_dix", "case_mangue", 0, 1)
+      speaker.for_receipt(attempt, 1)
+      calls = attempt.exchanges.order(:id)
+      assert_equal %w[choice speech speech], calls.pluck(:stage)
+      assert_equal progress, @child.reload.progress
+      calls.map do |exchange|
+        request = JSON.parse(exchange.request_body)
+        assert_equal model, request.delete("model")
+        assert_ci_contract(request["messages"])
+        request
+      end
+    end
+    assert_equal traces.first, traces.last
+  end
+
+  test "the spatial workshop still asks for speech after display and after moving the ball" do
+    @child.update!(progress: { maths: { active: { unit: "M01", index: 7, role: "FREE" } } })
+    card = Ci::Path.new(@child, "maths").payload
+    assert card.dig(:item, :scene, :mirror)
+    assert_equal %w[centre droite gauche], card.dig(:item, :options).sort
+    runner = Ci::Answer.new(@child, "maths", tutor: tutor_with)
+    task = runner.call(turn: card[:turn], answer: "gauche").fetch(:next)
+    assert_equal card.dig(:item, :scene).as_json, task.dig(:item, :scene).as_json
+    attempt = @child.attempts.sole
+    assert_equal %w[repere_mobile mots_position], attempt.intervention["offered"]
+    assert_equal "path", task.dig(:workshop, "data", "layout")
+    assert_empty attempt.exchanges
+    response = reply("Touche une place pour le ballon.")
+    speaker = voice { |_| response }
+    attempt.observe!("repere_mobile", "affiche", nil, 0)
+    speech = speaker.for_receipt(attempt, 0)
+    assert_equal "meka", speech[:source]
+    assert_equal speech, Ci::Path.new(@child.reload, "maths").payload[:speech]
+    attempt.observe!("repere_mobile", "placer_ballon", 0, 1)
+    speaker.for_receipt(attempt, 1)
+    calls = attempt.exchanges.order(:id)
+    assert_equal %w[speech speech], calls.pluck(:stage)
+    assert_includes assert_ci_contract(JSON.parse(calls.last.request_body)["messages"])["action_observee"], "avant le drapeau"
+    assert_equal "assisted", runner.call(turn: task[:turn], answer: "droite")[:outcome]
+  end
+
+  test "a close mango answer offers the full choice and the model may choose another workshop" do
+    @child.update!(progress: { maths: { active: { unit: "M20", index: 1, role: "FREE" } } })
+    card = Ci::Path.new(@child, "maths").payload
+    assert_includes card.dig(:item, :prompt), "Lila a 8 mangues"
+    tutor = tutor_with(body: JSON.generate(message: { content: JSON.generate(outil: "petit_probleme") }))
+    result = Ci::Answer.new(@child, "maths", tutor: tutor).call(turn: card[:turn], answer: "4")
+    attempt = @child.attempts.sole
+    request = JSON.parse(attempt.exchanges.sole.request_body)
+    assert_equal %w[diagramme_barres petit_probleme deux_paniers], request.dig("format", "properties", "outil", "enum")
+    assert_equal "ecart_1", assert_ci_contract(request["messages"])["erreur_probable"]
+    assert_equal "meka", attempt.intervention["origin"]
+    assert_equal "petit_probleme", result.dig(:next, :workshop, "name")
+  end
+
+  test "the two adjustable bars retain the model's initial counts and gestures" do
+    @child.update!(progress: { maths: { active: { unit: "M20", index: 1, role: "FREE" } } })
+    card = Ci::Path.new(@child, "maths").payload
+    runner = Ci::Answer.new(@child, "maths", tutor: tutor_with)
+    task = runner.call(turn: card[:turn], answer: "74").fetch(:next)
+    assert_equal "diagramme_barres", task.dig(:workshop, "name")
+    assert_equal({ "separate" => false, "topic" => "M20.2" }, task.dig(:workshop, "data"))
+    attempt = @child.attempts.sole
+    response = reply("Regarde les deux bandes.")
+    speaker = voice { |_| response }
+    attempt.observe!("diagramme_barres", "affiche", nil, 0)
+    assert_equal "meka", speaker.for_receipt(attempt, 0)[:source]
+    attempt.observe!("diagramme_barres", "ajouter", "sur la bande verte", 1)
+    speaker.for_receipt(attempt, 1)
+    actions = attempt.exchanges.order(:id).map { |c| assert_ci_contract(JSON.parse(c.request_body)["messages"])["action_observee"] }
+    assert_includes actions.first, "verte de 3 et une orange de 2"
+    assert_includes actions.last, "4 sur la bande verte et 2 sur la bande orange"
+    assert_equal "assisted", runner.call(turn: task[:turn], answer: "3")[:outcome]
+  end
+
   test "a story hint names the real passage, rejects fabricated quotes and keeps the question" do
     @child.update!(progress: { lecture: { active: { unit: "L01", index: 0, role: "PRAC" }, skills: { "L01.1" => { cycle: 1 } } } })
     result = answer("Awa")

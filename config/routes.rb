@@ -39,6 +39,12 @@ Rails.application.routes.draw do
     get "journal", to: "journal#index"
     post "enfants", to: "portal#create_child"
     get "enfants/:id", to: "lessons#show", as: :child
+    patch "enfants/:id/classe", to: "portal#set_grade", as: :grade
+    get "enfants/:id/programme/:unit/pratique", to: "lessons#practice"
+    post "enfants/:id/programme/:unit/pratique", to: "lessons#practice_answer"
+    get "enfants/:id/programme/:unit", to: "lessons#check"
+    post "enfants/:id/programme/:unit", to: "lessons#check_answer"
+    get "enfants/:id/programme", to: "lessons#programme"
     get "enfants/:id/parcours", to: "lessons#overview"
     scope "enfants/:id/:subject", constraints: { subject: /maths|lecture|pensee/ } do
       get "/", to: "lessons#current"

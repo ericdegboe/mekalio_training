@@ -1,0 +1,917 @@
+{
+  "document": "meka-originals",
+  "grade": "CM2",
+  "supports": [
+    {
+      "id": "stalls",
+      "type": "tableau",
+      "title": "Sachets de graines",
+      "columns": [
+        "Variété",
+        "Sachets",
+        "Graines par sachet",
+        "Total"
+      ],
+      "units": [
+        null,
+        null,
+        null,
+        null
+      ],
+      "rows": [
+        [
+          "Gombo",
+          7,
+          8,
+          null
+        ],
+        [
+          "Mil",
+          6,
+          9,
+          null
+        ]
+      ],
+      "missing_cells": [
+        [
+          0,
+          3
+        ],
+        [
+          1,
+          3
+        ]
+      ],
+      "merged_cells": [],
+      "indexing": "ligne_colonne_base_zero"
+    },
+    {
+      "id": "folding",
+      "type": "grille",
+      "title": "Le patron de la boîte",
+      "columns": 4,
+      "rows": 4,
+      "origin": "haut_gauche",
+      "indexing": 0,
+      "squares": [
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          0,
+          2
+        ]
+      ]
+    },
+    {
+      "id": "story",
+      "type": "texte_partage",
+      "title": "Avant la pluie",
+      "text": "À la première goutte, Fari rentre les paniers. Elle court ensuite vers le préau. Là, son frère Issa a déjà mis les nattes à l’abri. Fari lui tend une mangue et ils regardent la pluie remplir les bassines.",
+      "reference_only": false
+    }
+  ],
+  "exercises": [
+    {
+      "id": "MEKA-V2-01",
+      "subject": "MATH",
+      "skill": "Les longueurs décimales",
+      "support": null,
+      "public": {
+        "situation": "Une couturière coupe 2,65 m de tissu dans un rouleau de 8,4 m.",
+        "instruction": "Quelle longueur reste sur le rouleau ?",
+        "data": {
+          "parameters": [
+            {
+              "id": "roll",
+              "value": "8.4",
+              "unit": "m"
+            },
+            {
+              "id": "cut",
+              "value": "2.65",
+              "unit": "m"
+            }
+          ]
+        },
+        "fields": [
+          {
+            "id": "remaining",
+            "type": "decimal",
+            "label": "Longueur restante",
+            "options": [],
+            "unit": "m",
+            "required": true
+          }
+        ]
+      },
+      "private": {
+        "source": {
+          "expected": {
+            "remaining": "5.75"
+          },
+          "answer_scope": "original"
+        },
+        "controls": [
+          {
+            "field": "remaining",
+            "mode": "automatique",
+            "rule": "formule",
+            "reference": "5.75",
+            "formula": {
+              "op": "sub",
+              "args": [
+                {
+                  "param": "roll"
+                },
+                {
+                  "param": "cut"
+                }
+              ]
+            },
+            "evidence": "Soustrais la longueur coupée de la longueur de départ."
+          }
+        ],
+        "answer": "5,75 m",
+        "explanation": "Soustrais la longueur coupée de la longueur de départ.",
+        "steps": [
+          "Écris 8,4 sous la forme 8,40.",
+          "Calcule 8,40 − 2,65. Il reste 5,75 m."
+        ]
+      }
+    },
+    {
+      "id": "MEKA-V2-02",
+      "subject": "MATH",
+      "skill": "Écrire une fraction",
+      "support": null,
+      "public": {
+        "situation": "Un plateau contient 15 fruits dont 6 oranges.",
+        "instruction": "Quelle fraction des fruits sont des oranges ? Tu peux la simplifier.",
+        "data": {
+          "parameters": [
+            {
+              "id": "part",
+              "value": 6,
+              "unit": null
+            },
+            {
+              "id": "total",
+              "value": 15,
+              "unit": null
+            }
+          ]
+        },
+        "fields": [
+          {
+            "id": "share",
+            "type": "fraction",
+            "label": "Fraction",
+            "options": [],
+            "unit": null,
+            "required": true,
+            "irreducible": false
+          }
+        ]
+      },
+      "private": {
+        "source": {
+          "expected": {
+            "share": "6/15"
+          },
+          "answer_scope": "original"
+        },
+        "controls": [
+          {
+            "field": "share",
+            "mode": "automatique",
+            "rule": "formule",
+            "reference": "6/15",
+            "formula": {
+              "op": "div",
+              "args": [
+                {
+                  "param": "part"
+                },
+                {
+                  "param": "total"
+                }
+              ]
+            },
+            "evidence": "On écrit la partie au-dessus du total."
+          }
+        ],
+        "answer": "6/15 ou 2/5",
+        "explanation": "On écrit la partie au-dessus du total.",
+        "steps": [
+          "Compte les 6 oranges parmi les 15 fruits.",
+          "Écris 6/15. En divisant par 3, on obtient aussi 2/5."
+        ]
+      }
+    },
+    {
+      "id": "MEKA-V2-03",
+      "subject": "MATH",
+      "skill": "Réduire une fraction",
+      "support": null,
+      "public": {
+        "situation": "Sur 21 fanions, 14 sont bleus.",
+        "instruction": "Donne la fraction de fanions bleus sous forme irréductible.",
+        "data": {
+          "parameters": [
+            {
+              "id": "part",
+              "value": 14,
+              "unit": null
+            },
+            {
+              "id": "total",
+              "value": 21,
+              "unit": null
+            }
+          ]
+        },
+        "fields": [
+          {
+            "id": "share",
+            "type": "fraction",
+            "label": "Fraction",
+            "options": [],
+            "unit": null,
+            "required": true,
+            "irreducible": true
+          }
+        ]
+      },
+      "private": {
+        "source": {
+          "expected": {
+            "share": "2/3"
+          },
+          "answer_scope": "original"
+        },
+        "controls": [
+          {
+            "field": "share",
+            "mode": "automatique",
+            "rule": "formule",
+            "reference": "2/3",
+            "formula": {
+              "op": "div",
+              "args": [
+                {
+                  "param": "part"
+                },
+                {
+                  "param": "total"
+                }
+              ]
+            },
+            "evidence": "Le numérateur et le dénominateur se divisent tous deux par 7."
+          }
+        ],
+        "answer": "2/3",
+        "explanation": "Le numérateur et le dénominateur se divisent tous deux par 7.",
+        "steps": [
+          "Écris 14/21.",
+          "Divise 14 et 21 par 7. Il reste 2/3."
+        ]
+      }
+    },
+    {
+      "id": "MEKA-V2-04",
+      "subject": "MATH",
+      "skill": "Un achat pour la classe",
+      "support": null,
+      "public": {
+        "situation": "Le club de dessin achète 7 pinceaux à 325 F CFA chacun.",
+        "instruction": "Écris la multiplication, puis le montant total.",
+        "data": {
+          "parameters": [
+            {
+              "id": "price",
+              "value": 325,
+              "unit": "FCFA"
+            },
+            {
+              "id": "count",
+              "value": 7,
+              "unit": null
+            }
+          ]
+        },
+        "fields": [
+          {
+            "id": "calculation",
+            "type": "expression",
+            "label": "Opération",
+            "options": [],
+            "unit": "FCFA",
+            "required": true
+          },
+          {
+            "id": "cost",
+            "type": "entier",
+            "label": "Prix total",
+            "options": [],
+            "unit": "FCFA",
+            "required": true,
+            "unit_required": true
+          }
+        ]
+      },
+      "private": {
+        "source": {
+          "expected": {
+            "calculation": "325 FCFA × 7",
+            "cost": 2275
+          },
+          "answer_scope": "original"
+        },
+        "controls": [
+          {
+            "field": "calculation",
+            "mode": "automatique",
+            "rule": "expression_structuree",
+            "reference": "325 FCFA × 7",
+            "formula": {
+              "op": "mul",
+              "args": [
+                {
+                  "param": "price"
+                },
+                {
+                  "param": "count"
+                }
+              ]
+            },
+            "evidence": "Chaque pinceau coûte le même prix. On prend sept fois 325 F CFA."
+          },
+          {
+            "field": "cost",
+            "mode": "automatique",
+            "rule": "formule",
+            "reference": 2275,
+            "formula": {
+              "op": "mul",
+              "args": [
+                {
+                  "param": "price"
+                },
+                {
+                  "param": "count"
+                }
+              ]
+            },
+            "evidence": "Chaque pinceau coûte le même prix. On prend sept fois 325 F CFA."
+          }
+        ],
+        "answer": "325 × 7 = 2 275 F CFA",
+        "explanation": "Chaque pinceau coûte le même prix. On prend sept fois 325 F CFA.",
+        "steps": [
+          "Calcule 300 × 7 = 2 100.",
+          "Ajoute 25 × 7 = 175. Le total est 2 275 F CFA."
+        ]
+      }
+    },
+    {
+      "id": "MEKA-V2-05",
+      "subject": "MATH",
+      "skill": "Se repérer dans le calendrier",
+      "support": null,
+      "public": {
+        "situation": "Le 22 février 2024, le club plante du niébé. Il observera les premières pousses 10 jours plus tard.",
+        "instruction": "Indique la date de l’observation avec l’année.",
+        "data": {
+          "parameters": [
+            {
+              "id": "start",
+              "value": "22/02/2024",
+              "unit": null
+            },
+            {
+              "id": "months",
+              "value": 0,
+              "unit": "mois"
+            },
+            {
+              "id": "days",
+              "value": 10,
+              "unit": "jours"
+            }
+          ]
+        },
+        "fields": [
+          {
+            "id": "date",
+            "type": "date_calendaire",
+            "label": "Date",
+            "options": [],
+            "unit": null,
+            "required": true
+          }
+        ]
+      },
+      "private": {
+        "source": {
+          "expected": {
+            "date": "03/03/2024"
+          },
+          "answer_scope": "original"
+        },
+        "controls": [
+          {
+            "field": "date",
+            "mode": "automatique",
+            "rule": "date_calendaire",
+            "reference": "03/03/2024",
+            "calendar_offset": {
+              "start": "start",
+              "months": "months",
+              "days": "days"
+            },
+            "evidence": "Février compte 29 jours en 2024."
+          }
+        ],
+        "answer": "3 mars 2024",
+        "explanation": "Février compte 29 jours en 2024.",
+        "steps": [
+          "Du 22 au 29 février, il s’écoule 7 jours.",
+          "Il reste 3 jours à compter. On arrive au 3 mars."
+        ]
+      }
+    },
+    {
+      "id": "MEKA-V2-06",
+      "subject": "MATH",
+      "skill": "Ranger des mesures",
+      "support": null,
+      "public": {
+        "situation": "Pour la course de relais, quatre équipes comparent leur temps.",
+        "instruction": "Range les temps du plus court au plus long.",
+        "data": {
+          "parameters": []
+        },
+        "fields": [
+          {
+            "id": "ranking",
+            "type": "ordre",
+            "label": "Temps des équipes",
+            "options": [
+              "2 min 5 s",
+              "109 s",
+              "1 min 38 s",
+              "2 min"
+            ],
+            "unit": null,
+            "required": true,
+            "indexing": "position_zero"
+          }
+        ]
+      },
+      "private": {
+        "source": {
+          "expected": {
+            "ranking": [
+              2,
+              1,
+              3,
+              0
+            ]
+          },
+          "answer_scope": "original"
+        },
+        "controls": [
+          {
+            "field": "ranking",
+            "mode": "automatique",
+            "rule": "ordre",
+            "reference": [
+              2,
+              1,
+              3,
+              0
+            ],
+            "evidence": "Convertis les minutes en secondes avant de comparer."
+          }
+        ],
+        "answer": "1 min 38 s, 109 s, 2 min, 2 min 5 s",
+        "explanation": "Convertis les minutes en secondes avant de comparer.",
+        "steps": [
+          "Les temps valent 125, 109, 98 et 120 secondes.",
+          "Range les nombres. 98 < 109 < 120 < 125."
+        ]
+      }
+    },
+    {
+      "id": "MEKA-V2-07",
+      "subject": "MATH",
+      "skill": "Compléter le tableau",
+      "support": "stalls",
+      "public": {
+        "situation": "Deux groupes préparent des sachets pour le jardin scolaire.",
+        "instruction": "Complète les deux totaux.",
+        "data": {
+          "parameters": []
+        },
+        "fields": [
+          {
+            "id": "okra",
+            "type": "entier",
+            "label": "Gombo",
+            "options": [],
+            "unit": null,
+            "required": true,
+            "cell": [
+              0,
+              3
+            ]
+          },
+          {
+            "id": "millet",
+            "type": "entier",
+            "label": "Mil",
+            "options": [],
+            "unit": null,
+            "required": true,
+            "cell": [
+              1,
+              3
+            ]
+          }
+        ]
+      },
+      "private": {
+        "source": {
+          "expected": {
+            "okra": 56,
+            "millet": 54
+          },
+          "answer_scope": "original"
+        },
+        "controls": [
+          {
+            "field": "okra",
+            "mode": "automatique",
+            "rule": "formule",
+            "reference": 56,
+            "formula": {
+              "op": "mul",
+              "args": [
+                {
+                  "cell": [
+                    0,
+                    1
+                  ]
+                },
+                {
+                  "cell": [
+                    0,
+                    2
+                  ]
+                }
+              ]
+            },
+            "evidence": "Multiplie le nombre de sachets par le nombre de graines dans un sachet."
+          },
+          {
+            "field": "millet",
+            "mode": "automatique",
+            "rule": "formule",
+            "reference": 54,
+            "formula": {
+              "op": "mul",
+              "args": [
+                {
+                  "cell": [
+                    1,
+                    1
+                  ]
+                },
+                {
+                  "cell": [
+                    1,
+                    2
+                  ]
+                }
+              ]
+            },
+            "evidence": "Multiplie le nombre de sachets par le nombre de graines dans un sachet."
+          }
+        ],
+        "answer": "56 graines de gombo et 54 graines de mil",
+        "explanation": "Multiplie le nombre de sachets par le nombre de graines dans un sachet.",
+        "steps": [
+          "Gombo, 7 × 8 = 56.",
+          "Mil, 6 × 9 = 54."
+        ]
+      }
+    },
+    {
+      "id": "MEKA-V2-08",
+      "subject": "MATH",
+      "skill": "Construire un patron",
+      "support": "folding",
+      "public": {
+        "situation": "Il manque une face à cette boîte en papier.",
+        "instruction": "Touche une case vide pour obtenir un patron de cube.",
+        "data": {
+          "parameters": []
+        },
+        "fields": [
+          {
+            "id": "face",
+            "type": "case_grille",
+            "label": "Sixième face",
+            "options": [],
+            "unit": null,
+            "required": true
+          }
+        ]
+      },
+      "private": {
+        "source": {
+          "expected": {
+            "face": [
+              2,
+              0
+            ]
+          },
+          "answer_scope": "une_possibilite"
+        },
+        "controls": [
+          {
+            "field": "face",
+            "mode": "automatique",
+            "rule": "pliage_cube",
+            "reference": [
+              [
+                2,
+                0
+              ],
+              [
+                2,
+                1
+              ],
+              [
+                2,
+                2
+              ],
+              [
+                2,
+                3
+              ]
+            ],
+            "evidence": "En pliant la bande verticale, les quatre carrés forment les côtés. Il reste deux faces opposées."
+          }
+        ],
+        "answer": "Une case de la troisième colonne",
+        "explanation": "En pliant la bande verticale, les quatre carrés forment les côtés. Il reste deux faces opposées.",
+        "steps": [
+          "Une face est déjà à gauche de la bande.",
+          "Place l’autre à droite. Chaque case de cette colonne convient."
+        ]
+      }
+    },
+    {
+      "id": "MEKA-V2-09",
+      "subject": "READ",
+      "skill": "Retrouver un détail",
+      "support": "story",
+      "public": {
+        "situation": "",
+        "instruction": "Qui a mis les nattes à l’abri ?",
+        "data": {
+          "parameters": []
+        },
+        "fields": [
+          {
+            "id": "person",
+            "type": "choix",
+            "label": "Personnage",
+            "options": [
+              "Fari",
+              "Issa",
+              "Un voisin"
+            ],
+            "unit": null,
+            "required": true
+          }
+        ]
+      },
+      "private": {
+        "source": {
+          "expected": {
+            "person": "Issa"
+          },
+          "answer_scope": "original"
+        },
+        "controls": [
+          {
+            "field": "person",
+            "mode": "automatique",
+            "rule": "choix_unique",
+            "reference": "Issa",
+            "evidence": "Le texte précise que son frère Issa a déjà mis les nattes à l’abri."
+          }
+        ],
+        "answer": "Issa",
+        "explanation": "Le texte précise que son frère Issa a déjà mis les nattes à l’abri.",
+        "steps": [
+          "Relis la phrase qui commence par « Là ».",
+          "Le frère de Fari s’appelle Issa."
+        ]
+      }
+    },
+    {
+      "id": "MEKA-V2-10",
+      "subject": "READ",
+      "skill": "Comprendre la chronologie",
+      "support": "story",
+      "public": {
+        "situation": "",
+        "instruction": "Choisis les deux actions de Fari avant qu’elle offre la mangue. Suis l’ordre du récit.",
+        "data": {
+          "parameters": []
+        },
+        "fields": [
+          {
+            "id": "actions",
+            "type": "passage",
+            "selection_count": 2,
+            "label": "Actions",
+            "options": [
+              "Elle court vers le préau.",
+              "Elle regarde la pluie.",
+              "Elle rentre les paniers.",
+              "Elle range les nattes."
+            ],
+            "unit": null,
+            "required": true
+          }
+        ]
+      },
+      "private": {
+        "source": {
+          "expected": {
+            "actions": [
+              "Elle rentre les paniers.",
+              "Elle court vers le préau."
+            ]
+          },
+          "answer_scope": "original"
+        },
+        "controls": [
+          {
+            "field": "actions",
+            "mode": "automatique",
+            "rule": "passage",
+            "reference": [
+              "Elle rentre les paniers.",
+              "Elle court vers le préau."
+            ],
+            "evidence": "Le mot « ensuite » indique l’ordre des deux actions."
+          }
+        ],
+        "answer": "Elle rentre les paniers, puis court vers le préau.",
+        "explanation": "Le mot « ensuite » indique l’ordre des deux actions.",
+        "steps": [
+          "Repère la première goutte.",
+          "Retrouve l’action qui suit. Elle court vers le préau."
+        ]
+      }
+    },
+    {
+      "id": "MEKA-V2-11",
+      "subject": "CT",
+      "skill": "Ce que l’on peut affirmer",
+      "support": null,
+      "public": {
+        "situation": "À 8 h, un relevé indique 18 vélos et 3 motos devant l’école. Il ne donne aucun nom.",
+        "instruction": "Choisis toutes les affirmations que ce relevé permet de vérifier.",
+        "data": {
+          "parameters": []
+        },
+        "fields": [
+          {
+            "id": "facts",
+            "type": "selection_multiple",
+            "label": "Affirmations",
+            "options": [
+              "On compte 21 véhicules.",
+              "Chaque vélo appartient à un élève.",
+              "Il y a plus de vélos que de motos.",
+              "Personne ne vient à pied."
+            ],
+            "unit": null,
+            "required": true
+          }
+        ]
+      },
+      "private": {
+        "source": {
+          "expected": {
+            "facts": [
+              "On compte 21 véhicules.",
+              "Il y a plus de vélos que de motos."
+            ]
+          },
+          "answer_scope": "original"
+        },
+        "controls": [
+          {
+            "field": "facts",
+            "mode": "automatique",
+            "rule": "selection_multiple",
+            "reference": [
+              "On compte 21 véhicules.",
+              "Il y a plus de vélos que de motos."
+            ],
+            "evidence": "Le relevé permet de compter et de comparer. Il ne précise ni les propriétaires ni les trajets à pied."
+          }
+        ],
+        "answer": "21 véhicules et davantage de vélos que de motos",
+        "explanation": "Le relevé permet de compter et de comparer. Il ne précise ni les propriétaires ni les trajets à pied.",
+        "steps": [
+          "Additionne 18 et 3.",
+          "Compare 18 et 3, puis écarte les idées sans preuve."
+        ]
+      }
+    },
+    {
+      "id": "MEKA-V2-12",
+      "subject": "CT",
+      "skill": "Justifier un choix",
+      "support": null,
+      "public": {
+        "situation": "La cour est mouillée ce matin. Yéro conclut qu’il a forcément plu.",
+        "instruction": "Propose une autre cause et indique quelle observation aiderait à la vérifier.",
+        "data": {
+          "parameters": []
+        },
+        "fields": [
+          {
+            "id": "cause",
+            "type": "texte_libre",
+            "label": "Autre cause",
+            "options": [],
+            "unit": null,
+            "required": true
+          },
+          {
+            "id": "evidence",
+            "type": "texte_libre",
+            "label": "Observation utile",
+            "options": [],
+            "unit": null,
+            "required": true
+          }
+        ]
+      },
+      "private": {
+        "source": {
+          "expected": {
+            "cause": null,
+            "evidence": null
+          },
+          "answer_scope": "original"
+        },
+        "controls": [
+          {
+            "field": "cause",
+            "mode": "revue",
+            "rule": "revue",
+            "reference": null,
+            "evidence": "On peut chercher un tuyau encore humide et observer si seule la cour est mouillée. Plusieurs réponses peuvent convenir."
+          },
+          {
+            "field": "evidence",
+            "mode": "revue",
+            "rule": "revue",
+            "reference": null,
+            "evidence": "On peut chercher un tuyau encore humide et observer si seule la cour est mouillée. Plusieurs réponses peuvent convenir."
+          }
+        ],
+        "answer": "Exemple possible : l’arrosage de la cour.",
+        "explanation": "On peut chercher un tuyau encore humide et observer si seule la cour est mouillée. Plusieurs réponses peuvent convenir.",
+        "steps": [
+          "Distingue l’observation de son explication.",
+          "Imagine une autre cause puis cherche un indice qui la confirmerait."
+        ]
+      }
+    }
+  ]
+}

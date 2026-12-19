@@ -1,0 +1,282 @@
+CP2-M01|J’ai 8 billes. Combien m’en manque-t-il pour en avoir 15 ?|7|6|8
+CP2-M02|Quel nombre a 4 dizaines et 7 unités ?|47|74|11
+CP2-M03|Continue la suite de 5 en 5. 30, 35, 40…|45|41|50
+CP2-M04|Quel nombre est le plus grand ?|68|63|66
+CP2-M05|Entre quelles dizaines se trouve 54 ?|50 et 60|40 et 50|60 et 70
+CP2-M06|27 + □ = 30|3|7|13
+CP2-M07|38 + 14 = □|52|42|51
+CP2-M08|63 − 8 = □|55|65|71
+CP2-M09|Awa a 16 noix et Noé en a 9. Combien Awa en a-t-elle de plus ?|7|25|6
+CP2-M10|Combien de fleurs y a-t-il dans 3 bouquets de 4 fleurs ?|12|7|16
+CP2-M11|5 × 6 = □|30|11|25
+CP2-M12|On partage 18 mangues à parts égales entre 3 enfants. Combien chacun en reçoit-il ?|6|9|3
+CP2-M13|La machine ajoute 4. Le résultat est 12. Quel nombre est entré ?|8|16|4
+CP2-M14|Quel solide a six faces carrées identiques ?|Un cube|Une boule|Un cylindre
+CP2-M15|On pose la base ronde d’une boîte de conserve sur la peinture puis sur une feuille. Quelle est la forme de la trace ?|Un disque|Un carré|Un triangle
+CP2-M16|Un carré mesure 3 carreaux de côté. Après avoir tracé le bas, de combien de carreaux dois-tu monter pour tracer le côté droit ?|3|6|4
+CP2-M17|Le ruban commence à 2 cm et finit à 9 cm sur la règle. Quelle est sa longueur ?|7 cm|9 cm|11 cm
+CP2-M18|Un pot contient 4 verres pleins. Combien de verres faut-il pour remplir deux pots identiques ?|8|6|2
+CP2-M19|Une balance est en équilibre avec une pomme d’un côté et 3 noix de l’autre. Que pèse la pomme ?|Autant que les 3 noix|Plus que les 3 noix|Moins que les 3 noix
+CP2-M20|Aujourd’hui, c’est mercredi. Quel jour sera-t-on après-demain ?|Vendredi|Jeudi|Samedi
+CP2-M21|Tu paies un fruit de 65 F avec 100 F. Que te rend-on ?|35 F|45 F|25 F
+CP2-M22|On a choisi 4 fois la banane, 6 fois la mangue et 3 fois la pomme. Quel fruit arrive en tête ?|La mangue|La pomme|La banane
+CP2-M23|On enlève 5 crayons d’une boîte de 14. Quel calcul donne le nombre de crayons restants ?|14 − 5|14 + 5|14 × 5
+CP2-M24|J’ai 12 perles. J’en donne 4 puis j’en reçois 3. Combien en ai-je ?|11|5|19
+CP2-M25|Avec quel nombre de chaussettes peut-on faire des paires sans reste ?|18|17|19
+CP2-M26|Tu achètes deux cahiers au même prix. Que dois-tu connaître pour calculer la dépense ?|Le prix d’un cahier|La couleur du cahier|Le nombre de pages
+CP2-M27|Quelle ligne est fermée ?|Le contour d’un carré|Un segment|Un arc de cercle sans ses deux extrémités
+CE1-M01|Combien font 10 centaines ?|1 000|100|10 000
+CE1-M02|Comment écrit-on sept cent neuf ?|709|790|79
+CE1-M03|Quel est le plus petit nombre ?|408|480|418
+CE1-M04|245, 345, 445… Quel nombre vient ensuite ?|545|455|645
+CE1-M05|Entre quelles centaines se situe 682 ?|600 et 700|500 et 600|700 et 800
+CE1-M06|Combien faut-il ajouter à 267 pour atteindre 300 ?|33|43|67
+CE1-M07|376 + 248 = □|624|514|614
+CE1-M08|503 − 168 = □|335|345|435
+CE1-M09|Il y a 125 manguiers et 28 orangers de moins. Combien y a-t-il d’orangers ?|97|153|107
+CE1-M10|7 × 8 = □|56|48|54
+CE1-M11|23 × 4 = □|92|812|82
+CE1-M12|42 pommes sont partagées à parts égales entre 6 familles. Combien par famille ?|7|8|6
+CE1-M13|Combien de sachets complets de 5 graines peut-on faire avec 23 graines ?|4|5|3
+CE1-M14|Combien d’arêtes a un cube ?|12|6|8
+CE1-M15|À 3 heures pile, quel angle forment les deux aiguilles ?|Un angle droit|Un angle plat|Un angle aigu
+CE1-M16|Un rectangle mesure 7 cm de long et 4 cm de large. Quelle longueur a le côté opposé à celui de 7 cm ?|7 cm|4 cm|11 cm
+CE1-M17|Combien de centimètres font 2 m et 8 cm ?|208|28|280
+CE1-M18|Quel est le périmètre d’un carré de 6 cm de côté ?|24 cm|12 cm|36 cm
+CE1-M19|Quel récipient contient le plus quand il est plein ?|Un bidon de 12 L|Un seau de 9 L|Une bouteille de 2 L
+CE1-M20|Un sac équilibre deux masses de 200 g et une masse de 50 g. Combien pèse-t-il ?|450 g|250 g|400 g
+CE1-M21|Il est 9 h 45. Quelle heure sera-t-il dans 30 minutes ?|10 h 15|10 h 45|9 h 15
+CE1-M22|Je paie 350 F avec 500 F. Combien doit-on me rendre ?|150 F|250 F|650 F
+CE1-M23|Lundi, 24 livres sont prêtés. Mardi, 17. Quel est le total des prêts ?|41|31|47
+CE1-M24|On reçoit 3 boîtes de 12 crayons puis on en distribue 8. Combien de crayons reste-t-il ?|28|36|44
+CE1-M25|Dans 7 043, combien vaut le chiffre 7 ?|7 000|700|70
+CE1-M26|Quel nombre est multiple à la fois de 2 et de 5 ?|70|65|72
+CE1-M27|Quel calcul donne le même résultat que 16 × 23 ?|16 × 20 + 16 × 3|16 × 2 + 16 × 3|16 × 20 + 3
+CE1-M28|Un bus part avec 32 passagers. Des passagers descendent. Que manque-t-il pour trouver combien restent ?|Le nombre de passagers descendus|La couleur du bus|L’heure du départ
+CE1-M29|Quelle masse est la plus grande ?|1 kg|950 g|90 g
+CE2-M01|Quel nombre se lit « six cent vingt mille huit » ?|620 008|620 080|62 008
+CE2-M02|Écris en chiffres « quarante mille trente ».|40 030|40 300|4 030
+CE2-M03|Quel est le plus grand nombre ?|57 401|57 140|57 041
+CE2-M04|Entre quels milliers se situe 18 721 ?|18 000 et 19 000|17 000 et 18 000|19 000 et 20 000
+CE2-M05|12 578 + 645 = □|13 223|12 223|13 123
+CE2-M06|4 002 − 786 = □|3 216|3 316|3 226
+CE2-M07|Combien manque-t-il à 3 860 pour atteindre 4 000 ?|140|240|40
+CE2-M08|9 × □ = 72|8|7|9
+CE2-M09|24 × 13 = □|312|96|302
+CE2-M10|On divise 47 par 6. Quel est le reste ?|5|7|6
+CE2-M11|On transporte 26 enfants dans des minibus de 8 places chacun. Combien de minibus faut-il au minimum ?|4|3|5
+CE2-M12|Trois cahiers identiques coûtent 450 F en tout. Combien coûtent cinq cahiers ?|750 F|600 F|900 F
+CE2-M13|Un gâteau est coupé en 8 parts égales. On en mange 3. Quelle fraction est mangée ?|3/8|5/8|8/3
+CE2-M14|Quel ensemble de côtés permet de dessiner un carré ?|4 côtés de 5 cm à angles droits|2 côtés de 5 cm et 2 de 3 cm|3 côtés de 5 cm
+CE2-M15|Je suis en B2. J’avance de deux colonnes vers la droite, dans l’ordre A, B, C, D. Où suis-je ?|D2|B4|C2
+CE2-M16|3 km et 40 m font combien de mètres ?|3 040|3 400|340
+CE2-M17|Un rectangle mesure 8 cm de long et son périmètre est de 26 cm. Quelle est sa largeur ?|5 cm|10 cm|18 cm
+CE2-M18|Un rectangle couvre 4 rangées de 7 carreaux. Quelle est son aire en carreaux ?|28|22|11
+CE2-M19|Combien de centilitres y a-t-il dans 3 L ?|300|30|3 000
+CE2-M20|2 kg et 75 g font combien de grammes ?|2 075|275|2 750
+CE2-M21|Combien de minutes durent 2 h 15 ?|135|215|125
+CE2-M22|Quel jour sera-t-on trois jours après le 29 avril ?|Le 2 mai|Le 1er mai|Le 3 mai
+CE2-M23|Un cahier coûte 125 F. Quel est le prix de 6 cahiers ?|750 F|625 F|850 F
+CE2-M24|Sur un graphique, chaque graduation représente 5 sacs. La barre atteint la quatrième graduation après zéro. Combien de sacs ?|20|9|4
+CE2-M25|Un magasin avait 125 sacs. Il en a vendu 38 et reçu 20. Combien en a-t-il maintenant ?|107|87|183
+CE2-M26|Quelle écriture correspond à 37/100 ?|0,37|3,7|37,1
+CE2-M27|Quel nombre est divisible par 9 ?|234|235|236
+CE2-M28|Comment appelle-t-on un angle de 120° ?|Obtus|Droit|Aigu
+CE2-M29|Un colis pèse 850 g avec sa boîte. La boîte vide pèse 120 g. Quelle est la masse du contenu ?|730 g|970 g|770 g
+CE2-M30|Une vente rapporte 9 000 F. L’achat a coûté 6 000 F et le transport 500 F. Quel est le gain ?|2 500 F|3 000 F|3 500 F
+CE2-M31|On achète 5 boîtes de crayons et on donne 7 crayons. Quelle question poser avant de calculer le reste ?|Combien de crayons y a-t-il dans les 5 boîtes ?|Combien coûte un crayon ?|De quelle couleur sont les boîtes ?
+CM1-M01|Combien de millions font un milliard ?|1 000|100|10 000
+CM1-M02|Lequel est le plus grand ?|4 002 010|4 000 210|4 001 200
+CM1-M03|1 250 780 + 803 240 = □|2 054 020|2 053 020|1 954 020
+CM1-M04|2 000 000 − 508 400 = □|1 491 600|1 501 600|1 492 600
+CM1-M05|Quel calcul équivaut à 43 × 204 ?|43 × 200 + 43 × 4|43 × 20 + 43 × 4|43 × 200 + 4
+CM1-M06|On partage 375 perles entre 15 élèves à parts égales. Combien chacun reçoit-il ?|25|35|20
+CM1-M07|Quelle fraction représente cinq parts sur douze parts égales ?|5/12|12/5|7/12
+CM1-M08|Quelle fraction est égale à 3/4 ?|9/12|6/12|4/5
+CM1-M09|Combien font les trois quarts de 36 ?|27|12|9
+CM1-M10|Quel nombre vaut 8 dixièmes et 3 centièmes ?|0,83|8,3|0,38
+CM1-M11|Quel nombre se trouve entre 2,4 et 2,5 ?|2,45|2,05|2,54
+CM1-M12|8,4 − 2,75 = □|5,65|6,35|5,75
+CM1-M13|Si 4 livres identiques pèsent 600 g, combien pèsent 10 de ces livres ?|1 500 g|1 200 g|2 400 g
+CM1-M14|Sur 100 élèves, 32 viennent à vélo. Quel pourcentage cela représente-t-il ?|32 %|68 %|3,2 %
+CM1-M15|L’axe du graphique indique 0, 20, 40, 60. Une barre finit à mi-chemin entre 40 et 60. Quelle valeur indique-t-elle ?|50|45|55
+CM1-M16|Tu construis un rectangle. Quel angle faut-il tracer entre deux côtés voisins ?|90°|45°|180°
+CM1-M17|Quel est le diamètre d’un cercle de rayon 7 cm ?|14 cm|3,5 cm|49 cm
+CM1-M18|Un triangle a des côtés de 5, 5 et 8 cm. De quel type est-il ?|Isocèle|Équilatéral|Rectangle
+CM1-M19|Combien de carrés comporte le patron d’un cube ?|6|8|12
+CM1-M20|Le périmètre d’un rectangle est de 54 m. Sa largeur vaut 10 m. Quelle est sa longueur ?|17 m|34 m|44 m
+CM1-M21|Quelle est l’aire d’un rectangle de 12 cm sur 5 cm ?|60 cm²|34 cm²|17 cm²
+CM1-M22|1,25 kg = □|1 250 g|125 g|1 025 g
+CM1-M23|Combien de millilitres font 0,75 L ?|750|75|7 500
+CM1-M24|Combien de temps s’écoule entre 8 h 45 et 10 h 10 ?|1 h 25|1 h 35|2 h 25
+CM1-M25|Tu paies 3 articles à 650 F chacun avec 2 000 F. Quelle monnaie reçois-tu ?|50 F|150 F|350 F
+CM1-M26|On partage 4 lots de 18 cartes entre 6 joueurs à parts égales. Combien par joueur ?|12|3|24
+CM1-M27|Quelle fraction est la plus grande ?|3/4|2/3|5/8
+CM1-M28|3/8 + 4/8 − 2/8 = □|5/8|5/16|9/8
+CM1-M29|2,5 × 1,2 = □|3|0,3|30
+CM1-M30|7,5 ÷ 3 = □|2,5|2,05|25
+CM1-M31|Un triangle a une base de 8 cm et une hauteur associée de 5 cm. Quelle est son aire ?|20 cm²|40 cm²|13 cm²
+CM1-M32|Un parallélogramme a une base de 7 cm et une hauteur associée de 4 cm. Quelle est son aire ?|28 cm²|14 cm²|22 cm²
+CM1-M33|Un pavé contient 3 couches de 12 cubes de 1 cm³. Quel est son volume ?|36 cm³|15 cm³|24 cm³
+CM1-M34|À vitesse constante de 60 km/h, combien de kilomètres parcourt-on en 1 h 30 ?|90|80|120
+CM1-M35|Deux enfants se partagent 48 billes. L’un en reçoit le double de l’autre. Combien en reçoit le plus servi ?|32|24|16
+CM2-M01|3/5 = □/20. Quel nombre manque ?|12|15|8
+CM2-M02|Quelle fraction est la plus grande ?|7/10|2/3|3/5
+CM2-M03|1/2 + 1/3 = □|5/6|2/5|2/6
+CM2-M04|Les trois quarts d’une collection valent 24 timbres. Combien y en a-t-il au total ?|32|18|36
+CM2-M05|Quel nombre se trouve entre 4,07 et 4,1 ?|4,09|4,11|4,7
+CM2-M06|12,5 − 3,78 + 0,2 = □|8,92|8,52|9,02
+CM2-M07|0,24 × 1,5 = □|0,36|3,6|0,036
+CM2-M08|4,8 ÷ 0,6 = □|8|0,8|80
+CM2-M09|Quel calcul permet de vérifier que 864 ÷ 12 = 72 ?|72 × 12|864 × 12|72 ÷ 12
+CM2-M10|5 kg de riz coûtent 3 000 F. Au même tarif, quel est le prix de 8 kg ?|4 800 F|4 500 F|5 000 F
+CM2-M11|Sur 80 élèves, 20 jouent du piano. Quel pourcentage jouent du piano ?|25 %|20 %|40 %
+CM2-M12|Une remise de 15 % s’applique à 2 000 F. Quel est le nouveau prix ?|1 700 F|1 850 F|300 F
+CM2-M13|Sur un plan au 1/5 000, deux rues sont distantes de 4 cm. Quelle distance réelle cela représente-t-il ?|200 m|20 m|2 000 m
+CM2-M14|Un trajet de 150 km dure 2 h 30. Quelle est la vitesse moyenne ?|60 km/h|75 km/h|50 km/h
+CM2-M15|Trois barres représentent 12, 18 et 24 ventes. Laquelle de ces affirmations est vraie ?|La troisième vaut le double de la première.|La deuxième vaut la moitié de la troisième.|Le total est 50.
+CM2-M16|Quelle est la moyenne de 12, 15 et 21 ?|16|15|18
+CM2-M17|Deux équipes ont ensemble 86 points. La première a 12 points de plus. Combien en a la première ?|49|43|55
+CM2-M18|Quelles longueurs permettent de construire un triangle non aplati ?|4, 5 et 8 cm|2, 3 et 6 cm|3, 4 et 7 cm
+CM2-M19|Quelles faces composent le patron d’une pyramide à base carrée ?|Un carré et quatre triangles|Deux carrés et quatre triangles|Un carré et trois triangles
+CM2-M20|Quel est le patron d’un cylindre droit fermé ?|Un rectangle et deux disques|Un rectangle et un disque|Deux rectangles et un disque
+CM2-M21|Une charge de 1,2 tonne dépasse 950 kg de combien ?|250 kg|150 kg|350 kg
+CM2-M22|2 L, 35 cL et 8 mL font au total…|2 358 mL|2 043 mL|2 385 mL
+CM2-M23|Combien de mètres carrés représentent 2,5 hectares ?|25 000|2 500|250 000
+CM2-M24|On retire un carré de 2 cm de côté dans un coin d’un rectangle de 8 cm sur 5 cm. Quel est le nouveau périmètre ?|26 cm|22 cm|30 cm
+CM2-M25|Un triangle a une base de 12 m et une hauteur associée de 7 m. Quelle est son aire ?|42 m²|84 m²|38 m²
+CM2-M26|Quelle est l’aire d’un disque de rayon 5 cm ? Prends π = 3,14.|78,5 cm²|31,4 cm²|15,7 cm²
+CM2-M27|Quel est le volume d’un pavé de 8 cm sur 5 cm sur 3 cm ?|120 cm³|40 cm³|60 cm³
+CM2-M28|Une facture comporte 4 articles à 750 F et 500 F de livraison. Quel montant dois-tu payer ?|3 500 F|3 000 F|5 000 F
+CM2-M29|Une vente rapporte 18 000 F pour un coût total de 19 500 F. Quel est le résultat ?|Une perte de 1 500 F|Un bénéfice de 1 500 F|Une perte de 500 F
+CM2-M30|Avec 5 000 F, on réserve 800 F au transport. Combien de cahiers à 600 F peut-on acheter au maximum ?|7|8|6
+CM2-M31|2/3 × 3/5 = □|2/5|5/8|6/8
+CM2-M32|Quel est le périmètre d’un hexagone régulier de côté 7 cm ?|42 cm|49 cm|35 cm
+CM2-M33|Une figure conserve sa taille et son orientation. Tous ses points glissent du même déplacement. Quelle transformation est appliquée ?|Une translation|Un agrandissement|Une réflexion
+CM2-M34|Un prisme droit a une base d’aire 15 cm² et une hauteur de 8 cm. Quel est son volume ?|120 cm³|60 cm³|40 cm³
+CM2-M35|Un robinet verse 12 L par minute. Combien de temps faut-il pour remplir 90 L ?|7 min 30 s|7 min 5 s|8 min 30 s
+CM2-M36|Un litre du liquide A pèse 900 g et un litre du liquide B pèse 1,1 kg. Quel liquide est le plus lourd à volume égal ?|B|A|Ils ont la même masse.
+CM2-M37|Un capital de 10 000 F rapporte 4 % par an à intérêt simple. Quel intérêt total rapporte-t-il en 2 ans ?|800 F|400 F|10 800 F
+CM2-M38|On partage 60 cartes selon le rapport 2 pour 3. Combien en reçoit le groupe qui a la petite part ?|24|20|36
+CM2-M39|Un trapèze a des bases de 8 cm et 12 cm et une hauteur de 5 cm. Quelle est son aire ?|50 cm²|100 cm²|40 cm²
+CM2-M40|Un cylindre a une base d’aire 28 cm² et une hauteur de 6 cm. Quel est son volume ?|168 cm³|84 cm³|56 cm³
+CP2-L01|Quel petit mot complète « … souris grise dort » ?|La|Le|Les
+CP2-L02|Comment écrit-on le nom du fruit jaune et acide ?|citron|kitron|quitron
+CP2-L03|Quel mot finit par le même son que « vélo » ?|bateau|matin|lune
+CP2-L04|Quel mot commence comme « plume » ?|place|poule|prune
+CP2-L05|Quel mot rime avec « pain » ?|main|vent|pont
+CP2-L06|Dans quel mot « ph » fait-il le son de la lettre f ?|photo|chat|ligne
+CP2-L07|Quel mot rime avec « roi » ?|toit|coin|peur
+CP2-L08|Dans quel mot le s se prononce-t-il comme dans « zéro » ?|maison|sac|tasse
+CP2-L09|Quel mot rime avec « soleil » ?|réveil|balle|train
+CP2-L10|« Aya voit son frère. Elle sourit. » Qui sourit ?|Aya|Son frère|Les deux
+CP2-L11|« La pluie tombe. Kofi ouvre son parapluie. » Pourquoi l’ouvre-t-il ?|Il pleut.|Il a faim.|Il fait nuit.
+CP2-L12|« Awa cherche son chat. Elle l’entend, puis le trouve sous la table. » Que se passe-t-il à la fin ?|Elle trouve son chat.|Elle cherche son chat.|Elle perd son chat.
+CE1-L01|« En sortant de l’école, Sami s’arrête devant la boulangerie. » Où s’arrête-t-il ?|Devant la boulangerie|Dans la classe|Chez lui
+CE1-L02|« Les filles montrent le jardin à Jules. Elles ont semé des fleurs. » Qui a semé les fleurs ?|Les filles|Jules|Tout le village
+CE1-L03|« Le vent emporte la feuille. Elle tombe dans la cour. Zoé la ramasse. » Comment finit l’histoire ?|Zoé récupère la feuille.|La feuille s’envole.|La feuille disparaît.
+CE1-L04|« Il a une crinière, des griffes et un grand rugissement. » De qui s’agit-il ?|Du lion|Du cheval|Du lapin
+CE1-L05|« Tous les soirs, Lila lit avant de dormir. » Quand lit-elle ?|Chaque soir|Seulement le vendredi|Chaque matin
+CE1-L06|« Idriss partage son goûter avec un camarade qui a oublié le sien. » Quelle qualité montre-t-il ?|La générosité|La curiosité|La patience
+CE1-L07|« Chère Inès, je passerai demain. Ton oncle Ali. » À qui ce billet est-il adressé ?|Inès|Ali|La mère d’Ali
+CE1-L08|« Le spectacle commence samedi à 16 h. Arrive une heure avant. » Quand dois-tu arriver ?|Samedi à 15 h|Samedi à 16 h|Dimanche à 15 h
+CE1-L09|« N’oublie pas de rendre le livre à la bibliothèque. » Que faut-il faire ?|Rapporter le livre|Acheter le livre|Copier le livre
+CE1-L10|« Chante, rivière ! Le matin se lève. Chante, rivière ! Le soleil revient. » Quel est le refrain ?|Chante, rivière !|Le matin se lève.|Le soleil revient.
+CE1-L11|« La lune est une lampe dans le ciel. » Quel point commun le poète souligne-t-il ?|La lumière|Le fil électrique|Le bruit
+CE1-L12|« Bondis, mon cœur ! Le jour est en fête ! » Sur quel ton lire ces vers ?|Joyeux|Triste|Inquiet
+CE2-L01|« Les abeilles butinent, rapportent le nectar et le transforment en miel. » Quel titre est le plus précis ?|La fabrication du miel|Les animaux|Les fleurs du jardin
+CE2-L02|« Épuisée après la course, Nina s’assoit pour reprendre son souffle. » Que signifie « épuisée » ?|Très fatiguée|En colère|Pressée de partir
+CE2-L03|« En 10 minutes, l’équipe a rempli 7 bouteilles de 2 litres. » Quel volume a-t-elle recueilli ?|14 litres|7 litres|10 minutes
+CE2-L04|« Ce soir, Awa sourit devant la coupe. Le matin même, elle avait failli manquer le départ. » Quel événement a eu lieu en premier ?|Elle a failli manquer le départ.|Elle a reçu la coupe.|Elle a souri devant la coupe.
+CE2-L05|« Sam dit à Nora que son train partira le lendemain. » Quand part le train par rapport au jour de leur échange ?|Le jour suivant|Le jour même|La veille
+CE2-L06|« Le pont est fermé. Les enfants choisissent le sentier, plus long. Ils arrivent après la cloche. » Quelle est la conséquence du détour ?|Ils sont en retard.|Le pont ferme.|La cloche tombe.
+CE2-L07|« Découpe un disque dans du carton puis colle-le sur une feuille. » De quoi as-tu besoin ?|Carton, ciseaux, colle et feuille|Carton et règle seulement|Feuille et peinture seulement
+CE2-L08|« Peins le cadre. Laisse sécher avant de coller les étoiles. » Que faire juste avant le collage ?|Attendre que la peinture sèche|Ajouter de l’eau|Repeindre le cadre
+CE2-L09|« La carte doit tenir debout et porter un prénom lisible. » Quelle carte convient ?|Elle tient debout et on lit Aya.|Elle tient debout, sans texte.|Elle porte un prénom mais tombe.
+CE2-L10|« Ali préfère lire dehors. Léa veut rester dans la salle. » Sur quoi sont-ils en désaccord ?|Le lieu de lecture|Le choix du livre|L’heure du goûter
+CE2-L11|« Je propose le parc. — Il va pleuvoir et nous n’aurons pas d’abri ! » Pourquoi le second enfant hésite-t-il ?|Il craint la pluie.|Il trouve le parc trop loin.|Il veut jouer au ballon.
+CE2-L12|« On fait un dessin ? — Je préfère un texte. — Mettons les deux sur la même affiche ! — D’accord. » Que décident-ils ?|Une affiche avec un texte et un dessin|Un dessin seul|Deux affiches sans texte
+CM1-L01|« Nous avons attendu le bateau. J’ai aidé mon frère à monter. » Qui raconte ?|Une personne qui était sur place|Un observateur absent|Le bateau
+CM1-L02|« À mon arrivée, je tremblais. Après le premier sourire, je me suis détendu. » Comment le sentiment change-t-il ?|De la peur au calme|Du calme à la colère|De la joie à la peur
+CM1-L03|« On croyait la course perdue. À quelques mètres du but, le coureur de tête trébuche et Lina le dépasse. » Quel est le retournement ?|Lina prend soudain la tête.|La course est annulée.|Lina abandonne.
+CM1-L04|« Madame la Directrice, nous souhaitons ouvrir un club… » À qui s’adresse cette lettre ?|À la responsable de l’établissement|À une amie proche|Aux membres du club
+CM1-L05|« Puisque notre salle est trop petite, nous demandons à utiliser la cour. » Quel est le motif de la demande ?|La taille de la salle|L’envie de jouer dehors|Le manque de chaises
+CM1-L06|« Réponds avant vendredi en précisant le nombre de participants. » Quelle réponse respecte les deux contraintes ?|Jeudi, un message annonce 18 participants.|Samedi, un message annonce 18 participants.|Mercredi, un message dit seulement oui.
+CM1-L07|« Face à la mairie, la poste est à ta droite. » Si tu fais demi-tour, de quel côté est la poste ?|À gauche|À droite|Devant toi
+CM1-L08|« La tortue traverse le chemin. Le petit reptile avance lentement. Il gagne la mare. » Que désigne « il » ?|La tortue|Le chemin|La mare
+CM1-L09|« Les toits luisent comme des miroirs. » Quel effet la comparaison évoque-t-elle ?|Ils réfléchissent la lumière.|Ils sont très lourds.|Ils font du bruit.
+CM1-L10|« Pour savoir si la graine a besoin de lumière, place un pot dans le noir et l’autre près de la fenêtre. » Quel est le but ?|Tester le rôle de la lumière|Comparer deux engrais|Mesurer la taille des pots
+CM1-L11|« La chaleur fait évaporer l’eau. La vapeur refroidit sur le couvercle et forme des gouttes. » Pourquoi les gouttes apparaissent-elles ?|La vapeur refroidit.|Le couvercle se perce.|L’eau disparaît.
+CM1-L12|« La cour est ouverte après la classe, sauf les jours de pluie. » Quand reste-t-elle fermée après la classe ?|Quand il pleut|Chaque après-midi|Quand il fait soleil
+CM2-L01|« Après avoir comparé les registres, nous avons compris pourquoi trois livres manquaient à l’appel. » Quel constat a lancé l’enquête ?|L’absence de trois livres|La découverte de livres abîmés|La perte des registres
+CM2-L02|« On pensait que la pluie avait mouillé la salle. Le relevé indique trois jours sans pluie avant la fuite. » Que peut-on dire ?|L’hypothèse de la pluie récente est fragilisée.|Le relevé prouve que la porte est cassée.|Le relevé confirme la pluie.
+CM2-L03|« Des traces de pas rejoignent la fenêtre. Personne n’a vu qui les a laissées. » Quelle conclusion est justifiée ?|Quelqu’un est passé près de la fenêtre.|Le gardien a ouvert la fenêtre.|Deux enfants sont entrés.
+CM2-L04|Un journal annonce une fête. Le compte rendu signé le lendemain précise les activités réalisées. Quelle source renseigne sur ce qui a effectivement eu lieu ?|Le compte rendu|L’annonce seule|Le titre du journal
+CM2-L05|Une classe lit 30 livres en deux mois, une autre 20 en un mois. Laquelle lit le plus de livres par mois en moyenne ?|La deuxième|La première|Elles sont à égalité.
+CM2-L06|L’affiche indique 15 h et le site de l’école indique 16 h. Quelle synthèse est prudente ?|Les horaires divergent. Vérifions auprès de l’école.|La fête est annulée.|Les deux horaires sont forcément justes.
+CM2-L07|« Notre quartier gagnerait à réserver une rue aux piétons, car les enfants y marcheraient plus sereinement. » Quelle mesure est défendue ?|Créer une rue piétonne|Supprimer toutes les rues|Déplacer l’école
+CM2-L08|« Le jardin favorise l’entraide. Par exemple, lundi les grands ont aidé les petits à planter. » Quel est l’argument général ?|Le jardin favorise l’entraide.|La séance a eu lieu lundi.|Tous les jardins sont identiques.
+CM2-L09|« Certes, la rampe coûte cher, mais elle rendra la salle accessible à tous. » Que reconnaît l’auteur avant de défendre son projet ?|Le coût élevé|L’inutilité de la rampe|Le manque de place
+CM2-L10|« Mon enfant, quand tu liras ces lignes, je serai loin. Ta mère qui t’aime. » Quelle est la situation ?|Une mère écrit à son enfant.|Un enfant parle à son père.|Une élève écrit à sa classe.
+CM2-L11|« Mon livre est un navire. Ses pages sont des voiles. Je vogue de chapitre en chapitre. » Quel univers nourrit la métaphore ?|La navigation|La cuisine|Le théâtre
+CM2-L12|« Il relut trois fois le billet, froissa le papier puis arpenta la pièce sans s’arrêter. » Quel indice soutient le mieux l’idée d’agitation ?|Il marche sans arrêt.|Le billet est en papier.|Il se trouve dans une pièce.
+CP2-PC01|Sur une photo, une fille tient un sac fermé. Que vois-tu avec certitude ?|Elle tient un sac.|Le sac est vide.|Le sac contient un livre.
+CP2-PC02|Quel objet ne roule pas comme les deux autres sur une table ?|Un livre posé à plat|Une bille|Une balle
+CP2-PC03|On range les objets par couleur. Que mets-tu avec un cube bleu ?|Une balle bleue|Un cube rouge|Un cube jaune
+CP2-PC04|Une bille se cache dans une boîte rouge ou verte. La rouge est vide. Où est la bille ?|Dans la verte|Dans la rouge|Dans les deux
+CP2-PC05|Zoé regarde par la fenêtre. Ali dort dans une autre pièce. Qui peut voir passer le bus ?|Zoé|Ali|Les deux
+CP2-PC06|Où chercher le prix du pain ?|Sur son étiquette de prix|Sur le calendrier|Sur le plan du quartier
+CP2-PC07|Tu veux savoir si la lumière aide une plante. Que changes-tu entre deux pots identiques ?|La lumière seule|La lumière et l’eau|L’eau seule
+CP2-PC08|Léo dit que le dé donnera toujours 6. Il obtient 6 puis 3. Que montre le deuxième lancer ?|Le dé ne donne pas toujours 6.|Léo a toujours raison.|Le dé donne toujours 3.
+CP2-PC09|Sur 8 enfants, 5 choisissent le jus et 2 choisissent l’eau. Combien n’ont pas encore choisi ?|1|2|3
+CP2-PC10|Quelle phrase peut-on vérifier en comptant ?|Il y a trois bananes.|Les bananes sont délicieuses.|Le jaune est plus joli.
+CP2-PC11|On veut un objet rond. Il y a une balle, une bille et un livre. Que peut-on prendre ?|La balle ou la bille|Le livre seulement|Le livre ou la balle
+CP2-PC12|Un vase est tombé. Qui interroger d’abord pour savoir comment ?|La personne qui a vu la chute|Un voisin absent|Un ami arrivé le lendemain
+CE1-PC01|Hier, le banc était vide. Sur la photo d’aujourd’hui, un sac est sur le banc. Quel changement voit-on ?|Un sac est apparu.|Le banc a changé de couleur.|Le sac appartient au photographe.
+CE1-PC02|Dans un panier, il y a 3 pommes rouges et une jaune. Quelle phrase est vraie ?|Au moins une pomme est jaune.|Toutes sont jaunes.|Aucune n’est jaune.
+CE1-PC03|On cherche une carte verte avec un triangle. Laquelle convient ?|Un triangle vert|Un carré vert|Un triangle bleu
+CE1-PC04|Le jeton est dans une boîte numérotée de 1 à 4. Les boîtes 1 et 3 sont vides. Où peut-il être ?|En 2 ou en 4|En 2 seulement|En 1 ou en 3
+CE1-PC05|Boni répète ce que dit Fati. Fati a entendu Sami raconter ce qu’il a vu. Qui est le premier témoin ?|Sami|Fati|Boni
+CE1-PC06|Le spectacle était prévu mardi à 15 h. Le nouveau billet indique jeudi à 15 h. Qu’est-ce qui a changé ?|Le jour|L’heure|Le lieu
+CE1-PC07|Deux avions en papier ont des formes et des tailles différentes. Pour tester la forme seule, que faut-il faire ?|Garder la même taille de papier|Changer aussi le papier|Lancer l’un plus fort
+CE1-PC08|« Tous ces objets flottent. » Puis un objet coule. Que faut-il changer ?|Dire que certains coulent|Dire que tous flottent encore|Dire que tous coulent
+CE1-PC09|Seuls les élèves de CE1 ont voté. De qui connaît-on les préférences ?|Des élèves qui ont voté|De toute l’école|De toutes les familles
+CE1-PC10|« Cette belle boîte a huit coins. » Quelle partie peut-on vérifier en comptant ?|Elle a huit coins.|Elle est belle.|Elle plaît à tous.
+CE1-PC11|Tu portais deux livres dans les mains. Tu dois maintenant les protéger de la pluie. Que choisis-tu ?|Un sac imperméable fermé|Un panier troué|Un plateau
+CE1-PC12|Il faut une planche qui supporte 4 kg. A casse à 3 kg, B tient 5 kg. Quelle décision s’appuie sur le test ?|B, car elle tient 5 kg.|A, car elle est jolie.|A, car elle casse à 3 kg.
+CE2-PC01|À 9 h la porte est fermée. À 10 h elle est ouverte. Que peut-on en déduire ?|Elle a été ouverte entre les deux observations.|Elle a été ouverte à 9 h 30 pile.|Elle est restée fermée.
+CE2-PC02|Quel objet contredit « tous les carrés de cette boîte sont bleus » ?|Un carré rouge de cette boîte|Un cercle rouge de cette boîte|Un carré rouge d’une autre boîte
+CE2-PC03|Pour entrer, il faut un billet ou un badge. Les deux sont acceptés ensemble. Qui ne peut pas entrer ?|La personne sans billet ni badge|La personne avec un badge|La personne qui a les deux
+CE2-PC04|Une carte est cachée dans une case de 1 à 6. Son numéro est pair, plus grand que 2 et plus petit que 6. Quelle case ?|4|2|6
+CE2-PC05|Trois élèves rapportent le même récit entendu auprès d’une seule personne présente. Combien de témoins directs a-t-on ?|1|3|4
+CE2-PC06|Le programme annonçait cinq chants. Le compte rendu en mentionne trois. Que sait-on ?|Le compte rendu cite deux chants de moins.|Deux chanteurs étaient malades.|Il a plu.
+CE2-PC07|Pour tester un engrais sur une plante, quelle plante témoin prendre ?|La même variété, dans les mêmes conditions, sans engrais|Une autre variété dans le noir|Une plante avec deux fois plus d’engrais
+CE2-PC08|Une roue donne 7 fois rouge et 3 fois bleu. Que sait-on du prochain tour ?|Sa couleur reste inconnue.|Il sera rouge.|Il sera bleu.
+CE2-PC09|Le choix A a 8 voix, B en a 6. Trois élèves doivent encore voter. B peut-il gagner ?|Oui, avec les trois voix.|Non, A gagne déjà.|Oui, avec une seule voix.
+CE2-PC10|On veut lire une affiche de loin. Quelle observation est la plus utile ?|On lit le titre depuis le fond.|La feuille coûte peu.|L’encre sèche vite.
+CE2-PC11|Il faut un sac étanche. On préférerait du bleu. Le seul sac étanche est vert. Que choisir ?|Le vert|Un bleu troué|Un bleu qui prend l’eau
+CE2-PC12|Un pont miniature doit tenir 2 kg pendant une minute. Il a tenu 2 kg pendant 10 secondes. Que reste-t-il à vérifier ?|La tenue pendant une minute entière|La couleur du pont|La tenue pendant 5 secondes
+CM1-PC01|Une photo ne montre que la moitié d’une salle. On y compte 12 personnes. Que peut-on affirmer ?|Au moins 12 personnes sont dans la salle.|Il y en a exactement 24.|Il y en a exactement 12.
+CM1-PC02|Tous les membres du club portent un badge. Toute personne avec un badge est-elle forcément membre ?|Non, des visiteurs pourraient aussi en porter.|Oui, la règle le dit.|Aucun membre ne porte de badge.
+CM1-PC03|Un crayon rouge et une balle rouge sont ensemble. Un crayon bleu est ailleurs. Quelle règle explique ce regroupement ?|La couleur|La forme|La fonction
+CM1-PC04|Un indice dit que la case est paire, un autre qu’elle est impaire. Combien de numéros satisfont les deux ?|Aucun|Un seul|Tous
+CM1-PC05|Inès dit « un bus arrive ». Ayo répète « un bus rouge arrive ». Quel détail a été ajouté ?|La couleur|Le véhicule|L’arrivée
+CM1-PC06|Un avis corrige uniquement la date de la sortie. Que faut-il modifier dans le carnet ?|Le jour de la sortie|Le lieu de départ|Le prix du billet
+CM1-PC07|Deux plantes reçoivent des quantités différentes d’eau et de lumière. L’une grandit plus vite. Peut-on attribuer cette différence à l’eau seule ?|Non, la lumière varie aussi.|Oui, sans autre essai.|Oui, si la plante est verte.
+CM1-PC08|Un avion en papier vole plus loin au premier essai. Comment savoir si cela se répète ?|Refaire plusieurs essais dans les mêmes conditions|Changer le modèle à chaque essai|Garder seulement le meilleur vol
+CM1-PC09|A recueille 12 voix sur 20 dans une classe et 15 sur 30 dans une autre. Où sa part est-elle la plus forte ?|Dans la première classe|Dans la seconde classe|Elle est identique.
+CM1-PC10|Une colle a tenu sur du papier. La réclame dit « colle tous les matériaux ». Que manque-t-il ?|Des essais sur d’autres matériaux|Un nouveau nom|Une affiche plus grande
+CM1-PC11|Deux modèles conviennent. Le budget est de 900 F. A coûte 850 F, B coûte 950 F. Lequel respecte le budget ?|A seulement|B seulement|Les deux
+CM1-PC12|Un abri doit rester sec. Le test montre une fuite au toit. Quelle suite est raisonnable ?|Réparer le toit et refaire le test|Déclarer le test réussi|Changer la couleur des murs
+CM2-PC01|Une affiche annonce 100 places. Une photo en montre 70 et coupe le fond de la salle. L’annonce est-elle vérifiée ?|Il faut aussi compter les places hors champ.|Oui, exactement 100.|Non, il n’y a que 70 places.
+CM2-PC02|Sur 40 lampes, 35 ont été testées et fonctionnent. Quelle conclusion est justifiée ?|Au moins 35 fonctionnent.|Les 40 fonctionnent.|Les 5 autres sont défectueuses.
+CM2-PC03|Il faut exactement un des deux badges. Quelle personne respecte la règle ?|Celle qui a seulement le badge A|Celle qui a A et B|Celle qui n’en a aucun
+CM2-PC04|Le code secret est 12 ou 18. Quelle question permet de le connaître à coup sûr ?|Est-il supérieur à 15 ?|Est-il pair ?|A-t-il deux chiffres ?
+CM2-PC05|Cinq blogs répètent une dépêche. Un témoin indépendant raconte autre chose. Comment vérifier ?|Chercher une preuve indépendante datée|Compter les blogs comme cinq témoins|Croire le récit le plus court
+CM2-PC06|À 8 h le lieu annoncé est la cour. À 9 h un avis le remplace par la salle. À 10 h un élève partage la photo de l’avis de 8 h. Quel lieu indique la dernière correction ?|La salle|La cour|Les deux
+CM2-PC07|Dans deux essais identiques, le filtre A retient 8 puis 9 grains sur 10, B en retient 5 puis 6. Que peut-on dire ?|A retient davantage dans les deux essais.|A retiendra toujours tous les grains.|B retient davantage au second essai que A.
+CM2-PC08|Un modèle prévoit 20 mm de pluie, un autre 12 mm. On mesure 14 mm. Quelle prévision est la plus proche pour cette journée ?|12 mm|20 mm|Les deux sont aussi proches.
+CM2-PC09|Pour connaître le sport préféré de toute l’école, on interroge seulement le club de foot. Quel est le risque ?|Les amateurs de foot sont surreprésentés.|Le foot sera forcément dernier.|Tous les élèves auront répondu.
+CM2-PC10|Un fabricant affirme que son sac est le plus solide. Quelle information permet le mieux de juger cette affirmation ?|Un test comparatif indépendant dans les mêmes conditions|Le nombre de couleurs proposées|La taille du logo
+CM2-PC11|A est moins cher et B dure plus longtemps. Sans priorité précisée, comment les comparer ?|Présenter les deux avantages et demander le critère prioritaire|Déclarer A meilleur pour tout le monde|Déclarer B meilleur pour tout le monde
+CM2-PC12|Un revêtement résiste mieux que l’autre au soleil. Aucun essai sous la pluie n’a été fait. Quelle recommandation est justifiée ?|Le privilégier pour le soleil et tester la pluie.|Le garantir par tout temps.|Affirmer qu’il ne supporte pas l’eau.

@@ -39,7 +39,7 @@
     node.setAttribute("aria-label", label)
     if (icons[label]) { node.textContent = icons[label]; return }
     let drawing = drawings[label]
-    if (lines[label]) drawing = '<path fill="none" stroke="#ffce59" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" d="' + lines[label] + '"/>'
+    if (lines[label]) drawing = '<path fill="none" stroke="#b76b00" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" d="' + lines[label] + '"/>'
     if (!drawing) {
       const paint = colors[label.split(" ").pop()] || ["#ffcc53", "#80e6d7", "#ff907f"][turn % 3]
       if (/rond|disque/.test(label)) drawing = '<circle cx="40" cy="40" r="30" fill="' + paint + '"/>'
@@ -52,14 +52,24 @@
     else node.textContent = label
   }
 
+  // One arrow for the exercise and its workshop. Mirror only the drawing.
+  function direction(scene, mirror, guided) {
+    const shaft = '<path d="M48 47H355m-20-18 20 18-20 18" fill="none" stroke="var(--accent)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>'
+    const trace = guided ? '<path class="mx-trace" d="M63 47H340" fill="none" stroke="white" stroke-width="4" stroke-linecap="round"/>' : ""
+    const arrow = shaft + trace + '<circle cx="48" cy="47" r="13" fill="var(--accent)" stroke="white" stroke-width="3"/>'
+    scene.setAttribute("role", "group")
+    scene.setAttribute("aria-label", mirror ? "Flèche de droite à gauche" : "Flèche de gauche à droite")
+    return (mirror ? '<g transform="translate(400 0) scale(-1 1)">' + arrow + '</g>' : arrow)
+      + '<text x="' + (mirror ? 352 : 48) + '" y="23" text-anchor="middle" fill="var(--accent)" font-size="17" font-weight="850">Départ</text>'
+  }
+
   // L’ordre des objets spatiaux est celui du dessin, indépendant de l’ordre
   // aléatoire des réponses renvoyées par l’API.
-  function landscape(stage, s, button) {
+  function landscape(stage, s, button, guided, solved) {
     const props = s.props.slice()
     let centers, furniture = "", size = 68
     const reflect = x => s.mirror ? 400 - x : x
     const plank = (x, y, w) => '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="16" rx="6" fill="#db7750"/><rect x="' + x + '" y="' + y + '" width="' + w + '" height="10" rx="5" fill="#ffb779"/>'
-    const arrow = '<path d="M48 47H355m-20-18 20 18-20 18" fill="none" stroke="#90efe2" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>'
     const group = drawing => s.mirror ? '<g transform="translate(400 0) scale(-1 1)">' + drawing + '</g>' : drawing
     const scene = document.createElement("div")
     scene.className = "mx-landscape"
@@ -92,7 +102,7 @@
         centers = [[reflect(139), 38], [199, 114], [reflect(258), 190]]
         break
       case "inside":
-        furniture = group('<circle cx="151" cy="120" r="96" fill="#53deba22" stroke="#8fe8da" stroke-width="7"/>')
+        furniture = group('<circle cx="151" cy="120" r="96" fill="#53deba22" stroke="var(--mx-accent)" stroke-width="7"/>')
         centers = [[reflect(129), 122], [reflect(228), 62], [reflect(334), 148]]
         break
       case "near":
@@ -107,13 +117,23 @@
       default:
         if (s.layout === "path") props[1] = "étoile"
         if (s.layout === "sides") props[1] = "arbre"
-        else furniture = group(arrow)
+        else {
+          furniture = direction(scene, s.mirror, guided)
+        }
         centers = [[72, 137], [200, 137], [328, 137]]
     }
     scene.insertAdjacentHTML("afterbegin", svg(
-      (["path", "between"].includes(s.layout) ? "" : '<circle cx="38" cy="35" r="3" fill="#94ecda"/><path d="m364 18 4 10 10 4-10 4-4 10-4-10-10-4 10-4Z" fill="#ffca4d"/>')
-      + '<ellipse cx="200" cy="212" rx="194" ry="18" fill="#081c233a"/>' + furniture, "0 0 400 240"))
+      '<ellipse cx="200" cy="212" rx="194" ry="18" fill="#081c233a"/>' + furniture, "0 0 400 240"))
     centers.forEach(([x, y], i) => {
+      if (solved != null) {
+        decorate(props[i], x, y, size)
+        if (s.labels[i] === solved) {
+          const target = scene.lastElementChild
+          target.classList.add("mx-solved")
+          target.setAttribute("aria-label", "Bonne réponse, " + props[i] + " · " + solved)
+        }
+        return
+      }
       const el = button(scene, s.labels[i], "mx-target")
       picture(el, props[i])
       el.setAttribute("aria-label", props[i] + " · " + s.labels[i])
@@ -122,7 +142,19 @@
   }
 
   window.CIExtras ||= {}
-  window.CIExtras.maths = (container, item, choose, speak) => {
+  window.CIExtras.pathLandmarks = (scene, props) => {
+    scene.classList.add("mt-landmarks")
+    for (const [i, label] of [props[0], "étoile", props[2]].entries()) {
+      const icon = document.createElement("span")
+      picture(icon, label)
+      icon.style.left = (18 + 32 * i) + "%"
+      scene.append(icon)
+    }
+  }
+  window.CIExtras.direction = (scene, mirror) => {
+    scene.insertAdjacentHTML("afterbegin", svg(direction(scene, mirror, true), "0 0 400 240"))
+  }
+  window.CIExtras.maths = (container, item, choose, speak, {guided = false, solved} = {}) => {
     const s = item.scene, options = item.options
     const events = []
     const log = (action, value) => { if (events.length < 48) events.push({ action, value }) }
@@ -135,6 +167,7 @@
     }
     const wrap = add(container, "mx-root")
     const stage = add(wrap, "mx-stage")
+    if (s.type === "space" && solved != null) return landscape(stage, s, null, false, solved)
     const tray = add(wrap, "mx-actions")
     const control = (parent, label, cls, click) => {
       const el = add(parent, "mx-key " + cls, label, "button")
@@ -212,13 +245,13 @@
       options.forEach(v => {
         const el = button(tray, v, "mx-word")
         if (icons[v]) el.textContent = icons[v] + " " + v
-        if (v === "Bleue" || v === "Rouge" || v === "Jaune") el.style.color = colors[{ Bleue: "bleu", Rouge: "rouge", Jaune: "jaune" }[v]]
+        if (v === "Bleue" || v === "Rouge" || v === "Jaune") el.style.color = { Bleue: "#0055a3", Rouge: "#ba3026", Jaune: "#936600" }[v]
         el.addEventListener("click", () => speak(v))
       })
     }
     switch (s.type) {
       case "space":
-        landscape(stage, s, button)
+        landscape(stage, s, button, guided)
         break
       case "pictures": {
         if (s.model) {
@@ -235,7 +268,7 @@
         break
       case "frame":
         frame(stage, s.capacity, s.count, s.icon, true)
-        if (s.color != null) stage.style.background = ["#254641", "#304657", "#433a4e", "#234943", "#284456", "#473643", "#3c4738"][s.color]
+        if (s.color != null) stage.style.background = ["#e4f5ed", "#e5f0fa", "#f5edfa", "#e2f8f1", "#eaf5fd", "#fff0f3", "#f0f6e9"][s.color]
         digits()
         break
       case "rank": {

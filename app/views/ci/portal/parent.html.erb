@@ -9,12 +9,31 @@
 <% else %>
   <main class="reports">
     <div class="row"><h1>Suivi des enfants</h1><%= link_to "Journal des réponses", ci_journal_path, class: "primary" %></div>
-    <p>Chaque acquis se vérifie deux fois, seul puis en bilan. Un rappel est proposé trois jours après le bilan.</p>
+    <p>Au CI, chaque acquis se vérifie deux fois, seul puis en bilan. Un rappel suit trois jours plus tard. Du CP au CM2, cette bêta propose une question par notion. La classe suivante s’ouvre une fois les trois matières terminées.</p>
     <p>Pour chaque atelier, les fractions indiquent les réussites sur les essais observés après simple affichage, après manipulation, puis sans aide sur un autre exercice et au rappel. Un tiret indique qu’il manque encore une observation.</p>
     <%= link_to "Gérer les profils", ci_root_path %>
     <% @reports.each do |report| %>
       <section class="sheet report">
-        <h2><%= report[:nickname] %> <small><%= pluralize(@counts.fetch(report[:id], 0), "interaction") %></small></h2>
+        <h2><%= report[:nickname] %> · <%= Ci::PrimaryProgramme::GRADES.fetch(report[:grade]).first %></h2>
+        <% position = Ci::PrimaryProgramme::GRADES.keys.index(report[:grade]) %>
+        <% unless report[:placed] %>
+          <% options = Ci::PrimaryProgramme.options.drop(position) %>
+          <%= form_with url: ci_grade_path(report[:id]), method: :patch, class: "row stack" do |f| %>
+            <%= f.label :grade, "Classe de départ · choix unique", for: "grade_#{report[:id]}" %>
+            <%= f.select :grade, options, {}, id: "grade_#{report[:id]}" %>
+            <%= f.submit "Définir la classe", class: "soft" %>
+          <% end %>
+        <% end %>
+        <% Ci::PrimaryProgramme.grades.take(position + 1).reverse_each do |year| %>
+          <% next if year[:key] == "CI" %>
+          <details>
+            <summary><%= year[:label] %> · Notions réussies</summary>
+            <% year[:subjects].each do |key, units| %>
+              <p><%= Ci::Catalog::SUBJECTS.fetch(key) %> · <%= units.count { |unit| report[:passed].include?(unit["id"]) } %> / <%= units.size %></p>
+            <% end %>
+          </details>
+        <% end %>
+        <h3>CI · <%= pluralize(@counts.fetch(report[:id], 0), "interaction") %></h3>
         <%= link_to "Voir les réponses", ci_journal_path(child_id: report[:id]) %>
         <% report[:subjects].each do |subject| %>
           <details>

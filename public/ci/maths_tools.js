@@ -57,7 +57,7 @@
     card.textContent = text
   }
 
-  window.CIWorkshops.maths = (host, tool, emit, speak) => {
+  window.CIWorkshops.maths = (host, tool, emit, speak, item) => {
     const data = tool.data
     const reveal = tool.reveal === true && tool.answer != null
     const answer = reveal ? String(tool.answer) : ""
@@ -149,6 +149,7 @@
         distance: [[33, 57], [88, 57]], between: [[10, 50], [50, 50], [90, 50]]
       }[layout] || [[18, 57], [82, 57]]
       const scene = add(stage, "scene")
+      if (layout === "path" || layout === "queue") scene.classList.add("mt-direction")
       const marker = (text, x, y) => {
         const m = add(scene, "marker", text)
         m.style.left = x + "%"
@@ -162,8 +163,16 @@
       if (layout === "between") { marker("🌴", 30, 50); marker("🌴", 70, 50) }
       if (layout === "sides") marker("🐱", 50, 57)
       if (layout === "path" || layout === "queue") {
-        marker("⟶", 50, 15)
-        marker(layout === "path" ? "🚩" : "🐶", 50, 57)
+        // The event value is the logical position (before/after), never the screen side.
+        const mirror = item?.scene?.mirror === true
+        if (mirror) spots.reverse()
+        window.CIExtras.direction(scene, mirror)
+        if (layout === "path" && item?.scene?.layout === "path") {
+          // Keep the fruit landmarks in place. The flag marks the star and
+          // the ball is still placed with the original two workshop buttons.
+          window.CIExtras.pathLandmarks(scene, item.scene.props)
+          marker("🚩", 57, 43)
+        } else marker(layout === "path" ? "🚩" : "🐶", 50, 57)
       }
       let target = 0
       function question(read) { say("Place le ballon " + labels[target] + ".", read) }
@@ -188,7 +197,7 @@
         })
       }
       if (challenge) question(false)
-      else say("Le ballon change de place. Le décor reste fixe.")
+      else say("Touche un cercle pour y placer le ballon.")
     }
 
     function shapes() {

@@ -1,0 +1,118 @@
+/* Three subjects, one shared grade selector. */
+.guided:has(.dashboard) .mast{padding-block:clamp(10px,2dvh,24px)}
+.primary-intro,.course-nav,.notions-head,.notion-actions,.subject-progress{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.primary-intro{margin:clamp(20px,6dvh,74px) 0 clamp(22px,4dvh,46px)}
+.primary-intro h1{font-size:clamp(30px,4vw,48px)}
+.course-back,.choose-grade,.programme-action{display:flex;align-items:center;justify-content:center;gap:8px;font-weight:850;min-height:46px}
+.choose-grade,.programme-action{background:var(--panel);color:var(--accent);border-radius:15px;padding:10px 16px}
+.choose-grade svg{width:18px}
+.choose-grade:hover,.programme-action:hover{filter:brightness(.96)}
+.subjects{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,1.6vw,22px)}
+.subject{display:flex;flex-direction:column;gap:clamp(15px,2.6dvh,26px);padding:clamp(16px,2vw,26px);border-radius:24px}
+.subject-title{display:flex;align-items:center;gap:10px;font-size:clamp(19px,1.85vw,24px)}
+.browse-subject{text-align:left;letter-spacing:-.03em;font-weight:900;min-height:42px}
+.browse-subject:hover,.demo-options:hover{color:var(--accent)}
+.demo-options{margin-left:auto;min-width:34px;min-height:42px;color:var(--muted);font-size:15px;letter-spacing:1px}
+.subject-info{font-size:18px;line-height:1.35;text-wrap:pretty}
+.subject-progress{margin-top:auto;gap:12px}
+.subject-progress .meter{height:6px;flex:1;min-width:0}
+.subject-progress .count{font-variant-numeric:tabular-nums}
+.subject-actions .primary{min-height:48px;width:100%;padding:10px 15px}
+.programme-dialog{border:none;box-shadow:0 20px 80px #19211f24;color:var(--ink);padding:24px;border-radius:24px;width:min(540px,94vw);max-height:90dvh}
+.programme-dialog::backdrop{background:#0e1b2240}
+.programme-dialog>.row{margin-bottom:14px;flex-wrap:nowrap}
+.programme-dialog h2{font-size:23px;text-wrap:pretty}
+.close-dialog{font-size:26px;width:40px;height:40px;border-radius:50%;flex:none;background:var(--key)}
+.grade-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:10px 0 16px}
+.grade-option{display:flex;flex-direction:column;align-items:center;gap:3px;padding:14px 6px;border:1px solid var(--line);border-radius:16px;position:relative}
+.grade-option b{font-weight:900;font-size:20px}
+.grade-option span{font-size:15px;color:var(--muted)}
+.grade-option svg{position:absolute;right:8px;top:8px;width:15px;height:15px}
+.grade-option:disabled{background:var(--key);opacity:1;color:var(--muted);border-color:transparent}
+.grade-option:enabled:hover,.grade-option[aria-pressed=true]{border-color:var(--accent)}
+.grade-option[aria-pressed=true]{background:var(--panel);color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.grade-option[aria-pressed=true] span{color:inherit}
+
+/* One question at a time. The contents and prerequisite notes open on request. */
+#lesson.course{max-width:1200px;display:flex;flex-direction:column}
+.course-nav{padding-block:clamp(8px,2dvh,22px);border-bottom:1px solid var(--line)}
+.course-back{font-size:clamp(21px,2.7vw,32px);letter-spacing:-.03em}
+.course-back svg{color:var(--accent);flex:none}
+.course-body{margin:auto;width:min(100%,790px);display:grid;justify-items:center;gap:clamp(16px,3.5dvh,38px);padding-block:20px}
+.course-body h1,.course-body>p{text-align:center;text-wrap:balance;font-size:clamp(23px,2.45vw,34px);letter-spacing:-.018em;line-height:1.3}
+.course-body>p{font-size:clamp(18px,2vw,24px)}
+.check-answers{display:grid;gap:12px;width:min(100%,640px)}
+.check-option{border:1.5px solid var(--line);border-radius:16px;min-height:56px;padding:12px 18px;font-size:clamp(18px,2vw,23px);line-height:1.25;font-weight:800}
+.check-option:hover{border-color:var(--accent);background:var(--panel)}
+.check-option.retry{border-color:var(--orange);background:#fff8ef;color:var(--gold)}
+.check-option.right{border-color:var(--mint);background:#edf9f4;color:var(--mint)}
+.notion-actions{flex-wrap:wrap;justify-content:center;gap:10px 24px}
+.basis-link{font-size:16px;color:var(--accent);font-weight:850;min-height:44px}
+.basis-link:hover{text-decoration:underline}
+.basis-note{display:grid;gap:16px}
+.basis-note p{font-size:18px}
+.notions-head{gap:8px;margin-bottom:8px}
+.notions-head .sub{margin-right:auto}
+.notions-head button{width:42px;height:42px;border:1px solid var(--line);border-radius:13px;display:grid;place-items:center;color:var(--accent)}
+.notions-head button:disabled{opacity:.32}
+.page-prev svg{transform:rotate(180deg)}
+.notion-row{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;text-align:left;line-height:1.28;border-radius:14px;padding:10px 12px;font-size:16px}
+.notion-row b{font-size:15px;color:var(--muted);font-variant-numeric:tabular-nums}
+.notion-row span{flex:1}
+.notion-row svg{color:var(--accent);flex:none}
+.notion-row:hover,.notions-head button:enabled:hover{background:var(--key)}
+.notion-row[aria-current=true]{background:var(--panel);color:var(--accent);font-weight:850}
+.notion-row[aria-current=true] b{color:inherit}
+.basis-list b{color:var(--accent);min-width:36px}
+@media(min-width:900px) and (max-width:1099px){
+ .subject{padding:15px}
+ .subject-title{gap:7px}
+ .subject-title .study{width:38px;height:38px}
+}
+@media(max-width:899px){
+ .subjects{grid-template-columns:minmax(0,1fr)}
+ .subject{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px 22px;padding:18px 22px}
+ .subject-title{font-size:22px}
+ .subject-actions{grid-area:1/2/4/3;min-width:156px}
+ .subject-info,.subject-progress{padding-left:58px}
+ .subject-info{font-size:17px}
+ .subject-progress{max-width:390px}
+}
+@media(max-width:719px){
+ .primary-intro{margin:10px 0 20px;gap:6px}
+ .primary-intro h1{font-size:clamp(24px,7vw,30px)}
+ .choose-grade{font-size:15px;gap:4px;padding:8px 10px;min-height:44px;white-space:nowrap}
+ .subject{padding:14px 16px;gap:8px 12px;border-radius:20px}
+ .subject-title{grid-column:1/-1;font-size:21px;gap:9px}
+ .subject-title .study{width:40px;height:40px}
+ .subject-info,.subject-progress{padding:0;grid-column:1/-1}
+ .subject-info{font-size:16px}
+ .subject-progress{grid-area:3/1;align-self:center;margin:0}
+ .count{font-size:14px}
+ .subject-actions{grid-area:3/2;min-width:0}
+ .subject-actions .primary{min-height:44px;padding:9px 14px;font-size:16px;gap:6px}
+ .subject-actions .primary svg{width:18px}
+ .course-nav{gap:6px}
+ .course-back{font-size:19px;gap:5px}
+ .course-body{gap:16px}
+ .course-body h1{font-size:21px}
+ .check-option{min-height:50px;padding:10px 12px}
+ .programme-dialog{padding:16px}
+ .programme-dialog h2{font-size:20px}
+ .grade-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .grade-option{padding:10px 4px}
+ .notion-row{font-size:15px;gap:8px;padding-inline:8px}
+}
+@media(max-width:370px){
+ .choose-grade{font-size:14px;padding-inline:7px}
+ .subject-actions .primary svg{display:none}
+ .subject-actions .primary{padding-inline:11px}
+ .course-back{font-size:17px}
+ .primary-intro h1{font-size:22px}
+}
+@media(max-height:690px) and (min-width:720px){
+ .primary-intro{margin-block:16px}
+ .subject{gap:12px}
+ .course-body{gap:14px;padding-block:14px}
+ .check-option{min-height:48px;padding:8px}
+}

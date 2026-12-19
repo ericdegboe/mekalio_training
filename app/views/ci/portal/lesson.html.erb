@@ -1,11 +1,35 @@
+<% content_for :coach do %>
+  Un instant…
+<% end %>
 <% content_for :styles do %>
-  <% %w[lesson maths lecture pensee passage maths_tools lecture_tools pensee_tools workshops].each do |name| %>
-    <link rel="stylesheet" href="/ci/<%= name %>.css">
+  <%= stylesheet_link_tag "/lab/study.css?v=#{Rails.public_path.join('lab/study.css').mtime.to_i}", skip_pipeline: true %>
+  <%= javascript_include_tag "mekalio_tools_svg", defer: true %>
+  <% %w[lesson maths lecture pensee passage maths_tools lecture_tools pensee_tools workshops programme practice].each do |name| %>
+    <link rel="stylesheet" href="/ci/<%= name %>.css?v=<%= Rails.public_path.join("ci/#{name}.css").mtime.to_i %>">
   <% end %>
-  <% %w[art maths lecture pensee passage maths_tools lecture_tools pensee_tools lesson].each do |name| %>
-    <script src="/ci/<%= name %>.js" defer></script>
+  <% %w[art maths lecture pensee passage maths_tools lecture_tools pensee_tools practice_fields practice programme lesson].each do |name| %>
+    <script src="/ci/<%= name %>.js?v=<%= Rails.public_path.join("ci/#{name}.js").mtime.to_i %>" defer></script>
   <% end %>
 <% end %>
-<main id="lesson" data-base="<%= ci_child_path(@child) %>">
+<template id="icon-maths"><%= render "lab/mathematics" %></template>
+<template id="icon-lecture"><%= render "lab/reading" %></template>
+<template id="icon-pensee"><%= render "lab/critical_thinking" %></template>
+<main id="lesson" data-base="<%= ci_child_path(@child) %>"<% if @v2_examples %> data-example-series="CM2-V2"<% end %>>
   <p class="loading" role="status">Préparons ta séance…</p>
 </main>
+<% if @example %>
+  <script>
+    (() => {
+      const { start, workshop, expected, feedback } = <%= raw json_escape(@example.to_json) %>
+      window.CIExample = {
+        start,
+        answer(value) {
+          if (value !== expected) {
+            return { outcome: "retry", next: { ...start, workshop } }
+          }
+          return { correct: true, feedback, next: { finished: true } }
+        }
+      }
+    })()
+  </script>
+<% end %>

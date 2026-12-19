@@ -1,6 +1,6 @@
 class Ci::PortalController < Ci::BaseController
   before_action :require_family!, except: %i[index register signup login]
-  before_action :require_parent!, only: :create_child
+  before_action :require_parent!, only: %i[create_child set_grade]
   rate_limit to: 15, within: 2.minutes, only: %i[signup login unlock],
     with: -> { redirect_to ci_root_path, alert: "Patiente deux minutes avant de réessayer." }
 
@@ -56,7 +56,10 @@ class Ci::PortalController < Ci::BaseController
 
   def parent
     return unless parent_unlocked?
-    @reports = @family.children.order(:id).map { |child| Ci::Path.overview(child) }
+    @reports = @family.children.order(:id).map do |child|
+      programme = Ci::PrimaryProgramme.new(child)
+      Ci::Path.overview(child).merge(grade: programme.highest, passed: programme.passed, placed: child.progress.dig("primary", "start").present?)
+    end
     @counts = @family.attempts.group(:child_id).count
     @memory = {}
     @family.children.each do |child|
@@ -73,10 +76,27 @@ class Ci::PortalController < Ci::BaseController
 
   def create_child
     child = @family.children.new(nickname: params[:nickname], avatar: params[:avatar])
+    grade = params.fetch(:grade, "CI")
+    return redirect_to(ci_root_path, alert: "Choisis une classe du primaire.") unless Ci::PrimaryProgramme::GRADES.key?(grade)
+    child.progress = { "primary" => { "start" => grade, "unlocked" => grade } } if params.key?(:grade)
     return redirect_to(ci_root_path, status: :see_other) if child.save
     invalid_nickname
   rescue ActiveRecord::RecordNotUnique
     invalid_nickname
+  end
+
+  def set_grade
+    child = @family.children.find(params[:id])
+    grade = params[:grade]
+    child.with_lock do
+      order = Ci::PrimaryProgramme::GRADES.keys
+      primary = Ci::PrimaryProgramme.new(child)
+      if !child.progress.dig("primary", "start") && order.include?(grade) && order.index(grade) >= order.index(primary.highest)
+        state = child.progress.fetch("primary", {}).merge("start" => grade, "unlocked" => grade)
+        child.update!(progress: child.progress.merge("primary" => state))
+      end
+    end
+    redirect_to ci_parent_path, status: :see_other
   end
 
   private

@@ -158,24 +158,6 @@ footer a:not(.brand):hover::after { transform: scaleX(1) }
   pointer-events: none;
   user-select: none;
 }
-.arrive .cube-layer { animation: separate 5s ease-in-out infinite }
-@keyframes separate {
-  0%, 82%, 100% { transform: translateY(0) }
-  36%, 44% { transform: translateY(var(--lift)) }
-}
-.arrive .reading .answer { animation: reveal-letter 6s ease-in-out var(--delay) infinite backwards }
-@keyframes reveal-letter {
-  0%, 100% { opacity: 0 }
-  7%, 52% { opacity: 1 }
-  62% { opacity: 0 }
-}
-.arrive .beam, .arrive .pan { animation: weigh 6s ease-in-out infinite }
-.arrive .pan { --tilt: -1 }
-@keyframes weigh {
-  0%, 85%, 100% { transform: rotate(0) }
-  22% { transform: rotate(calc(var(--tilt, 1) * 11deg)) }
-  59% { transform: rotate(calc(var(--tilt, 1) * -11deg)) }
-}
 #participer { display: grid; grid-template-columns: 1fr 1fr }
 #participer section { display: flex; flex-direction: column; align-items: flex-start }
 #participer section:first-child { padding-right: 4vw }

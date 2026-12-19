@@ -1,8 +1,8 @@
 .lr-game {
-  --lr-green: var(--mint, #90efe2);
+  --lr-green: var(--accent, #90efe2);
   --lr-white: var(--ink, #f5f7f5);
-  --lr-card: #20363f;
-  --lr-outline: #385a62;
+  --lr-card: var(--key);
+  --lr-outline: var(--line);
   display: grid;
   gap: 14px;
   justify-items: stretch;
@@ -17,13 +17,13 @@
   color: inherit; font: inherit; cursor: pointer;
   touch-action: manipulation; -webkit-tap-highlight-color: transparent;
 }
-.lr-game button:focus-visible { outline: 3px solid #ffce5c; outline-offset: 3px; }
+.lr-game button:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
 .lr-game button:disabled { opacity: .38; cursor: default; }
 .lr-game button:enabled:active { transform: translateY(2px); box-shadow: none; }
 .lr-game .lr-voice {
   display: inline-flex; align-items: center; justify-content: center;
   min-height: 44px; gap: .5em; border: 0; border-radius: 16px;
-  color: var(--lr-green); background: #203e46;
+  color: var(--lr-green); background: var(--panel);
 }
 .lr-voice svg { width: 23px; height: 23px; }
 .lr-game .lr-narrator { justify-self: center; padding: 0 22px; font-weight: 800; border-radius: 24px; }
@@ -34,7 +34,7 @@
 }
 .lr-large { font-size: clamp(30px, 10cqi, 48px); padding-block: .45em; }
 .lr-blank {
-  display:inline-block; color: var(--lr-green); background:#173138;
+  display:inline-block; color: var(--lr-green); background:var(--panel);
   border:2px solid var(--lr-green); line-height:1.18; min-width:1.45em;
   padding: 0 .08em .1em; border-radius:.38em; margin:0 .05em;
 }
@@ -52,7 +52,7 @@
 }
 .lr-game .lr-small, .lr-name { font-size: clamp(16px, 5.2cqi, 24px); }
 .lr-game .lr-line .lr-key { font-size: clamp(14px, 4.3cqi, 22px); }
-.lr-line { display:flex; gap: 5px; padding: 5px; border: 2px dashed #4a777c; border-radius:20px; }
+.lr-line { display:flex; gap: 5px; padding: 5px; border: 2px dashed var(--lr-green); border-radius:20px; }
 .lr-line .lr-unit { flex: 1 auto; }
 .lr-line .lr-unit .lr-key { padding-inline: 3px; }
 .lr-game .lr-words .lr-key, .lr-words .lr-slot { font-size: clamp(13px, 4.2cqi, 22px); }
@@ -63,16 +63,16 @@
 .lr-slot {
   display: flex; justify-content:center; align-items:center; min-height: 52px;
   font-size:clamp(20px, 6.8cqi, 32px); font-weight:800;
-  border: 2px dashed #6a9394; border-radius:13px; color:#83aaac;
+  border: 2px dashed var(--lr-green); border-radius:13px; color:var(--muted);
 }
-.lr-filled { background: var(--lr-green); color: #123437; border-color: transparent; }
+.lr-filled { background: var(--lr-green); color: white; border-color: transparent; }
 .lr-dot { display: inline-block; width: 28px; height: 28px; border-radius:50%; background:#ffcc67; box-shadow: inset 0 -4px 0 #e99c2f; }
 .lr-counter .lr-key { flex-direction:row; gap: .3em; justify-self:center; max-width: 155px; }
 .lr-controls { display:grid; grid-template-columns: 1fr 2fr; gap: 10px; }
 .lr-game .lr-back { min-height:50px; font-size:24px; }
-.lr-game .lr-confirm { color: #0f3535; border: none; background:var(--lr-green); border-radius:16px; font-size:18px; font-weight:900; }
+.lr-game .lr-confirm { color: white; border: none; background:var(--lr-green); border-radius:16px; font-size:18px; font-weight:900; }
 @media (hover:hover) {
-  .lr-game .lr-key:enabled:hover, .lr-game .lr-voice:hover { border-color: var(--lr-green); background:#2a5158; }
+  .lr-game .lr-key:enabled:hover, .lr-game .lr-voice:hover { border-color: var(--lr-green); background:var(--panel); }
 }
 .lr-cover {
   display:flex; align-items:end; justify-content:center; position:relative;

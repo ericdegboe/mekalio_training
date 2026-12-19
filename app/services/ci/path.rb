@@ -95,9 +95,10 @@ class Ci::Path
     return { finished: true } unless t
     unit, skill, role = t.values_at(:unit, :skill, :role)
     skills = unit[:skills]
+    exercise = Meka::CiAdapter.build(subject, unit, skill, t[:item])
     result = { subject: subject, unit: unit[:code], title: unit[:title], role: role, label: Ci::Catalog::KINDS.fetch(role),
       turn: t[:turn], number: t[:number], index: skills.index(skill) + 1, total: skills.size,
-      item: Ci::Catalog.public_item(t[:item], t[:turn]) }
+      exercise: exercise.identity, item: Meka::CiAdapter.browser_item(exercise, t[:turn]) }
     if t[:number] > 1 && child.respond_to?(:attempts)
       prior = child.attempts.where(subject: subject, item_code: t[:item][:code], campaign: t[:campaign]).order(id: :desc).first
       if prior&.outcome == "retry" && prior.number == t[:number] - 1

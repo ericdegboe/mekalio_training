@@ -75,6 +75,10 @@ bin/rails test
 
 ## Du CP2 au CM2 et arbre depuis le CI
 
+> Catalogue archivé le 19 décembre 2026. Les commandes d’import ci-dessous servent à l’historique. Les anciens exercices ont été retirés des séances enfants. Voir le [dossier de revue](docs/meka-v2/PROMPT_GEMINI.md).
+
+[Contrats V2, atelier interne et contrôles Rails](docs/meka-v2/README.md) · [Historique du chantier 1](docs/chantier-1/README.md)
+
 Le [catalogue primaire](../meka_01/programme/primaire/README.md) contient le manifeste, les cours et les fiches. La première année reste gérée par le service CI. Les imports suivants s’appuient sur ses 46 unités. Les trois matières et le CI doivent donc déjà exister dans la base cible. Le répertoire frère `meka_01` est utilisé par défaut. La variable `MEKA01_ROOT` permet de choisir un autre emplacement.
 
 Dans **Catalogue → Arbre des connaissances**, choisir une classe pour afficher uniquement ses notions et les liens entre elles. **Toutes les classes** rétablit les liens entre années. **Voir la fiche complète** ouvre la fiche de la notion sélectionnée. Depuis une unité, **Acquis et suites** permet de revenir aux liens. Les notions CP2 à CM2 ont des codes préfixés par la classe pour conserver séparément les anciens essais.

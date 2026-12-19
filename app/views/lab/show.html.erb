@@ -1,3 +1,6 @@
+<% content_for :lab_head do %>
+  <%= stylesheet_link_tag "/lab/study.css?v=#{Rails.public_path.join('lab/study.css').mtime.to_i}", skip_pipeline: true %>
+<% end %>
 <%= render "hero" %>
 
 <section id="specialisation" class="wrap block split">

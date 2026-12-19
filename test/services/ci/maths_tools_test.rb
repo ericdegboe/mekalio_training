@@ -47,6 +47,22 @@ class Ci::MathsToolsTest < Minitest::Test
     end
   end
 
+  def test_both_orientation_tools_keep_their_layout_and_the_card_owns_the_direction
+    unit = @units.first
+    unit[:skills].each_with_index do |skill, index|
+      skill[:items].each do |item|
+        scene = item[:scene]
+        tools = Ci::MathsTools.options(unit: unit, skill: skill, item: item, role: "FREE")
+        assert_equal %w[repere_mobile mots_position], tools.map { |tool| tool[:name] }
+        layout = %w[table shelf height circle queue distance between path sides].fetch(index)
+        tools.each { |tool| assert_equal({ layout: layout, topic: "M01.#{index + 1}" }, tool[:data]) }
+        next unless [:path, :line].include?(scene[:layout])
+        from_start = item[:prompt].match?(/avant|derrière/)
+        assert_equal (from_start == scene[:mirror] ? "droite" : "gauche"), item[:answer]
+      end
+    end
+  end
+
   def test_missing_start_uses_the_remaining_amount
     unit = @units.find { |u| u[:code] == "M11" }
     skill = unit[:skills].last

@@ -77,12 +77,89 @@ class Ci::BetaRoutesTest < ActionDispatch::IntegrationTest
     assert_select "a[href=?]", ci_journal_path
   end
 
+  test "the primary programme exposes only lesson notes to the child's family" do
+    get "/app/enfants/42/programme", as: :json
+    assert_response :unauthorized
+    register
+    post ci_enfants_path, params: { nickname: "Zara", avatar: 1, grade: "CM2" }
+    child = @family.children.last
+    get "/app/enfants/#{child.id}/programme", as: :json
+    assert_response :success
+    grades = response.parsed_body.fetch("grades")
+    assert_equal %w[CI CP CE1 CE2 CM1 CM2], grades.pluck("label")
+    assert_equal ["5 à 6 ans", "6 à 8 ans", "7 à 9 ans", "8 à 10 ans", "9 à 11 ans", "10 à 12 ans"], grades.pluck("ages")
+    assert_equal [22, 27, 29, 31, 35, 40], grades.map { |grade| grade.dig("subjects", "maths").size }
+    grades.each do |grade|
+      assert_equal %w[lecture maths pensee], grade.fetch("subjects").keys.sort
+      %w[lecture pensee].each { |key| assert_equal 12, grade.dig("subjects", key).size }
+    end
+    lessons = grades.flat_map { |grade| grade.fetch("subjects").values.flatten }
+    assert_equal 328, lessons.pluck("id").uniq.size
+    assert_equal [], lessons.pluck("prerequis").flatten - lessons.pluck("id")
+    assert_equal [%w[id institutionnalisation methode prerequis title]], lessons.map { |unit| unit.keys.sort }.uniq
+    Ci::Catalog::SUBJECTS.each_key do |key|
+      assert_equal Ci::Catalog.units(key).map { |unit| "CI-#{unit[:code]}" }, grades.first.dig("subjects", key).pluck("id")
+    end
+    assert_empty Ci::PrimaryProgramme.new(child.reload).passed
+    assert_equal lessons.pluck("id").reject { |id| id.start_with?("CI-") }.sort, Ci::PrimaryProgramme.checks.keys.sort
+  end
+
+  test "only the parent sets a starting grade and future lessons stay on the server" do
+    register
+    get ci_root_path
+    assert_select "select[name=grade] option:not([value=''])", count: 6
+    assert_no_difference "@family.children.count" do
+      post ci_enfants_path, params: { nickname: "Awa", avatar: 2, grade: "college" }
+    end
+    post ci_enfants_path, params: { nickname: "Awa", avatar: 2, grade: "CP2" }
+    child = @family.children.last
+    assert_equal "CP2", Ci::PrimaryProgramme.new(child).highest
+    patch ci_grade_path(child), params: { grade: "CE1" }
+    assert_equal "CP2", Ci::PrimaryProgramme.new(child.reload).highest
+    child = @family.children.create!(nickname: "Idris")
+    get ci_parent_path
+    assert_select "select#grade_#{child.id} option", count: 6
+    patch ci_grade_path(child), params: { grade: "CE1" }
+    assert_equal "CE1", Ci::PrimaryProgramme.new(child.reload).highest
+    get ci_parent_path
+    assert_select "select#grade_#{child.id}", count: 0
+    get ci_child_path(child)
+    patch ci_grade_path(child), params: { grade: "CM2" }
+    assert_redirected_to ci_parent_path
+    get "#{ci_child_path(child)}/programme", as: :json
+    grades = response.parsed_body["grades"]
+    assert_equal %w[CI CP2 CE1], grades.select { |year| year["subjects"] }.pluck("key")
+    assert_equal ["CE1"], grades.select { |year| year["current"] }.pluck("key")
+    assert grades.last["locked"]
+    url = "#{ci_child_path(child)}/programme"
+    get "#{url}/CP2-M01", as: :json
+    assert_response :success
+    assert_equal %w[choices question], response.parsed_body.keys.sort
+    get "#{url}/CE2-M01", as: :json
+    assert_response :not_found
+    post "#{url}/CE2-M01", params: { answer: "1" }, as: :json
+    assert_response :not_found
+    post "#{url}/CE1-M01", params: { answer: "100" }, as: :json
+    assert_equal false, response.parsed_body["correct"]
+    assert_empty Ci::PrimaryProgramme.new(child.reload).passed
+    2.times do
+      post "#{url}/CE1-M01", params: { answer: "1 000" }, as: :json
+      assert_equal true, response.parsed_body["correct"]
+    end
+    assert_equal ["CE1-M01"], Ci::PrimaryProgramme.new(child.reload).passed
+  end
+
   test "a lesson locks the parent area and the next unlock expires after thirty minutes" do
     register
     child = @family.children.create!(nickname: "Zara")
     get ci_child_path(child)
     assert_response :success
     assert_select "#lesson[data-base=?]", ci_child_path(child)
+    assert_select "template#icon-maths svg.study.geometry", count: 1
+    assert_select "template#icon-lecture svg.study.reading", count: 1
+    assert_select "template#icon-pensee svg.study.reasoning", count: 1
+    assert_select "#lesson + #coach img#seed[src=?]", "/ci/portraits/graine-calm.png", count: 1
+    assert_select "#coach-copy[aria-live=polite]", count: 1
     assert_parent_locked
     assert_no_difference "Ci::Child.count" do
       post ci_enfants_path, params: { nickname: "Autre", avatar: 2 }
@@ -137,7 +214,7 @@ class Ci::BetaRoutesTest < ActionDispatch::IntegrationTest
     register
     get ci_child_path(child)
     assert_response :not_found
-    ["parcours", "lecture", "maths", "pensee"].each do |suffix|
+    ["parcours", "programme", "lecture", "maths", "pensee"].each do |suffix|
       get "#{ci_child_path(child)}/#{suffix}", as: :json
       assert_response :not_found
     end
@@ -249,6 +326,24 @@ class Ci::BetaRoutesTest < ActionDispatch::IntegrationTest
     assert_select ".cj-quote", text: malicious
     refute_includes response.body, malicious
     refute_includes response.body, EMAIL
+  end
+
+  test "ordinary lesson presentation adds only the seed state and previous number to a retry" do
+    register
+    child = @family.children.create!(nickname: "Profil", progress: { maths: { active: { unit: "M20", index: 1, role: "FREE" } } })
+    url = "#{ci_child_path(child)}/maths"
+    turn = Ci::Path.new(child, "maths").current[:turn]
+    post "#{url}/reponse", params: { turn: turn, answer: "74" }, as: :json
+    assert_response :success
+    data = response.parsed_body.fetch("next")
+    assert_equal ["retry", "74"], data.values_at("retry_state", "previous_number")
+    attempt = child.attempts.sole
+    attempt.update!(intervention: attempt.intervention.merge("partial" => { "part" => "order" }))
+    get url, as: :json
+    body = response.parsed_body
+    assert_equal "partial", body["retry_state"]
+    assert_equal Ci::Path.new(child.reload, "maths").payload.as_json, body.except("retry_state", "previous_number")
+    assert_empty body.keys & %w[expected intervention partial]
   end
 
   test "child workshops are scoped and the parent can inspect decisions and gesture receipts" do

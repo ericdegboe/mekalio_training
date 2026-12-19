@@ -4,11 +4,7 @@ class Ci::KnowledgeGraph
   FILE = ROOT.join("programme/primaire/graphe.json")
 
   def self.nodes
-    @nodes ||= begin
-      data = JSON.parse(FILE.read)
-      raise "Unknown curriculum" unless data.fetch("schema") == 1
-      data.fetch("unites").select { |id, _| id.start_with?("CI-") }.freeze
-    end
+    @nodes ||= Meka::Catalogue.nodes.select { |id, _| id.start_with?("CI-") }.freeze
   end
 
   def self.node(code)

@@ -2,15 +2,20 @@
   const root = document.getElementById("lesson")
   const base = root.dataset.base
   const icons = {
-    home: svg("M3 10 12 3l9 7v11h-6v-8H9v8H3Z"),
+    back: svg("M20 12H4m7-7-7 7 7 7"),
     next: svg("M4 12h16m-7-7 7 7-7 7"),
     hear: svg("M3 9h4l5-4v14l-5-4H3Z M16 8a5 5 0 0 1 0 8 M19 5a9 9 0 0 1 0 14"),
     erase: svg("M9 4h13v16H9L2 12Z M12 9l6 6m0-6-6 6"),
     lock: svg("M5 10h14v11H5ZM8 10V6a4 4 0 0 1 8 0v4"),
-    check: svg("M4 13l5 5L20 6"),
-    maths: svg("M3 6h8M7 2v8M15 6h6M4 15l6 6M4 21l6-6M15 16h6M15 20h6"),
-    lecture: svg("M3 4q5-1 9 2 4-3 9-2v15q-5-1-9 2-4-3-9-2ZM12 6v15"),
-    pensee: svg("M9 17c0-4-4-4-4-9a7 7 0 0 1 14 0c0 5-4 5-4 9ZM10 21h4M12 17v-6l-2-2m2 2 2-2")
+    check: svg("M4 13l5 5L20 6")
+  }
+  function subjectIcon(subject) {
+    const template = document.getElementById("icon-" + subject)
+    const icon = template.content.querySelector("svg").cloneNode(true)
+    // Crop the wide margins of the landing page art for the compact headers.
+    const frames = { maths: "34 -16 332 332", lecture: "48 -2 304 304", pensee: "16 -19 368 368" }
+    icon.setAttribute("viewBox", frames[subject])
+    return icon
   }
   const el = (tag, cls, text) => {
     const node = document.createElement(tag)
@@ -29,7 +34,21 @@
     node.addEventListener("click", handler)
     return node
   }
-  const decorate = (node, mood) => node.insertAdjacentHTML("beforeend", illustration(mood))
+  const coach = document.getElementById("coach")
+  const copy = document.getElementById("coach-copy")
+  const seed = document.getElementById("seed")
+  function guide(title, message, state = "calm", audio = false) {
+    coach.dataset.state = state
+    const face = state === "partial" ? "retry" : state === "hint" ? "calm" : state
+    seed.src = "/ci/portraits/graine-" + face + ".png"
+    copy.replaceChildren(el("strong", "", title))
+    if (audio && message) {
+      const listen = button("listen", message, () => speak(message))
+      listen.insertAdjacentHTML("beforeend", icons.hear)
+      copy.append(listen)
+    } else if (message) copy.append(message)
+    copy.scrollTop = 0
+  }
   let sequence = 0, keys, data, busy = false
   const cancel = () => window.speechSynthesis?.cancel()
   function speak(text, rate = 0.84) {
@@ -52,19 +71,22 @@
   }
   window.addEventListener("pagehide", cancel)
   document.addEventListener("keydown", e => {
-    if (!busy && keys && !e.ctrlKey && !e.altKey && !e.metaKey && keys[e.key] && !(e.key === "Enter" && e.target.tagName === "BUTTON")) {
+    if (!busy && keys && !e.ctrlKey && !e.altKey && !e.metaKey && keys[e.key] && !(e.key === "Enter" && ["BUTTON", "SUMMARY"].includes(e.target.tagName))) {
       e.preventDefault()
       keys[e.key].click()
     }
   })
-  function screen(cls) {
+  function screen(cls, subject = "") {
     sequence++
     busy = false
     cancel()
     root.replaceChildren()
     root.className = cls
+    root.dataset.subject = coach.dataset.subject = subject
     keys = null
-    window.scrollTo(0, 0)
+    root.scrollTop = 0
+    copy.inert = false
+    guide("Je suis là.", "On avance à ton rythme.")
   }
   async function api(url, post) {
     const options = { headers: { Accept: "application/json" }, cache: "no-store" }
@@ -80,7 +102,7 @@
     return response.json()
   }
   function errorPage(error, subject, replay = false) {
-    screen("board sheet")
+    screen("board sheet", subject)
     const title = error.message === "409" ? "Ta séance a changé." : "Retrouvons ta séance."
     root.append(el("h2", "", title), div("sub", "Vérifie la connexion. On reprend au dernier exercice enregistré."),
       button("primary", "Reprendre", () => subject ? play(subject, null, replay) : home()), button("soft", "Accueil", home))
@@ -99,92 +121,40 @@
   }
   const replayQuery = replay => [2,3,4,5,6,7].includes(replay) ? "?replay=" + replay : replay ? "?replay=1" : ""
   function start() {
+    // Only the authenticated, server-rendered preview can opt into this series.
+    if (root.dataset.exampleSeries) {
+      screen("course", "maths")
+      const nav = div("course-nav")
+      const back = button("course-back", "Mes matières", () => location.assign(base))
+      back.insertAdjacentHTML("afterbegin", icons.back)
+      nav.append(back, el("span", "tag", "Aperçu interne"))
+      const body = div("course-body")
+      root.append(nav, body)
+      return window.CIPractice({
+        body, unit: {title:"Atelier du CM2"}, api, guide, el, div, button, icons,
+        path: "programme/" + encodeURIComponent(root.dataset.exampleSeries) + "/pratique"
+      })
+    }
+    if (window.CIExample) return exercise(window.CIExample.start)
     const query = new URLSearchParams(window.location.search)
     home({ dialogue: ["2","3","4","5","6","7"].includes(query.get("replay")) ? query.get("subject") : null, mode: Number(query.get("replay")) })
   }
+  const programme = window.CIProgramme({root, el, div, button, icons, subjectIcon, screen, guide, home, play, api})
   async function home({ dialogue, mode } = {}) {
     screen("dashboard")
     if (!dialogue) dialogueRoute(null)
     const page = sequence
     try {
-      const result = await api("parcours")
+      const [result, catalogue] = await Promise.all([api("parcours"), dialogue ? null : api("programme")])
       if (page !== sequence) return
       data = result
       if (dialogue) {
         const eligible = data.demo && data.subjects.some(s => s.key === dialogue && s.completed === s.total)
         if (eligible) return play(dialogue, null, mode)
-        dialogueRoute(null)
+        return home()
       }
-      const intro = div("intro sheet")
-      const title = div("greeting")
-      title.append(el("h1", "", "Salut " + data.nickname + " !"), el("p", "", data.recommended ? "On joue à quoi aujourd’hui ?" : "Bravo, tu as terminé tous les niveaux !"))
-      intro.append(title)
-      decorate(intro, "emerveille")
-      root.append(intro, el("h2", "heading", "Ma séance du jour"))
-      const subjects = div("subjects")
-      for (const s of data.subjects) {
-        const card = div("subject sheet " + s.key)
-        const row = div("row")
-        const icon = div("badge")
-        icon.innerHTML = icons[s.key]
-        row.append(icon)
-        if (data.recommended === s.key) row.append(div("star", "★  Conseil de MEKA"))
-        const pos = s.levels.findIndex(u => u.code === s.current)
-        const step = pos < 0 ? "Tous les niveaux réussis" : (s.due ? "Rappel" : "Niveau " + (pos + 1)) + " · " + s.levels[pos].title
-        const progress = el("progress", "meter")
-        progress.max = s.total
-        progress.value = s.completed
-        progress.setAttribute("aria-label", s.title)
-        card.append(row, el("h2", "", s.title), div("chapter", step), progress,
-          div("count", s.completed + " sur " + s.total + " niveaux réussis"))
-        const action = button(s.current ? "primary" : "soft", s.current ? "Jouer" : "Réviser", () => s.current ? play(s.key) : levels(s))
-        action.setAttribute("aria-label", (s.current ? "Jouer en " : "Réviser en ") + s.title)
-        action.insertAdjacentHTML("beforeend", icons.next)
-        card.append(action)
-        if (s.current) {
-          const browse = button("all-levels", "Voir les niveaux", () => levels(s))
-          browse.setAttribute("aria-label", "Niveaux de " + s.title)
-          card.append(browse)
-        }
-        if (data.demo && s.completed === s.total) {
-          const modes = div("workshop-modes")
-          for (const [mode, name] of [[true, "Relecture guidée"], [2, "Dialogue"], [3, "Un seul appel"], [4, "Pilote mémoire"], [5, "Mémoire v2"]]) {
-            const entry = button("workshop-mode", name, () => play(s.key, null, mode))
-            entry.setAttribute("aria-label", name + " · " + s.title)
-            modes.append(entry)
-          }
-          if (data.targeted?.includes(s.key)) {
-            const entry = button("workshop-mode", "Relecture ciblée", () => play(s.key, null, 6))
-            entry.setAttribute("aria-label", "Relecture ciblée · " + s.title)
-            modes.append(entry)
-            const gemma = button("workshop-mode", "Gemma 4 E4B", () => play(s.key, null, 7))
-            gemma.setAttribute("aria-label", "Gemma 4 E4B · " + s.title)
-            modes.append(gemma)
-          }
-          card.append(modes)
-        }
-        subjects.append(card)
-      }
-      root.append(subjects)
+      programme.show(data, catalogue)
     } catch (error) { if (page === sequence) errorPage(error) }
-  }
-  function levels(s) {
-    screen("level-list sheet " + s.key)
-    const head = div("row")
-    head.append(button("round", "Accueil", home, "home"), el("h2", "", s.title), div("tag", s.completed + " / " + s.total))
-    root.append(head)
-    s.levels.forEach((u, index) => {
-      const current = u.code === s.current
-      const review = u.passed && !current && s.can_review
-      const node = button("level" + (current ? " now" : ""), "", () => play(s.key, review ? u.code : null))
-      node.disabled = !current && !review
-      const status = div("level-icon")
-      status.innerHTML = current ? icons.next : u.passed ? icons.check : icons.lock
-      const copy = div("")
-      copy.append(div("sub", "Niveau " + (index + 1) + (review ? " · Réviser" : "")), el("strong", "", u.title))
-      node.append(copy, status)
-      root.append(node)
-    })
   }
   async function play(subject, review, replay = false) {
     const page = ++sequence
@@ -195,83 +165,47 @@
     } catch (e) { if (page === sequence) errorPage(e, subject, replay) }
   }
   function replayEnd(subject, replay) {
-    screen("board sheet")
+    screen("board sheet", subject)
     root.append(el("h2", "", [2,3,4,5,6,7].includes(replay) ? "Dialogue terminé" : "Relecture terminée"), div("sub", data.nickname + " · " +
       data.subjects.find(s => s.key === subject).title), button("primary", "Accueil", home))
   }
   function header(t) {
     const bar = div("lesson-bar")
-    const progress = div("bars")
-    if (t.replay) {
-      const meter = el("progress", "meter")
-      meter.max = t.total
-      meter.value = t.index
-      meter.setAttribute("aria-label", t.label)
-      progress.append(meter)
-    } else for (let index = 1; index <= t.total; index++) progress.append(div(index < t.index ? "ok" : index === t.index ? "here" : ""))
-    bar.append(button("round", "Accueil", home, "home"), progress, div("part", t.index + " sur " + t.total),
-      button("round", "Réécouter", () => speak(t.item.audio || t.item.prompt), "hear"))
-    const info = div("lesson-info")
-    info.append(div("sub", t.title), div("phase", (t.replay === 3 ? "Un appel · " : "") + t.label + (t.replay ? " · Essai " + (t.answer_number || t.number) : "")))
-    root.append(bar, info)
-  }
-  function workshopHistory(title) {
-    const history = el("details", "workshop-history")
-    const list = el("ol", "")
-    history.hidden = true
-    history.append(el("summary", "", title), list)
-    function remember(text) {
-      const row = el("li", "")
-      const voice = button("workshop-earlier", text, () => speak(text))
-      voice.insertAdjacentHTML("beforeend", icons.hear)
-      row.append(voice)
-      list.append(row)
-      history.hidden = false
-    }
-    return { history, remember }
-  }
-  function previousWorkshop(phrases) {
-    if (!phrases?.length) return
-    const { history, remember } = workshopHistory("Les conseils de l’essai précédent")
-    phrases.forEach(remember)
-    root.append(history)
-  }
-  // The first prediction selected a tool. Only the observation response
-  // supplies the words that belong next to the rendered workshop.
-  function workshopVoice(parent) {
-    const line = div("spoken workshop-voice")
-    line.innerHTML = portrait("curieux")
-    const content = div("workshop-bubble")
-    const message = el("p", "", "MEKA réfléchit…")
-    message.setAttribute("role", "status")
-    const replay = button("round", "Réécouter MEKA", () => speak(message.textContent), "hear")
-    replay.disabled = true
-    const { history, remember } = workshopHistory("Revoir les conseils")
-    const phrases = []
-    content.append(message, replay, history)
-    line.append(content)
-    const question = parent.querySelector(".question")
-    if (question) question.after(line)
-    else parent.append(line)
-    let latest = -1
-    let archived = 0
-    function receive(speech, superseded = false) {
-      if (!speech?.text || speech.position <= latest) return
-      phrases.push(speech.text)
-      const skip = superseded && speech.position > 0 && latest >= 0
-      while (archived < phrases.length - (skip ? 0 : 1)) remember(phrases[archived++])
-      latest = speech.position
-      if (skip) return
-      message.textContent = speech.text
-      replay.disabled = false
-    }
-    return { phrases, receive, unavailable() {
-      if (latest < 0) message.textContent = "La réponse de MEKA n’est pas disponible."
-    } }
+    const back = button("home", "Accueil", () => {
+      if (window.CIExample) location.assign(base)
+      else home()
+    }, "back")
+    bar.append(back)
+    if (window.CIExample) bar.append(div("sub", "Aperçu sans IA"))
+    if (t.replay) bar.append(div("sub", t.label + " · Essai " + (t.answer_number || t.number) + " · " + t.index + " / " + t.total))
+    root.append(bar)
+    return bar
   }
 
-  // Keep every gesture in order, and ask MEKA to react only to the most
-  // recent one in a burst. The display receipt always gets its own reply.
+  // Keep a single current instruction at the seed. In comparison runs the
+  // reviewer can also listen again to every delivered observation on this turn.
+  function workshopVoice(instruction, history) {
+    let latest = -1
+    const line = button("coach-sentence", instruction, () => speak(line.textContent))
+    line.setAttribute("aria-label", "Écouter : " + instruction)
+    copy.replaceChildren(line)
+    return {
+      receive(speech, superseded) {
+        if (!speech?.text || speech.position <= latest) return
+        if (history) {
+          history.hidden = false
+          history.append(button("listen", speech.text, () => speak(speech.text)))
+        }
+        const skip = superseded && speech.position > 0 && latest >= 0
+        latest = speech.position
+        if (skip || !line.isConnected) return
+        line.textContent = speech.text
+        line.setAttribute("aria-label", "Écouter : " + speech.text)
+        copy.scrollTop = 0
+      }
+    }
+  }
+
   // This is a worked example. Stepping through it never submits an answer.
   function demonstration(host, plan, answer, emit) {
     const figure = div("worked-example")
@@ -313,22 +247,23 @@
   }
 
   function workshop(parent, t, tool, id, retained) {
-    if (!tool) return () => Promise.resolve()
-    const page = sequence
-    const voice = workshopVoice(parent)
+    const history = t.replay && el("details", "review-speech")
+    if (history) {
+      history.hidden = true
+      history.append(el("summary", "", "Revoir les conseils"))
+      root.append(history)
+    }
+    const voice = workshopVoice(id ? "MEKA réfléchit…" : tool.plan?.summary || tool.description, history)
     const panel = el("section", "workshop " + t.subject)
-    panel.setAttribute("aria-label", "Atelier · " + tool.title)
-    const info = div("workshop-title")
-    if (tool.plan) {
-      retained = null
-      info.append(el("h2", "", "Pas à pas"), button("round", "Écouter les étapes", () => speak(tool.plan.summary), "hear"))
-    } else info.append(el("h2", "", tool.title), button("round", "Écouter l’atelier", () => speak(tool.description), "hear"))
+    panel.setAttribute("aria-label", tool.title)
+    if (tool.plan) retained = null
     const material = retained || {host: div("workshop-content")}
     const host = material.host
     const note = div("workshop-note")
     note.setAttribute("role", "status")
-    panel.append(info, el("p", "", tool.plan ? t.item.prompt : tool.description), host, note)
+    panel.append(host, note)
     parent.append(panel)
+    const page = sequence
     const live = () => page === sequence && panel.isConnected
     // A demonstration is a new stream, even if a previous retry had a tool.
     const count = id === t.attempt_id ? (t.observation_count || 0) : 0
@@ -349,12 +284,12 @@
           if (!live()) continue
           note.textContent = ""
           if (reply.speech?.position === head.position) voice.receive(reply.speech, queue.length > 0)
-          else if (!head.position) voice.unavailable()
+          else if (!head.position) voice.receive({position: 0, text: "La réponse de MEKA est indisponible."})
         } catch (error) {
           closed = ["401", "403", "404", "409", "422"].includes(error.message)
           if (!closed && ++failures < 2) continue
           if (live()) {
-            voice.unavailable()
+            if (!head.position) voice.receive({position: 0, text: "La réponse de MEKA est indisponible."})
             note.textContent = "Ce geste n’a pas pu être enregistré."
           }
           return
@@ -366,7 +301,7 @@
       return pending
     }
     function emit(event, value = null) {
-      if (closed || leaving || !live() || position > 64) return
+      if (!id || closed || leaving || !live() || position > 64) return
       const record = {attempt_id: id, tool: tool.name, event, value, position}
       if (count && position === count) record.resume = true
       position++
@@ -381,12 +316,12 @@
     // Restore the persisted reply directly. If a reload interrupted the
     // initial reply, the original display receipt is idempotent at position 0.
     if (count && t.speech?.text && t.speech.position < count) voice.receive(t.speech)
-    else queue.push({attempt_id: id, tool: tool.name, event: "affiche", value: null, position: 0})
+    else if (id) queue.push({attempt_id: id, tool: tool.name, event: "affiche", value: null, position: 0})
     try {
       material.forward = emit
       if (tool.plan) demonstration(host, tool.plan, tool.answer, emit)
       else if (!retained) {
-        window.CIWorkshops[t.subject](host, tool, (...args) => material.forward(...args), speak)
+        window.CIWorkshops[t.subject](host, tool, (...args) => material.forward(...args), speak, t.item)
       } else if (tool.reveal) {
         host.inert = true
         for (const tip of host.querySelectorAll(".mt-footer,.mt-rest")) tip.hidden = true
@@ -399,7 +334,6 @@
       if (queue.length) flush()
     } catch (error) {
       panel.remove()
-      voice.unavailable()
       console.error(error)
     }
     const close = async () => {
@@ -408,130 +342,205 @@
       timer = null
       if (pending) await pending
       if (queue.length && !closed) await flush()
-      return voice.phrases
     }
     close.material = material
     return close
   }
-  function exercise(t, advice = t.advice, previous, retained) {
-    root.dataset.listening = t.item.audio_only ? "yes" : "no"
-    screen("board sheet")
-    const page = sequence
-    const item = t.item
-    const numeric = item.ui === "number"
-    const guided = ["PRAC","FREE"].includes(t.role)
-    const body = div("exercise" + (numeric ? " numeric" : ""))
+  function questionFor(item, solved) {
     const question = div("question")
-    const activity = div("activity")
-    const spoken = div("spoken")
-    const gestures = []
-    const started = Date.now()
-    header(t)
+    const numeric = item.ui === "number"
     const eq = numeric && /^[0-9 ?−+=·]+$/.test(item.prompt) && item.prompt.includes("?")
-    const title = el("h1", "prompt", eq ? (item.prompt.includes("·") ? "Il manque quel nombre ?" : "Combien ça fait ?") : item.prompt)
+    const prompt = eq && solved !== null ? (item.prompt.includes("·") ? "Il manque quel nombre ?" : "Combien ça fait ?") : item.prompt
+    const title = el("h1", "prompt")
+    title.append(button("round", "Réécouter", () => speak(item.audio || item.prompt), "hear"), el("span", "", prompt.replaceAll("a-t-il", "a‑t‑il")))
     question.append(title)
-    const field = el("output", "number-field")
-    if (numeric) {
+    const field = el("output", "number-field", solved)
+    field.setAttribute("aria-label", "Ta réponse")
+    if (numeric && solved !== null) {
       const math = div("formula")
       const [left, right] = eq ? item.prompt.split("?") : ["", ""]
       math.append(left.trim(), field, right.trim())
       question.append(math)
+    } else if (solved) question.append(div("solution", solved))
+    if (solved) question.lastChild.insertAdjacentHTML("beforeend", icons.check)
+    return { question, field, eq }
+  }
+  // A visual restatement of the question, separate from the mutable bars.
+  function storyReference(question, prompt) {
+    const amounts = prompt.match(/\d+/g)?.map(Number)
+    if (amounts?.length !== 2) return
+    const [total, visible] = amounts
+    if (total > 20 || visible < 1 || visible >= total) return
+    const wrapper = div("mt-root story-reference")
+    const figure = div("mt-parts")
+    figure.style.setProperty("--tiles", total)
+    figure.style.setProperty("--visible", visible)
+    figure.append(div("mt-whole", total + " mangues"))
+    for (let i = 0; i < total; i++) figure.append(div(i < visible ? "mt-tile filled" : "mt-tile"))
+    figure.append(div("mt-known", visible + " sur la table"), div("mt-unknown", "? dans le sac"))
+    wrapper.append(figure)
+    question.append(wrapper)
+  }
+  function exercise(t, advice = t.advice, retained) {
+    const item = t.item
+    root.dataset.listening = item.audio_only ? "yes" : "no"
+    screen("board sheet", t.subject)
+    const page = sequence
+    const numeric = item.ui === "number"
+    const body = div("exercise" + (numeric ? " numeric" : ""))
+    const { question, field, eq } = questionFor(item)
+    const activity = div("activity")
+    const gestures = []
+    const started = Date.now()
+    const bar = header(t)
+    const canAsk = ["PRAC", "FREE"].includes(t.role) && t.number < (!t.replay || [4,5,6,7].includes(t.replay) ? 8 : 4)
+    if (canAsk) {
+      const menu = el("details", "lesson-help")
+      const toggle = el("summary", "", "?")
+      toggle.setAttribute("aria-label", "Aide")
+      const actions = div("help-actions")
+      menu.addEventListener("keydown", e => {
+        if (e.key === "Escape") { menu.open = false; toggle.focus() }
+      })
+      actions.append(button("soft", "Un indice", () => choose(null, {}, true)))
+      if (t.vary) actions.append(button("soft", "Essayer autrement", () => choose(null, {}, true, true)))
+      menu.append(toggle, actions)
+      bar.append(menu)
     }
-    decorate(question, advice ? "curieux" : "fier")
     body.append(question, activity)
     root.append(body)
-    if (advice && !t.workshop) {
-      spoken.innerHTML = portrait("curieux")
-      spoken.append(button("listen", advice, () => speak(advice)))
-      question.after(spoken)
-    }
-    const observed = workshop(body, t, t.workshop, t.attempt_id, retained)
-    if (item.audio && !item.audio_only && t.subject === "lecture") {
-      const transcript = el("details", "transcript")
-      transcript.append(el("summary", "", "Texte à lire à voix haute"), el("p", "", item.audio))
-      root.append(transcript)
-    }
-    const foot = div("lesson-foot")
-    const status = div("status")
-    status.setAttribute("role", "status")
-    root.append(foot, status)
-    previousWorkshop(previous)
-    const canAsk = guided && t.number < (!t.replay || [4,5,6,7].includes(t.replay) ? 8 : 4)
-    if (canAsk) foot.append(button("ask", "Un indice", () => choose(null, {}, true)))
-    if (canAsk && t.vary) foot.append(button("ask", "Essayer autrement", () => choose(null, {}, true, true)))
-    function choose(answer, trace = {}, help = false, change = false) {
+
+    let observed, receipts
+    async function choose(answer, trace = {}, help = false, change = false) {
       if (busy || page !== sequence) return
       busy = true
       cancel()
       body.inert = true
-      foot.inert = true
-      spoken.inert = true
-      body.classList.add("waiting")
-      status.textContent = guided ? "MEKA réfléchit…" : "Un instant…"
+      bar.inert = true
+      copy.inert = true
+      guide("Un instant…")
       const details = { ...trace, temps_ms: Date.now() - started, ...(gestures.length ? { actions: gestures } : {}) }
-      observed().then(async phrases => {
+      try {
+        await (receipts || observed?.())
         if (sequence !== page) return
-        const result = await api(t.subject + "/reponse" + replayQuery(t.replay),
-          { answer, help, change, turn: t.turn, gestures: details })
+        const result = window.CIExample
+          ? window.CIExample.answer(answer)
+          : await api(t.subject + "/reponse" + replayQuery(t.replay), {answer, help, change, turn: t.turn, gestures: details})
         if (sequence !== page) return
-        const same = result.carry === t.attempt_id && result.carry ? observed.material : null
-        if (result.outcome === "retry") exercise(result.next, result.feedback, phrases, same)
-        else feedback(t, result, phrases, same)
-      }).catch(error => { if (sequence === page) errorPage(error, t.subject, t.replay) })
+        const same = result.carry && result.carry === t.attempt_id ? observed?.material : null
+        if (result.outcome === "retry") exercise(result.next, result.feedback, same)
+        else feedback(t, result, same, answer)
+      } catch (error) {
+        if (sequence === page) errorPage(error, t.subject, t.replay)
+      }
     }
     const keypad = () => {
-      activity.replaceChildren()
       const pad = div("keypad")
       keys = {}
       const update = digit => {
+        const wasEmpty = !field.value
         if (digit === "Backspace") field.value = field.value.slice(0, -1)
         else if (field.value.length < 3) field.value = (field.value === "0" ? "" : field.value) + digit
         if (gestures.length < 60) gestures.push(digit)
         keys.Enter.disabled = keys.Backspace.disabled = !field.value
+        if (wasEmpty !== !field.value) guide(field.value ? "Appuie sur ✓ pour vérifier." : "À toi de jouer !")
       }
       for (const digit of [..."123456789","Backspace","0","Enter"]) {
         const submit = digit === "Enter", erase = digit === "Backspace"
         const key = button(submit ? "primary" : "soft", submit ? "Valider" : erase ? "Effacer" : digit,
-          () => submit ? choose(field.value) : update(digit), erase ? "erase" : null)
-        if (submit) key.insertAdjacentHTML("afterbegin", icons.check)
+          () => submit ? choose(field.value) : update(digit), erase ? "erase" : submit ? "check" : null)
         key.disabled = submit || erase
         keys[digit] = key
         pad.append(key)
       }
       activity.append(pad)
     }
-    if (numeric) {
-      if (!t.workshop && t.unit === "M15" && item.scene && t.number > 1 && window.CIExtras.passage) {
-        window.CIExtras.passage(activity, item, steps => { gestures.push(...steps); keypad() }, speak, t.number)
-      } else keypad()
-    } else if (item.ui) window.CIExtras[item.ui](activity, item, choose, speak)
-    else {
-      const choices = div("choices")
-      for (const option of item.options) {
-        const row = div("option")
-        row.append(button("ci-choice", option, () => choose(option)), button("round", "Écouter " + option, () => speak(option), "hear"))
-        choices.append(row)
+    function respond() {
+      if (page !== sequence) return
+      cancel()
+      activity.replaceChildren()
+      question.hidden = false
+      question.querySelector(".story-reference")?.remove()
+      if (numeric) {
+        field.closest(".formula").hidden = false
+        keypad()
+      } else if (item.ui) {
+        window.CIExtras[item.ui](activity, item, choose, speak, {guided: !!t.workshop})
+        const narrator = activity.querySelector(".lr-narrator")
+        if (narrator) {
+          narrator.className = "round"
+          narrator.querySelector(".lr-sound-label").remove()
+          question.querySelector(".prompt button").replaceWith(narrator)
+        }
+      } else {
+        const choices = div("choices")
+        for (const option of item.options) {
+          const row = div("option")
+          row.append(button("ci-choice", option, () => choose(option)), button("round", "Écouter " + option, () => speak(option), "hear"))
+          choices.append(row)
+        }
+        activity.append(choices)
       }
-      activity.append(choices)
+      if (item.audio && !item.audio_only && t.subject === "lecture") {
+        const transcript = el("details", "transcript")
+        transcript.append(el("summary", "", "Texte à lire à voix haute"), el("p", "", item.audio))
+        root.append(transcript)
+      }
+      if (!t.workshop && advice) guide("Essaie encore.", advice, t.retry_state || "retry", true)
+      else guide(item.audio_only ? "Écoute bien avant de répondre." : "À toi de jouer !")
+      root.scrollTop = 0
     }
+
+    if (t.workshop) {
+      const spatial = item.scene?.type === "space"
+      // The position workshop has its own gesture. Do not ask for a fruit
+      // while the active targets are places for the ball.
+      if (spatial) question.hidden = true
+      if (numeric && !eq) field.closest(".formula").hidden = true
+      if (!t.replay && t.workshop.name === "diagramme_barres" && t.workshop.data.topic === "M20.2") {
+        storyReference(question, item.prompt)
+      }
+      guide("", null, t.retry_state === "partial" ? "partial" : "calm")
+      observed = workshop(activity, t, t.workshop, t.attempt_id, retained)
+      if (!activity.querySelector(".workshop")) {
+        receipts = observed()
+        return respond()
+      }
+      const ready = button("primary ready", spatial ? "Répondre à la question" : "J’ai trouvé", async () => {
+        // Finish the current observation before detaching its visible material.
+        ready.disabled = true
+        activity.querySelector(".workshop").inert = true
+        receipts = observed()
+        await receipts
+        if (!busy && page === sequence) respond()
+      })
+      if (!spatial) ready.insertAdjacentHTML("beforeend", icons.next)
+      activity.append(ready)
+    } else if (numeric && t.unit === "M15" && item.scene && t.number > 1 && window.CIExtras.passage) {
+      window.CIExtras.passage(activity, item, steps => { gestures.push(...steps); respond() }, speak, t.number)
+    } else respond()
   }
-  function feedback(t, result, previous, retained) {
-    screen("board sheet feedback")
+  function feedback(t, result, retained, answer) {
+    screen("board sheet feedback", t.subject)
     const page = sequence
     const next = result.next
     const passed = result.correct && t.role === "ASMT" && (next.finished || next.unit !== t.unit)
-    const title = passed ? "Niveau réussi !" : result.correct ? "Bien joué !" : result.outcome === "revisit" ? "On reprend ensemble" : "Regarde avec moi"
-    const panel = div("celebrate")
-    panel.append(el("h1", "", title))
-    decorate(panel, passed ? "emerveille" : result.correct ? "fier" : "curieux")
-    root.append(panel)
-    if (!result.workshop) {
-      const message = button("message", result.feedback, () => speak(result.feedback))
-      message.insertAdjacentHTML("beforeend", icons.hear)
-      root.append(message)
-    }
-    const observed = workshop(root, t, result.workshop, result.id, retained)
-    const proceed = button("primary", next.finished ? "Retour aux matières" : passed ? "Niveau suivant" : "Continuer",
+    const title = passed ? "Niveau réussi !" : result.correct ? "Bravo !" : result.outcome === "revisit" ? "On reprend ensemble." : "Regarde avec moi."
+    header(t)
+    const solved = result.correct && !t.item.audio_only ? answer : null
+    const spatialAnswer = t.item.scene?.type === "space" && solved
+    const { question } = questionFor(t.item, spatialAnswer ? null : solved)
+    let observed
+    if (spatialAnswer) {
+      const body = div("exercise")
+      const activity = div("activity")
+      body.append(question, activity)
+      root.append(body)
+      window.CIExtras.maths(activity, t.item, null, speak, {solved: spatialAnswer})
+    } else root.append(question)
+    guide(title, result.workshop ? null : result.feedback, result.correct ? "joy" : "retry", true)
+    if (result.workshop) observed = workshop(root, t, result.workshop, result.id, retained)
+    const proceed = button("primary", window.CIExample ? "Recommencer" : next.finished ? "Retour aux matières" : passed ? "Niveau suivant" : "Continuer",
       async () => {
         if (busy || page !== sequence) return
         busy = true
@@ -539,16 +548,15 @@
         cancel()
         const workshopPanel = root.querySelector(".workshop")
         if (workshopPanel) workshopPanel.inert = true
-        await observed()
+        if (observed) await observed()
         if (page !== sequence) return
+        if (window.CIExample) return start()
         next.finished ? (t.replay ? replayEnd(t.subject, t.replay) : home()) : exercise(next)
       })
     proceed.insertAdjacentHTML("beforeend", icons.next)
     proceed.classList.add("feedback-next")
     if (result.workshop?.plan?.steps.length > 1 && root.querySelector(".worked-line")) proceed.disabled = true
     root.append(proceed)
-    previousWorkshop(previous)
-    if (!next.finished) root.append(button("all-levels", "Accueil", home))
   }
   window.addEventListener("pageshow", e => { if (e.persisted) start() })
   start()

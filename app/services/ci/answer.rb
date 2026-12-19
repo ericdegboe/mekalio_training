@@ -36,12 +36,14 @@ class Ci::Answer
         raise Invalid
       end
       intent = change ? "change" : "hint" if help
-      correct = answer.nil? ? nil : answer == item[:answer]
+      exercise = Meka::CiAdapter.build(@subject, unit, skill, item)
+      correct = answer.nil? ? nil : answer == exercise.correction.fetch(:answer)
       outcome = path.advance!(@task, correct)
       @attempt = @child.attempts.create!(
         campaign: @task[:campaign], subject: @subject, unit: unit[:code], skill: skill[:code], item_code: item[:code],
         curriculum_unit_version: Ci::Catalog.version(unit[:code]), kind: role,
-        activity: Ci::Catalog.public_item(item, turn).merge(source: item[:source], title: skill[:title],
+        activity: Meka::CiAdapter.browser_item(exercise, turn).merge(exercise: exercise.identity,
+          source: item[:source], title: skill[:title],
           errors: @task[:errors] + (correct == false ? 1 : 0), intent: intent, transfer: @task[:transfer], target_errors: @task[:target_errors]).compact,
         turn: turn, number: @task[:number], gestures: gestures, answer: answer, expected: item[:answer],
         correct: correct, outcome: outcome, guidance: guided ? "pending" : "app",

@@ -1,0 +1,53 @@
+{
+  "source": {
+    "ci": 1008,
+    "catalogue": 10122
+  },
+  "grade": {
+    "CI": 1008,
+    "CP2": 1794,
+    "CE1": 1892,
+    "CE2": 1972,
+    "CM1": 2132,
+    "CM2": 2332
+  },
+  "subject": {
+    "MATH": 7096,
+    "READ": 2221,
+    "CT": 1813
+  },
+  "role": {
+    "PRAC": 5488,
+    "IND": 1223,
+    "ASMT": 298,
+    "RET": 1097,
+    "ASMT-A": 1512,
+    "ASMT-B": 1512
+  },
+  "phases": {
+    "answer": 11130,
+    "observe": 352
+  },
+  "controls": {
+    "number": 2330,
+    "text": 2033,
+    "choice": 397,
+    "order": 126,
+    "select": 222,
+    "widget": 84,
+    "date": 10
+  },
+  "results": {
+    "correct": 2731,
+    "review": 2471
+  },
+  "four_errors_checked": 2731,
+  "ok": true,
+  "schema": "meka.exercise/1",
+  "items": 11130,
+  "units": 328,
+  "prerequisites": 670,
+  "practice_units": 282,
+  "practice_round_trips": 5202,
+  "limits": "Structure CI et autres rôles. Pratique CP–CM2 en mémoire, sans navigateur. La concordance avec le corrigé ne prouve pas sa justesse pédagogique."
+}

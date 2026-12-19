@@ -2010,7 +2010,23 @@
     return svgWrap(g, { label: state.title || "Solutions multiples et double contrainte" });
   }
 
-  // Routeur unifié : Maths (M01–M22) + Lecture (L01–L12) + Pensée critique (PC01–PC12)
+  // Read only explicit times. A duration (e.g. "pendant 2 h") must never
+  // become a second clock or reveal a time the child is asked to calculate.
+  function clockReadings(scene) {
+    const times = [];
+    const time = /^(\d{1,2})\s*h(?:\s*(\d{1,2}))?(?=[\s.,]|$)/u;
+    let prefix = scene.match(/^(?:(Début|Fin|Départ|Arrivée)(?: le lendemain)? à |(?:Atelier )?[Dd]e )/u);
+    while (prefix && times.length < 2) {
+      const stamp = scene.slice(prefix[0].length).match(time);
+      if (!stamp || +stamp[1] > 23 || +stamp[2] > 59) return null;
+      const label = prefix[1] || (times.length ? "Fin" : "Début");
+      times.push({hour: +stamp[1], minutes: Number(stamp[2] || 0), caption: label + " à " + stamp[0]});
+      scene = scene.slice(prefix[0].length + stamp[0].length);
+      prefix = scene.match(/^[.,]?\s+(?:(Fin|Arrivée)(?: le lendemain)? )?à /u);
+    }
+    return times.length ? times : null;
+  }
+
   // Only the visible material and prompt enter this renderer. In particular a
   // blank, hidden cell or missing factor must survive the preview unchanged.
   function renderPrimary(state) {
@@ -2096,6 +2112,9 @@
         }
       }
     }
+    // The lesson already has selectable text and accessible instructions.
+    // Return only the existing illustration, when the public scene has one.
+    if (state.diagramOnly) { body = ""; y = 14; }
     if (state.discipline === "MATH") {
       if ((m = scene.match(/^(Bande|Scores|Cartes) · ([\d□? •]+)$/))) {
         const nums = m[2].split(" • ");
@@ -2191,24 +2210,27 @@
           body+=type(x+25,top+26,cap?cap[1]+" L":"?",14,ink,700,"middle");
         }
         y+=58*Math.ceil(+m[1]/6);
-      } else if ((m=scene.match(/^(?:(?:Début|Fin|Départ|Arrivée) à |Atelier de |De )(\d+) h(?: (\d+))?[ .]/))) {
-        const h=Number(m[1]), min=Number(m[2]||0), cy=y+71;
-        const xy=(t,r)=>[200+r*Math.sin(t*2*Math.PI),cy-r*Math.cos(t*2*Math.PI)];
-        body+=dot(200,cy,69,ink)+dot(200,cy,67,wash);
-        for(let i=1;i<=60;i++) {
-          const [a,b]=xy(i/60,63);
-          body+=dot(a,b,i%5?0.7:1.8,ink);
-          if(i%5===0) {
-            const [x,z]=xy(i/60,51);
-            body+=type(x,z+4,i/5,12,ink,600,"middle");
+      } else if ((m=clockReadings(scene))) {
+        const cy=y+71;
+        m.forEach(({hour, minutes, caption}, index) => {
+          const cx=m.length===1 ? 200 : 105+index*190;
+          const xy=(t,r)=>[cx+r*Math.sin(t*2*Math.PI),cy-r*Math.cos(t*2*Math.PI)];
+          body+=dot(cx,cy,69,ink)+dot(cx,cy,67,wash);
+          for(let i=1;i<=60;i++) {
+            const [a,b]=xy(i/60,63);
+            body+=dot(a,b,i%5?0.7:1.8,ink);
+            if(i%5===0) {
+              const [x,z]=xy(i/60,51);
+              body+=type(x,z+4,i/5,12,ink,600,"middle");
+            }
           }
-        }
-        for(const [v,len,stroke] of [[(h+min/60)/12,32,5],[min/60,44,2]]) {
-          const [a,b]=xy(v,len);
-          body+='<line x1="200" y1="'+cy+'" x2="'+a+'" y2="'+b+'" stroke="'+ink+'" stroke-width="'+stroke+'" stroke-linecap="round"/>';
-        }
-        body+=dot(200,cy,3,ink);
-        body+=type(200,cy+86,m[0].trim().replace(/\.$/,""),14,ink,700,"middle");
+          for(const [v,len,stroke] of [[(hour+minutes/60)/12,32,5],[minutes/60,44,2]]) {
+            const [a,b]=xy(v,len);
+            body+='<line x1="'+cx+'" y1="'+cy+'" x2="'+a+'" y2="'+b+'" stroke="'+ink+'" stroke-width="'+stroke+'" stroke-linecap="round"/>';
+          }
+          body+=dot(cx,cy,3,ink);
+          body+=type(cx,cy+86,caption,14,ink,700,"middle");
+        });
         y+=172;
       } else if ((m = scene.match(/Une graduation vaut (\d+) livres.*A monte de (\d+) graduations et B de (\d+)/))) {
         const max = Math.max(+m[2],+m[3]), step = Math.min(14,116/max);
@@ -2309,6 +2331,7 @@
         y += Math.ceil(cells.length/cols)*50+8;
       }
     }
+    if (state.diagramOnly) return body ? svgWrap(body,{height:y+8,label:scene}) : "";
     const steps = wrap(question,16,700);
     body += rect(15,y,370,steps.length*23+20,wash,8);
     steps.forEach((line,j) => body += type(25,y+25+j*23,line,16,ink,700));
@@ -2316,6 +2339,7 @@
     return svgWrap(body,{height:y,label:scene+" "+question});
   }
 
+  // Routeur unifié : Maths (M01–M22) + Lecture (L01–L12) + Pensée critique (PC01–PC12)
   function renderTool(toolId, state = {}) {
     switch (toolId) {
       case "support_primaire": return renderPrimary(state);

@@ -1,0 +1,129 @@
+/* Catalogue exercises use the subject colours and persistent coach of the lesson. */
+.practice-mode,.practice-header,.practice-footer,.practice-actions,.practice-cards,.practice-write,.practice-error{
+ display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:12px
+}
+.practice-mode{margin-top:16px;color:var(--muted);font-size:16px}
+.course-body.practice{grid-template-columns:minmax(0,1fr);gap:16px}
+.practice-frame,.practice-panel{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:clamp(16px,2.6dvh,26px);width:100%}
+.practice-frame[aria-busy=true]{opacity:.68}
+.practice-header,.practice-footer{width:100%;justify-content:space-between}
+.practice-topic{flex:1;font-weight:850;font-size:clamp(16px,2vw,19px);text-wrap:pretty}
+.practice-header .tag{font-size:15px;padding:7px 13px;white-space:nowrap}
+.practice-panel{border:1px solid var(--line);border-radius:24px;padding:clamp(16px,3vw,30px)}
+.practice-panel .practice-title{font-size:clamp(21px,2.1vw,29px);outline:none}
+.practice-diagram{width:min(100%,450px)}
+.practice-diagram svg{display:block}
+.practice-scene,.practice-passage,.practice-note{
+ width:100%;font-size:clamp(18px,2vw,23px);line-height:1.5;white-space:pre-wrap;
+ border-radius:16px;background:var(--panel);padding:clamp(14px,2vw,22px);text-align:left
+}
+.practice-panel .sub{text-align:center;text-wrap:pretty;font-size:16px}
+.practice-write{max-width:580px;width:100%;gap:8px}
+.practice-symbols{display:flex;gap:8px}
+.practice-input{min-width:0;flex:1;border:2px solid var(--line);border-radius:14px;color:var(--ink);background:var(--bg);padding:10px 14px}
+input.practice-input{font-size:22px;max-width:240px;min-width:120px}
+textarea.practice-input{font:inherit;font-size:18px;line-height:1.45;resize:vertical}
+.practice-input::placeholder{color:var(--muted);font-size:17px}
+.practice-input:focus-visible{border-color:var(--accent);outline:3px solid var(--panel)}
+.practice-write .programme-action{font-size:22px;min-width:44px;min-height:48px;padding:8px}
+.practice-unit{font-size:19px}
+.practice-cards{max-width:100%}
+.practice-order{color:var(--accent);text-align:center;text-wrap:balance;font-weight:850}
+.practice-order:empty{display:none}
+.practice-card{
+ display:flex;align-items:center;gap:10px;max-width:100%;text-align:left;font-size:clamp(17px,1.7vw,21px);font-weight:800;
+ min-height:56px;padding:10px 16px 10px 12px;border:1.5px solid var(--line);border-radius:16px;line-height:1.25
+}
+.practice-card:hover,.practice-card[aria-pressed=true]{border-color:var(--accent)}
+.practice-card[aria-pressed=true]{background:var(--panel);color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.practice-rank{display:grid;place-items:center;background:var(--key);border-radius:50%;width:27px;height:27px;flex:none;font-size:17px;font-variant-numeric:tabular-nums}
+[aria-pressed=true]>.practice-rank,.practice-word[aria-pressed=true]{background:var(--accent);color:#fff}
+.practice-passage{line-height:1.9}
+.practice-word{min-height:35px;line-height:1.3;border-radius:6px;padding:2px;max-width:100%}
+.practice-word:hover{text-decoration:underline}
+.practice-note{background:var(--key);font-size:18px}
+.practice-note+.practice-note{background:var(--panel)}
+.practice-note strong{display:block;color:var(--muted);font-size:16px;margin-bottom:4px}
+.practice-note+.practice-note strong{color:var(--accent)}
+.practice-detail{margin-top:8px;font-weight:650}
+.practice-steps{margin:8px 0 0;padding-left:1.6em}
+.practice-steps li+li{margin-top:8px}
+.practice-steps li::marker{color:var(--accent);font-weight:900}
+.practice-actions{gap:8px 26px}
+.practice-actions .primary{min-width:150px}
+.practice-footer{border-top:1px solid var(--line);padding-top:8px}
+.practice-footer .basis-link:last-child{display:flex;gap:6px;align-items:center;margin-left:auto}
+.practice-footer svg{width:18px}
+.practice-error{color:var(--gold);text-align:center}
+.practice-error:empty{display:none}
+/* Keep the last action row above the guide at common laptop heights.
+   Longer reading activities still scroll in the lesson, as before. */
+@media(min-width:720px) and (max-height:920px){
+ .course-body.practice{padding-block:14px;gap:12px}
+ .practice-frame,.practice-panel{gap:clamp(12px,1.8dvh,16px)}
+ .practice-panel{padding:clamp(14px,2.3dvh,22px)}
+ .practice-scene,.practice-passage,.practice-note{padding:clamp(14px,1.9dvh,18px)}
+}
+@media(max-width:540px){
+ .course-body.practice{gap:12px;padding-block:12px}
+ .practice-header,.practice-footer{gap:6px}
+ .practice-header .tag{font-size:14px;padding:6px 9px}
+ .practice-panel{border:none;padding:0}
+ .practice-card{font-size:17px;min-height:48px;padding:9px}
+ .practice-footer .basis-link,.practice-actions .basis-link{font-size:15px}
+ .practice-write .programme-action{min-height:44px}
+ .practice-actions{gap:4px 14px}
+ .practice-actions .primary{min-width:120px;padding:10px 14px;min-height:48px}
+ .practice-note{font-size:17px}
+}
+
+/* Public fields and worksheet supports share the lesson's subject palette. */
+.practice-panel,.practice-actions,.practice-note,.practice-field,.practice-field>*{min-width:0;overflow-wrap:anywhere}
+.practice-fields,.practice-field{display:grid;grid-template-columns:minmax(0,1fr);width:100%;justify-items:center}
+.practice-fields{max-width:640px;gap:16px}
+.practice-field{gap:10px}
+.practice-field+.practice-field{border-top:1px solid var(--line);padding-top:16px}
+.practice-label,.practice-grid-title{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;font-size:clamp(17px,2vw,20px);font-weight:850;text-align:center}
+.practice-label small,.practice-grid-title,.practice-grid-choice{color:var(--muted);font-size:16px}
+.practice-index{border-radius:50%;background:var(--panel);color:var(--accent);display:grid;place-items:center;min-width:28px;height:28px}
+.practice-field .practice-symbols{flex-wrap:wrap;justify-content:center;gap:6px}
+.practice-field .practice-input{min-width:0}
+.practice-operation input.practice-input{flex-basis:75%;max-width:340px}
+.practice-operation .practice-symbols{flex-basis:100%}
+.practice-reading h2{font-size:1em;margin-block-end:8px;color:var(--accent)}
+.practice-reading p{line-height:1.55}
+.practice-table-wrap{max-width:100%;overflow:auto;border:1px solid var(--line);border-radius:16px}
+.practice-table{border-spacing:0;text-align:center;line-height:1.25;font-variant-numeric:tabular-nums;font-size:clamp(16px,1.6vw,19px)}
+.practice-table caption{padding:10px 12px;font-weight:850;text-align:left}
+.practice-table th,.practice-table td{padding:10px clamp(6px,1.4vw,20px);border-top:1px solid var(--line);overflow-wrap:normal}
+.practice-table th+th,.practice-table td+td{border-left:1px solid var(--line)}
+.practice-table th{background:var(--key);font-weight:850}
+.practice-table td.practice-table-target{padding:3px;color:var(--accent);font-weight:900;background:var(--panel)}
+.practice-cell{min-width:44px;min-height:44px;max-width:112px;padding:3px 6px;overflow-wrap:anywhere;border:2px dashed var(--accent);border-radius:10px}
+.practice-grid{display:grid;grid-template-columns:repeat(var(--columns),minmax(0,1fr));gap:3px;width:min(100%,calc(var(--columns) * 60px))}
+.practice-square{display:grid;place-items:center;aspect-ratio:1;border:1px solid var(--line);border-radius:7px;font-weight:900;font-size:22px}
+.practice-square.filled{background:var(--accent);border-color:var(--accent)}
+.practice-square.chosen,.practice-square[aria-pressed=true]{color:var(--accent);background:var(--panel);box-shadow:inset 0 0 0 2px var(--accent)}
+button.practice-square:hover{border-color:var(--accent)}
+@media(min-width:720px){
+ .practice-panel:has(.practice-table) .practice-fields{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+ .practice-panel:has(.practice-table) .practice-field+.practice-field{padding-top:0;border-top:none}
+ .practice-panel:has(.practice-table) .practice-write{padding-inline:10px}
+}
+@media(min-width:720px) and (max-height:920px){
+ .practice-frame:has(.practice-fields),.practice-panel:has(.practice-fields){gap:12px}
+ .practice-panel:has(.practice-fields){padding-block:14px}
+ .practice-grid{width:min(100%,calc(var(--columns) * 52px))}
+ .practice-reading{font-size:20px;padding-block:12px}
+ .practice-reading p{line-height:1.4}
+}
+@media(max-width:540px){
+ .practice-fields{gap:12px}
+ .practice-field+.practice-field{padding-top:12px}
+ .practice-field .practice-input{flex-basis:55%}
+ .practice-field input.practice-input{font-size:19px}
+ .practice-operation .practice-symbols{max-width:202px}
+ .practice-field .practice-unit{font-size:17px}
+ .practice-table th,.practice-table td{padding:8px 5px;font-size:15px}
+ .practice-table td.practice-table-target{padding:3px}
+}
