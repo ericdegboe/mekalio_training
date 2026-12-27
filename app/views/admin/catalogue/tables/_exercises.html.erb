@@ -1,0 +1,15 @@
+<% filters = { from: "class", subject: @hub.subject, domain: @hub.domain, q: @hub.query.presence }.compact %>
+<table class="hub-table exercises-table">
+  <thead><tr><th>Exercice</th><th>Unité</th><th>Consigne</th><th>Paire</th><th>Statut</th></tr></thead>
+  <tbody>
+    <% @hub.rows.each do |exercise| %>
+      <tr data-code="<%= exercise.code %>">
+        <td><%= link_to exercise.code, admin_record_path("exercises", exercise, filters), class: "row-link" %></td>
+        <td data-label="Unité"><%= render "unit_link", unit: @hub.curriculum.by_id.fetch(exercise.curriculum_unit_id), compact: true %></td>
+        <td class="text-column" data-label="Consigne"><%= exercise.prompt.truncate(160) %></td>
+        <td data-label="Paire"><%= exercise.pair_code %></td>
+        <td data-label="Statut"><%= status_badge(exercise.status, "Brouillon") %></td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>

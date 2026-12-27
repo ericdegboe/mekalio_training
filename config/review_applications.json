@@ -1,0 +1,380 @@
+[
+  {
+    "unit": "M-CI-C01",
+    "sha256": "1ac9a379129e15a6b0774b6e74abc65a41e840cf695700c1f79424c653f73616",
+    "page": 31,
+    "application": "Inventer des histoires originales MEKA avec objets concrets ouest-africains (mangues, oranges, billes) et visuel de gauche à droite, sans reprendre les phrases ni les dessins du cahier.",
+    "source": "maquette validée"
+  },
+  {
+    "unit": "M-CI-C01",
+    "sha256": "1ac9a379129e15a6b0774b6e74abc65a41e840cf695700c1f79424c653f73616",
+    "page": 43,
+    "application": "Proposer une situation parlée complète avec les quantités et un contrôle visuel direct du résultat.",
+    "source": "maquette validée"
+  },
+  {
+    "unit": "M-CI-C01",
+    "sha256": "e4fc975e5d26b8c30c4eb0e9dc616f8c4deda3e5e53a232be9a38639a4d7c248",
+    "page": 40,
+    "application": "Présenter les collections d’objets visibles et dénombrables pour soutenir le raisonnement de l’enfant.",
+    "source": "maquette validée"
+  },
+  {
+    "unit": "M-CI-C01",
+    "sha256": "e4fc975e5d26b8c30c4eb0e9dc616f8c4deda3e5e53a232be9a38639a4d7c248",
+    "page": 60,
+    "application": "Relier chaque exercice au geste concret (réunir deux plats, ajouter dans un panier, contrôler le sac).",
+    "source": "maquette validée"
+  },
+  {
+    "unit": "M-CI-C02",
+    "sha256": "1ac9a379129e15a6b0774b6e74abc65a41e840cf695700c1f79424c653f73616",
+    "page": 38,
+    "application": "Dossi donne deux mangues. Les cinq fruits du départ restent visibles pour que l’enfant puisse distinguer ceux qui partent.",
+    "source": "relecture MEKA V2-1 · à valider"
+  },
+  {
+    "unit": "M-CI-C02",
+    "sha256": "1ac9a379129e15a6b0774b6e74abc65a41e840cf695700c1f79424c653f73616",
+    "page": 39,
+    "application": "Chaque fruit donné porte un trait. Le bouton « Écarter » permet de retirer les fruits marqués et de les remettre en place.",
+    "source": "relecture MEKA V2-1 · à valider"
+  },
+  {
+    "unit": "M-CI-C02",
+    "sha256": "1ac9a379129e15a6b0774b6e74abc65a41e840cf695700c1f79424c653f73616",
+    "page": 43,
+    "application": "L’enfant choisit le panier qui convient, puis examine une proposition et répond par oui ou non.",
+    "source": "relecture MEKA V2-1 · à valider"
+  },
+  {
+    "unit": "M-CI-C02",
+    "sha256": "e4fc975e5d26b8c30c4eb0e9dc616f8c4deda3e5e53a232be9a38639a4d7c248",
+    "page": 40,
+    "application": "L’enfant peut suivre le geste de Rokia. Quand elle donne ses trois oranges, le panier vide porte la légende « 0 orange ».",
+    "source": "relecture MEKA V2-1 · à valider"
+  },
+  {
+    "unit": "M-CI-C02",
+    "sha256": "e4fc975e5d26b8c30c4eb0e9dc616f8c4deda3e5e53a232be9a38639a4d7c248",
+    "page": 60,
+    "application": "Le retrait est présenté par un don. On peut retrouver le reste en pointant les objets sans trait.",
+    "source": "relecture MEKA V2-1 · à valider"
+  },
+  {
+    "unit": "M-CI-C03",
+    "sha256": "1ac9a379129e15a6b0774b6e74abc65a41e840cf695700c1f79424c653f73616",
+    "page": 32,
+    "application": "Les deux plateaux donnent un sens au signe égal. L’enfant compare ce qu’ils contiennent avant de choisir « = » ou « Pas égal ».",
+    "source": "relecture MEKA V2-1 · à valider"
+  },
+  {
+    "unit": "M-CI-C03",
+    "sha256": "1ac9a379129e15a6b0774b6e74abc65a41e840cf695700c1f79424c653f73616",
+    "page": 67,
+    "application": "Le calcul figure à gauche, puis à droite. Enfin, chaque plateau réunit deux groupes et l’enfant compare les deux sommes.",
+    "source": "relecture MEKA V2-1 · à valider"
+  },
+  {
+    "unit": "M-CI-C03",
+    "sha256": "e4fc975e5d26b8c30c4eb0e9dc616f8c4deda3e5e53a232be9a38639a4d7c248",
+    "page": 40,
+    "application": "Les groupes restent visibles sur chaque plateau. En classe, on peut rapprocher une orange de gauche et une de droite, puis continuer.",
+    "source": "relecture MEKA V2-1 · à valider"
+  },
+  {
+    "unit": "M-CI-C04",
+    "sha256": "a967be840646267f853300b5d355868e13287dc5b7e2a4e055d9c4dbee042402",
+    "page": 16,
+    "application": "La première activité fait compter les deux parts. Dans les suivantes, un sachet masque une partie d’un total limité à dix.",
+    "source": "relecture MEKA V2-1 · à valider"
+  },
+  {
+    "unit": "M-CI-C04",
+    "sha256": "a967be840646267f853300b5d355868e13287dc5b7e2a4e055d9c4dbee042402",
+    "page": 108,
+    "application": "Le sachet et le point d’interrogation occupent le même côté. L’enfant peut ainsi relier la quantité cachée à sa place dans l’égalité.",
+    "source": "relecture MEKA V2-1 · à valider"
+  },
+  {
+    "unit": "M-CI-C04",
+    "sha256": "a967be840646267f853300b5d355868e13287dc5b7e2a4e055d9c4dbee042402",
+    "page": 111,
+    "application": "On lit d’abord le panier A, puis le panier B. Une part vide s’écrit zéro, même si l’autre panier contient tout.",
+    "source": "relecture MEKA V2-1 · à valider"
+  },
+  {
+    "unit": "M-CI-C04",
+    "sha256": "1ac9a379129e15a6b0774b6e74abc65a41e840cf695700c1f79424c653f73616",
+    "page": 30,
+    "application": "Adama possède sept billes. Deux sont visibles. Le dessin laisse l’enfant chercher le contenu du sachet.",
+    "source": "relecture MEKA V2-1 · à valider"
+  },
+  {
+    "unit": "M-CI-C04",
+    "sha256": "1ac9a379129e15a6b0774b6e74abc65a41e840cf695700c1f79424c653f73616",
+    "page": 37,
+    "application": "La quantité totale est annoncée dans l’histoire. Le dessin place la part visible à côté du sachet fermé.",
+    "source": "relecture MEKA V2-1 · à valider"
+  },
+  {
+    "unit": "M-CI-C04",
+    "sha256": "1ac9a379129e15a6b0774b6e74abc65a41e840cf695700c1f79424c653f73616",
+    "page": 67,
+    "application": "L’écriture accepte le total au début ou à la fin. Le point d’interrogation désigne toujours la part à trouver.",
+    "source": "relecture MEKA V2-1 · à valider"
+  },
+  {
+    "unit": "M-CI-C04",
+    "sha256": "e4fc975e5d26b8c30c4eb0e9dc616f8c4deda3e5e53a232be9a38639a4d7c248",
+    "page": 60,
+    "application": "L’enfant peut représenter le partage avec de vrais objets, puis inscrire les nombres dans les deux champs des paniers.",
+    "source": "relecture MEKA V2-1 · à valider"
+  },
+  {
+    "unit": "M-CI-C05",
+    "sha256": "1ac9a379129e15a6b0774b6e74abc65a41e840cf695700c1f79424c653f73616",
+    "page": 68,
+    "application": "Pour 8 + 5, deux mangues remplissent la boîte et trois restent à ajouter. Pour 13 − 5, MEKA fait retirer trois puis deux.",
+    "source": "relecture MEKA V2-1 · à valider"
+  },
+  {
+    "unit": "M-CI-C05",
+    "sha256": "a967be840646267f853300b5d355868e13287dc5b7e2a4e055d9c4dbee042402",
+    "page": 16,
+    "application": "Le passage par dix s’appuie sur les compléments. Les places libres montrent la quantité nécessaire pour remplir la boîte.",
+    "source": "relecture MEKA V2-1 · à valider"
+  },
+  {
+    "unit": "M-CI-C05",
+    "sha256": "e4fc975e5d26b8c30c4eb0e9dc616f8c4deda3e5e53a232be9a38639a4d7c248",
+    "page": 40,
+    "application": "Le bouton « Vers 10 » permet de s’arrêter à dix. « Continuer » permet ensuite de compter les objets qui restent.",
+    "source": "relecture MEKA V2-1 · à valider"
+  },
+  {
+    "unit": "M-CI-C05",
+    "sha256": "e4fc975e5d26b8c30c4eb0e9dc616f8c4deda3e5e53a232be9a38639a4d7c248",
+    "page": 60,
+    "application": "Les histoires de gain et de perte précèdent le calcul. Les objets dessinés aident à vérifier le résultat trouvé de tête.",
+    "source": "relecture MEKA V2-1 · à valider"
+  },
+  {
+    "unit": "M-CI-C06",
+    "sha256": "1ac9a379129e15a6b0774b6e74abc65a41e840cf695700c1f79424c653f73616",
+    "page": 40,
+    "application": "La première fiche montre deux mangues dans chaque panier. La suivante explore un double plus grand, puis la classe aborde le partage égal.",
+    "source": "relecture MEKA V2-1 · à valider"
+  },
+  {
+    "unit": "M-CI-C06",
+    "sha256": "e4fc975e5d26b8c30c4eb0e9dc616f8c4deda3e5e53a232be9a38639a4d7c248",
+    "page": 40,
+    "application": "Le bouton « Distribuer » dépose les oranges à tour de rôle. L’enfant peut contrôler les deux parts et recommencer.",
+    "source": "relecture MEKA V2-1 · à valider"
+  },
+  {
+    "unit": "M-CI-C07",
+    "sha256": "1ac9a379129e15a6b0774b6e74abc65a41e840cf695700c1f79424c653f73616",
+    "page": 31,
+    "application": "Issa possède quatre oranges et son autre panier est vide. La légende « 0 orange » rend visible ce que signifie ajouter zéro.",
+    "source": "relecture MEKA V2-1 · à valider"
+  },
+  {
+    "unit": "M-CI-C07",
+    "sha256": "1ac9a379129e15a6b0774b6e74abc65a41e840cf695700c1f79424c653f73616",
+    "page": 37,
+    "application": "Les couleurs des cadres suivent les deux paniers lors de l’échange. On peut vérifier qu’aucun fruit ne disparaît.",
+    "source": "relecture MEKA V2-1 · à valider"
+  },
+  {
+    "unit": "M-CI-C07",
+    "sha256": "a967be840646267f853300b5d355868e13287dc5b7e2a4e055d9c4dbee042402",
+    "page": 111,
+    "application": "Le panier vide change de côté selon la fiche. On lit les deux quantités dans l’ordre du dessin avant de chercher le total.",
+    "source": "relecture MEKA V2-1 · à valider"
+  },
+  {
+    "unit": "M-CI-C07",
+    "sha256": "e4fc975e5d26b8c30c4eb0e9dc616f8c4deda3e5e53a232be9a38639a4d7c248",
+    "page": 40,
+    "application": "Le geste d’échange se rejoue. L’enfant suit d’abord les deux groupes de mangues puis lit les paniers dans leur nouvelle position.",
+    "source": "relecture MEKA V2-1 · à valider"
+  },
+  {
+    "unit": "M-CI-C07",
+    "sha256": "e4fc975e5d26b8c30c4eb0e9dc616f8c4deda3e5e53a232be9a38639a4d7c248",
+    "page": 60,
+    "application": "Après l’échange, les trois champs guident la lecture de gauche à droite. La dernière case reçoit le nombre total de fruits.",
+    "source": "relecture MEKA V2-1 · à valider"
+  },
+  {
+    "unit": "M-CI-N01",
+    "sha256": "a967be840646267f853300b5d355868e13287dc5b7e2a4e055d9c4dbee042402",
+    "page": 14,
+    "application": "Faire jouer la distribution des cuillères, puis tracer les liens sur la table dessinée. Les nombres de l’histoire permettent de raconter la scène. La réponse s’obtient par les paires.",
+    "source": "relecture MEKA V2-2 · à valider"
+  },
+  {
+    "unit": "M-CI-N01",
+    "sha256": "e4fc975e5d26b8c30c4eb0e9dc616f8c4deda3e5e53a232be9a38639a4d7c248",
+    "page": 34,
+    "application": "Relier une cuillère à un bol libre. Garder visibles les objets qui attendent encore un partenaire après le dernier geste.",
+    "source": "relecture MEKA V2-2 · à valider"
+  },
+  {
+    "unit": "M-CI-N01",
+    "sha256": "e4fc975e5d26b8c30c4eb0e9dc616f8c4deda3e5e53a232be9a38639a4d7c248",
+    "page": 38,
+    "application": "Faire dire « autant » quand tous les objets ont un partenaire, y compris si les rangées n’occupent pas le même espace.",
+    "source": "relecture MEKA V2-2 · à valider"
+  },
+  {
+    "unit": "M-CI-N01",
+    "sha256": "1ac9a379129e15a6b0774b6e74abc65a41e840cf695700c1f79424c653f73616",
+    "page": 18,
+    "application": "Serrer les objets les plus nombreux et espacer les autres. Faire choisir les objets par leur nom après avoir construit les paires.",
+    "source": "relecture MEKA V2-2 · à valider"
+  },
+  {
+    "unit": "M-CI-N05",
+    "sha256": "a967be840646267f853300b5d355868e13287dc5b7e2a4e055d9c4dbee042402",
+    "page": 15,
+    "application": "Passer d’un panier à une carte portant le même nombre, puis retrouver les cartes qui entourent un nombre de 1 à 9.",
+    "source": "relecture MEKA V2-2 · à valider"
+  },
+  {
+    "unit": "M-CI-N05",
+    "sha256": "e4fc975e5d26b8c30c4eb0e9dc616f8c4deda3e5e53a232be9a38639a4d7c248",
+    "page": 38,
+    "application": "Faire comparer à voix haute le groupe de gauche à celui de droite. Placer ensuite le signe entre les deux paniers.",
+    "source": "relecture MEKA V2-2 · à valider"
+  },
+  {
+    "unit": "M-CI-N05",
+    "sha256": "e4fc975e5d26b8c30c4eb0e9dc616f8c4deda3e5e53a232be9a38639a4d7c248",
+    "page": 57,
+    "application": "Montrer que le panier vide correspond à zéro. Sur la bande, réserver une place à zéro juste avant 1 et à 10 juste après 9.",
+    "source": "relecture MEKA V2-2 · à valider"
+  },
+  {
+    "unit": "M-CI-N05",
+    "sha256": "1ac9a379129e15a6b0774b6e74abc65a41e840cf695700c1f79424c653f73616",
+    "page": 25,
+    "application": "Placer les deux paniers sur la même ligne. Le regard suit les fruits de gauche à droite et l’enfant choisit le signe dans ce sens.",
+    "source": "relecture MEKA V2-2 · à valider"
+  },
+  {
+    "unit": "M-CI-N05",
+    "sha256": "1ac9a379129e15a6b0774b6e74abc65a41e840cf695700c1f79424c653f73616",
+    "page": 27,
+    "application": "Inclure un panier sans fruit et des cartes portant zéro. Varier le côté du panier vide pour garder le sens de lecture.",
+    "source": "relecture MEKA V2-2 · à valider"
+  },
+  {
+    "unit": "M-CI-N05",
+    "sha256": "1ac9a379129e15a6b0774b6e74abc65a41e840cf695700c1f79424c653f73616",
+    "page": 28,
+    "application": "Associer le chiffre de chaque carte à des points organisés par groupes de cinq. Faire ordonner quatre cartes dans le sens demandé.",
+    "source": "relecture MEKA V2-2 · à valider"
+  },
+  {
+    "unit": "M-CI-P01",
+    "sha256": "0f4368cb842a3fae184cf01508e13f5686d3f752d95980946e6cc5392740876b",
+    "page": 14,
+    "application": "Distinguer la question posée dans le récit de la consigne « Sans calculer ». Proposer deux réponses de même forme pour que le sens guide le choix.",
+    "source": "relecture MEKA V2-2 · à valider"
+  },
+  {
+    "unit": "M-CI-P01",
+    "sha256": "9fdffd2f188ec6ddc995174e8156d374d5e058f1466da61902e75bedc420bd6b",
+    "page": 12,
+    "application": "Séparer le nombre demandé du moment déjà connu. Dans l’histoire du don, montrer le départ, le geste du don et le reste sur trois cartes.",
+    "source": "relecture MEKA V2-2 · à valider"
+  },
+  {
+    "unit": "M-CI-P01",
+    "sha256": "a94e1a4337e4ff37fe99c64c412bf105da45327d2ba2a39fc839e26630ed5ee1",
+    "page": 226,
+    "application": "Présenter le début, le gain et la fin d’un jeu de billes ou de cauris. L’enfant désigne le moment à trouver sans effectuer le calcul.",
+    "source": "relecture MEKA V2-2 · à valider"
+  },
+  {
+    "unit": "M-CI-P01",
+    "sha256": "a94e1a4337e4ff37fe99c64c412bf105da45327d2ba2a39fc839e26630ed5ee1",
+    "page": 228,
+    "application": "Dessiner les quatre paniers et donner leurs quantités. Seul le fruit nommé dans la question permet de choisir les deux nombres utiles.",
+    "source": "relecture MEKA V2-2 · à valider"
+  },
+  {
+    "unit": "M-CI-P05",
+    "sha256": "e4fc975e5d26b8c30c4eb0e9dc616f8c4deda3e5e53a232be9a38639a4d7c248",
+    "page": 62,
+    "application": "Faire distinguer les paires terminées et les objets à ajouter. Les contours en pointillés indiquent les places libres dans la rangée à compléter.",
+    "source": "relecture MEKA V2-2 · à valider"
+  },
+  {
+    "unit": "M-CI-P05",
+    "sha256": "a94e1a4337e4ff37fe99c64c412bf105da45327d2ba2a39fc839e26630ed5ee1",
+    "page": 170,
+    "application": "Aligner les deux rangées depuis le même bord. Faire relier les objets face à face puis compter seulement ceux qui restent libres.",
+    "source": "relecture MEKA V2-2 · à valider"
+  },
+  {
+    "unit": "M-CI-P05",
+    "sha256": "04d19b6bef50555b56e78752b5a7ba5abe5d59dc1e8fc95cce7a4585f48fb464",
+    "page": 8,
+    "application": "Nommer les rangées A et B sur le dessin. Changer le côté du surplus et montrer aussi le cas où chaque objet trouve son partenaire.",
+    "source": "relecture MEKA V2-2 · à valider"
+  },
+  {
+    "unit": "M-CI-N01",
+    "sha256": "b4c6fdc2bfc3a27d870bc95f383f25be58fd4e2e97362dceb45c382f7d6a2036",
+    "page": 39,
+    "application": "Commencer par les objets à distribuer. L’enfant touche une cuillère puis un bol. Le trait garde la trace de son geste.",
+    "source": "relecture MEKA V2-2 · à valider"
+  },
+  {
+    "unit": "M-CI-N01",
+    "sha256": "733f08b4cb886c31155375a18089a0f3f00e1b7d3687a7d1cddf15b42f6631a2",
+    "page": 32,
+    "application": "Proposer des rangées qui n’ont pas la même longueur. Vérifier l’égalité en reliant tous les objets deux à deux.",
+    "source": "relecture MEKA V2-2 · à valider"
+  },
+  {
+    "unit": "M-CI-N01",
+    "sha256": "a94e1a4337e4ff37fe99c64c412bf105da45327d2ba2a39fc839e26630ed5ee1",
+    "page": 170,
+    "application": "Faire nommer les deux groupes avant de les relier. Les objets libres indiquent quelle collection en contient le plus.",
+    "source": "relecture MEKA V2-2 · à valider"
+  },
+  {
+    "unit": "M-CI-N05",
+    "sha256": "a94e1a4337e4ff37fe99c64c412bf105da45327d2ba2a39fc839e26630ed5ee1",
+    "page": 195,
+    "application": "Sur la bande, faire avancer le doigt depuis la case de gauche jusqu’à celle de droite. Le nombre central sert de repère.",
+    "source": "relecture MEKA V2-2 · à valider"
+  },
+  {
+    "unit": "M-CI-N05",
+    "sha256": "a94e1a4337e4ff37fe99c64c412bf105da45327d2ba2a39fc839e26630ed5ee1",
+    "page": 172,
+    "application": "Conserver la carte zéro dans les jeux de rangement. Ses dix emplacements vides permettent de l’identifier parmi les cartes remplies.",
+    "source": "relecture MEKA V2-2 · à valider"
+  },
+  {
+    "unit": "M-CI-N05",
+    "sha256": "733f08b4cb886c31155375a18089a0f3f00e1b7d3687a7d1cddf15b42f6631a2",
+    "page": 32,
+    "application": "Lire les deux paniers de gauche à droite. Placer le signe entre eux, puis relire la comparaison dans le même sens.",
+    "source": "relecture MEKA V2-2 · à valider"
+  },
+  {
+    "unit": "M-CI-P01",
+    "sha256": "1ac9a379129e15a6b0774b6e74abc65a41e840cf695700c1f79424c653f73616",
+    "page": 12,
+    "application": "Isoler la question du récit dans la carte. La consigne demande ensuite de choisir les données utiles sans effectuer le calcul.",
+    "source": "relecture MEKA V2-2 · à valider"
+  }
+]

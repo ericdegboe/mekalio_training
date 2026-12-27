@@ -1,0 +1,48 @@
+<% variables = model.fetch("variables") %>
+<p>Pour changer de personnage, indiquez l’identifiant de son prénom dans <code>actor</code>.
+  <% if model.dig("blueprint", "public", "situation").include?("|subject") %>Son genre doit être renseigné pour choisir « il » ou « elle ».<% end %></p>
+<% if variables.key?("kit") %>
+  <p>Choisissez la paire avec <code>kit</code>. La valeur 0 associe les bols aux cuillères, 1 les cahiers aux crayons et 2 les paniers aux mangues.</p>
+<% end %>
+<% if variables.key?("dots") || variables.key?("cards") %>
+  <% key = variables.key?("dots") ? "dots" : "cards" %>
+  <details>
+    <summary><%= key == "dots" ? "Dispositions possibles des deux rangées" : "Jeux de quatre cartes" %></summary>
+    <p>Recopiez une ligne entière dans <code><%= key %></code> pour conserver un dessin valide.</p>
+    <ul>
+      <% variables.fetch(key).fetch("choices").each do |drawing| %>
+        <li><code><%= drawing.to_json %></code></li>
+      <% end %>
+    </ul>
+  </details>
+<% end %>
+<% numbers = variables.select { |key, range| range["type"] == "int" && key != "kit" } %>
+<% if numbers.any? %>
+  <% labels = { "top" => "Rangée A", "bottom" => "Rangée B", "left" => "Panier de gauche",
+      "right" => "Panier de droite", "middle" => "Carte du milieu", "small" => "Petite quantité",
+      "move" => "Quantité gagnée ou donnée", "before" => "Quantité connue au départ (1) ou à la fin (0)",
+      "a" => "Premier panier de mangues", "c" => "Second panier de mangues", "mango" => "Mangues (1) ou oranges (0)" } %>
+  <ul>
+    <% numbers.each do |key, range| %>
+      <li><%= labels.fetch(key) %> · <code><%= key %></code> de <%= range["min"] %> à <%= range["max"] %></li>
+    <% end %>
+  </ul>
+  <% if (pairs = @row.template_defaults["editor_pairs"]) %>
+    <% first, second = pairs.fetch("fields") %>
+    <details class="matching-pairs">
+      <summary>Quelles quantités vont ensemble ?</summary>
+      <p>Choisissez la première quantité à gauche, puis une des valeurs de la même ligne à droite.</p>
+      <table>
+        <thead><tr>
+          <th scope="col"><%= labels.fetch(first) %> <code><%= first %></code></th>
+          <th scope="col"><%= labels.fetch(second) %> <code><%= second %></code></th>
+        </tr></thead>
+        <tbody>
+          <% pairs.fetch("rows").each do |value, partners| %>
+            <tr><th scope="row"><%= value %></th><td><%= partners.join(", ") %></td></tr>
+          <% end %>
+        </tbody>
+      </table>
+    </details>
+  <% end %>
+<% end %>

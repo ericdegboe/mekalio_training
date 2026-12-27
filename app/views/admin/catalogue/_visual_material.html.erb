@@ -1,0 +1,5 @@
+<div class="material-preview" data-controller="exercise-material" data-subject="<%= material.fetch("subject") %>" data-family="<%= material.fetch("family") %>">
+  <script type="application/json" data-exercise-material-target="input"><%= raw json_escape(material.to_json) %></script>
+  <div data-exercise-material-target="canvas"></div>
+  <noscript><span class="material-fallback">Pour voir la planche, active JavaScript.</span></noscript>
+</div>

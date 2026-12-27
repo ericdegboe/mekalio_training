@@ -1,0 +1,5 @@
+<script>
+  try {
+    document.documentElement.dataset.theme = localStorage.getItem("meka.admin.theme") === "dark" ? "dark" : "light"
+  } catch { document.documentElement.dataset.theme = "light" }
+</script>

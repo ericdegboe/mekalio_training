@@ -1,77 +1,117 @@
-<% content_for :title, "Arbre des connaissances · MeKalio" %>
-<% content_for :breadcrumb, "Catalogue Mekalio" %>
-<%= link_to "← Catalogue", admin_catalogue_path %>
-<header class="page-header">
-  <h1 class="page-title">Arbre des connaissances</h1>
-</header>
-<% if @choice %>
-  <% map_nodes = @nodes.transform_values { |n| n.slice("id", "title", "classe", "matiere", "invariant", "prerequis", "passerelles", "rappels") } %>
-  <section class="knowledge-map" data-knowledge-admin aria-label="Carte interactive des acquis">
-    <script type="application/json"><%= raw json_escape({nodes: map_nodes, selected: @choice.fetch("id"), grade: @grade_filter.to_s}.to_json) %></script>
-  </section>
-<% end %>
-<div id="knowledge-details">
-<% if (node = @choice) %>
-  <% jump = ->(key) { admin_knowledge_path(unite: key, classe: @grade_filter, anchor: "fiche") } %>
-  <section id="fiche" class="knowledge-focus" aria-label="Relations de la notion">
-    <% [["prerequis", "Acquis à vérifier"], ["centre", ""], ["debloque", "Notions qui s’appuient dessus"]].each do |key, label| %>
-      <% if key == "centre" %>
-        <article class="card">
-          <span class="badge badge-iris"><%= node["id"] %> · <%= @subjects[node["matiere"]] %></span>
-          <h2><%= node["title"] %></h2>
-          <% if node["positionnement"].present? %><p class="text-muted"><%= node["positionnement"] %></p><% end %>
-          <strong>Ce qui reste vrai</strong>
-          <p><%= node["invariant"] %></p>
-          <strong><%= node["classe"] == "CI" ? "Méthode" : "Ce qu’on réutilise" %></strong>
-          <p><%= node["transfert"] %></p>
-          <% if node["institutionnalisation"] != node["invariant"] %>
-            <details><summary>Institutionnalisation</summary><p><%= node["institutionnalisation"] %></p></details>
-          <% end %>
-          <%= link_to "Ouvrir l’unité", admin_notion_path(node["notion_id"], from: "catalogue", tab: "unit"), class: "btn btn-sm" %>
-          <% if node["apres"] %>
-            <p>Suite du parcours · <%= link_to node["apres"], jump.call(node["apres"]) %></p>
-          <% end %>
-        </article>
-      <% else %>
-        <section class="knowledge-links">
-          <h2><%= label %></h2>
-          <% if node[key].empty? %>
-            <p class="text-muted"><%= key == "prerequis" ? "Point d’entrée du parcours." : "Aucune suite directe déclarée." %></p>
-          <% end %>
-          <% node[key].each do |id| %>
-            <% other = @nodes.fetch(id) %>
-            <div class="mini-stat">
-              <%= link_to "#{id} · #{other['title']}", jump.call(id) %>
-              <p><%= other[key == "prerequis" ? "invariant" : "transfert"] %></p>
-            </div>
-          <% end %>
-        </section>
-      <% end %>
-    <% end %>
-  </section>
-  <% { "atelier" => "Atelier des trois matières", "defi" => "Défi facultatif de mathématiques" }.each do |kind, title| %>
-    <% next unless (host = node["#{kind}_id"]) %>
-    <% workshop = @nodes.fetch(host).fetch(kind) %>
-    <details class="card">
-      <summary><strong><%= title %></strong> · <%= workshop["texte"].lines.first.delete_prefix("# ") %></summary>
-      <p>Accéder aux notions mobilisées</p>
-      <nav class="knowledge-units">
-        <% workshop["unites"].each do |id| %>
-          <%= link_to id, jump.call(id), title: @nodes.fetch(id)["title"] %>
+<% content_for :title, "Graphe des connaissances · MEKA" %>
+<% content_for :breadcrumb, "Graphe des connaissances" %>
+<% graph_nodes = @graph.nodes.transform_values { |node| node.merge(url: admin_record_path("units", node[:id])) } %>
+<% grades = admin_grades.map(&:code) %>
+<section class="v2 v2-map" data-knowledge-admin data-knowledge-v2 data-view="<%= @view_mode %>" aria-label="Carte interactive des connaissances">
+  <script type="application/json"><%= raw json_escape({ version: 2, nodes: graph_nodes, relations: @graph.relations,
+    bridges: @graph.bridges, selected: @selected, grades: grades, subjects: MekaV2::Curriculum::SUBJECTS }.to_json) %></script>
+  <header class="v2-header">
+    <div>
+      <h1 class="page-title">Graphe des connaissances</h1>
+      <p class="graph-totals" aria-live="polite">
+        <span><strong data-count="nodes"><%= @graph.nodes.size %></strong> unités</span>
+        <span><strong data-count="relations"><%= @graph.relations.size %></strong> relations</span>
+        <span><strong data-count="bridges"><%= @graph.bridges.size %></strong> passerelles</span>
+      </p>
+    </div>
+    <div class="graph-view-tools">
+      <div class="graph-view-switch" role="group" aria-label="Affichage du graphe">
+        <% { "2d" => :plane, "3d" => :cube }.each do |mode, icon| %>
+          <button type="button" data-map-action="<%= mode %>" aria-label="Vue <%= mode.upcase %>" aria-pressed="<%= mode == @view_mode %>">
+            <%= admin_icon(icon, 17) %><%= mode.upcase %>
+          </button>
         <% end %>
-      </nav>
-      <div class="curriculum-document"><%= curriculum_document(workshop["texte"]) %></div>
-    </details>
-  <% end %>
-  <% { "passerelles" => "Passerelles facultatives", "rappels" => "Acquis à réactiver si utiles", "reemplois" => "Réemplois possibles plus tard" }.each do |field, caption| %>
-    <% next if node[field].blank? %>
-    <section class="card">
-      <h2 class="card-title"><%= caption %></h2>
-      <% node[field].each do |bridge| %>
-        <p><%= link_to "#{bridge['id']} · #{@nodes.fetch(bridge['id'])['title']}", jump.call(bridge["id"]) %> · <%= bridge["usage"] %></p>
-      <% end %>
-    </section>
-  <% end %>
-  <p class="text-muted">Les liens proposent des acquis à observer. La leçon suivante dans le calendrier peut travailler une autre compétence.</p>
-<% end %>
-</div>
+      </div>
+      <button type="button" class="btn" data-map-action="reset"><%= admin_icon(:reset, 16) %>Réinitialiser</button>
+    </div>
+  </header>
+  <div class="v2-panel graph-tools">
+    <form role="search" class="graph-controls" autocomplete="off">
+      <div class="graph-search">
+        <%= admin_icon(:search, 17) %>
+        <input class="input" name="q" type="search" aria-label="Rechercher par code ou titre" placeholder="Code ou titre d’une notion" maxlength="150" aria-controls="graph-matches">
+        <div class="graph-matches" id="graph-matches" hidden></div>
+      </div>
+      <label>Classe
+        <select name="grade" class="select" aria-label="Classe"><option value="">Toutes</option>
+          <% grades.each do |grade| %><option value="<%= grade %>"><%= grade %></option><% end %>
+        </select>
+      </label>
+      <label>Couverture
+        <select name="coverage" class="select" aria-label="Couverture">
+          <option value="">Toutes</option><option value="imported">Contenu importé uniquement</option>
+        </select>
+      </label>
+    </form>
+    <div class="graph-filters">
+      <fieldset>
+        <legend>Matières</legend>
+        <% MekaV2::Curriculum::SUBJECTS.each do |code, label| %>
+          <label class="subject-<%= code %>"><input type="checkbox" name="subject" value="<%= code %>" checked><%= label %></label>
+        <% end %>
+      </fieldset>
+      <fieldset>
+        <legend>Types de liens</legend>
+        <% { "prerequisite" => "Prérequis", "recommended" => "Conseillé", "related" => "Lié", "bridge" => "Passerelles inter-matières" }.each do |key, label| %>
+          <label><input type="checkbox" name="relation" value="<%= key %>" checked><i class="line-key line-<%= key %>" aria-hidden="true"></i><%= label %></label>
+        <% end %>
+      </fieldset>
+    </div>
+  </div>
+  <div class="graph-body v2-panel">
+    <div class="graph-workspace">
+      <div class="graph-bar">
+        <span class="graph-hint">Sélectionnez une unité pour explorer ses liens.</span>
+        <div class="graph-actions">
+          <% { out: [:zoom_out, "Zoom arrière"], in: [:zoom_in, "Zoom avant"], center: [:target, "Recentrer"], fit: [:fit, "Ajuster à la vue"] }.each do |action, (icon, label)| %>
+            <button type="button" data-map-action="<%= action %>" title="<%= label %>" aria-label="<%= label %>"><%= admin_icon(icon, 17) %></button>
+            <% if action == :out %><output aria-label="Zoom" data-zoom>100 %</output><% end %>
+          <% end %>
+          <button type="button" data-map-action="expand" title="Agrandir la carte" aria-label="Agrandir la carte" aria-haspopup="dialog">
+            <%= admin_icon(:expand, 16) %><%= admin_icon(:close, 17) %>
+          </button>
+        </div>
+      </div>
+      <div class="graph-canvas">
+        <svg class="graph-svg" role="group" aria-label="Unités par classe et par matière" aria-describedby="map-help">
+          <defs>
+            <% MekaV2::Curriculum::SUBJECTS.each_key do |code| %>
+              <radialGradient id="sphere-<%= code %>" class="subject-<%= code %>" cx="33%" cy="28%" r="76%">
+                <stop offset="0%" class="sphere-glint"/><stop offset="43%" class="sphere-color"/><stop offset="100%" class="sphere-shade"/>
+              </radialGradient>
+            <% end %>
+            <marker id="prerequisite-arrow" viewBox="0 0 6 6" refX="5.7" refY="3" markerWidth="5" markerHeight="5" orient="auto" markerUnits="userSpaceOnUse">
+              <path d="M0 0L6 3L0 6Z" fill="context-stroke"/>
+            </marker>
+          </defs>
+          <g data-map-world></g>
+        </svg>
+        <div class="space-controls" role="group" aria-label="Commandes 3D" data-space-only>
+          <button type="button" data-map-action="rotate" aria-pressed="true" title="Faire pivoter"><%= admin_icon(:orbit, 17) %>Pivoter</button>
+          <button type="button" data-map-action="pan" aria-pressed="false" title="Déplacer"><%= admin_icon(:move, 16) %>Déplacer</button>
+          <% { "left" => "Tourner à gauche", "right" => "Tourner à droite", "up" => "Incliner vers le haut", "down" => "Incliner vers le bas" }.each do |action, label| %>
+            <button type="button" data-map-action="<%= action %>" aria-label="<%= label %>" title="<%= label %>"><%= admin_icon(:chevron, 16) %></button>
+          <% end %>
+        </div>
+        <output class="space-orientation" data-space-only aria-label="Rotation et inclinaison" aria-live="off"></output>
+        <div class="graph-tooltip" hidden></div>
+        <div class="graph-empty" hidden><strong>Aucune unité ne correspond aux filtres.</strong><button class="btn" type="button" data-map-action="reset">Tout afficher</button></div>
+      </div>
+      <div class="graph-key">
+        <span><i class="map-sample full"></i>Contenu importé</span>
+        <span><i class="map-sample"></i>Arbre seul</span>
+        <span><i class="map-sample optional"></i>Enrichissement facultatif</span>
+      </div>
+    </div>
+    <aside id="knowledge-details" class="graph-detail" aria-label="Détail de la notion" hidden>
+      <button class="graph-close" type="button" aria-label="Fermer la fiche" data-map-action="close"><%= admin_icon(:close, 17) %></button>
+      <div data-map-detail></div>
+    </aside>
+  </div>
+  <dialog class="graph-stage" aria-label="Graphe des connaissances agrandi"></dialog>
+  <p id="map-help" class="subdued">Les flèches vont du prérequis vers la notion qui l’utilise. Les passerelles restent non bloquantes.
+    <span data-plane-only>Faites glisser la carte pour la déplacer.</span>
+    <span data-space-only>Glissez pour pivoter, maintenez Maj pour déplacer la carte ou utilisez Maj et les flèches pour la faire tourner.</span>
+    Au clavier, utilisez les flèches pour parcourir les unités et Entrée pour les sélectionner.</p>
+  <noscript>Activez JavaScript pour explorer le graphe. <%= link_to "Parcourir les unités", admin_catalogue_path %></noscript>
+</section>

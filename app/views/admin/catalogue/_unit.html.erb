@@ -1,0 +1,88 @@
+<section id="cours">
+  <section class="card" id="objectif">
+    <h2>Objectif</h2><p><%= @unit.objective %></p>
+    <h3>Portée</h3>
+    <p><%= @unit.scope_note.presence || @unit.entry_rationale.presence || domain_label(@unit) %></p>
+  </section>
+  <% @lessons.each do |lesson| %><%= render "lesson", lesson: lesson %><% end %>
+  <% if @lessons.empty? %><div class="card"><h2>Cours</h2><p>Arbre seul · Aucun cours importé.</p></div><% end %>
+</section>
+<section class="card" id="relations">
+  <div class="v2-section-head">
+    <h2>Relations pédagogiques</h2>
+    <%= link_to admin_knowledge_path(unite: @unit.code), class: "btn btn-primary" do %><%= admin_icon(:graph) %>Voir dans le graphe<% end %>
+  </div>
+  <div class="unit-connections">
+    <% { prerequisites: "Prérequis", dependents: "Suites directes", others: "Notions conseillées ou liées" }.each do |kind, label| %>
+      <% links = @connections.fetch(kind) %>
+      <div>
+        <h3><%= label %> <span class="count-pill"><%= links.size %></span></h3>
+        <% if links.empty? %><p class="subdued"><%= kind == :prerequisites ? "Aucun prérequis déclaré." : "Aucune notion déclarée." %></p><% end %>
+        <% links.each do |link| %>
+          <% node = @graph.nodes.fetch(kind == :dependents ? link[:source] : link[:target]) %>
+          <div class="unit-relation">
+            <% if kind == :others %><small><%= link[:type] == "related" ? "Lié" : "Conseillé" %></small><% end %>
+            <%= link_to "#{node[:code]} · #{node[:title]}", admin_record_path("units", node[:id]) %>
+            <% if link[:reason].present? %><p><%= link[:reason] %></p><% end %>
+          </div>
+        <% end %>
+      </div>
+    <% end %>
+  </div>
+  <h3>Passerelles inter-matières <span class="badge badge-muted">Non bloquantes</span></h3>
+  <% @connections[:bridges].each do |bridge| %>
+    <% node = @graph.nodes.fetch(bridge[:source] == @unit.code ? bridge[:target] : bridge[:source]) %>
+    <div class="unit-relation">
+      <%= link_to "#{node[:code]} · #{node[:title]}", admin_record_path("units", node[:id]) %>
+      <p><%= bridge[:intent] %></p><p class="subdued"><%= bridge[:usage] %></p>
+    </div>
+  <% end %>
+  <% if @connections[:bridges].empty? %><p class="subdued">Aucune passerelle vers une unité identifiée.</p><% end %>
+  <% @unit.planned_bridges.reject { |entry| entry["target_unit_id"].present? }.each do |entry| %>
+    <p><strong>Intention · <%= subject_label(entry["subject"]) %></strong> — <%= entry["intent"] %></p>
+  <% end %>
+</section>
+<section id="exercices" class="card">
+  <h2>Exercices <span class="count-pill"><%= @exercises.size %></span></h2>
+  <% if @exercises.empty? %><p>Aucun exercice importé.</p><% end %>
+  <% @exercises.each do |exercise| %>
+    <article class="unit-task">
+      <%= link_to exercise.code, admin_record_path("exercises", exercise), class: "row-link" %>
+      <% collection = MekaV2::VisualMaterial.collection?(exercise) %>
+      <% held = @unit.strict_hold? %>
+      <% unless held || MekaV2::VisualMaterial.pilot?(exercise) || MekaV2::VisualMaterial.illustrated_math?(exercise) %>
+      <% exercise.payload["steps"].each do |step| %>
+        <p><%= collection ? collection_text(step["scene"]) : step["scene"] %> <strong><%= collection ? collection_text(step["prompt"]) : step["prompt"] %></strong></p>
+      <% end %>
+      <% end %>
+      <% support = exercise.payload.dig("source", "support") %>
+      <% sealed = MekaV2::SealedReader.exercise_route(exercise) || MekaV2::SealedReader.reading_svg(exercise) %>
+      <% if !held && (support || exercise.template_engine == "math_declarative" || sealed) %>
+        <details class="unit-preview" <%= "open" unless sealed %>>
+          <summary>Support · <%= support&.fetch("title") || "Manipuler les nombres" %></summary>
+          <%= render "task_content", exercise: exercise, show_prompts: false %>
+        </details>
+      <% end %>
+    </article>
+  <% end %>
+</section>
+<section id="erreurs" class="card">
+  <h2>Familles d’erreurs <span class="count-pill"><%= @errors.size %></span></h2>
+  <% if @errors.empty? %><p>Aucune famille d’erreurs importée.</p><% end %>
+  <% @errors.each do |error| %>
+    <article class="unit-error">
+      <%= link_to error.code, admin_record_path("errors", error), class: "row-link" %>
+      <p><%= error.pattern %></p><p class="subdued">Remédiation · <%= remediation(error) %></p>
+    </article>
+  <% end %>
+</section>
+<section id="voix" class="card">
+  <div class="v2-section-head">
+    <h2>Scripts vocaux</h2>
+    <% if @lessons.any? %><%= link_to "Parcourir les scripts", admin_class_path(@grade.code, subject: @unit.subject, tab: "scripts", q: @unit.code), class: "inline-action" %><% end %>
+  </div>
+  <p class="subdued">Audio non enregistré</p>
+  <% if @lessons.empty? %><p>Aucun script importé.</p><% end %>
+  <% @lessons.each do |lesson| %><%= render "speech_list", title: "Cours · #{lesson.code}", scripts: lesson.speech_scripts %><% end %>
+  <% @exercises.each do |exercise| %><%= render "speech_list", title: "Exercice · #{exercise.code}", scripts: exercise.speech_specs %><% end %>
+</section>

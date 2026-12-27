@@ -1,0 +1,40 @@
+<section class="card exercise-remediation">
+  <header class="review-heading">
+    <h2>Erreurs possibles et remédiation</h2>
+    <span class="review-badge"><%= families.size %></span>
+  </header>
+  <% if families.empty? %>
+    <p class="subdued">Aucune erreur répertoriée pour cet exercice.</p>
+  <% end %>
+  <% families.each_with_index do |family, index| %>
+    <%= tag.details class: "error-guide", open: index.zero?, data: { error_code: family.code } do %>
+      <summary><%= family.pattern %></summary>
+      <% if family.action == "quarantine_source" %>
+        <p>Source à isoler et à vérifier. Ne pas attribuer cette erreur à l’élève.</p>
+      <% elsif (strategy = family.strategy) %>
+        <p class="subdued"><%= strategy["likely_cause"] %></p>
+        <h3><%= strategy.dig("tool", "name") || "Aide proposée" %></h3>
+        <p><%= strategy.dig("tool", "use") %></p>
+        <% if strategy["hints"].present? %>
+          <h3>Indices progressifs</h3>
+          <ol class="numbered-list">
+            <% strategy["hints"].each do |hint| %><li><%= hint %></li><% end %>
+          </ol>
+        <% end %>
+        <% if (demo = strategy["demonstration"]) %>
+          <h3>Démonstration après <%= demo["after_errors"] %> erreurs</h3>
+          <ol class="numbered-list">
+            <% Array(demo["guidance"]).each do |step| %><li><%= step %></li><% end %>
+          </ol>
+          <% if demo["check"].present? %><p class="guiding-question"><%= demo["check"] %></p><% end %>
+        <% end %>
+      <% end %>
+      <%= link_to "Voir la fiche de l’erreur", admin_record_path("errors", family), class: "error-link" %>
+    <% end %>
+  <% end %>
+  <% if (paired = exercise.paired_exercise) %>
+    <p class="exercise-analogue">Exercice analogue <%= link_to paired.code, admin_record_path("exercises", paired) %></p>
+  <% elsif exercise.template_defaults&.key?("analogue_seed") %>
+    <p class="exercise-analogue">Exercice analogue · Variante du même modèle</p>
+  <% end %>
+</section>

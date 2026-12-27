@@ -29,12 +29,6 @@ class LabController < ApplicationController
     render "press/article"
   end
 
-  def cover
-    article = Publication.published.find_by!(slug: params[:slug], cover: "upload")
-    image = article.image || raise(ActiveRecord::RecordNotFound)
-    send_data image.data, type: image.mime, disposition: "inline"
-  end
-
   def model
     redirect_to helpers.primary_model_path
   end
@@ -46,17 +40,15 @@ class LabController < ApplicationController
   end
 
   def experts
+    @positions = JobPosition.advertised.order(:id)
   end
 
   def expert_position
-    raise ActiveRecord::RecordNotFound unless ExpertApplication::POSITIONS.key?(params[:position])
-
-    @application = ExpertApplication.new(position: params[:position])
+    @application = JobApplication.new(job_position: JobPosition.advertised.find_by!(slug: params[:position]))
   end
 
   def beta
     @signup = BetaSignup.new
-    @signup.model_key = BetaSignup::MODELS.keys.first if BetaSignup::MODELS.one?
   end
 
   def contact
@@ -75,7 +67,7 @@ class LabController < ApplicationController
 
   def join_beta
     @signup = BetaSignup.new(params.expect(beta_signup: [
-      :model_key, :first_name, :email, :phone, :country, :interests, { profiles: [] }
+      :first_name, :email, :phone, :country, { profiles: [] }
     ]))
     return render :beta, status: :unprocessable_entity unless @signup.save
 
@@ -85,11 +77,11 @@ class LabController < ApplicationController
   end
 
   def apply
-    @application = ExpertApplication.new(params.expect(expert_application: [
+    @application = JobApplication.new(params.expect(job_application: [
       :position, :first_name, :last_name, :email, :phone, :country, :experience,
       { sectors: [], subjects: [], grades: [] }
     ]))
-    raise ActiveRecord::RecordNotFound unless ExpertApplication::POSITIONS.key?(@application.position)
+    raise ActiveRecord::RecordNotFound unless @application.job_position
 
     @application.assign_attributes(sectors: [], subjects: [], grades: []) unless @application.teacher?
     if @application.save
@@ -116,6 +108,6 @@ class LabController < ApplicationController
 
   def confirm_beta_signup
     redirect_to beta_path(anchor: "inscription"), status: :see_other,
-      submission_notice: "Merci pour votre inscription à la bêta de #{@signup.model_label}. Nous vous contacterons par e-mail lorsqu’une place sera disponible."
+      submission_notice: "Merci pour votre inscription à la bêta de MEKA Primary 1. Nous vous contacterons par e-mail lorsqu’une place sera disponible."
   end
 end

@@ -1,0 +1,148 @@
+<% content_for :title, "#{@row[@key]} · #{@title} · MEKA" %>
+<% content_for :topbar_breadcrumb do %>
+  <% exercise_path = @kind == "exercises" && @unit.present? %>
+  <nav class="breadcrumb record-path<%= ' exercise-path' if exercise_path %>" aria-label="Fil d’Ariane">
+    <% unless exercise_path %>
+      <%= link_to "MEKA Primary", admin_root_path %><%= admin_icon(:chevron, 13) %>
+    <% end %>
+    <% if @unit %>
+      <%= link_to "Catalogue", admin_catalogue_path %><%= admin_icon(:chevron, 13) %>
+      <%= link_to @grade.code, admin_class_path(@grade.code) %><%= admin_icon(:chevron, 13) %>
+      <%= link_to subject_label(@unit.subject), admin_class_path(@grade.code, subject: @unit.subject) %><%= admin_icon(:chevron, 13) %>
+      <% if exercise_path %>
+        <%= link_to @unit.title, admin_record_path("units", @unit, anchor: "exercices"), class: "record-parent" %><%= admin_icon(:chevron, 13) %>
+      <% else %>
+        <span class="record-domain"><%= domain_label(@unit) %></span><%= admin_icon(:chevron, 13) %>
+        <% unless @kind == "units" %>
+          <%= link_to @unit.title, admin_record_path("units", @unit), class: "record-parent", title: @unit.title %><%= admin_icon(:chevron, 13) %>
+          <%= link_to @title, admin_class_path(@grade.code, subject: @unit.subject, tab: @kind) %><%= admin_icon(:chevron, 13) %>
+        <% end %>
+      <% end %>
+    <% else %>
+      <%= link_to @title, admin_catalogue_path(kind: @kind) %><%= admin_icon(:chevron, 13) %>
+    <% end %>
+    <span class="current" aria-current="page"><%= @kind == "units" ? @unit.title : @row[@key] %></span>
+  </nav>
+<% end %>
+<div class="v2 record-page"<% if @kind == "units" && MekaV2::Sources::CT_UNITS.include?(@unit.code) %> data-ct-pilot<% end %><% if @kind == "units" %> data-controller="unit-tabs" data-action="hashchange@window->unit-tabs#restore"<% end %>>
+  <% @reading_atlases&.each do |code, atlas| %>
+    <script type="application/json" id="meka-atlas-<%= code %>"><%= raw json_escape(atlas.to_json) %></script>
+  <% end %>
+  <% navigable = @unit && %w[units exercises].include?(@kind) %>
+  <header class="v2-header<%= ' record-navigation' if navigable %><%= ' unit-header' if @kind == 'units' %>"
+          <% if navigable %>data-controller="record-navigation" data-action="keydown@window->record-navigation#navigate"<% end %>>
+    <% if @previous_record %><%= render "record_neighbor", record: @previous_record, direction: "prev" %><% end %>
+    <div class="record-title">
+      <% upper_exercise = @kind == "exercises" && @grade && @grade.code != "CI" %>
+      <% record_title = if @kind == "units"
+        @unit.title
+      elsif upper_exercise
+        @row.payload.dig("source", "support", "title").presence || @unit.title
+      else
+        @row[@key]
+      end %>
+      <h1 class="page-title" title="<%= record_title %>"><%= record_title %></h1>
+      <% if @kind == "units" %>
+        <span class="page-title unit-reference"><%= @unit.code %></span>
+      <% elsif upper_exercise %>
+        <span class="unit-code subject-<%= @unit.subject %>"><%= @row.code %></span>
+      <% elsif @unit && @kind != "exercises" %>
+        <span class="unit-code subject-<%= @unit.subject %>"><%= @unit.code %></span>
+      <% end %>
+      <% if @kind == "units" %>
+        <div class="record-tags">
+          <%= unit_badges(@unit) %>
+          <span class="coverage-badge <%= 'has-content' if @lessons.any? %>"><%= @lessons.any? ? "Cours · Brouillon" : "Arbre seul" %></span>
+        </div>
+      <% end %>
+    </div>
+    <% if @next_record %>
+      <%= render "record_neighbor", record: @next_record, direction: "next" %>
+    <% elsif @kind == "trees" %>
+      <%= link_to "Parcourir les unités", admin_catalogue_path(subject: @row.subject), class: "btn btn-primary" %>
+    <% elsif current_user.admin? && %w[words banks].include?(@kind) %>
+      <%= link_to edit_variables_path(@kind, @row), class: "btn btn-primary" do %><%= admin_icon(:edit, 16) %><%= @kind == "words" ? "Modifier le mot" : "Modifier les variables" %><% end %>
+    <% end %>
+  </header>
+
+  <% case @kind %>
+  <% when "units", "exercises" %>
+    <% if @kind == "units" %><%= render "unit_tabs" %><% end %>
+    <div class="review-grid">
+      <div class="review-content" id="review-main">
+        <a href="#sources-pdf" class="review-jump" data-turbo="false">Voir les sources PDF</a>
+        <% if @kind == "units" %>
+          <%= render "unit" %>
+        <% else %>
+          <%= render "exercise", exercise: @row %>
+        <% end %>
+      </div>
+      <%= render "source_pages", pages: @source_pages || [] %>
+    </div>
+  <% when "lessons" %>
+    <%= render "lesson", lesson: @row %>
+    <section class="card"><h2>Scripts vocaux</h2><%= render "speech_list", title: @row.code, scripts: @row.speech_scripts %></section>
+  <% when "errors" %>
+    <section class="card">
+      <h2><%= @row.pattern %></h2>
+      <p class="subdued"><%= @row.origin %> · <%= @row.action %></p>
+      <h3>Remédiation</h3><p><%= remediation(@row) %></p>
+      <ol><% Array(@row.strategy&.dig("hints")).each do |hint| %><li><%= hint %></li><% end %></ol>
+    </section>
+  <% else %>
+    <dl class="record-meta card">
+      <% @row.attributes.except("id", "created_at", "updated_at").each do |key, value| %>
+        <% next if value.nil? || value.is_a?(Hash) || value.is_a?(Array) %>
+        <div><dt><%= key.humanize %></dt><dd><%= value %></dd></div>
+      <% end %>
+    </dl>
+    <% if @kind == "banks" %>
+      <details class="card"><summary>Exercices liés · <%= @linked.size %></summary>
+        <div class="tag-list"><% @linked.each do |item| %><%= link_to item.code, admin_record_path("exercises", item), class: "btn btn-sm" %><% end %></div>
+      </details>
+    <% end %>
+  <% end %>
+
+  <% editable = %w[words banks].include?(@kind) || (@kind == "exercises" && @grade&.code == "CI") %>
+  <% if current_user.admin? && editable %><%= render "editor" %><% end %>
+
+  <details class="technical-section card">
+    <summary>Données techniques<%= " et banques liées" if @kind == "exercises" %></summary>
+    <% if @kind == "exercises" %>
+      <div class="record-tags">
+        <span>Version <%= @row.version_number %></span>
+        <span><%= @row.template_engine %></span>
+        <span>Paire · <%= @row.pair_code %></span>
+        <span><%= @row.probes.size %> sondes</span>
+      </div>
+      <% support = @row.payload.dig("source", "support") %>
+      <% if support&.fetch("type") == "tableau" %>
+        <% if MekaV2::VisualMaterial.illustrated_ct?(@row) %>
+          <%= render "support_coordinates", support: support, title: "Tableau descriptif de la planche" %>
+        <% elsif MekaV2::VisualMaterial.collection?(@row) || MekaV2::VisualMaterial.illustrated_math?(@row) %>
+          <%= render "support_coordinates", support: support %>
+        <% end %>
+      <% end %>
+      <div class="linked-banks">
+        <strong>Banques liées</strong>
+        <% VariableBank.where(code: @row.template_defaults.fetch("variable_bank_codes", [])).select(:id, :code).order(:code).each do |bank| %>
+          <%= link_to bank.code, admin_record_path("banks", bank), class: "btn btn-sm" %>
+        <% end %>
+      </div>
+    <% end %>
+    <% @row.attributes.each do |key, value| %>
+      <% next unless value.is_a?(Hash) || value.is_a?(Array) %>
+      <details class="raw-json v2-panel" data-field="<%= key %>">
+        <summary><%= { "payload" => "Exercice résolu", "template_payload" => "Modèle paramétré", "template_defaults" => "Variables par défaut",
+          "representations" => "Représentations", "progressive_steps" => "Étapes", "strategy" => "Remédiation", "entries" => "Contenu de la banque",
+          "vision_sheet" => "Planche visuelle", "speech_specs" => "Spécifications vocales", "speech_scripts" => "Scripts vocaux", "metadata" => "Métadonnées",
+          "probes" => "Sondes", "planned_bridges" => "Passerelles" }.fetch(key, key.humanize) %> <small>JSON</small></summary>
+        <pre><%= JSON.pretty_generate(value) %></pre>
+      </details>
+    <% end %>
+    <details class="raw-json v2-panel">
+      <summary>Identifiants et attributs <small>JSON</small></summary>
+      <pre><%= JSON.pretty_generate(@row.attributes.reject { |_, value| value.is_a?(Hash) || value.is_a?(Array) }.as_json) %></pre>
+    </details>
+  </details>
+</div>

@@ -1,0 +1,7 @@
+<% pages.each do |page| %>
+  <button type="button" class="src-tab" data-source-pages-target="tab" data-action="source-pages#select"
+          aria-pressed="<%= page == @source_pages.first %>" aria-controls="page-<%= page[:sha] %>-<%= page[:page] %>"
+          title="<%= page[:country] %> · <%= page[:title] %>">
+    <%= page[:usage] %> · <%= page[:short] %> p. <%= page[:page] %>
+  </button>
+<% end %>

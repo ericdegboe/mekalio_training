@@ -1,5 +1,5 @@
 <% content_for :title, "Programme bêta · MeKalio" %>
-<% content_for :description, "Choisissez le modèle d’IA éducative que vous souhaitez tester et rejoignez le programme bêta de MeKalio." %>
+<% content_for :description, "Rejoignez le programme bêta de MeKalio pour tester MEKA Primary 1." %>
 <% content_for :body_class, "signup-page beta-page" %>
 
 <section class="hero" aria-labelledby="beta-heading">
@@ -34,20 +34,15 @@
               <ul>
                 <% @signup.errors.attribute_names.each do |field| %>
                   <li><%= {
-                    model_key: "Choisissez un modèle disponible.",
                     first_name: "Indiquez votre prénom.", email: "Vérifiez votre adresse e-mail.",
                     country: "Sélectionnez votre pays de résidence.", phone: "Vérifiez votre numéro et son indicatif.",
-                    profiles: "Choisissez au moins un profil.", interests: "Limitez votre réponse à 500 caractères."
+                    profiles: "Choisissez au moins un profil."
                   }.fetch(field) %></li>
                 <% end %>
               </ul>
             <% end %>
           </div>
         <% end %>
-        <div class="full-width">
-          <%= form.label :model_key, "Quel modèle souhaitez-vous tester ?" %>
-          <%= form.select :model_key, BetaSignup::MODELS.invert, { prompt: "Choisir un modèle" }, required: true %>
-        </div>
         <div>
           <%= form.label :first_name, "Prénom" %>
           <%= form.text_field :first_name, required: true, maxlength: 60, autocomplete: "given-name" %>
@@ -61,10 +56,6 @@
           <%= form.label :profiles, "Vous êtes…" %>
           <%= form.select :profiles, BetaSignup::PROFILES, { include_hidden: false },
                 multiple: true, required: true, data: { placeholder: "Choisir un ou plusieurs profils" } %>
-        </div>
-        <div class="full-width">
-          <%= form.label :interests, "Qu’aimeriez-vous tester avec ce modèle ? (facultatif)" %>
-          <%= form.text_area :interests, rows: 3, maxlength: 500 %>
         </div>
         <%= form.submit "Rejoindre le programme bêta", class: "button full-width" %>
       <% end %>

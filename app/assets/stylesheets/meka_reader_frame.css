@@ -1,0 +1,31 @@
+/* Embed the manuscript's content at its natural height inside the review. */
+html body { margin: 0; min-height: 0; }
+#app > header, #root > header, #root .practice-nav, #root .preview-title,
+#root .lower, body > .skip, #app aside, #app .cp-foot,
+#app .cp-main > nav, #app .cp-main > .cp-tabs, #app .e-navigation,
+#app .cp-selector, #app .e-switch, #app .e-top,
+#app [data-act="private"], #app [data-act="answer"], #app [data-act="show-answer"],
+#app [data-action="private"], #app [data-action="answer"],
+#app [data-act="demo"], #app [data-act="show"], #app [data-act="show-again"] {
+  display: none !important;
+}
+#app .cp-body, #app .e-grid, #app .ce-body {
+  display: block !important;
+  width: 100%;
+  max-width: 100%;
+  padding: 0;
+  margin: 0;
+}
+#app .cp-main, #app .e-body, #root main.extent {
+  margin: 0;
+  padding: 8px;
+  width: auto;
+  max-width: 100%;
+  min-width: 0;
+}
+
+/* The two review columns give the original footer less space than a full page. */
+#app .e-foot,
+#app .e-foot .e-row,
+#app .e-history { flex-wrap: wrap; row-gap: 6px; }
+#app .e-foot button { flex-shrink: 0; }

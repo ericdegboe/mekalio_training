@@ -1,0 +1,17 @@
+<table class="hub-table">
+  <thead><tr><th>Référence</th><th>Catégorie</th><th>Matière</th><th>Détail</th><% if current_user.admin? %><th>Édition</th><% end %></tr></thead>
+  <tbody>
+    <% @hub.rows.each do |record| %>
+      <% bank = record.is_a?(VariableBank); kind = bank ? "banks" : "words" %>
+      <tr data-kind="<%= kind %>">
+        <td><%= link_to bank ? record.code : record.singular, admin_record_path(kind, record), class: "row-link" %>
+          <small><%= bank ? "Banque de variables" : "Entrée lexicale" %></small></td>
+        <% category = bank ? record.kind : record.category %>
+        <td data-label="Catégorie"><%= Admin::CatalogueHelper::CATEGORY_LABELS.fetch(category, category) %></td>
+        <td data-label="Matière"><%= bank ? subject_label(record.subject) : record.subject_scopes.map { |s| subject_label(s) }.join(" · ") %></td>
+        <td data-label="Détail"><%= bank ? "Version #{record.version_number}" : lexical_details(record) %></td>
+        <% if current_user.admin? %><td data-label="Édition"><%= link_to edit_variables_path(kind, record), class: "inline-action" do %><%= admin_icon(:edit, 14) %>Modifier<% end %></td><% end %>
+      </tr>
+    <% end %>
+  </tbody>
+</table>

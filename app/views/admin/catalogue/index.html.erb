@@ -1,58 +1,44 @@
-<% title = @subject ? "Programme de #{catalogue_subject_name(@subject).downcase}" : "Classes" %>
-<% content_for :title, "#{title} · Catalogue Mekalio" %>
-<% content_for :breadcrumb, "Catalogue Mekalio" %>
-
-<%= render "admin/catalogue/path", grade: @grade, subject: @subject if @grade %>
-<header class="page-header">
-  <h1 class="page-title"><%= title %></h1>
-  <%= link_to "Arbre des connaissances", admin_knowledge_path, class: "btn btn-sm" if @has_graph %>
-</header>
-
-<% if @classes %>
-  <% @classes.each do |grade| %>
-    <% subjects = @subjects_by_grade.fetch(grade.id, []) %>
-    <% grade_search = [grade.code, grade.name, grade.age_range].compact.join(" ") %>
-    <% subject_searches = subjects.map { |subject| "#{grade_search} #{catalogue_subject_name(subject)}" } %>
-    <section class="catalogue-grade" id="<%= dom_id(grade) %>" aria-labelledby="<%= dom_id(grade, :title) %>"
-        data-searchable data-search="<%= ([grade_search] + subject_searches).join("\n") %>">
-      <header class="catalogue-grade-heading">
-        <h2 id="<%= dom_id(grade, :title) %>"><%= grade.name %></h2>
-        <% if grade.age_range.present? %><span class="text-muted"><%= grade.age_range %></span><% end %>
-      </header>
-      <% if subjects.empty? %>
-        <p class="text-muted">Les matières de cette classe ne sont pas encore disponibles.</p>
-      <% else %>
-        <ul class="catalogue-choices catalogue-subjects">
-          <% subjects.zip(subject_searches).each do |subject, search| %>
-            <li data-searchable data-search="<%= search %>">
-              <%= link_to admin_catalogue_path(grade_level_id: grade.id, subject_id: subject.id), class: "catalogue-choice" do %>
-                <strong><%= catalogue_subject_name(subject) %></strong>
-                <span class="catalogue-chevron" aria-hidden="true">›</span>
-              <% end %>
-            </li>
-          <% end %>
-        </ul>
+<% content_for :breadcrumb, @title %>
+<div class="v2">
+  <h1 class="page-title"><%= @title %> <small><%= @count %></small></h1>
+  <%= form_with url: admin_catalogue_path, method: :get, class: "v2-filter" do |f| %>
+    <%= f.hidden_field :kind, value: @kind %>
+    <%= f.select :subject, [["Mathématiques","MATH"],["Lecture","READ"],["Pensée critique","CT"]], { include_blank: "Toutes les matières", selected: params[:subject] }, class: "select", "aria-label": "Matière" %>
+    <% unless %w[words imports trees].include?(@kind) %>
+      <%= f.select :grade, @grades.map(&:code), { include_blank: "Toutes les classes", selected: params[:grade] }, class: "select", "aria-label": "Classe" %>
+    <% end %>
+    <% if @domains %>
+      <%= f.select :domain, domain_options(@domains), { include_blank: "Tous les domaines", selected: params[:domain] }, class: "select", "aria-label": "Domaine" %>
+    <% end %>
+    <%= f.search_field :q, value: params[:q], placeholder: "Rechercher dans la liste", class: "input", "aria-label": "Recherche" %>
+    <%= f.submit "Filtrer", class: "btn btn-primary" %>
+    <%= link_to "Effacer", admin_catalogue_path(kind: @kind), class: "btn" %>
+  <% end %>
+  <% if @kind == "words" && current_user.admin? %>
+    <details id="ajout" class="card" <%= "open" if params[:add] == "1" %>><summary>Ajouter un mot</summary><%= render "word", word: LexicalEntry.new %></details>
+  <% end %>
+  <div class="card-flush table-wrap">
+    <table class="data-table">
+      <thead><tr><th>Référence</th><th>Détail</th><th>Rattachement</th></tr></thead>
+      <tbody>
+      <% @rows.each do |row| %>
+        <tr>
+          <td><%= link_to row[@key], admin_record_path(@kind, row, @unit_filters || {}) %></td>
+          <td data-label="Détail"><%= row[@detail].to_s.truncate(105) %></td>
+          <td data-label="Rattachement"><% if @kind == "units" %>
+            <%= row.lessons.empty? ? "Arbre seul" : "Cours · Brouillon" %>
+          <% elsif row.respond_to?(:curriculum_unit) %>
+            <%= link_to row.curriculum_unit.code, admin_record_path("units", row.curriculum_unit) if row.curriculum_unit %>
+          <% else %><%= row.try(:subject) || row.subject_scopes.join(" · ") %><% end %></td>
+        </tr>
       <% end %>
-    </section>
-  <% end %>
-  <% if @classes.empty? %><p>Aucune classe disponible pour le moment.</p><% end %>
-<% elsif @units_by_chapter.empty? %>
-  <p>Le programme de cette matière est en préparation.</p>
-<% else %>
-  <% @units_by_chapter.each do |chapter, units| %>
-    <section class="card-flush" aria-labelledby="<%= dom_id(chapter) %>">
-      <div class="card-head-padded"><h2 class="card-title" id="<%= dom_id(chapter) %>"><%= chapter.name %></h2></div>
-      <ol class="catalogue-units">
-        <% units.each do |unit| %>
-          <li data-searchable data-search="<%= "#{unit.notion.display_code} #{unit.notion.code} #{unit.title} #{chapter.name}" %>">
-            <%= link_to admin_notion_path(unit.notion_id, from: "catalogue", tab: "unit", version: unit.version_number) do %>
-              <span class="mono catalogue-unit-code"><%= unit.notion.display_code %></span>
-              <span><%= unit.title %></span>
-              <span class="catalogue-chevron" aria-hidden="true">›</span>
-            <% end %>
-          </li>
-        <% end %>
-      </ol>
-    </section>
-  <% end %>
-<% end %>
+      </tbody>
+    </table>
+    <% if @count.zero? %><p class="card">Aucun résultat pour ces critères.</p><% end %>
+  </div>
+  <nav class="v2-filter">
+    <%= link_to "← Précédent", request.query_parameters.merge(page: @page - 1), class: "btn" if @page > 1 %>
+    <span>Page <%= @page %> sur <%= [1, (@count / 40.0).ceil].max %></span>
+    <%= link_to "Suivant →", request.query_parameters.merge(page: @page + 1), class: "btn" if @page * 40 < @count %>
+  </nav>
+</div>

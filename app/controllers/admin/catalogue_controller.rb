@@ -1,46 +1,216 @@
 module Admin
   class CatalogueController < BaseController
-    def knowledge
-      @nodes = ImportBatch.where(source: PrimaryCurriculumImporter::SOURCE, status: "completed")
-        .order(id: :desc).pick(Arel.sql("sync_report -> 'graphe'"))
-      raise ActiveRecord::RecordNotFound unless @nodes
-      grades = PrimaryCurriculumImporter::CLASSES
-      @subjects = { "MATH" => "Mathématiques", "READ" => "Lecture", "CT" => "Pensée critique" }
-      @choice = @nodes[params[:unite]]
-      raise ActiveRecord::RecordNotFound if params[:unite].present? && !@choice
+    SECTIONS = {
+      "trees" => [CurriculumTree, "Arbres", :subject, :version_label],
+      "units" => [CurriculumUnit, "Toutes les unités", :code, :title],
+      "lessons" => [Lesson, "Cours", :code, :classroom_method],
+      "errors" => [ErrorFamily, "Familles d’erreurs", :code, :pattern],
+      "exercises" => [Exercise, "Exercices", :code, :template_engine],
+      "words" => [LexicalEntry, "Lexique", :singular, :category],
+      "banks" => [VariableBank, "Banques de variables", :code, :schema_version],
+      "imports" => [ImportBatch, "Journal des imports", :bundle_name, :status]
+    }.freeze
+    before_action :require_admin_write!, only: %i[create update]
+    before_action :section, only: %i[index show update create]
 
-      @grade_filter = params[:classe].presence_in(grades)
-      @grade_filter = nil if @choice && @choice["classe"] != @grade_filter
-      @choice ||= @nodes["CE2-M24"] unless @grade_filter
-      @choice ||= @nodes.values.select { |n| !@grade_filter || n["classe"] == @grade_filter }
-        .min_by { |n| [grades.index(n["classe"]), @subjects.keys.index(n["matiere"]), n["id"]] }
+    def overview
+      inventory = MekaV2::Curriculum.new
+      @matrix = inventory.overview
+      @totals = { "Arbres" => CurriculumTree.where(status: "active").count, "Unités" => inventory.units.size,
+        "Cours" => Lesson.count, "Exercices" => Exercise.count, "Familles d’erreurs" => ErrorFamily.count,
+        "Banques" => VariableBank.count, "Entrées lexicales" => LexicalEntry.count }
+    end
+
+    def classroom
+      @grade = GradeLevel.find_by!(code: params[:grade])
+      if params[:tab] == "lessons"
+        filters = params.permit(:subject, :domain, :q, :page).to_h.merge(tab: "units", course: "with")
+        return redirect_to admin_class_path(@grade.code, filters)
+      end
+      @hub = MekaV2::Classroom.new(@grade, params)
+    end
+
+    def knowledge
+      @graph = MekaV2::KnowledgeGraph.new
+      @view_mode = params[:vue] == "3d" ? "3d" : "2d"
+      @selected = params[:unite].presence
+      raise ActiveRecord::RecordNotFound if @selected && !@graph.nodes.key?(@selected)
+    end
+
+    def svg_library
+      @gallery = params[:vue].presence || "dessins"
+      raise ActiveRecord::RecordNotFound unless %w[dessins planches icones historique].include?(@gallery)
+
+      response.headers["Cache-Control"] = "private, no-store"
+      if @gallery == "planches"
+        @illustrated_units = MekaV2::VisualMaterial.illustrated_units.to_a
+        @unit = if params[:unite].present?
+          @illustrated_units.find { |unit| unit.code == params[:unite] } || raise(ActiveRecord::RecordNotFound)
+        else
+          @illustrated_units.first
+        end
+        @exercises = @unit ? @unit.exercises.merge(MekaV2::VisualMaterial.illustrated_exercises).preload(:lesson, :curriculum_unit).order(MekaV2::Classroom::EXERCISE_ORDER) : []
+      end
+      if @gallery == "dessins"
+        @reading_atlases = reading_atlases(VariableBank.all)
+        figures = VariableBank.find_by(code: "READ-CI-2-FIGURES", active: true)&.entries
+        if figures
+          @figures = { geometry: figures.fetch("geometry") }
+          %w[lettering scenes buttons].each do |group|
+            @figures[group] = figures.fetch(group).map { |item| item.slice("key", "path", "word", "action") }
+          end
+        end
+      elsif @unit&.subject == "READ"
+        @reading_atlases = reading_atlases(VariableBank.all)
+      end
     end
 
     def index
-      if params[:grade_level_id].blank?
-        @has_graph = ImportBatch.exists?(source: PrimaryCurriculumImporter::SOURCE, status: "completed")
-        @classes = GradeLevel.ordered
-        @subjects_by_grade = Subject.ordered.joins(:chapters)
-          .select("subjects.*", "chapters.grade_level_id AS catalogue_grade_id")
-          .distinct.group_by(&:catalogue_grade_id)
-        return
+      @grades = admin_grades
+      if params.slice(:kind, :grade, :subject, :domain, :q, :page).empty?
+        @kind = "grades"
+        @grade_totals = MekaV2::Curriculum.new.grade_totals
+        return render :grades
       end
 
-      @grade = GradeLevel.find(params[:grade_level_id])
-      if params[:subject_id].blank?
-        return redirect_to admin_catalogue_path(anchor: helpers.dom_id(@grade))
+      subject = params[:subject].presence
+      grade = GradeLevel.find_by!(code: params[:grade]) if params[:grade].present?
+      units = CurriculumUnit.all
+      units = units.where(subject: subject) if subject
+      units = units.where(grade_level: grade) if grade
+      @domains = units.distinct.order(:domain).pluck(:domain) if @kind == "units"
+      units = units.where(domain: params[:domain]) if params[:domain].present?
+      scope = @model.all
+      case @kind
+      when "units"
+        @unit_filters = params.permit(:grade, :subject, :domain, :q).to_h.compact_blank
+        scope = MekaV2::Curriculum.search_units(units.joins(:grade_level), @unit_filters["q"]).preload(:lessons)
+      when "words"
+        scope = scope.where("? = ANY(subject_scopes)", subject) if subject
+      when "imports", "banks", "trees"
+        scope = scope.where(subject: subject) if subject
+        scope = scope.where(grade_level_id: [nil, grade.id]) if grade && @kind == "banks"
+      else scope = scope.joins(curriculum_unit: :grade_level).preload(:curriculum_unit).where(curriculum_unit: units)
       end
+      if @kind != "units" && params[:q].present?
+        pattern = "%#{ApplicationRecord.sanitize_sql_like(params[:q].to_s)}%"
+        condition = "#{@model.table_name}.#{@key} ILIKE :q OR #{@model.table_name}.#{@detail} ILIKE :q"
+        condition += " OR curriculum_units.code ILIKE :q" if @kind == "exercises"
+        scope = scope.where(condition, q: pattern)
+      end
+      @count = scope.count
+      @page = params[:page].to_i.clamp(1, 100_000)
+      scope = scope.in_order_of(:subject, MekaV2::Curriculum::SUBJECTS.keys) if %w[trees banks].include?(@kind)
+      scope = scope.order(Arel.sql(MekaV2::Curriculum::ORDER)) if %w[units lessons exercises errors].include?(@kind)
+      scope = @kind == "exercises" ? scope.order(MekaV2::Classroom::EXERCISE_ORDER) : scope.order(@key, :id)
+      @rows = scope.limit(40).offset(40 * (@page - 1))
+    end
 
-      @subject = Subject.where(id: @grade.chapters.reorder(nil).select(:subject_id)).find(params[:subject_id])
-      # Load only the latest title per unit, keeping the three documents for the detail page.
-      units = CurriculumUnitVersion.joins(notion: :chapter)
-        .where(chapters: { grade_level_id: @grade.id, subject_id: @subject.id })
-        .select("DISTINCT ON (notion_id) notion_id, version_number, title")
-        .order(:notion_id, version_number: :desc).preload(notion: :chapter)
-      @units_by_chapter = units.sort_by do |unit|
-        notion = unit.notion
-        [ notion.chapter.position, notion.chapter_id, notion.position, notion.id ]
-      end.group_by { |unit| unit.notion.chapter }
+    def show
+      @row = @model.find(params[:id])
+      @unit = @row.is_a?(CurriculumUnit) ? @row : @row.try(:curriculum_unit)
+      @grade = @unit&.grade_level
+      if @kind == "units"
+        load_unit_neighbors
+        @graph = MekaV2::KnowledgeGraph.new
+        @connections = @graph.connections(@unit.code)
+        @lessons = @unit.lessons.order(:code).to_a
+        @exercises = @unit.exercises.preload(:lesson, :curriculum_unit).order(MekaV2::Classroom::EXERCISE_ORDER).to_a
+        @errors = @unit.error_families.order(:code).to_a
+      elsif @kind == "exercises" && @unit
+        load_exercise_neighbors
+      end
+      if @unit && %w[units exercises].include?(@kind)
+        response.headers["Cache-Control"] = "private, no-store"
+        @source_pages = MekaV2::ReviewSources.index.pages(@unit,
+          lessons: @lessons || [@row.lesson].compact, exercise: (@row if @kind == "exercises"))
+      end
+      if @unit&.subject == "READ" && %w[units exercises].include?(@kind)
+        codes = (@exercises || [@row]).filter_map { |ex| ex.vision_sheet&.fetch("rendering_bank") }.uniq
+        @reading_atlases = reading_atlases(VariableBank.where(code: codes))
+      end
+      if @kind == "banks"
+        @linked = Exercise.joins(curriculum_unit: :grade_level)
+          .where("exercises.template_defaults @> ?::jsonb", { variable_bank_codes: [@row.code] }.to_json)
+          .order(Arel.sql(MekaV2::Curriculum::ORDER), MekaV2::Classroom::EXERCISE_ORDER)
+      end
+    end
+
+    def update
+      row = @model.find(params[:id])
+      edit = @kind == "words" ? word_fields : JSON.parse(params.require(:edit))
+      raise ArgumentError unless edit.is_a?(Hash)
+      MekaV2::Editor.apply!(row, edit, stamp: params.require(:stamp))
+      redirect_to admin_record_path(@kind, row, exercise_filters), notice: "Modification validée et enregistrée."
+    rescue JSON::ParserError, ArgumentError, KeyError, ActiveRecord::RecordInvalid => error
+      redirect_to admin_record_path(@kind, row, exercise_filters), alert: "Modification refusée. #{error.message.truncate(250)}"
+    end
+
+    def create
+      word = LexicalEntry.new
+      MekaV2::Editor.apply!(word, word_fields)
+      redirect_to admin_record_path("words", word), notice: "Entrée ajoutée et modèles vérifiés."
+    rescue ArgumentError, KeyError, ActiveRecord::RecordInvalid => error
+      redirect_to admin_catalogue_path(kind: "words"), alert: error.message.truncate(250)
+    end
+
+    private
+
+    def reading_atlases(scope)
+      scope.where(subject: "READ", kind: "visual_atlas", active: true).where("entries->'atlas'->'glyphs' IS NOT NULL").order(:code)
+        .pluck(:code, :entries).to_h.transform_values { |data| data.slice("drawing", "atlas") }
+    end
+
+    def exercise_filters
+      return {} unless @kind == "exercises" && params[:from] == "class"
+
+      params.permit(:from, :subject, :domain, :q).to_h.compact_blank
+    end
+
+    def load_exercise_neighbors
+      @exercise_filters = exercise_filters
+      scope = @unit.exercises
+      if @exercise_filters["from"] == "class"
+        units = MekaV2::Curriculum.active.where(grade_level: @grade)
+        units = units.where(subject: @exercise_filters["subject"]) if @exercise_filters["subject"]
+        units = units.where(domain: @exercise_filters["domain"]) if @exercise_filters["domain"]
+        scope = MekaV2::Classroom.exercise_scope(units.select(:id), @exercise_filters["q"])
+          .order(Arel.sql(MekaV2::Curriculum::ORDER))
+      end
+      exercises = scope.order(MekaV2::Classroom::EXERCISE_ORDER).select(:id, :code,
+        "COALESCE(NULLIF(exercises.payload#>>'{source,support,title}', ''), exercises.payload#>>'{steps,0,prompt}') AS title")
+      assign_neighbors(exercises.to_a)
+    end
+
+    def load_unit_neighbors
+      @unit_filters = params.permit(:grade, :subject, :domain, :q).to_h.compact_blank
+      classroom = params[:from] == "class"
+      @unit_filters.merge!(params.permit(:from, :course).to_h.compact_blank) if classroom
+      scope = classroom ? MekaV2::Curriculum.active : CurriculumUnit.joins(:grade_level)
+      scope = MekaV2::Curriculum.filter_course(scope, @unit_filters["course"])
+      scope = scope.where(grade_levels: { code: @unit_filters["grade"] }) if @unit_filters["grade"]
+      scope = scope.where(subject: @unit_filters["subject"]) if @unit_filters["subject"]
+      scope = scope.where(domain: @unit_filters["domain"]) if @unit_filters["domain"]
+      units = MekaV2::Curriculum.search_units(scope, @unit_filters["q"], classroom: classroom)
+        .order(Arel.sql(MekaV2::Curriculum::ORDER), :id).select(:id, :code, :title).to_a
+      assign_neighbors(units)
+    end
+
+    def assign_neighbors(records)
+      index = records.index { |record| record.id == @row.id }
+      return unless index
+
+      @previous_record = records[index - 1] if index.positive?
+      @next_record = records[index + 1]
+    end
+
+    def word_fields
+      params.permit(:subject, :category, :singular, :plural, :gender, :onset).to_h.stringify_keys
+    end
+
+    def section
+      @kind = params[:kind].presence || "units"
+      @model, @title, @key, @detail = SECTIONS.fetch(@kind) { raise ActiveRecord::RecordNotFound }
     end
   end
 end

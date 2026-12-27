@@ -78,13 +78,10 @@
       <div>
         <%= f.label :cover, "Couverture", class: "field-label" %>
         <% choices = Publication::GALLERY.invert %>
-        <% choices["Fichier importé"] = "upload" if @publication.cover == "upload" %>
         <%= f.select :cover, choices, { include_blank: "Sans couverture" }, class: "select" %>
       </div>
       <% if (src = publication_cover(@publication, preview: true)) %><img src="<%= src %>" alt=""><% end %>
       <div>
-        <%= f.label :upload, "Ou importer une image", class: "field-label" %>
-        <%= f.file_field :upload, accept: "image/jpeg,image/png,image/webp" %>
         <p class="field-help">JPEG, PNG ou WebP · 5 Mo maximum · format paysage</p>
       </div>
       <div>

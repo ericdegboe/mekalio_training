@@ -83,14 +83,7 @@ module PublicationsHelper
   end
 
   def publication_cover(article, preview: false)
-    if article.cover == "upload"
-      if preview
-        image = article.image
-        "data:#{image.mime};base64,#{Base64.strict_encode64(image.data)}" if image
-      else
-        article_cover_path(article.slug, v: article.updated_at.to_i)
-      end
-    elsif Publication::GALLERY.key?(article.cover)
+    if Publication::GALLERY.key?(article.cover)
       "/lab/#{article.cover}.webp"
     end
   end

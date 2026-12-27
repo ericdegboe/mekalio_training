@@ -85,6 +85,7 @@ footer a:not(.brand):hover::after { transform: scaleX(1) }
 @keyframes approach { from { transform: scale(1) } to { transform: scale(1.035) } }
 @keyframes enter { from { opacity: 0; transform: translateY(20px) } }
 .intro > *, .arrive { animation: enter .8s cubic-bezier(.2,.7,.2,1) backwards }
+.home .hero h1 { color: white; animation: none }
 .intro p { animation-delay: .12s }
 .actions { animation-delay: .23s }
 

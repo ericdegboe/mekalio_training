@@ -1,0 +1,11 @@
+<nav class="unit-nav" aria-label="Sections de la fiche unité" data-turbo="false"
+     data-unit-tabs-target="list" data-action="keydown->unit-tabs#navigate">
+  <% [["cours", "Objectif et cours"], ["relations", "Relations"],
+      ["exercices", "Exercices", @exercises.size], ["erreurs", "Erreurs", @errors.size],
+      ["voix", "Voix"], ["sources-pdf", "Sources PDF"]].each do |id, label, count| %>
+    <a href="#<%= id %>" id="tab-<%= id %>" aria-controls="<%= id %>"
+       data-unit-tabs-target="tab" data-action="click->unit-tabs#select">
+      <%= label %><% if count %><span class="count-pill"><%= count %></span><% end %>
+    </a>
+  <% end %>
+</nav>

@@ -1,3 +1,26 @@
+# MEKA Primary V2
+
+Cette branche utilise exclusivement les bases locales `meka_v2_development` et `meka_v2_test`. Voir le [rapport de construction et de rejeu](docs/RAPPORT_BDD_V2_IMPORT.md) et le [protocole de contre-vérification](docs/PROMPT_GEMINI_BDD_V2.md). Le catalogue reste interne. L’accès passe par `/login` puis `/admin`.
+
+## Relecture de l’admin sur ordinateur
+
+L’interface interne `/admin` se contrôle dans Chrome à **1 280 px de large**, en clair et en sombre. Chaque vague utilise son périmètre explicite. Les contrôles à 360 et 320 px concernent uniquement les écrans ou composants élève visés par une mission, ou une demande explicite de vérification mobile lors d’une refonte de la mise en page.
+
+Pour [Maths CI V2-2](docs/MEKA-V2-revue-V2-2.md), lancer depuis `meka_admin/` avec Chrome et le module Node `playwright` déjà installés sur la machine.
+
+```sh
+NODE_PATH="$HOME/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules" \
+  MEKA_MATH_SCOPE=V2-2 bin/rails test test/system/meka_v2_admin_test.rb
+```
+
+Le [test Rails](test/system/meka_v2_admin_test.rb) importe uniquement N01, N05, P01 et P05 dans une transaction de `meka_v2_test`. Le [contrôle Chrome](script/check_meka_admin.cjs) ouvre un profil temporaire, vérifie les cours dépliés, les exercices, les gestes et les onglets PDF, puis ferme le navigateur. Toute erreur de console, requête externe, vignette manquante ou sortie du cadre fait échouer le test. Avec `MEKA_MATH_SCOPE=V2-2`, l’entrée `RAILS_ENV=test bin/rails runner script/check_meka_browser.rb` lance ce même test desktop. Le parcours historique sans périmètre concerne l’application élève sous `/app`.
+
+---
+
+## Documentation historique V1
+
+Les commandes ci-dessous concernent l’ancienne branche et ne doivent pas être exécutées sur V2.
+
 # Mekalio Lab
 
 Le laboratoire Rails relie les données préparées sur le Mac, les expériences, les décisions et les avis enseignants. Les observateurs consultent les résultats. Les enseignants accèdent aux missions qui leur sont attribuées.

@@ -1,0 +1,12 @@
+<details class="speech-list">
+  <summary><%= title %> <span class="count-pill"><%= scripts.size %></span></summary>
+  <ol>
+    <% scripts.each do |spec| %>
+      <li><small><%= speech_type(spec) %></small>
+        <span><%= speech_text(spec) %>
+          <% if spec["stimulus_id"] %><br><small><%= spec["stimulus_id"] %></small><% end %>
+        </span>
+      </li>
+    <% end %>
+  </ol>
+</details>

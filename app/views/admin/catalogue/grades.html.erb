@@ -1,0 +1,28 @@
+<% content_for :title, "Catalogue · MEKA Primary" %>
+<% content_for :breadcrumb, "Catalogue" %>
+<div class="v2">
+  <header class="v2-header">
+    <h1 class="page-title">Catalogue</h1>
+    <%= link_to admin_catalogue_path(kind: "units"), class: "inline-action" do %>
+      Toutes les unités <%= admin_icon(:arrow, 16) %>
+    <% end %>
+  </header>
+  <nav class="catalogue-grades" aria-label="Classes du primaire">
+    <% @grades.each do |grade| %>
+      <% totals = @grade_totals.fetch(grade.id, {}) %>
+      <%= link_to admin_class_path(grade.code), class: "card grade-card", data: { grade: grade.code } do %>
+        <div class="grade-heading">
+          <h2><%= grade.code %></h2>
+          <%= admin_icon(:arrow, 20) %>
+        </div>
+        <p><%= grade.name %></p>
+        <dl>
+          <% { units: "Unités", lessons: "Cours", exercises: "Exercices" }.each do |key, label| %>
+            <div><dt><%= label %></dt><dd><%= totals.fetch(key, 0) %></dd></div>
+          <% end %>
+        </dl>
+      <% end %>
+    <% end %>
+  </nav>
+  <% if @grades.empty? %><p class="empty-state">Aucune classe importée.</p><% end %>
+</div>

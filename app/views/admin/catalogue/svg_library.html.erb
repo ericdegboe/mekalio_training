@@ -1,0 +1,52 @@
+<% content_for :title, "Bibliothèque SVG · MEKA" %>
+<% content_for :breadcrumb, "Bibliothèque SVG" %>
+<% sections = { "dessins" => "Dessins", "planches" => "Planches du catalogue", "icones" => "Icônes", "historique" => "Historique" } %>
+<div class="v2 svg-library" data-controller="svg-library" data-svg-library-section-value="<%= @gallery %>">
+  <header class="v2-header">
+    <h1 class="page-title">Bibliothèque SVG</h1>
+    <nav class="svg-sections" aria-label="Collections SVG">
+      <% sections.each do |key, label| %>
+        <%= link_to label, admin_svg_library_path(vue: key), aria: { current: ("page" if key == @gallery) } %>
+      <% end %>
+    </nav>
+  </header>
+  <% if @gallery == "planches" %>
+    <%= render "svg_boards" %>
+  <% else %>
+    <% if @gallery == "historique" %>
+      <p class="subdued">Dessins et scènes des premières versions de Mekalio. Ces modèles sont présentés séparément du catalogue V2.</p>
+    <% end %>
+    <% data = @gallery == "icones" ? Admin::CatalogueHelper::ICON_PATHS : { atlases: @reading_atlases, figures: @figures } %>
+    <script type="application/json" data-svg-library-target="data"><%= raw json_escape(data.to_json) %></script>
+    <div class="svg-filters">
+      <label class="svg-query"><%= admin_icon(:search, 17) %>
+        <input type="search" aria-label="Rechercher dans la bibliothèque" placeholder="Rechercher un dessin, un objet…" data-svg-library-target="query" data-action="input->svg-library#filter">
+      </label>
+      <select aria-label="Matière" data-svg-library-target="subject" data-action="change->svg-library#chooseSubject"></select>
+      <select aria-label="Bibliothèque" data-svg-library-target="library" data-action="change->svg-library#filter"></select>
+      <button type="button" class="btn btn-sm" aria-label="Réinitialiser les filtres" title="Réinitialiser les filtres" data-action="svg-library#reset"><%= admin_icon(:reset) %></button>
+    </div>
+    <p class="svg-results" role="status" data-svg-library-target="count">Chargement des dessins…</p>
+    <div class="svg-tiles" data-svg-library-target="tiles"></div>
+    <template data-svg-library-target="card">
+      <button type="button" class="svg-card" data-action="svg-library#open" aria-haspopup="dialog">
+        <span class="svg-paper"></span>
+        <strong></strong><span class="svg-caption"></span>
+        <span class="svg-enlarge"><%= admin_icon(:expand, 16) %></span>
+      </button>
+    </template>
+    <dialog class="svg-viewer" aria-labelledby="drawing-name" data-svg-library-target="dialog"
+            data-action="keydown.left->svg-library#previous keydown.right->svg-library#next">
+      <header>
+        <div><h2 id="drawing-name" data-svg-library-target="name"></h2><div class="subdued" data-svg-library-target="origin"></div></div>
+        <form method="dialog"><button class="btn btn-sm" aria-label="Fermer" autofocus><%= admin_icon(:close) %></button></form>
+      </header>
+      <div class="svg-paper" data-svg-library-target="preview"></div>
+      <footer>
+        <button type="button" class="btn btn-sm" aria-label="Dessin précédent" data-action="svg-library#previous"><%= admin_icon(:arrow) %></button>
+        <span aria-live="polite" data-svg-library-target="position"></span>
+        <button type="button" class="btn btn-sm" aria-label="Dessin suivant" data-action="svg-library#next"><%= admin_icon(:arrow) %></button>
+      </footer>
+    </dialog>
+  <% end %>
+</div>

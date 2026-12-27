@@ -1,0 +1,51 @@
+<% content_for :title, "Vue d’ensemble · MEKA Primary" %>
+<div class="v2 overview">
+  <header class="v2-header">
+    <div>
+      <h1 class="page-title">Vue d’ensemble</h1>
+      <p class="governance"><%= admin_icon(:lock, 15) %>Brouillon · 0 publication · 0 entraînement · 0 audio</p>
+    </div>
+    <%= link_to admin_knowledge_path, class: "btn btn-primary" do %>
+      <%= admin_icon(:graph) %>Graphe des connaissances<%= admin_icon(:arrow, 16) %>
+    <% end %>
+  </header>
+
+  <dl class="inventory-totals" aria-label="Contenus du primaire">
+    <% @totals.each do |label, value| %>
+      <div><dt><%= label %></dt><dd><%= value %></dd></div>
+    <% end %>
+  </dl>
+
+  <section aria-labelledby="program-title">
+    <div class="v2-section-head">
+      <h2 id="program-title">Programme par classe</h2>
+      <%= link_to admin_catalogue_path(kind: "units"), class: "inline-action" do %>Toutes les unités <%= admin_icon(:arrow, 15) %><% end %>
+    </div>
+    <div class="matrix">
+      <div class="matrix-head" aria-hidden="true">
+        <span>Classe</span>
+        <% MekaV2::Curriculum::SUBJECTS.each do |code, label| %>
+          <div><%= subject_icon(code) %><%= label %></div>
+        <% end %>
+      </div>
+      <% admin_grades.each do |grade| %>
+        <div class="matrix-row" data-grade="<%= grade.code %>">
+          <%= link_to admin_class_path(grade.code), class: "grade-cell" do %>
+            <strong><%= grade.code %><%= admin_icon(:chevron, 14) %></strong><span><%= grade.name %></span>
+          <% end %>
+          <% MekaV2::Curriculum::SUBJECTS.each do |code, label| %>
+            <% cell = @matrix.fetch([grade.code, code], Hash.new(0)); imported = cell[:lessons].positive? %>
+            <%= link_to admin_class_path(grade.code, subject: code), class: "matrix-cell subject-#{code}", data: { subject: code, imported: imported } do %>
+              <span class="matrix-subject"><%= subject_icon(code) %><%= grade.code %> · <%= label %></span>
+              <span class="coverage"><b><%= cell[:lessons] %>/<%= cell[:units] %></b> cours / unités</span>
+              <span class="cell-numbers"><%= cell[:exercises] %> exercices · <%= cell[:errors] %> erreurs · <%= cell[:banks] %> <%= cell[:banks] == 1 ? "banque" : "banques" %></span>
+              <span class="coverage-badge <%= imported ? "has-content" : "" %>"><%= imported ? "Contenu importé · Brouillon" : "Arbre seul" %></span>
+              <%= admin_icon(:chevron, 15) %>
+            <% end %>
+          <% end %>
+        </div>
+      <% end %>
+      <% if admin_grades.empty? %><p class="empty-state">Aucune classe importée.</p><% end %>
+    </div>
+  </section>
+</div>

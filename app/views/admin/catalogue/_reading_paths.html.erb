@@ -1,0 +1,10 @@
+<ol class="reading-paths <%= options ? 'ink-choices' : 'ink-samples' %>" data-controller="exercise-material">
+  <script type="application/json" data-exercise-material-target="input"><%= raw json_escape(material.to_json) %></script>
+  <% material.fetch("paths").each_index do |i| %>
+    <% label = options ? options.fetch(i) : (material["paths"].one? ? "Modèle" : ["En haut", "En bas"].fetch(i)) %>
+    <li>
+      <span class="ink-drawing" data-exercise-material-target="tile" aria-hidden="true"></span>
+      <span class="ink-label"><%= label %></span>
+    </li>
+  <% end %>
+</ol>

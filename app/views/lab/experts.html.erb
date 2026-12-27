@@ -23,9 +23,9 @@
     <p class="feedback" role="alert"><%= submission_alert %></p>
   <% end %>
   <ul class="job-list">
-    <% ExpertApplication::POSITIONS.each do |position, opening| %>
+    <% @positions.each do |opening| %>
       <li>
-        <%= link_to expert_position_path(position), class: "job-link" do %>
+        <%= link_to expert_position_path(opening.slug), class: "job-link" do %>
           <div>
             <h3><%= opening.title %></h3>
             <p><%= opening.summary %></p>

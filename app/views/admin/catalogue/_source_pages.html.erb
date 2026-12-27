@@ -1,0 +1,61 @@
+<aside id="sources-pdf" class="card source-panel" data-controller="source-pages" aria-labelledby="source-heading">
+  <header class="review-heading">
+    <h2 id="source-heading">Sources PDF · Relecture interne uniquement</h2>
+    <a class="review-jump" href="#review-main" data-turbo="false"><%= @kind == "units" ? "Revenir à l’unité" : "Revenir à l’exercice" %></a>
+  </header>
+  <div class="legal-banner" data-policy="INTERNAL_REVIEW_ONLY">
+    Relecture interne uniquement · <strong>source_reuse: BLOCKED</strong> · aucun stockage en base
+  </div>
+  <% if pages.empty? %>
+    <p class="subdued">Aucune page physique vérifiée pour cette fiche.</p>
+  <% else %>
+    <div class="src-tabs" role="group" aria-label="Pages sources de <%= @unit.code %>">
+      <% primary, secondary = pages.partition { |p| !p[:supplement] } %>
+      <%= render "page_tabs", pages: primary %>
+      <% if secondary.any? %>
+        <details class="src-more">
+          <summary>Autres repères du programme (<%= secondary.size %>)</summary>
+          <div class="src-tabs"><%= render "page_tabs", pages: secondary %></div>
+        </details>
+      <% end %>
+    </div>
+    <div aria-live="polite" class="source-body">
+      <% pages.each_with_index do |page, i| %>
+        <% url = admin_source_page_path(page.fetch(:sha), page.fetch(:page)) %>
+        <% description = "#{page[:title]} · page physique #{page[:page]}" %>
+        <section id="page-<%= page[:sha] %>-<%= page[:page] %>" data-source-pages-target="page" <%= "hidden" unless i.zero? %>>
+          <a href="<%= url %>" class="pdf-frame" target="_blank" rel="noopener noreferrer" data-turbo="false"
+             data-action="source-pages#zoom" data-description="<%= description %>" aria-label="Agrandir · <%= description %>">
+            <span>Agrandir la page <%= page[:page] %></span>
+            <div class="pdf-paper<%= ' quarter-turn' if page[:quarter_turn] %>">
+              <% if i.zero? %>
+                <%= image_tag url, alt: description, decoding: "async", data: { action: "error->source-pages#failure" } %>
+              <% end %>
+            </div>
+          </a>
+          <p class="src-error" hidden role="status">Aperçu indisponible. Vérifie la session et le PDF local.</p>
+          <p class="src-meta">
+            <strong><%= page[:country] %></strong> · <%= page[:title] %><br>
+            <%= page[:lineage] %> · <%= page[:role] %><br>
+            <%= page[:usage] %> · Page physique PDF <strong><%= page[:page] %></strong>
+          </p>
+          <div class="src-note">
+            <p><strong>Constat</strong> <%= page[:finding].presence || "Non renseigné pour cette page." %></p>
+            <p><strong>Adaptation MEKA</strong> <%= page[:application].presence || "Non renseignée pour cette page." %></p>
+            <% if page[:application].present? && page[:application_source] != "catalogue" %>
+              <small>Adaptation issue de la <%= page[:application_source] %></small>
+            <% end %>
+          </div>
+        </section>
+      <% end %>
+    </div>
+    <dialog class="source-zoom" data-source-pages-target="dialog" data-action="close->source-pages#restore" aria-labelledby="zoom-caption">
+      <header>
+        <strong id="zoom-caption" data-source-pages-target="caption"></strong>
+        <button type="button" class="btn btn-sm" data-action="source-pages#resize" aria-pressed="false">Agrandir</button>
+        <form method="dialog"><button class="btn btn-sm" autofocus>Fermer</button></form>
+      </header>
+      <div class="zoom-scroll" data-source-pages-target="viewport" tabindex="0"></div>
+    </dialog>
+  <% end %>
+</aside>

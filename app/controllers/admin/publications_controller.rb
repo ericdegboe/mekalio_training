@@ -48,7 +48,7 @@ module Admin
       # Replacing the authors of a persisted article writes to the join table immediately.
       Publication.transaction do
         @publication.assign_attributes(params.require(:publication).permit(
-          :title, :summary, :body, :sources, :category_id, :cover, :cover_alt, :upload, :featured, author_ids: []
+          :title, :summary, :body, :sources, :category_id, :cover, :cover_alt, :featured, author_ids: []
         ))
         if params[:intent] == "preview"
           preview
@@ -69,11 +69,6 @@ module Admin
           redirect_to edit_admin_publication_path(@publication), notice: "Article enregistré · #{@publication.status}", status: :see_other
         else
           @publication.restore_published_at!
-          if params.dig(:publication, :upload).present?
-            @publication.restore_cover!
-            @publication.reload_image if @publication.persisted?
-            @publication.errors.add(:base, "Sélectionnez à nouveau le fichier de couverture avant de réessayer.")
-          end
           render :editor, status: :unprocessable_entity
           raise ActiveRecord::Rollback
         end

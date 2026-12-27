@@ -1,0 +1,61 @@
+<% @reading_atlases&.each do |code, atlas| %>
+  <script type="application/json" id="meka-atlas-<%= code %>"><%= raw json_escape(atlas.to_json) %></script>
+<% end %>
+<% if @unit %>
+  <%= form_with url: admin_svg_library_path, method: :get, class: "svg-filters" do %>
+    <%= hidden_field_tag :vue, "planches" %>
+    <% groups = @illustrated_units.group_by { |u| "#{u.grade_level.code} · #{subject_label(u.subject)}" } %>
+    <%= select_tag :unite, grouped_options_for_select(groups.transform_values { |units| units.map { |u| ["#{u.code} · #{u.title}", u.code] } }, @unit.code),
+          aria: { label: "Unité illustrée" }, data: { action: "change->svg-library#changeUnit" } %>
+    <%= link_to "Voir l’unité", admin_record_path("units", @unit, anchor: "exercices"), class: "btn" %>
+  <% end %>
+  <% lesson = @exercises.first&.lesson %>
+  <% if lesson && (routes = MekaV2::SealedReader.course_routes(lesson)) %>
+    <h2 class="svg-board-heading">Cours</h2>
+    <%= render "sealed_reader", unit: @unit, routes: routes, title: "Cours · #{@unit.title}" %>
+    <h2 class="svg-board-heading">Exercices</h2>
+  <% elsif lesson&.autonomy_contract&.dig("course_cards", "visual") %>
+    <h2 class="svg-board-heading">Cours</h2>
+    <div class="svg-boards">
+      <article class="card">
+        <header>Illustration</header>
+        <%= render "visual_material", material: MekaV2::VisualMaterial.course(lesson, "visual") %>
+      </article>
+      <% { "levels" => "Palier", "examples" => "Exemple" }.each do |group, label| %>
+        <% Array(lesson.autonomy_contract.dig("course_cards", group)).each_index do |index| %>
+          <article class="card">
+            <header><%= label %> <%= index + 1 %></header>
+            <%= render "visual_material", material: MekaV2::VisualMaterial.course(lesson, group, index) %>
+          </article>
+        <% end %>
+      <% end %>
+    </div>
+    <h2 class="svg-board-heading">Exercices</h2>
+  <% end %>
+  <div class="svg-boards">
+    <% @exercises.each do |exercise| %>
+      <article class="card">
+        <header><%= link_to admin_record_path("exercises", exercise), class: "row-link" do %><%= exercise.code %> <%= admin_icon(:chevron, 15) %><% end %></header>
+        <% if MekaV2::SealedReader.exercise_route(exercise) || (exercise.template_engine == "read_material" && !exercise.curriculum_unit.code.include?("-CI-")) %>
+          <%= render "task_content", exercise: exercise, show_prompts: false %>
+        <% elsif exercise.template_engine == "read_material" %>
+          <% parameters = reading_parameters(exercise) %>
+          <% if parameters["baseline"] %>
+            <%= render "reading_paths", material: MekaV2::VisualMaterial.reading_paths(parameters), options: nil %>
+          <% end %>
+          <% exercise.payload.dig("interaction", "fields").each_with_index do |field, index| %>
+            <% if exercise.vision_sheet %>
+              <%= render "reading_choices", field: field, sheet: exercise.vision_sheet, spoken: reading_stimuli(exercise) %>
+            <% else %>
+              <%= render "reading_paths", material: MekaV2::VisualMaterial.reading_paths(parameters, field: field, row: index + 1), options: field.fetch("options") %>
+            <% end %>
+          <% end %>
+        <% else %>
+          <%= render "visual_material", material: MekaV2::VisualMaterial.board(exercise) %>
+        <% end %>
+      </article>
+    <% end %>
+  </div>
+<% else %>
+  <p class="subdued">Aucune unité illustrée dans le catalogue.</p>
+<% end %>

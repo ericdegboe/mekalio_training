@@ -2559,6 +2559,7 @@
   }
 
   global.MekalioToolsSvg = {
+    miniIcon,
     renderTool,
     renderPreset,
     PRESETS,

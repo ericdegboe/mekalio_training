@@ -513,5 +513,5 @@
     }
   }
 
-  global.MekalioScenes = { renderScene };
+  global.MekalioScenes = { renderScene, icon };
 })(window);

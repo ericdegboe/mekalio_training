@@ -55,7 +55,73 @@
 
   --pref-selected-bg: #E4E8F0;
   --pref-selected-fg: #0C0D11;
+  --code-bg: #0b121d;
+  --code-text: #e4edf8;
+  --math: #81baff;
+  --math-bg: #172e4c;
+  --read: #66dfc8;
+  --read-bg: #103b39;
+  --ct: #c8adff;
+  --ct-bg: #332452;
+  --bridge: #f9b461;
 }
+
+/* Admin V2 and its sign-in screen declare a theme before styles load. */
+html[data-theme="light"] {
+  color-scheme: light;
+  --bg-canvas: #f8fafc;
+  --bg-chrome: #fff;
+  --bg-surface: #fff;
+  --bg-surface-alt: #f8fafc;
+  --bg-elevated: #f1f5f9;
+  --bg-active: #edf2f7;
+  --bg-chart-shade: #f1f5f9;
+  --bg-row-highlight: #effaf9;
+  --border-subtle: #e8edf3;
+  --border-default: #e2e8f0;
+  --border-strong: #c4d0dc;
+  --border-input: #afbdce;
+  --border-accent: #91ccca;
+  --border-accent-strong: #0d7c82;
+  --text-primary: #0f172a;
+  --text-body: #243348;
+  --text-secondary: #475569;
+  --text-muted: #475569;
+  --text-subtle: #59697e;
+  --action-fill: #0d7c82;
+  --action-hover: #09666e;
+  --accent: #0d7c82;
+  --accent-hover: #086d74;
+  --accent-soft: #07575e;
+  --accent-fg-on: #fff;
+  --accent-bg: #e2f5f3;
+  --accent-bar: #0d7c82;
+  --amber: #97540d;
+  --amber-soft: #874409;
+  --amber-bg: #fff3d8;
+  --amber-border: #f8ce80;
+  --green: #136b50;
+  --green-soft: #0f694e;
+  --green-bg: #e4f7ef;
+  --green-border: #88cfb9;
+  --red: #b42336;
+  --red-soft: #a51c31;
+  --red-bg: #fff0f0;
+  --red-border: #fba4aa;
+  --pref-selected-bg: #0f172a;
+  --pref-selected-fg: #fff;
+  --code-bg: #f1f5f9;
+  --code-text: #142439;
+  --math: #255fb5;
+  --math-bg: #eaf2ff;
+  --read: #08766a;
+  --read-bg: #def7f1;
+  --ct: #7342b6;
+  --ct-bg: #f2ebff;
+  --bridge: #b9530c;
+}
+
+html[data-theme="light"] .app-wordmark { filter: brightness(0) saturate(100%) invert(12%) sepia(35%) saturate(600%) hue-rotate(172deg); }
 
 *, *::before, *::after { box-sizing: border-box; }
 

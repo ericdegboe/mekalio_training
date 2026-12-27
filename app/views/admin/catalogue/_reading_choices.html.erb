@@ -1,0 +1,14 @@
+<% material = MekaV2::VisualMaterial.reading(sheet, field) %>
+<ol class="reading-choices" data-controller="exercise-material" data-scenes="<%= sheet.fetch('scene_set') %>" data-atlas="<%= material.fetch('bank') %>">
+  <script type="application/json" data-exercise-material-target="input"><%= raw json_escape(material.to_json) %></script>
+  <% material.fetch("tiles").each_with_index do |tile, i| %>
+    <% option = field.fetch("options").fetch(i) %>
+    <% cue = tile["slot"] && spoken.find { |s| s[:field_id] == tile["slot"] } %>
+    <% description = scene_description(tile) %>
+    <li>
+      <strong><%= option %></strong>
+      <div class="reading-tile" data-kind="<%= tile.fetch("kind") %>" data-exercise-material-target="tile" role="img" aria-label="<%= description %>"></div>
+      <% if cue %><span class="spoken-choice" data-slot="<%= cue[:field_id] %>"><%= cue[:text] || cue[:ipa] || "Texte non fourni" %></span><% end %>
+    </li>
+  <% end %>
+</ol>

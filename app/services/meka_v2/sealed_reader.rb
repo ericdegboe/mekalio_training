@@ -1,0 +1,81 @@
+module MekaV2
+  # The catalogue owns the illustrations and interactions. The adapter only
+  # embeds a reader, selects its existing route and removes its navigation.
+  module SealedReader
+    module_function
+
+    def available?(unit)
+      unit && !unit.code.include?("-CI-") && %w[MATH CT].include?(unit.subject)
+    end
+
+    def document(unit, theme: "light")
+      folder = Sources.catalogue(unit.subject, unit.grade_level.code)
+      path = folder.join(unit.subject == "CT" ? "apercu.html" : "index.html")
+      html = Sources.read(path).force_encoding(Encoding::UTF_8)
+      adapter = Rails.root.join("app/javascript/meka_renderers/reader_frame.js").read
+      style = Rails.root.join("app/assets/stylesheets/meka_reader_frame.css").read
+      raise Sources::Unavailable, "Lecteur incomplet" unless html.include?("</body>") && html.include?("</head>")
+
+      script_hash = Digest::SHA256.base64digest(adapter)
+      html.sub(/<head>.*?<\/head>/m) do |head|
+        policy = /(<meta\b[^>]*http-equiv=["']Content-Security-Policy["'][^>]*script-src)([^>]*>)/i
+        raise Sources::Unavailable, "Politique du lecteur absente" unless head.match?(policy)
+
+        head = head.sub(policy) { "#{Regexp.last_match(1)} 'sha256-#{script_hash}'#{Regexp.last_match(2)}" }
+        # Use the manuscript palettes with the parent document's preference.
+        head = head.gsub(/(<style>.*?<\/style>)/m) do |stylesheet|
+          stylesheet.gsub(/@media\s*\(\s*prefers-color-scheme:\s*(dark|light)\s*\)/) do
+            Regexp.last_match(1) == theme ? "@media all" : "@media not all"
+          end
+        end
+        head.sub("</head>") { "<style>#{style}</style><script>#{adapter}</script></head>" }
+      end
+    end
+
+    def course_routes(lesson)
+      unit = lesson.curriculum_unit
+      return unless available?(unit)
+
+      native = lesson.autonomy_contract.fetch("native_course")
+      if unit.subject == "CT"
+        routes = { "Cours" => "#{unit.code}-cours" }
+        native.fetch("steps").each_index { |i| routes["Palier #{i + 1}"] = "#{unit.code}-palier-#{i + 1}" }
+        native.fetch("examples").each_index { |i| routes["Exemple #{i + 1}"] = "#{unit.code}-exemple-#{i + 1}" }
+      else
+        routes = { "Cours" => "#{unit.code}/course/1/1" }
+        native.fetch("levels").each_index { |i| routes["Palier #{i + 1}"] = "#{unit.code}/steps/#{i + 1}/1" }
+      end
+      routes
+    end
+
+    def exercise_route(exercise)
+      return unless exercise.provenance["sealed_reader_route"]
+
+      exercise.provenance.fetch("sealed_reader_route")
+    end
+
+    def reading_unit_cards(unit)
+      return {} unless unit.subject == "READ" && unit.code.start_with?("R-CP2-")
+
+      folder = Sources.catalogue("READ")
+      pattern = %r{\Ashared/cp2_7/previews/#{Regexp.escape(unit.code)}-([a-z]+)\.svg\z}
+      Sources.members(folder).keys.grep(pattern).to_h do |name|
+        [pattern.match(name)[1], folder.join(name)]
+      end
+    end
+
+    def reading_svg(exercise)
+      return unless exercise.version_number == 1 && exercise.template_engine == "read_material"
+
+      blind_id = exercise.provenance["blind_id"]
+      return unless blind_id&.match?(/\Acard_[a-f0-9]+\z/) && exercise.curriculum_unit &&
+        !exercise.curriculum_unit.code.include?("-CI-")
+
+      folder = Sources.catalogue("READ")
+      lot = exercise.provenance.fetch("lot").delete_prefix("2C-").tr(".-", "_").downcase
+      files = Sources.members(folder).keys.grep(%r{\Ashared/[^/]+/previews/#{Regexp.escape(blind_id)}\.svg\z})
+      name = files.find { |path| path.start_with?("shared/#{lot}/") } || files.first
+      folder.join(name) if name
+    end
+  end
+end

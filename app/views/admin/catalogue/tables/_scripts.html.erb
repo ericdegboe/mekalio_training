@@ -1,0 +1,28 @@
+<% passages = @hub.rows.map { |row| [row, JSON.parse(row.fetch("spec"))] } %>
+<% audio = passages.map { |_, spec| spec.fetch("media_available") }.uniq %>
+<table class="hub-table scripts-table">
+  <thead><tr>
+    <th>Unité</th><th>Source</th><th>Type de passage</th>
+    <th>Texte à dire <% if audio.size == 1 %><span class="audio-status"><%= audio.first ? "Audio disponible" : "Audio non généré" %></span><% end %></th>
+    <% if audio.size > 1 %><th>Audio</th><% end %>
+  </tr></thead>
+  <tbody>
+    <% passages.each do |row, spec| %>
+      <% source = row.fetch("source"); course = source == "lessons" %>
+      <tr data-source="<%= source %>">
+        <td><%= render "unit_link", unit: @hub.curriculum.by_id.fetch(row.fetch("curriculum_unit_id")), compact: true,
+                  anchor: (course ? "cours" : "exercices") %></td>
+        <td data-label="Source">
+          <% if course %>
+            Cours
+          <% else %>
+            <%= link_to row.fetch("record_code"), admin_record_path("exercises", row.fetch("record_id")), class: "row-link" %>
+          <% end %>
+        </td>
+        <td data-label="Type de passage"><%= passage_label(spec) %></td>
+        <td data-label="Texte à dire" title="<%= spec["stimulus_id"] %>"><%= speech_text(spec) %></td>
+        <% if audio.size > 1 %><td data-label="Audio"><%= spec.fetch("media_available") ? "Disponible" : "Non généré" %></td><% end %>
+      </tr>
+    <% end %>
+  </tbody>
+</table>

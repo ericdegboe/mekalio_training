@@ -1,0 +1,80 @@
+<% if (route = MekaV2::SealedReader.exercise_route(exercise)) %>
+  <%= render "sealed_reader", unit: exercise.curriculum_unit, route: route, title: "Exercice · #{exercise.code}" %>
+<% elsif MekaV2::SealedReader.reading_svg(exercise) %>
+  <%= image_tag admin_sealed_drawing_path(exercise), class: "sealed-reading-face", loading: "lazy",
+    alt: [exercise.payload.dig("steps", 0, "scene"), exercise.payload.dig("steps", 0, "prompt")].join(" ") %>
+<% else %>
+<% if MekaV2::VisualMaterial.pilot?(exercise) || MekaV2::VisualMaterial.illustrated_math?(exercise) %>
+  <%= render "visual_material", material: MekaV2::VisualMaterial.board(exercise, task: true) %>
+<% exercise.payload.fetch("steps").drop(1).each do |step| %>
+    <p class="scene"><%= step["scene"] %></p><p class="prompt"><%= step["prompt"] %></p>
+  <% end %>
+<% else %>
+<% steps = exercise.payload.fetch("steps") %>
+<% reading = exercise.template_engine == "read_material" %>
+<% parameters = reading ? reading_parameters(exercise) : {} %>
+<% stimuli = reading ? reading_stimuli(exercise) : [] %>
+<% spoken = reading ? reading_instructions(exercise, parameters) + reading_context(exercise, stimuli) : [] %>
+<% vectors = parameters.key?("view_box") && (parameters.key?("ink_sample") || parameters.key?("ink_one") || parameters.key?("path_1_1")) %>
+<% sheet = exercise.vision_sheet if reading %>
+<% collection = MekaV2::VisualMaterial.collection?(exercise) %>
+<% if collection %><div class="collection-task"><% end %>
+<% if show_prompts %>
+  <% scene = steps.first.fetch("scene") %>
+  <p class="scene"><%= if collection && exercise.lesson.autonomy_contract.dig("support_layout", "matching")
+    matching_scene(scene)
+  elsif collection
+    collection_text(scene)
+  else
+    scene
+  end %></p>
+<% end %>
+<% support = exercise.payload.dig("source", "support") %>
+<% if spoken.any? %><%= render "spoken", spoken: spoken %><% end %>
+<% if vectors %>
+  <% if parameters["baseline"] %>
+    <%= render "reading_paths", material: MekaV2::VisualMaterial.reading_paths(parameters), options: nil %>
+  <% end %>
+<% elsif !support && exercise.template_engine == "math_declarative" %>
+  <%= render "visual_material", material: MekaV2::VisualMaterial.board(exercise) %>
+<% elsif support && !reading_legend?(support, stimuli) %>
+  <%= render "support", support: support, exercise: exercise, parameters: parameters %>
+<% end %>
+<% if show_prompts %>
+  <% steps.each_with_index do |step, i| %>
+    <% if i.positive? %><p class="scene"><%= step.fetch("scene") %></p><% end %>
+    <p class="prompt"><%= collection ? collection_text(step.fetch("prompt")) : step.fetch("prompt") %></p>
+  <% end %>
+<% end %>
+<% fields = exercise.payload.dig("interaction", "fields") %>
+<% if collection %><div class="collection-answers"><% end %>
+<% fields.each_with_index do |field, index| %>
+  <% if collection && field["type"] == "entier" %>
+    <label class="collection-number">
+      <span><%= field.fetch("label") %></span>
+      <input type="text" inputmode="numeric" pattern="[0-9]{1,2}" maxlength="2" placeholder="?"
+             data-response-field="<%= field.fetch("id") %>" autocomplete="off">
+    </label>
+  <% elsif collection %>
+    <div class="collection-choices" data-response-type="<%= field.fetch("type") %>" data-response-id="<%= field.fetch("id") %>" role="group" aria-label="<%= field.fetch("label") %>">
+      <% field.fetch("options").each do |label| %>
+        <button type="button" data-choice aria-pressed="false"><%= label %></button>
+      <% end %>
+    </div>
+  <% else %>
+    <div class="task-field">
+      <h3><%= field.fetch("label") %></h3>
+      <small class="field-kind"><%= field_description(exercise.payload, field) %></small>
+      <% if vectors %>
+        <%= render "reading_paths", material: MekaV2::VisualMaterial.reading_paths(parameters, field: field, row: index + 1), options: field.fetch("options") %>
+      <% elsif sheet %>
+        <%= render "reading_choices", field: field, sheet: sheet, spoken: stimuli %>
+      <% elsif field["options"].present? %>
+        <ol class="choice-list"><% field["options"].each_with_index do |option, i| %><li><%= reading ? reading_option(option, field, i + 1, parameters) : option %></li><% end %></ol>
+      <% end %>
+    </div>
+  <% end %>
+<% end %>
+<% if collection %></div></div><% end %>
+<% end %>
+<% end %>

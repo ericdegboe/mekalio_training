@@ -1,17 +1,1 @@
-# This file should ensure the existence of records required to run the application in every environment (production,
-# development, test). The code here should be idempotent so that it can be executed at any point in every environment.
-# The data can then be loaded with the bin/rails db:seed command (or created alongside the database with db:setup).
-#
-# Example:
-#
-#   ["Action", "Comedy", "Drama", "Horror"].each do |genre_name|
-#     MovieGenre.find_or_create_by!(name: genre_name)
-#   end
-
-%w[Recherche Modèles Évaluation Pédagogie Actualités].each do |name|
-  PublicationCategory.find_or_create_by!(name: name)
-end
-PublicationAuthor.find_or_create_by!(name: "MeKalio")
-
-load Rails.root.join("db/publications/konibench.rb")
-load Rails.root.join("db/publications/meka_primary_1.rb")
+MekaV2::Importer.new.run!

@@ -1,0 +1,15 @@
+<% material = MekaV2::VisualMaterial.board(exercise) unless exercise.template_engine == "read_material" %>
+<figure class="task-support <%= 'illustrated' if material %>">
+  <figcaption><%= support["title"] %></figcaption>
+  <%= render "visual_material", material: material if material %>
+  <% if support["type"] == "tableau" %>
+    <% if exercise.template_engine == "math_declarative" %>
+      <%= render "support_coordinates", support: support unless MekaV2::VisualMaterial.collection?(exercise) %>
+    <% elsif !material || !MekaV2::VisualMaterial.illustrated_ct?(exercise) %>
+      <%= render "support_table", support: support %>
+    <% end %>
+  <% elsif support["type"] == "texte_partage" %>
+    <% options = exercise.payload.dig("interaction", "fields", 0, "options") if exercise.template_engine == "read_material" %>
+    <div class="reading-support"><%= reading_text(support.fetch("text"), parameters, options: Array(options)) %></div>
+  <% end %>
+</figure>

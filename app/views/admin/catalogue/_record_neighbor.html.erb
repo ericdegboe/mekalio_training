@@ -1,0 +1,13 @@
+<% destination = [record.code, record.title.presence].compact.join(" · ") %>
+<% previous = direction == "prev" %>
+<% label = if @kind == "units"
+     previous ? "Unité précédente" : "Unité suivante"
+   else
+     previous ? "Exercice précédent" : "Exercice suivant"
+   end %>
+<%= link_to admin_record_path(@kind, record, @exercise_filters || @unit_filters), rel: direction, title: destination,
+      class: "btn record-neighbor", data: { unit_tabs_target: (@kind == "units" ? "neighbor" : nil), turbo_prefetch: false },
+      aria: { label: "#{label} · #{destination}" } do %>
+  <%= admin_icon(:arrow, 19) %>
+  <span><small><%= record.code %></small><strong><%= record.title %></strong></span>
+<% end %>

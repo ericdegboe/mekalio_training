@@ -1,0 +1,20 @@
+<section class="spoken-content" aria-label="Stimuli de lecture">
+  <h3>Contenu parlé</h3>
+  <ol>
+    <% spoken.each do |cue| %>
+      <li data-stimulus="<%= cue[:field_id] %>">
+        <strong><%= cue[:role] %></strong>
+        <div>
+          <% if cue[:text] %><span><%= cue[:text] %></span><% end %>
+          <% if cue[:ipa] %><span class="phonetics"><small title="Alphabet phonétique international">API</small> <%= cue[:ipa] %></span><% end %>
+          <% if !cue[:text] && !cue[:ipa] %><span>Référence sonore seule, texte non fourni</span><% end %>
+          <% if cue[:articulation] %><span class="articulation"><%= cue[:articulation] %></span><% end %>
+        </div>
+      </li>
+    <% end %>
+  </ol>
+  <small class="speech-locks">
+    Audio non enregistré<br>
+    Texte masqué à l’élève (relecture adulte)
+  </small>
+</section>

@@ -1,0 +1,13 @@
+<table class="hub-table errors-table">
+  <thead><tr><th>Unité</th><th>Erreur possible</th><th>Origine</th><th>Aide proposée</th></tr></thead>
+  <tbody>
+    <% @hub.rows.each do |error| %>
+      <tr data-code="<%= error.code %>">
+        <td><%= render "unit_link", unit: @hub.curriculum.by_id.fetch(error.curriculum_unit_id), compact: true, anchor: "erreurs" %></td>
+        <td data-label="Erreur possible"><%= link_to error.pattern, admin_record_path("errors", error), class: "row-link", title: error.code %></td>
+        <td data-label="Origine"><%= { "distractor" => "Choix incorrect", "inferred" => "Erreur déduite" }.fetch(error.origin, error.origin) %></td>
+        <td data-label="Aide proposée"><%= remediation(error) %></td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>

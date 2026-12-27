@@ -2,6 +2,7 @@ require "test_helper"
 
 class PublicLabTest < ActionDispatch::IntegrationTest
   setup do
+    load Rails.root.join("db/positions.rb")
     load Rails.root.join("db/publications/meka_primary_1.rb")
     @model_path = article_path("meka-primary-1")
   end
@@ -99,7 +100,7 @@ class PublicLabTest < ActionDispatch::IntegrationTest
       assert_select "footer a[href=?] .footer-symbol use", root_path, count: 4
       assert_select "footer .brand + nav a[href=?]", @model_path
     end
-    [ admin_root_path, expert_root_path, admin_experts_path, admin_contact_messages_path ].each do |path|
+    [ admin_root_path, admin_job_applications_path, admin_contact_messages_path ].each do |path|
       get path
       assert_redirected_to login_path
     end
@@ -121,7 +122,7 @@ class PublicLabTest < ActionDispatch::IntegrationTest
     end
     get beta_path
     assert_select ".intro p", /MEKA Primary 1.*primaire en Afrique de l’Ouest/
-    ExpertApplication::POSITIONS.each_key do |position|
+    JobPosition.advertised.index_by(&:slug).each_key do |position|
       get expert_position_path(position)
       assert_select "title", /Recrutement/
       assert_select ".job-meta", /Afrique de l’Ouest.*Français.*Temps partiel/m
@@ -130,7 +131,7 @@ class PublicLabTest < ActionDispatch::IntegrationTest
   end
 
   test "each opening groups the description beside the application form" do
-    ExpertApplication::POSITIONS.each_key do |position|
+    JobPosition.advertised.index_by(&:slug).each_key do |position|
       get expert_position_path(position)
       assert_select ".job-heading a[href=?]", experts_path(anchor: "offres"), /Toutes les offres/
       assert_select ".job-layout > .job-description" do
@@ -364,7 +365,7 @@ class PublicLabTest < ActionDispatch::IntegrationTest
     assert_select ".actions a[href='#offres']"
     assert_select "#offres .job-link", count: 2
     assert_select "form", count: 0
-    ExpertApplication::POSITIONS.each do |position, opening|
+    JobPosition.advertised.index_by(&:slug).each do |position, opening|
       assert_select "#offres a[href=?]", expert_position_path(position) do
         assert_select "h3", opening.title
         assert_select ".job-meta", /Afrique de l’Ouest.*Français.*Temps partiel/m
@@ -378,17 +379,17 @@ class PublicLabTest < ActionDispatch::IntegrationTest
     get expert_position_path("enseignant")
     assert_response :success
     assert_select "h1", "Enseignant du primaire"
-    assert_select "#expert_application_position[value=enseignant]"
-    assert_select "#expert_application_grades option[value=Terminale]", count: 0
-    assert_select "form[action=?]", expert_applications_path(anchor: "candidature") do
+    assert_select "#job_application_position[value=enseignant]"
+    assert_select "#job_application_grades option[value=Terminale]", count: 0
+    assert_select "form[action=?]", job_applications_path(anchor: "candidature") do
       assert_select "input[type=email][required]"
       assert_select "input[type=tel][required]"
-      assert_select "#expert_application_country option", count: 17
+      assert_select "#job_application_country option", count: 17
       assert_select "select[required][multiple]", count: 3
-      assert_select "#expert_application_sectors option", count: 2
-      assert_select "#expert_application_grades option[value=CP1]"
-      assert_select "#expert_application_grades option[value=CI]"
-      assert_select "input[type=checkbox], #expert_application_other_grade, #expert_application_other_subject, legend, p", count: 0
+      assert_select "#job_application_sectors option", count: 2
+      assert_select "#job_application_grades option[value=CP1]"
+      assert_select "#job_application_grades option[value=CI]"
+      assert_select "input[type=checkbox], #job_application_other_grade, #job_application_other_subject, legend, p", count: 0
     end
   end
 
@@ -398,15 +399,15 @@ class PublicLabTest < ActionDispatch::IntegrationTest
     public_pages = paths.to_h do |path|
       get path
       assert_response :success
-      [ login_path, logout_path, admin_root_path, expert_root_path ].each do |private_path|
+      [ login_path, logout_path, admin_root_path ].each do |private_path|
         assert_select "a[href=?]", private_path, count: 0
       end
       [ path, css_select("body").first.to_html ]
     end
 
-    %w[teacher admin viewer].each do |role|
+    %w[admin reviewer].each do |role|
       sign_in_as(role)
-      destination = role == "teacher" ? expert_root_path : admin_root_path
+      destination = admin_root_path
       assert_redirected_to destination
       public_pages.each do |path, body|
         get path
@@ -423,12 +424,12 @@ class PublicLabTest < ActionDispatch::IntegrationTest
   end
 
   test "signed-in users can submit public forms and see their confirmations" do
-    sign_in_as("teacher")
+    sign_in_as("reviewer")
     message = { name: "Awa", email: "awa@example.org", subject: "Projet école", body: "Un projet éducatif" }
     [
       [ contact_messages_path, { contact_message: message }, contact_path ],
       [ beta_signups_path, { beta_signup: beta_profile }, beta_path(anchor: "inscription") ],
-      [ expert_applications_path, { expert_application: expert_profile }, expert_position_path("enseignant", anchor: "candidature") ]
+      [ job_applications_path, { job_application: expert_profile }, expert_position_path("enseignant", anchor: "candidature") ]
     ].each do |path, attributes, confirmation|
       post path, params: attributes
       assert_redirected_to confirmation
@@ -437,7 +438,7 @@ class PublicLabTest < ActionDispatch::IntegrationTest
       assert_select "[role=status]", /Merci/
     end
     get admin_root_path
-    assert_redirected_to expert_root_path
+    assert_response :success
   end
 
   test "visitors can contact the team and only admins can read messages" do
@@ -457,10 +458,10 @@ class PublicLabTest < ActionDispatch::IntegrationTest
       assert_select "form", count: 0
     end
     assert_equal "awa@example.org", ContactMessage.last.email
-    %w[teacher viewer].each do |role|
+    %w[reviewer].each do |role|
       sign_in_as(role)
       get admin_contact_messages_path
-      assert_redirected_to(role == "teacher" ? expert_root_path : admin_root_path)
+      assert_redirected_to(admin_root_path)
       delete logout_path
     end
     sign_in_as("admin")
@@ -480,138 +481,125 @@ class PublicLabTest < ActionDispatch::IntegrationTest
   end
 
   def expert_profile
-    { first_name: "Test", last_name: "Expert", email: "ExPert@example.org", experience: "Enseignante de CP",
+    { position: "enseignant", first_name: "Test", last_name: "Expert", email: "ExPert@example.org", experience: "Enseignante de CP",
       country: "BJ", phone: "+229 01 00 00 00 00", sectors: %w[Public Privé], grades: %w[CI CP],
       subjects: %w[Mathématiques Français] }
   end
 
-  test "application stays private, does not grant access and can prefill an invitation" do
+  test "application stays private, does not grant access and is reserved for administrators" do
     attributes = expert_profile
     assert_no_difference "User.count" do
-      assert_difference "ExpertApplication.count" do
-        post expert_applications_path, params: { expert_application: attributes }
+      assert_difference "JobApplication.count" do
+        post job_applications_path, params: { job_application: attributes }
         assert_redirected_to expert_position_path("enseignant", anchor: "candidature")
         follow_redirect!
         assert_select "[role=status]", /Merci/
       end
-      assert_no_difference "ExpertApplication.count" do
-        post expert_applications_path, params: { expert_application: attributes.merge(last_name: "Autre", email: "expert@example.org") }
+      assert_no_difference "JobApplication.count" do
+        post job_applications_path, params: { job_application: attributes.merge(last_name: "Autre", email: "expert@example.org") }
         assert_response :see_other
       end
     end
-    candidate = ExpertApplication.find_by!(email: "expert@example.org")
+    candidate = JobApplication.find_by!(email: "expert@example.org")
     assert_equal "Test Expert", candidate.name
     assert_equal "+2290100000000", candidate.phone
     assert_equal attributes[:sectors], candidate.sectors
     assert_equal attributes[:grades], candidate.grades
     assert_equal attributes[:subjects], candidate.subjects
-    sign_in_as("viewer")
-    get admin_experts_path
-    assert_response :success
+    sign_in_as("reviewer")
+    get admin_job_applications_path
+    assert_redirected_to admin_root_path
     assert_not_includes response.body, candidate.experience
     assert_not_includes response.body, candidate.phone
-    get new_admin_expert_path(application_id: candidate.id)
-    assert_redirected_to admin_root_path
     sign_in_as("admin")
-    get admin_experts_path
+    get admin_job_applications_path
     assert_response :success
     assert_includes response.body, candidate.experience
     assert_includes response.body, candidate.phone
     assert_includes response.body, "Bénin"
     assert_includes response.body, "CI, CP"
-    get new_admin_expert_path(application_id: candidate.id)
-    assert_select "input[name=email][value=?]", candidate.email
-    assert_select "input[name=name][value=?]", candidate.name
   end
 
   test "annotation has its own application and keeps one submission per address per opening" do
     get expert_position_path("annotateur")
     assert_response :success
     assert_select "h1", "Annotateur de données"
-    assert_select "#expert_application_position[value=annotateur]"
+    assert_select "#job_application_position[value=annotateur]"
     assert_select "select[multiple]", count: 0
     assert_select "a[href='#candidature']", /Postuler/
     profile = expert_profile.except(:sectors, :grades, :subjects).merge(position: "annotateur", experience: "Relecture de textes")
-    post expert_applications_path, params: { expert_application: profile.merge(experience: "") }
+    post job_applications_path, params: { job_application: profile.merge(experience: "") }
     assert_response :unprocessable_entity
-    assert_select "#expert_application_position[value=annotateur]"
+    assert_select "#job_application_position[value=annotateur]"
     assert_select "[role=alert]", /expérience/
     assert_select "select[multiple]", count: 0
-    ExpertApplication.create!(expert_profile)
-    assert_difference "ExpertApplication.count", 1 do
-      post expert_applications_path, params: { expert_application: profile }
+    JobApplication.create!(expert_profile)
+    assert_difference "JobApplication.count", 1 do
+      post job_applications_path, params: { job_application: profile }
       assert_redirected_to expert_position_path("annotateur", anchor: "candidature")
       follow_redirect!
       assert_select "[role=status]", /Merci/
-      post expert_applications_path, params: { expert_application: profile.merge(experience: "Doublon", email: "expert@example.org") }
+      post job_applications_path, params: { job_application: profile.merge(experience: "Doublon", email: "expert@example.org") }
       assert_response :see_other
     end
-    candidate = ExpertApplication.find_by!(position: "annotateur", email: "expert@example.org")
+    candidate = JobApplication.find_by!(job_position: JobPosition.find_by!(slug: "annotateur"), email: "expert@example.org")
     assert_equal "Relecture de textes", candidate.experience
     assert_empty candidate.grades
     sign_in_as("admin")
-    get admin_experts_path
+    get admin_job_applications_path
     assert_select "summary", /Annotateur de données/
     assert_includes response.body, candidate.experience
   end
 
   test "only advertised positions and primary classes are accepted" do
-    assert_no_difference "ExpertApplication.count" do
-      post expert_applications_path, params: { expert_application: expert_profile.merge(position: "absent") }
+    assert_no_difference "JobApplication.count" do
+      post job_applications_path, params: { job_application: expert_profile.merge(position: "absent") }
       assert_response :not_found
-      post expert_applications_path, params: { expert_application: expert_profile.merge(grades: %w[Terminale]) }
+      post job_applications_path, params: { job_application: expert_profile.merge(grades: %w[Terminale]) }
       assert_response :unprocessable_entity
     end
   end
 
   test "school labels are validated against the selected country and errors keep selections" do
     profile = expert_profile.merge(country: "CI", grades: %w[CI CP], subjects: %w[EDHC])
-    assert_no_difference "ExpertApplication.count" do
-      post expert_applications_path, params: { expert_application: profile }
+    assert_no_difference "JobApplication.count" do
+      post job_applications_path, params: { job_application: profile }
     end
     assert_response :unprocessable_entity
     assert_select "[role=alert]", /classe/
-    assert_select "#expert_application_subjects option[selected][value=EDHC]"
+    assert_select "#job_application_subjects option[selected][value=EDHC]"
     assert_select "option[selected][value=CI]"
-    assert_difference "ExpertApplication.count" do
-      post expert_applications_path, params: { expert_application: profile.merge(grades: %w[CP1 CP2]) }
+    assert_difference "JobApplication.count" do
+      post job_applications_path, params: { job_application: profile.merge(grades: %w[CP1 CP2]) }
     end
   end
 
   test "only listed classes and subjects are accepted" do
     profile = expert_profile.except(:grades, :subjects).merge(other_grade: "Classe unique", other_subject: "Fon")
-    assert_no_difference "ExpertApplication.count" do
-      post expert_applications_path, params: { expert_application: profile }
+    assert_no_difference "JobApplication.count" do
+      post job_applications_path, params: { job_application: profile }
     end
     assert_response :unprocessable_entity
     %i[country first_name last_name sectors grades subjects phone].each do |key|
-      assert_not ExpertApplication.new(expert_profile.except(key)).valid?, key.to_s
+      assert_not JobApplication.new(expert_profile.except(key)).valid?, key.to_s
     end
-    assert_not ExpertApplication.new(expert_profile.merge(country: "XX", grades: [], other_grade: "CP")).valid?
-    assert_not ExpertApplication.new(expert_profile.merge(phone: "+225")).valid?
-    assert_not ExpertApplication.new(expert_profile.merge(sectors: %w[Autre])).valid?
+    assert_not JobApplication.new(expert_profile.merge(country: "XX", grades: [], other_grade: "CP")).valid?
+    assert_not JobApplication.new(expert_profile.merge(phone: "+225")).valid?
+    assert_not JobApplication.new(expert_profile.merge(sectors: %w[Autre])).valid?
   end
 
   test "invalid application does not persist" do
-    assert_no_difference "ExpertApplication.count" do
-      post expert_applications_path, params: { expert_application: { email: "invalid", name: "Test", experience: " " } }
+    assert_no_difference "JobApplication.count" do
+      post job_applications_path, params: { job_application: { position: "enseignant", email: "invalid", name: "Test", experience: " " } }
     end
     assert_response :unprocessable_entity
     assert_select "form [role=alert]"
   end
 
-  test "applications received before the teaching profile still appear for administrators" do
-    ExpertApplication.insert!({ name: "Ancienne candidature", email: "ancien@example.org", experience: "Classe de CE1" })
-    sign_in_as("admin")
-    get admin_experts_path
-    assert_response :success
-    assert_includes response.body, "Ancienne candidature"
-    assert_includes response.body, "Classe de CE1"
-  end
 
   def beta_profile
-    { model_key: "meka-1", first_name: "Awa", email: " TestBeta@example.org ", phone: "+221 77 000 00 00", country: "SN",
-      profiles: %w[Parent Éducateur], interests: "Les activités de lecture" }
+    { first_name: "Awa", email: " TestBeta@example.org ", phone: "+221 77 000 00 00", country: "SN",
+      profiles: %w[Parent Éducateur] }
   end
 
   test "beta signups are private, deduplicated and separate from expert applications" do
@@ -619,15 +607,13 @@ class PublicLabTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select ".hero a[href='#inscription']"
     assert_select "form[action=?]", beta_signups_path(anchor: "inscription") do
-      assert_select "#beta_signup_model_key[required] option[value='meka-1'][selected]", "MEKA Primary 1"
       assert_select "input[type=email][required]"
       assert_select "input[type=tel][required]"
       assert_select "#beta_signup_first_name[required]"
       assert_select "#beta_signup_country option", count: 17
       assert_select "select[multiple][required] option", count: 3
-      assert_select "textarea:not([required])"
     end
-    assert_no_difference [ "User.count", "ExpertApplication.count" ] do
+    assert_no_difference [ "User.count", "JobApplication.count" ] do
       assert_difference "BetaSignup.count", 1 do
         [ beta_profile, beta_profile.merge(email: "testbeta@example.org", first_name: "Autre") ].each do |profile|
           post beta_signups_path, params: { beta_signup: profile }
@@ -640,55 +626,34 @@ class PublicLabTest < ActionDispatch::IntegrationTest
       end
     end
     signup = BetaSignup.find_by!(email: "testbeta@example.org")
-    assert_equal "meka-1", signup.model_key
     assert_equal "testbeta@example.org", signup.email
     assert_equal "Awa", signup.first_name
     assert_equal "+221770000000", signup.phone
     assert_equal "SN", signup.country
     assert_equal beta_profile[:profiles], signup.profiles
-    assert_equal beta_profile[:interests], signup.interests
-    sign_in_as("viewer")
-    get admin_experts_path
+    sign_in_as("reviewer")
+    get admin_job_applications_path
     assert_not_includes response.body, signup.email
     assert_not_includes response.body, signup.phone
-    assert_not_includes response.body, signup.interests
     delete logout_path
     sign_in_as("admin")
-    get admin_experts_path
+    get admin_job_applications_path
     assert_response :success
     assert_includes response.body, signup.email
     assert_includes response.body, signup.phone
-    assert_includes response.body, signup.interests
     assert_select "summary", /MEKA Primary 1 · Awa · testbeta@example.org/
     assert_includes response.body, "Parent, Éducateur"
     assert_includes response.body, "Sénégal"
   end
 
   test "beta profiles require valid contact information and one or more listed roles" do
-    %i[model_key first_name email country phone profiles].each do |key|
+    %i[first_name email country phone profiles].each do |key|
       assert_not BetaSignup.new(beta_profile.except(key)).valid?, key.to_s
     end
     assert_not BetaSignup.new(beta_profile.merge(country: "XX")).valid?
     assert_not BetaSignup.new(beta_profile.merge(phone: "+221")).valid?
     assert_not BetaSignup.new(beta_profile.merge(profiles: %w[Parent Autre])).valid?
-    assert BetaSignup.new(beta_profile.except(:interests).merge(profiles: %w[Étudiant])).valid?
-  end
-
-  test "email only signups remain readable" do
-    BetaSignup.insert!({ email: "legacy-beta@example.org", model_key: "meka-1" })
-    sign_in_as("admin")
-    get admin_experts_path
-    assert_response :success
-    assert_includes response.body, "legacy-beta@example.org"
-  end
-
-  test "unavailable beta models are rejected without losing contact details" do
-    assert_no_difference "BetaSignup.count" do
-      post beta_signups_path, params: { beta_signup: beta_profile.merge(model_key: "unknown") }
-    end
-    assert_response :unprocessable_entity
-    assert_select "form [role=alert]", /Choisissez un modèle disponible/
-    assert_select "#beta_signup_first_name[value=Awa]"
+    assert BetaSignup.new(beta_profile.merge(profiles: %w[Étudiant])).valid?
   end
 
   test "invalid beta address can be corrected" do
@@ -698,7 +663,6 @@ class PublicLabTest < ActionDispatch::IntegrationTest
     assert_response :unprocessable_entity
     assert_select "form [role=alert]"
     assert_select "input[type=email][value=invalid]"
-    assert_select "#beta_signup_model_key option[selected]", "MEKA Primary 1"
     assert_select "#beta_signup_profiles option[selected]", count: 2
   end
 end

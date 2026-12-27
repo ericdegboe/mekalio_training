@@ -1,0 +1,95 @@
+<% content_for :title, "#{@grade.code} · #{subject_label(@hub.subject) || 'Toutes les matières'} · MEKA" %>
+<% content_for :topbar_breadcrumb do %>
+  <nav class="breadcrumb" aria-label="Fil d’Ariane">
+    <%= link_to "MEKA Primary", admin_root_path %><%= admin_icon(:chevron, 13) %>
+    <%= link_to "Catalogue", admin_catalogue_path %><%= admin_icon(:chevron, 13) %>
+    <% if @hub.subject %>
+      <%= link_to @grade.code, admin_class_path(@grade.code) %><%= admin_icon(:chevron, 13) %>
+      <span class="current" aria-current="page"><%= subject_label(@hub.subject) %></span>
+    <% else %>
+      <span class="current" aria-current="page"><%= @grade.code %></span>
+    <% end %>
+  </nav>
+<% end %>
+<div class="v2 classroom" data-grade="<%= @grade.code %>" data-subject="<%= @hub.subject %>">
+  <header class="v2-header">
+    <div><h1 class="page-title"><%= @grade.code %> <span class="title-note"><%= @grade.name %></span></h1></div>
+    <%= link_to admin_knowledge_path(classe: @grade.code, subject: @hub.subject), class: "inline-action" do %><%= admin_icon(:graph, 17) %>Voir dans le graphe<% end %>
+  </header>
+  <div class="hub-filters">
+    <nav aria-label="Matière" class="subject-picker">
+      <% { nil => "Toutes" }.merge(MekaV2::Curriculum::SUBJECTS).each do |code, label| %>
+        <%= link_to classroom_path_for(subject: code, domain: nil), class: "subject-#{code}", aria: { current: @hub.subject == code ? "page" : nil } do %>
+          <%= subject_icon(code) if code %><%= label %>
+        <% end %>
+      <% end %>
+    </nav>
+    <%= form_with url: admin_class_path(@grade.code), method: :get, class: "hub-search", role: "search" do |form| %>
+      <% @hub.filters.except(:q, :domain).each do |name, value| %><%= form.hidden_field name, value: value %><% end %>
+      <%= form.select :domain, domain_options(@hub.domains), { include_blank: "Tous les domaines", selected: @hub.domain }, class: "select", "aria-label": "Domaine" %>
+      <%= form.search_field :q, class: "input", placeholder: "Rechercher dans la liste", "aria-label": "Rechercher dans la liste", value: @hub.query, maxlength: 150, size: 28 %>
+      <% if @hub.query.present? %><%= link_to admin_icon(:close, 16), classroom_path_for(q: nil), aria: { label: "Effacer la recherche" } %><% end %>
+      <button aria-label="Rechercher" type="submit"><%= admin_icon(:search, 18) %></button>
+    <% end %>
+  </div>
+  <dl class="inventory-totals hub-totals" aria-label="Compteurs filtrés">
+    <% { "units" => "Unités", "lessons" => "Cours", "exercises" => "Exercices", "errors" => "Familles d’erreurs", "banks" => "Banques" }.each do |key, label| %>
+      <div><dt><%= label %></dt><dd><%= @hub.counts.fetch(key) %></dd></div>
+    <% end %>
+  </dl>
+  <section aria-label="Contenus de la classe">
+    <nav class="hub-tabs" aria-label="Contenus">
+      <% MekaV2::Classroom::TABS.each do |key, label| %>
+        <%= link_to label, classroom_path_for(tab: key, source: nil, course: (key == "units" ? @hub.course : nil)), data: { tab: key }, aria: { current: @hub.tab == key ? "page" : nil } %>
+      <% end %>
+    </nav>
+    <% if @hub.tab == "dialogues" %>
+      <div class="empty-state v2-panel"><%= admin_icon(:lock, 26) %><h2>Dialogues en pause</h2>
+        <p>Aucun dialogue simulé ni aucune donnée synthétique générée.</p>
+      </div>
+    <% else %>
+      <div class="v2-section-head">
+        <h2><%= MekaV2::Classroom::TABS.fetch(@hub.tab) %><span class="count-pill"><%= number_with_delimiter(@hub.total, delimiter: " ") %></span></h2>
+        <% if @hub.tab == "units" %>
+          <nav class="source-picker" aria-label="Disponibilité du cours">
+            <% MekaV2::Classroom::COURSE_FILTERS.each do |key, label| %>
+              <%= link_to "#{label} (#{@hub.course_counts.fetch(key)})", classroom_path_for(course: key), aria: { current: @hub.course == key ? "page" : nil } %>
+            <% end %>
+          </nav>
+        <% elsif @hub.tab == "scripts" %>
+          <nav class="source-picker" aria-label="Source des scripts">
+            <% { nil => "Toutes les sources" }.merge(MekaV2::Classroom::SOURCES).each do |key, label| %>
+              <%= link_to label, classroom_path_for(source: key), aria: { current: @hub.source == key ? "page" : nil } %>
+            <% end %>
+          </nav>
+        <% elsif @hub.tab == "variables" && current_user.admin? && @hub.lexical_subjects.any? %>
+          <% scope = @hub.lexical_subjects.sole if @hub.lexical_subjects.one? %>
+          <%= link_to "Ajouter un mot", admin_catalogue_path(kind: "words", subject: scope, add: 1, anchor: "ajout"), class: "btn btn-sm" %>
+        <% end %>
+      </div>
+      <% if @hub.rows.empty? %>
+        <div class="empty-state v2-panel">
+          <% if @hub.course && @hub.query.blank? %>
+            <p><%= @hub.course == "without" ? "Toutes les unités de cette sélection ont un cours." : "Aucune unité de cette sélection n’a encore de cours." %></p>
+            <%= link_to "Voir toutes les unités", classroom_path_for(course: nil) %>
+          <% elsif @hub.query.present? %>
+            <p>Aucun résultat pour « <%= @hub.query %> » dans cet onglet.</p>
+            <%= link_to "Effacer la recherche", classroom_path_for(q: nil) %>
+          <% elsif @hub.counts["lessons"].zero? %>
+            <h3>Arbre seul</h3><p>Aucun contenu importé pour ce parcours.</p>
+            <%= link_to "Consulter les unités", classroom_path_for(tab: "units", source: nil) %>
+          <% else %><p>Aucun contenu pour ces critères.</p><% end %>
+        </div>
+      <% else %>
+        <div class="v2-panel hub-results">
+          <%= render "admin/catalogue/tables/#{@hub.tab}" %>
+          <nav class="v2-pagination" aria-label="Pagination">
+            <% if @hub.page > 1 %><%= link_to "← Précédent", classroom_path_for(page: @hub.page - 1), class: "btn btn-sm", rel: "prev" %><% end %>
+            <span>Page <%= @hub.page %> sur <%= @hub.pages %></span>
+            <% if @hub.page < @hub.pages %><%= link_to "Suivant →", classroom_path_for(page: @hub.page + 1), class: "btn btn-sm", rel: "next" %><% end %>
+          </nav>
+        </div>
+      <% end %>
+    <% end %>
+  </section>
+</div>

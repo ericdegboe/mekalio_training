@@ -1,0 +1,17 @@
+<h1 class="page-title">Candidatures et bêta</h1>
+<%= render "applications", applications: @applications if @applications.present? %>
+
+<% if @beta_signups.present? %>
+  <details class="card" style="margin-bottom:24px">
+    <summary class="card-title" style="cursor:pointer">Inscriptions au programme bêta (<%= @beta_signups.size %>)</summary>
+    <% @beta_signups.each do |signup| %>
+      <details style="margin-top:12px;overflow-wrap:anywhere">
+        <summary style="cursor:pointer"><%= [ "MEKA Primary 1", signup.first_name, signup.email, signup.created_at.strftime("%d/%m/%Y") ].compact_blank.join(" · ") %></summary>
+        <% if signup.country.present? %>
+          <p><%= TeachingCatalog::COUNTRIES.dig(signup.country, 0) %> · <%= signup.phone %></p>
+          <p><%= signup.profiles.join(", ") %></p>
+        <% end %>
+      </details>
+    <% end %>
+  </details>
+<% end %>

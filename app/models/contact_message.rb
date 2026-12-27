@@ -1,4 +1,5 @@
 class ContactMessage < ApplicationRecord
+  validates :status, inclusion: { in: %w[new read replied archived] }
   normalizes :name, :subject, :body, with: ->(value) { value.strip }
   normalizes :email, with: ->(value) { value.strip.downcase }
 

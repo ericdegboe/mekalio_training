@@ -1,0 +1,76 @@
+<% if (routes = MekaV2::SealedReader.course_routes(lesson)) %>
+  <article class="card lesson-content">
+    <div class="v2-section-head">
+      <h2>Cours <%= status_badge(lesson.status, "Brouillon") %></h2>
+      <%= link_to "Détail de la leçon", admin_record_path("lessons", lesson), class: "inline-action" unless @kind == "lessons" %>
+    </div>
+    <%= render "sealed_reader", unit: lesson.curriculum_unit, routes: routes, title: "Cours · #{lesson.curriculum_unit.title}" %>
+  </article>
+<% else %>
+<article class="card lesson-content">
+  <% pilot = MekaV2::Sources::CT_UNITS.include?(lesson.autonomy_contract["unit_id"]) && lesson.autonomy_contract["course_cards"] %>
+  <div class="v2-section-head">
+    <h2>Cours <%= status_badge(lesson.status, "Brouillon") %></h2>
+    <%= link_to (pilot ? "Détail de la leçon" : lesson.code), admin_record_path("lessons", lesson), class: "inline-action" %>
+  </div>
+  <% if pilot %>
+    <h3 class="ci-course-prompt"><%= pilot.dig("visual", "prompt") %></h3>
+    <%= render "visual_material", material: MekaV2::VisualMaterial.course(lesson, "visual") %>
+    <details class="lesson-fold"><summary>Déroulement et représentations</summary>
+  <% end %>
+  <% reading_cards = MekaV2::SealedReader.reading_unit_cards(lesson.curriculum_unit).except("hold") %>
+  <% if reading_cards.any? %>
+    <details class="lesson-fold">
+      <summary>Planches du cours · Relecture adulte</summary>
+      <% reading_cards.each_key.with_index(1) do |card, i| %>
+        <%= image_tag admin_sealed_unit_drawing_path(lesson.curriculum_unit, card), class: "sealed-reading-face",
+          alt: "Planche de relecture #{i}", loading: "lazy" %>
+      <% end %>
+    </details>
+  <% end %>
+  <h3>Méthode de classe</h3>
+  <div class="lesson-method"><%= lesson.classroom_method %></div>
+  <h3>Représentations</h3>
+  <% reps = lesson.representations %>
+  <% if reps["not_applicable_reason"].present? %><p class="subdued"><%= reps["not_applicable_reason"] %></p><% end %>
+  <dl class="representations">
+    <% if reps["alternatives"] %>
+      <% reps["alternatives"].each do |rep| %>
+        <div><dt><%= representation_label(rep) %></dt><dd><%= rep["description"] %></dd></div>
+      <% end %>
+    <% else %>
+      <% Admin::ExercisesHelper::REPRESENTATIONS.slice("concrete", "pictorial", "bar_model", "abstract", "structured", "rule").each do |key, label| %>
+        <% if reps[key].present? %><div><dt><%= label %></dt><dd><%= reps[key] %></dd></div><% end %>
+      <% end %>
+    <% end %>
+  </dl>
+  <% if pilot %>
+    </details>
+  <% elsif (material = MekaV2::VisualMaterial.course(lesson, "visual")) %>
+    <%= render "visual_material", material: material %>
+  <% end %>
+  <details class="lesson-fold">
+    <summary>Paliers progressifs <span class="count-pill"><%= lesson.progressive_steps["steps"].size %></span></summary>
+    <ol class="numbered-list">
+      <% lesson.progressive_steps["steps"].each_with_index do |step, index| %>
+        <li><strong><%= step["focus"] %></strong><p><%= step["prompt"] %></p>
+          <% if (material = MekaV2::VisualMaterial.course(lesson, "levels", index)) %>
+            <%= render "visual_material", material: material %>
+          <% end %>
+          <p>Réponse attendue · <%= step["expected"] %></p><small>Pour avancer · <%= step["advance_when"] %></small></li>
+      <% end %>
+    </ol>
+  </details>
+  <details class="lesson-fold">
+    <summary>Exemples résolus <span class="count-pill"><%= lesson.worked_examples.size %></span></summary>
+    <% lesson.worked_examples.each_with_index do |example, index| %>
+      <h3><%= example["problem"] %></h3>
+      <% if (material = MekaV2::VisualMaterial.course(lesson, "examples", index)) %>
+        <%= render "visual_material", material: material %>
+      <% end %>
+      <ol class="numbered-list"><% example["steps"].each do |step| %><li><%= step %></li><% end %></ol>
+      <p>Réponse · <strong><%= example["answer"] %></strong></p>
+    <% end %>
+  </details>
+</article>
+<% end %>

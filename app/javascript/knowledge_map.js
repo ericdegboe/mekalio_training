@@ -535,12 +535,562 @@
     redraw();if(mode!=="space")fit();
     return {choose:id=>pick(id,false)};
   }
-  window.MekalioMap={mount};
+  // V2 has only attested, directed relationships. It never infers a link from
+  // shared vocabulary, similar vectors or an intention without a target.
+  function mountV2(root, data) {
+    const { nodes, relations, bridges, grades, subjects } = data;
+    const get = selector => root.querySelector(selector);
+    const all = selector => [...root.querySelectorAll(selector)];
+    const svg = get(".graph-svg"), world = get("[data-map-world]");
+    const panel = get("#knowledge-details"), detail = get("[data-map-detail]");
+    const stage = get(".graph-stage"), body = get(".graph-body"), enlarge = get('[data-map-action="expand"]');
+    const search = get('[name="q"]'), matches = get("#graph-matches");
+    const grade = get('[name="grade"]'), coverage = get('[name="coverage"]');
+    const tooltip = get(".graph-tooltip"), form = get(".graph-controls");
+    const subjectsInputs = all('[name="subject"]'), relationInputs = all('[name="relation"]');
+    const checked = inputs => inputs.filter(el => el.checked).map(el => el.value);
+    const fold = text => text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("fr");
+    const searchKeys = new Map(Object.values(nodes).map(n => [n.code, fold(n.code + " " + n.title)]));
+    const shortSubjects = { MATH: "Maths", READ: "Lecture", CT: "Pensée crit." };
+    const listener = new AbortController();
+    const on = (el, type, fn, options = {}) => el.addEventListener(type, fn, {...options, signal: listener.signal});
+    const params = new URL(location.href).searchParams;
+    const defaultHint = get(".graph-hint").textContent;
+    let selected = params.get("unite") || data.selected;
+    let positions = new Map(), visible = [], width, height, frame;
+    let zoom = 1, offsetX = 0, offsetY = 0, drag = null, moved = false;
+    const space = window.MekalioSpace;
+    const viewKey = "meka.admin.graph.view";
+    const viewButtons = all(".graph-view-switch button");
+    const tools = all(".space-controls [aria-pressed]");
+    const orientation = get(".space-orientation");
+    let mode = params.get("vue");
+    if (["2d", "3d"].includes(mode)) {
+      try { localStorage.setItem(viewKey, mode); } catch { /* Optional preference. */ }
+    } else {
+      try { mode = localStorage.getItem(viewKey); } catch { /* Optional preference. */ }
+    }
+    const turns = {left: [-1,0], right: [1,0], up: [0,-1], down: [0,1]};
+    let is3D = mode === "3d", panTool = false;
+    let volume, scene, yaw = 0, pitch = 0, rotationFrame = 0;
+    let spaceLines = [], spacePoints = [];
+
+    function syncView() {
+      root.dataset.view = is3D ? "3d" : "2d";
+      svg.setAttribute("aria-label", is3D ? "Graphe 3D par matière et par classe" : "Unités par classe et par matière");
+      for (const button of viewButtons) button.setAttribute("aria-pressed", button.dataset.mapAction === root.dataset.view);
+      for (const button of tools) button.setAttribute("aria-pressed", button.dataset.mapAction === (panTool ? "pan" : "rotate"));
+      if (!selected) get(".graph-hint").textContent = !is3D ? defaultHint :
+        (panTool ? "Glissez pour déplacer la carte." : "Glissez pour pivoter. Sélectionnez une unité pour explorer ses liens.");
+    }
+
+    function saveFocus() {
+      const url = new URL(location.href);
+      if (selected) url.searchParams.set("unite", selected);
+      else url.searchParams.delete("unite");
+      if (grade.value) url.searchParams.set("classe", grade.value);
+      else url.searchParams.delete("classe");
+      const active = checked(subjectsInputs);
+      if (active.length === 1) url.searchParams.set("subject", active[0]);
+      else url.searchParams.delete("subject");
+      if (is3D) url.searchParams.set("vue", "3d");
+      else url.searchParams.delete("vue");
+      if (url.href !== location.href) history.replaceState(history.state, "", url);
+    }
+
+    function showDetail() {
+      const n = nodes[selected];
+      panel.hidden = !n;
+      body.classList.toggle("has-selection", !!n);
+      if (n) get(".graph-hint").textContent = n.code + " · " + n.title;
+      else syncView();
+      if (!n) { detail.replaceChildren(); return; }
+      const section = (title, items, tone) => {
+        const entries = items.map(({code, reason, usage}) => `
+          <li><button type="button" data-pick="${escape(code)}"><b>${escape(code)}</b>${escape(nodes[code].title)}</button>
+          ${reason ? `<p>${escape(reason)}</p>` : ""}${usage ? `<p>${escape(usage)}</p>` : ""}</li>`).join("");
+        return `<section class="links-${tone}"><h3>${title} <small>${items.length}</small></h3>
+          ${entries ? `<ul>${entries}</ul>` : '<p>Aucune unité reliée.</p>'}</section>`;
+      };
+      const direct = relations.filter(r => r.type === "prerequisite");
+      const before = direct.filter(r => r.source === n.code).map(r => ({code:r.target, reason:r.reason}));
+      const after = direct.filter(r => r.target === n.code).map(r => ({code:r.source, reason:r.reason}));
+      const cross = bridges.filter(b => b.source === n.code || b.target === n.code)
+        .map(b => ({code:b.source === n.code ? b.target : b.source, reason:b.intent, usage:b.usage}));
+      const other = relations.filter(r => r.source === n.code && r.type !== "prerequisite")
+        .map(r => ({code:r.target, reason:r.type === "recommended" ? "Conseillé" : "Lié"}));
+      const intentions = n.intentions.map(item =>
+        `<li><b>${escape(subjects[item.subject])}</b><p>${escape(item.intent)}</p></li>`).join("");
+      detail.innerHTML = `<div class="subject-${escape(n.subject)}">
+        <span class="unit-code">${escape(n.code)}</span>
+        <h2>${escape(n.title)}</h2><p>${escape(n.grade)} · ${escape(subjects[n.subject])}</p>
+        <div class="record-tags"><span class="badge badge-muted">${n.optional ? "Enrichissement facultatif" : "Socle"}</span>
+          <span class="badge ${n.lessons ? "badge-green" : "badge-muted"}">${n.lessons ? "Contenu importé · Brouillon" : "Arbre seul"}</span></div>
+        <p class="graph-objective">${escape(n.objective)}</p>
+        <p class="graph-numbers">${n.lessons} cours · ${n.exercises} exercices · ${n.errors} erreurs</p>
+        <a class="btn btn-primary" href="${escape(n.url)}">Ouvrir la fiche unité →</a></div>
+        ${section("Prérequis", before, "before")}${section("Suites directes", after, "after")}
+        ${section("Passerelles non bloquantes", cross, "bridge")}
+        ${intentions ? `<section><h3>Intentions sans unité cible</h3><ul>${intentions}</ul></section>` : ""}
+        ${other.length ? section("Autres relations", other, "other") : ""}`;
+      panel.scrollTop = 0;
+    }
+
+    function transform() {
+      world.setAttribute("transform", `translate(${offsetX} ${offsetY}) scale(${zoom})`);
+      get("[data-zoom]").textContent = Math.round(zoom * 100) + " %";
+      svg.classList.toggle("zoomed", zoom >= 2.7);
+      get('[data-map-action="out"]').disabled = zoom <= 0.65;
+      get('[data-map-action="in"]').disabled = zoom >= 8;
+      tooltip.hidden = true;
+    }
+
+    function fit() {
+      zoom = 1;
+      offsetX = offsetY = 0;
+      transform();
+    }
+
+    function center(code = selected) {
+      const p = positions.get(code) || {x:width / 2, y:height / 2};
+      offsetX = width / 2 - p.x * zoom;
+      offsetY = height / 2 - p.y * zoom;
+      transform();
+    }
+
+    function scale(factor, x = width / 2, y = height / 2) {
+      const next = Math.max(0.65, Math.min(8, zoom * factor));
+      offsetX = x - (x - offsetX) * next / zoom;
+      offsetY = y - (y - offsetY) * next / zoom;
+      zoom = next;
+      transform();
+    }
+
+    function route(edge) {
+      // A depends on B in SQL. The arrow points from B to A on the map.
+      const reverse = edge.type === "prerequisite";
+      const from = positions.get(reverse ? edge.target : edge.source);
+      const to = positions.get(reverse ? edge.source : edge.target);
+      const dx = to.x - from.x, dy = to.y - from.y, length = Math.hypot(dx, dy) || 1;
+      const hot = selected && (edge.source === selected || edge.target === selected);
+      const margin = to.radius + (hot ? 3.7 : 1);
+      if (is3D) {
+        const inset = Math.min(.5, margin / length);
+        return `M${from.x} ${from.y} L${to.x - dx * inset} ${to.y - dy * inset}`;
+      }
+      const bend = Math.min(edge.type === "bridge" ? 52 : 25, length * 0.12);
+      const cx = (from.x + to.x) / 2 - dy * bend / length;
+      const cy = (from.y + to.y) / 2 + dx * bend / length;
+      const inset = margin / (Math.hypot(to.x - cx, to.y - cy) || 1);
+      const endX = to.x - (to.x - cx) * inset, endY = to.y - (to.y - cy) * inset;
+      return `M${from.x} ${from.y} Q${cx} ${cy} ${endX} ${endY}`;
+    }
+
+    function project() {
+      positions = space.projectVolume(scene, yaw, pitch);
+      const degrees = radians => Math.round(radians * 180 / Math.PI) + "°";
+      orientation.textContent = "Rotation " + degrees(yaw) + " · Inclinaison " + degrees(pitch);
+    }
+
+    function pointTransform(p) {
+      return `translate(${p.x} ${p.y})` + (is3D ? ` scale(${p.radius / 5})` : "");
+    }
+
+    function orderByDepth() {
+      // Preserve hit testing for the frontmost points once the camera stops.
+      const focus = document.activeElement;
+      const depth = ([point, code]) => positions.get(code).depth +
+        (selected === code ? 2000 : point.classList.contains("neighbor") ? 1000 : 0);
+      spacePoints.sort((a, b) => depth(a) - depth(b));
+      world.append(...spacePoints.map(([point]) => point));
+      if (world.contains(focus)) focus.focus({preventScroll: true});
+    }
+
+    // Rotate only the camera. Never rebuild the graph or the side panel during a drag.
+    function rotate(horizontal, vertical) {
+      if (!is3D || !scene) return;
+      yaw = Math.atan2(Math.sin(horizontal), Math.cos(horizontal));
+      pitch = Math.max(-Math.PI / 2, Math.min(Math.PI / 2, vertical));
+      if (rotationFrame) return;
+      rotationFrame = requestAnimationFrame(() => {
+        rotationFrame = 0;
+        if (!is3D) return;
+        project();
+        for (const [path, edge] of spaceLines) path.setAttribute("d", route(edge));
+        for (const [point, code] of spacePoints) {
+          const p = positions.get(code);
+          point.setAttribute("transform", pointTransform(p));
+          point.setAttribute("opacity", p.opacity);
+        }
+        if (!drag) orderByDepth();
+        tooltip.hidden = true;
+      });
+    }
+
+    function turn([x, y]) {
+      rotate(yaw + x * Math.PI / 12, pitch - y * Math.PI / 12);
+    }
+
+    function redraw() {
+      cancelAnimationFrame(rotationFrame);
+      rotationFrame = 0;
+      spaceLines = [];
+      spacePoints = [];
+      width = svg.clientWidth;
+      height = svg.clientHeight;
+      if (!width || !height) return;
+      svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
+      const active = checked(subjectsInputs), kinds = checked(relationInputs);
+      const term = fold(search.value.trim());
+      visible = Object.values(nodes).filter(n => active.includes(n.subject) && (!grade.value || n.grade === grade.value)
+        && (!coverage.value || n.lessons > 0) && searchKeys.get(n.code).includes(term));
+      let layout = {bands: [], labels: []};
+      if (is3D) {
+        volume ||= space.layoutVolume(Object.values(nodes), relations, grades);
+        scene = space.frameVolume(volume, visible, width, height);
+        project();
+      } else {
+        layout = space.layoutBands(visible, grades.filter(g => visible.some(n => n.grade === g)),
+          active.filter(s => visible.some(n => n.subject === s)), width, height);
+        positions = layout.positions;
+      }
+      const paths = [], highlights = [], neighbors = new Map();
+      const edges = [...relations, ...bridges].filter(edge =>
+        kinds.includes(edge.type) && positions.has(edge.source) && positions.has(edge.target));
+      const crosses = edges.filter(e => e.type === "bridge").length;
+      get('[data-count="nodes"]').textContent = visible.length;
+      get('[data-count="relations"]').textContent = edges.length - crosses;
+      get('[data-count="bridges"]').textContent = crosses;
+      get(".graph-empty").hidden = visible.length > 0;
+      svg.classList.toggle("has-focus", !!selected);
+      for (const edge of edges) {
+        const touch = selected && (edge.source === selected || edge.target === selected);
+        let role = "";
+        if (touch) {
+          const outgoing = edge.source === selected;
+          const neighbor = outgoing ? edge.target : edge.source;
+          role = edge.type === "bridge" ? "bridge" : edge.type === "prerequisite" ? (outgoing ? "before" : "after") : "other";
+          if (!neighbors.has(neighbor) || role !== "other") neighbors.set(neighbor, role);
+        }
+        const marker = edge.type === "prerequisite" ? ' marker-end="url(#prerequisite-arrow)"' : "";
+        const html = `<path class="graph-edge edge-${edge.type} ${role ? "active " + role : ""}" data-edge="${edge.type}" d="${route(edge)}"${marker}/>`;
+        (touch ? highlights : paths).push({edge, html});
+      }
+      const bands = layout.bands.map(({x,y,width:w,height:h,grade}) =>
+        `<rect class="grade-band" data-grade="${escape(grade)}" x="${x+1.5}" y="${y+1.5}" width="${w-3}" height="${h-3}" rx="8"/>`);
+      const labels = layout.labels.map(({x,y,name}) =>
+        `<text class="band-label subject-${escape(name)}" x="${x}" y="${y}">${escape(shortSubjects[name] || name)}</text>`);
+      const priority = n => (n.code === selected ? 2000 : neighbors.has(n.code) ? 1000 : 0) + positions.get(n.code).depth;
+      const ordered = is3D ? [...visible].sort((a,b) => priority(a) - priority(b)) : visible;
+      const points = ordered.map(n => {
+        const p = positions.get(n.code);
+        const {spacing = 16, fullCode = true, fontSize = 5, labelY = 10} = p;
+        const r = is3D ? 5 : p.radius;
+        const focused = selected === n.code, role = neighbors.get(n.code);
+        const label = n.code + " · " + n.title + (n.optional ? " · Enrichissement facultatif" : "") + (n.lessons ? " · Contenu importé" : " · Arbre seul");
+        const cls = ["graph-point", "subject-" + n.subject, n.lessons ? "imported" : "tree-only",
+          n.optional ? "optional" : "", focused ? "selected" : role ? "neighbor " + role : ""].join(" ");
+        const ring = focused || role ? `<circle class="node-ring" r="${r+2.7}"/>` : "";
+        const badge = n.optional ? `<path class="optional-badge" d="M0 ${-r-2} L${r+2} 0 0 ${r+2} ${-r-2} 0 Z"/>` : "";
+        const name = fullCode ? n.code : n.code.split("-").pop();
+        return `<g data-point="${escape(n.code)}" role="button" tabindex="${focused || (!selected && n === visible[0]) ? 0 : -1}"
+          aria-pressed="${focused}" aria-label="${escape(label)}" class="${cls}" transform="${pointTransform(p)}" opacity="${p.opacity ?? 1}">
+          <circle r="${Math.max(5,spacing * .46)}" class="hit"/>${ring}${badge}<circle r="${r}" class="node-dot"/>
+          <text class="node-label ${spacing >= 32 ? "permanent" : ""}" y="${labelY}"
+            font-size="${fontSize}">${escape(name)}</text></g>`;
+      });
+      const lines = paths.concat(highlights);
+      world.innerHTML = bands.concat(lines.map(line => line.html), labels, points).join("");
+      if (is3D) {
+        spaceLines = all("[data-edge]").map((path,i) => [path, lines[i].edge]);
+        spacePoints = all("[data-point]").map(point => [point, point.dataset.point]);
+      }
+      transform();
+    }
+
+    function showMatches() {
+      const term = search.value.trim();
+      matches.hidden = !term || document.activeElement !== search;
+      if (matches.hidden) return;
+      matches.innerHTML = visible.slice(0, 12).map(n => `<button type="button" data-pick="${escape(n.code)}">
+        <b>${escape(n.code)}</b> ${escape(n.title)}</button>`).join("") || "<span>Aucun résultat</span>";
+    }
+
+    function choose(code, focus = false) {
+      if (!Object.hasOwn(nodes, code)) return;
+      if (grade.value && grade.value !== nodes[code].grade) grade.value = "";
+      subjectsInputs.find(input => input.value === nodes[code].subject).checked = true;
+      if (!nodes[code].lessons) coverage.value = "";
+      search.value = "";
+      matches.hidden = true;
+      selected = code;
+      showDetail();
+      redraw();
+      if (zoom > 1) center();
+      else fit();
+      saveFocus();
+      if (focus) get('.selected[data-point]')?.focus({preventScroll:true});
+      if (panel.getBoundingClientRect().top >= svg.getBoundingClientRect().bottom - 1) {
+        panel.scrollIntoView({block:"nearest", behavior:"instant"});
+      }
+    }
+
+    function filter() {
+      selected = null;
+      yaw = pitch = 0;
+      showDetail();
+      fit();
+      redraw();
+      showMatches();
+      saveFocus();
+    }
+
+    function expand(open) {
+      const label = open ? "Réduire la carte" : "Agrandir la carte";
+      enlarge.setAttribute("aria-label", label);
+      enlarge.title = label;
+      if (open) {
+        stage.append(body);
+        stage.showModal();
+      } else {
+        stage.close();
+        stage.before(body);
+      }
+      enlarge.focus({preventScroll: true});
+    }
+
+    function action(name) {
+      if (name === "expand") return expand(!stage.open);
+      if (name === "3d" || name === "2d") {
+        if (root.dataset.view === name) return;
+        is3D = name === "3d";
+        panTool = false;
+        yaw = pitch = 0;
+        syncView();
+        fit();
+        redraw();
+        saveFocus();
+        try { localStorage.setItem(viewKey, name); } catch { /* Optional preference. */ }
+        return;
+      }
+      if (name === "pan" || name === "rotate") {
+        panTool = name === "pan";
+        syncView();
+        return;
+      }
+      if (is3D && Object.hasOwn(turns, name)) turn(turns[name]);
+      if (name === "in") scale(1.35);
+      if (name === "out") scale(1/1.35);
+      if (name === "center") center();
+      if (name === "fit") {
+        if (is3D) { yaw = pitch = 0; redraw(); }
+        fit();
+      }
+      if (name === "close") {
+        const previous = selected;
+        filter();
+        [...world.querySelectorAll("[data-point]")].find(p => p.dataset.point === previous)?.focus({preventScroll:true});
+      }
+      if (name === "reset") {
+        panTool = false;
+        form.reset();
+        search.value = grade.value = coverage.value = "";
+        for (const el of [...subjectsInputs, ...relationInputs]) el.checked = true;
+        filter();
+      }
+    }
+
+    function tip(target) {
+      const n = nodes[target?.dataset.point];
+      if (!n) { tooltip.hidden = true; return; }
+      tooltip.textContent = n.code + " · " + n.title;
+      tooltip.hidden = false;
+      const box = svg.getBoundingClientRect(), node = target.getBoundingClientRect();
+      const left = node.left + node.width / 2 - box.left - tooltip.offsetWidth / 2;
+      tooltip.style.left = Math.max(4, Math.min(width - tooltip.offsetWidth - 4, left)) + "px";
+      const top = node.top - box.top - tooltip.offsetHeight - 5;
+      tooltip.style.top = (top < 2 ? node.bottom - box.top + 4 : top) + "px";
+    }
+
+    on(root, "click", event => {
+      const button = event.target.closest("[data-map-action], [data-pick]");
+      if (button?.dataset.mapAction) action(button.dataset.mapAction);
+      else if (button?.dataset.pick) choose(button.dataset.pick, event.detail === 0);
+      else if (!event.target.closest(".graph-search")) matches.hidden = true;
+    });
+    on(root, "change", event => {
+      if (event.target.matches('[name="relation"]')) redraw();
+      else if (event.target !== search) filter();
+    });
+    on(search, "input", filter);
+    on(search, "focus", showMatches);
+    on(root, "focusout", event => {
+      if (!event.relatedTarget?.closest(".graph-search") && event.relatedTarget) matches.hidden = true;
+    });
+    on(form, "submit", event => {
+      event.preventDefault();
+      if (visible.length) choose(visible[0].code, true);
+    });
+    on(root, "keydown", event => {
+      if (event.key === "Escape") {
+        if (stage.open) return;
+        if (!matches.hidden) matches.hidden = true;
+        else if (selected) action("close");
+        return;
+      }
+      if (event.key === "ArrowDown" && event.target === search && !matches.hidden) {
+        event.preventDefault();
+        matches.querySelector("button")?.focus();
+      }
+    });
+    on(stage, "cancel", event => { event.preventDefault(); expand(false); });
+    const pointers = new Map();
+    let pinch;
+    function touchPair() {
+      const [a, b] = pointers.values();
+      const box = svg.getBoundingClientRect();
+      return {x: (a.x + b.x) / 2 - box.left, y: (a.y + b.y) / 2 - box.top,
+        distance: Math.hypot(a.x - b.x, a.y - b.y)};
+    }
+    on(svg, "pointerdown", event => {
+      if (event.button !== 0 || pointers.size >= 2) return;
+      pointers.set(event.pointerId, {x: event.clientX, y: event.clientY});
+      if (pointers.size === 2) {
+        for (const id of pointers.keys()) svg.setPointerCapture(id);
+        pinch = touchPair();
+        moved = true;
+        drag = null;
+        return;
+      }
+      drag = {id:event.pointerId, x:event.clientX, y:event.clientY, ox:offsetX, oy:offsetY,
+        orbit: is3D && !panTool && !event.shiftKey, yaw, pitch};
+      moved = false;
+    });
+    on(svg, "pointermove", event => {
+      if (pointers.has(event.pointerId)) pointers.set(event.pointerId, {x: event.clientX, y: event.clientY});
+      if (pinch && pointers.size === 2) {
+        const next = touchPair();
+        offsetX += next.x - pinch.x;
+        offsetY += next.y - pinch.y;
+        if (pinch.distance > 2) scale(next.distance / pinch.distance, next.x, next.y);
+        pinch = next;
+        return;
+      }
+      if (!drag || drag.id !== event.pointerId) {
+        if (event.pointerType !== "touch") tip(event.target.closest("[data-point]"));
+        return;
+      }
+      const dx = event.clientX - drag.x, dy = event.clientY - drag.y;
+      if (!moved && Math.hypot(dx,dy) < 4) return;
+      moved = true;
+      svg.setPointerCapture(event.pointerId);
+      svg.classList.add("dragging");
+      if (drag.orbit) {
+        rotate(drag.yaw + dx * .009, drag.pitch - dy * .009);
+      } else {
+        offsetX = drag.ox + dx;
+        offsetY = drag.oy + dy;
+        transform();
+      }
+    });
+    const stop = event => {
+      if (event.type === "lostpointercapture" && event.target !== svg) return;
+      const reorder = drag?.orbit && moved && !rotationFrame;
+      pointers.delete(event.pointerId);
+      pinch = null;
+      drag = null;
+      svg.classList.remove("dragging");
+      if (reorder) orderByDepth();
+    };
+    for (const type of ["pointerup","pointercancel","lostpointercapture"]) on(svg, type, stop);
+    on(svg, "pointerleave", event => { tooltip.hidden = true; if (!moved) stop(event); });
+    on(svg, "wheel", event => {
+      if (!event.deltaY || event.metaKey) return;
+      event.preventDefault();
+      const rect = svg.getBoundingClientRect();
+      scale(Math.exp(-Math.sign(event.deltaY)*0.16), event.clientX - rect.left, event.clientY - rect.top);
+    }, {passive:false});
+    on(svg, "click", event => {
+      if (moved) { moved = false; return; }
+      const point = event.target.closest("[data-point]");
+      if (point) choose(point.dataset.point);
+      else if (selected) action("close");
+    });
+    on(svg, "focusin", event => {
+      const point = event.target.closest("[data-point]");
+      if (!point) return;
+      const p = positions.get(point.dataset.point);
+      if (p.x * zoom + offsetX < 0 || p.x * zoom + offsetX > width ||
+          p.y * zoom + offsetY < 0 || p.y * zoom + offsetY > height) center(point.dataset.point);
+      tip(point);
+    });
+    on(svg, "focusout", () => { tooltip.hidden = true; });
+    on(svg, "keydown", event => {
+      const point = event.target.closest("[data-point]");
+      if (!point) return;
+      const code = point.dataset.point;
+      if (["Enter"," "].includes(event.key)) choose(code, true);
+      else if (event.key === "+" || event.key === "=") scale(1.35);
+      else if (event.key === "-") scale(1 / 1.35);
+      else if (event.key === "Home") {
+        if (is3D) rotate(0, 0);
+        fit();
+      }
+      else if (is3D && event.shiftKey && event.key.startsWith("Arrow")) {
+        turn(turns[event.key.slice(5).toLowerCase()]);
+      }
+      else if (event.key.startsWith("Arrow")) {
+        const step = ["ArrowDown","ArrowRight"].includes(event.key) ? 1 : -1;
+        const points = [...world.querySelectorAll("[data-point]")];
+        const next = points[(points.indexOf(point) + step + points.length) % points.length];
+        point.setAttribute("tabindex","-1");
+        next.setAttribute("tabindex","0");
+        next.focus({preventScroll:true});
+      } else return;
+      event.preventDefault();
+    });
+
+    syncView();
+    if (grades.includes(params.get("classe"))) grade.value = params.get("classe");
+    if (Object.hasOwn(subjects, params.get("subject"))) {
+      for (const input of subjectsInputs) input.checked = input.value === params.get("subject");
+    }
+    if (selected && Object.hasOwn(nodes, selected)) choose(selected);
+    else { selected = null; redraw(); }
+    const observer = new ResizeObserver(() => {
+      if (width === svg.clientWidth && height === svg.clientHeight) return;
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => { fit(); redraw(); });
+    });
+    observer.observe(svg);
+    return () => {
+      cancelAnimationFrame(frame);
+      cancelAnimationFrame(rotationFrame);
+      pointers.clear();
+      observer.disconnect();
+      if (stage.open) expand(false);
+      listener.abort();
+      world.replaceChildren();
+      detail.replaceChildren();
+      matches.replaceChildren();
+      matches.hidden = panel.hidden = tooltip.hidden = true;
+      body.classList.remove("has-selection");
+      get(".graph-hint").textContent = defaultHint;
+      form.reset();
+    };
+  }
+
+  window.MekalioMap={mount, mountV2};
   function initAdmin(){
     document.querySelectorAll("[data-knowledge-admin]").forEach(root=>{
       if(root.dataset.ready)return;
       root._source=root.querySelector("script");
       const data=JSON.parse(root._source.textContent);
+      if (data.version === 2) {
+        root._releaseMap = mountV2(root, data);
+        root.dataset.ready = "true";
+        return;
+      }
       const frame=document.getElementById("knowledge-details");
       const urlFor=(id,grade)=>{
         const url=new URL(window.location.href);
@@ -569,6 +1119,7 @@
       root._releaseMap?.();
       delete root._releaseMap;
       delete root.dataset.ready;
+      if (root.hasAttribute("data-knowledge-v2")) continue;
       if(root._source)root.replaceChildren(root._source);
       const frame=document.getElementById("knowledge-details");
       if(frame)frame.hidden=false;

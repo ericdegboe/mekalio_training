@@ -75,11 +75,118 @@
     const cy=Math.cos(yaw),sy=Math.sin(yaw),cx=Math.cos(pitch),sx=Math.sin(pitch);
     const side=x*cy+z*sy,front=z*cy-x*sy;
     const up=y*cx-front*sx,depth=y*sx+front*cx;
-    const scale=Math.min(width/762,height/490)*zoom*1100/Math.max(1,1100-depth);
+    const scale=(camera.focalScale ?? Math.min(width/762,height/490))*zoom*1100/Math.max(1,1100-depth);
     return {x:width/2+side*scale,y:height/2+up*scale,depth,scale};
   }
 
-  if(typeof module!=="undefined"&&module.exports)module.exports={layout3D,project3D};
+  // Run the offline force layout once per tree snapshot. The three subject
+  // clusters keep their shape across filters. At the home angle CI is in
+  // front of CP2, etc. The separation pass in layout3D stays valid at yaw 0.
+  function layoutVolume(nodes, relations, grades) {
+    const source = layout3D({
+      ordered: nodes.map(n => ({id: n.code, matiere: n.subject, classe: n.grade})),
+      edges: relations.filter(r => r.type === "prerequisite")
+        .map(r => ({kind: "prerequis", from: r.target, to: r.source}))
+    });
+    return new Map(nodes.map(n => {
+      const p = source.get(n.code);
+      const z = ((grades.length - 1) / 2 - grades.indexOf(n.grade)) * 54 + p.z * .13;
+      const ratio = (1100 - z) / (1100 - p.z);
+      return [n.code, {x: p.x * ratio, y: p.y * ratio, z}];
+    }));
+  }
+
+  // Frame just the visible nodes. On a phone the long axis is vertical.
+  // During rotation the scale is fixed so depth changes remain perceptible.
+  function frameVolume(volume, nodes, width, height) {
+    const portrait = width < height;
+    const world = new Map(nodes.map(n => {
+      const p = volume.get(n.code);
+      return [n.code, portrait ? {x: -p.y, y: p.x, z: p.z} : p];
+    }));
+    const camera = { target: {...origin}, zoom: 1, focalScale: 1, yaw: 0, pitch: 0 };
+    if (world.size) {
+      for (const axis of fields) {
+        const values = Array.from(world.values(), p => p[axis]);
+        camera.target[axis] = (Math.min(...values) + Math.max(...values)) / 2;
+      }
+      let dx = 1, dy = 1;
+      for (const p of world.values()) {
+        const q = project3D(p, camera, 0, 0);
+        dx = Math.max(dx, Math.abs(q.x));
+        dy = Math.max(dy, Math.abs(q.y));
+      }
+      camera.focalScale = clamp(Math.min((width - 46) / (2 * dx), (height - 64) / (2 * dy)), .1, 2);
+    }
+    return {world, camera, width, height};
+  }
+
+  function projectVolume(scene, yaw, pitch) {
+    const {world, camera, width, height} = scene;
+    const view = {...camera, yaw, pitch};
+    const positions = new Map();
+    for (const [code, coord] of world) {
+      const p = project3D(coord, view, width, height);
+      const radius = clamp(4.8 * Math.pow(p.scale, .82) * (1 + p.depth / 840), 2.1, 11);
+      positions.set(code, {...p, radius, opacity: clamp(.87 + p.depth / 830, .48, 1)});
+    }
+    return positions;
+  }
+
+  // A deterministic SVG layout for the V2 catalogue. The portable 3D viewer
+  // remains independent. On phones the school years run down the page.
+  function layoutBands(nodes, grades, subjects, width, height) {
+    const portrait = width < 585;
+    const top = 33, left = portrait ? 39 : 66;
+    const columns = portrait ? subjects : grades;
+    const rows = portrait ? grades : subjects;
+    const cellWidth = (width - left - 5) / Math.max(1, columns.length);
+    const cellHeight = (height - top - 5) / Math.max(1, rows.length);
+    const bands = [], labels = [], positions = new Map();
+    const groups = new Map();
+    for (const node of nodes) {
+      const key = node.grade + "/" + node.subject;
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(node);
+    }
+    columns.forEach((name, i) => {
+      const x = left + i * cellWidth;
+      labels.push({name, x: x + cellWidth / 2, y: 17});
+      if (!portrait) bands.push({x, y: top, width: cellWidth, height: height - top - 5, grade: name});
+    });
+    rows.forEach((name, i) => {
+      const y = top + i * cellHeight;
+      labels.push({name, x: left / 2, y: y + cellHeight / 2});
+      if (portrait) bands.push({x: left, y, width: width - left - 5, height: cellHeight, grade: name});
+    });
+    for (const group of groups.values()) {
+      const {grade, subject} = group[0];
+      const x = left + (columns.indexOf(portrait ? subject : grade) + 0.5) * cellWidth;
+      const y = top + (rows.indexOf(portrait ? grade : subject) + 0.5) * cellHeight;
+      const n = group.length;
+      const cols = Math.min(n, Math.max(1, Math.round(Math.sqrt(n * cellWidth / cellHeight))));
+      const lines = Math.ceil(n / cols);
+      const dx = Math.min(78, cellWidth / (cols + 0.9));
+      const dy = Math.min(55, cellHeight / (lines + 1.1));
+      const spacing = Math.min(dx, dy);
+      const radius = clamp(spacing * 0.29, 1.7, 10);
+      // Reserve a line between rows, even when zoom reveals labels on a dense map.
+      const fullCode = dx >= 70;
+      const fontSize = Math.min(spacing >= 32 ? 10 : 6, dy * 0.26, dx / (fullCode ? 7 : 2.5));
+      const labelY = Math.min(dy / 2, radius + fontSize + 3);
+      group.forEach((node, index) => {
+        const line = Math.floor(index / cols), col = index % cols;
+        const length = Math.min(cols, n - line * cols);
+        const stagger = cols > 1 && lines > 1 ? (line % 2 ? 0.18 : -0.18) : 0;
+        positions.set(node.code, {x: x + (col - (length - 1) / 2 + stagger) * dx,
+          y: y + (line - (lines - 1) / 2) * dy, radius, spacing, fullCode, fontSize, labelY});
+      });
+    }
+    return {bands, labels, positions};
+  }
+
+  const geometry = {layout3D, project3D, layoutBands, layoutVolume, frameVolume, projectVolume};
+  if(typeof module!=="undefined"&&module.exports)module.exports=geometry;
   if(typeof document==="undefined")return;
   const startCamera=()=>({target:origin,yaw:0,pitch:0,zoom:1});
   const minZoom=.45,maxZoom=7;
@@ -456,5 +563,5 @@
     };
     return {sync,hide,act};
   }
-  window.MekalioSpace={create};
+  window.MekalioSpace={create, ...geometry};
 })();

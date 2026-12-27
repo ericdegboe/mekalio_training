@@ -141,23 +141,6 @@ class PublicationsTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "cover uploads remain private until publication" do
-    sign_in
-    upload = Rack::Test::UploadedFile.new(Rails.public_path.join("lab/lecture.webp"), "image/webp")
-    post admin_publications_path, params: { publication: @attributes.merge(upload: upload), intent: "draft" }
-    article = Publication.last
-    get article_cover_path(article.slug)
-    assert_response :not_found
-    patch admin_publication_path(article), params: { publication: @attributes, intent: "publish" }
-    get article_cover_path(article.slug)
-    assert_response :success
-    assert_equal "image/webp", response.media_type
-    invalid = Rack::Test::UploadedFile.new(Rails.public_path.join("lab/favicon.svg"), "image/png")
-    patch admin_publication_path(article), params: { publication: @attributes.merge(upload: invalid), intent: "save" }
-    assert_response :unprocessable_entity
-    assert_equal "image/webp", article.reload.image.mime
-  end
-
   test "authors and categories can be managed while protecting referenced entries" do
     sign_in
     [ ["categories", PublicationCategory], ["auteurs", PublicationAuthor] ].each do |kind, klass|
@@ -180,7 +163,7 @@ class PublicationsTest < ActionDispatch::IntegrationTest
   test "visitors and read only viewers cannot publish" do
     get admin_publications_path
     assert_redirected_to login_path
-    sign_in "viewer"
+    sign_in "reviewer"
     get admin_publications_path
     assert_response :success
     assert_select "a[href=?]", new_admin_publication_path, count: 0

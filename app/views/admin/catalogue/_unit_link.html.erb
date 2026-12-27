@@ -1,0 +1,5 @@
+<% filters = { from: "class", grade: @grade.code, subject: @hub.subject, domain: @hub.domain, course: @hub.course, q: (@hub.query.presence if @hub.tab == "units") }.compact %>
+<%= link_to admin_record_path("units", unit, filters.merge(anchor: local_assigns[:anchor])), class: "unit-link subject-#{unit.subject}", title: unit.title do %>
+  <span class="unit-code"><%= unit.code %></span>
+  <% unless local_assigns[:compact] %><strong><%= unit.title %></strong><% end %>
+<% end %>

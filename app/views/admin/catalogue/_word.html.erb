@@ -1,0 +1,13 @@
+<%= form_with url: word.persisted? ? admin_record_path("words", word) : admin_lexicon_path, method: word.persisted? ? :patch : :post, class: "v2-filter" do |f| %>
+  <% if word.persisted? %>
+    <%= f.hidden_field :stamp, value: word.updated_at.iso8601(6) %>
+  <% else %>
+    <label>Matière <%= f.select :subject, %w[MATH CT].map { |code| [subject_label(code), code] }, { selected: params[:subject] }, id: "word-subject" %></label>
+    <label>Catégorie <%= f.select :category, LexicalEntry.distinct.order(:category).pluck(:category) %></label>
+  <% end %>
+  <label>Singulier <%= f.text_field :singular, required: true, value: word.singular %></label>
+  <label>Pluriel <%= f.text_field :plural, value: word.plural %></label>
+  <label>Genre <%= f.select :gender, %w[f m n], selected: word.gender %></label>
+  <label>Attaque <%= f.select :onset, %w[c v], selected: word.onset %></label>
+  <%= f.submit "Valider et enregistrer", class: "btn btn-primary" %>
+<% end %>

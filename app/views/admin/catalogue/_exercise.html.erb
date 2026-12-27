@@ -1,0 +1,37 @@
+<div class="exercise-columns">
+  <section class="card resolved-task">
+    <header class="review-heading">
+      <h2>Ce que voit l’élève</h2>
+      <div class="record-tags">
+        <% unit = exercise.curriculum_unit %>
+        <%= unit_badges(unit) if unit.optional? || unit.channel_policy["screen_scope"] == "silent_preparation_only" %>
+        <%= status_badge(exercise.status, "Brouillon") %>
+      </div>
+    </header>
+    <% if exercise.curriculum_unit.strict_hold? %>
+      <%= image_tag admin_sealed_unit_drawing_path(exercise.curriculum_unit, "hold"),
+        class: "sealed-reading-face hold-face", alt: "Accès suspendu. Facultatif. Je passe." %>
+      <p class="subdued">La lecture orale reste en attente de validation locale.</p>
+    <% else %>
+      <%= render "task_content", exercise: exercise, show_prompts: true %>
+    <% end %>
+  </section>
+  <% correction = exercise.payload.fetch("correction") %>
+  <details class="card private-answer ci-answer">
+    <summary><%= admin_icon(:lock, 18) %> Corrigé privé · Relecture adulte</summary>
+    <p class="expected-answer"><%= correction.fetch("answer") %></p>
+    <h3>Étapes de démonstration</h3>
+    <ol class="numbered-list"><% correction.fetch("steps").each do |step| %><li><%= step %></li><% end %></ol>
+    <h3>Explication</h3>
+    <p><%= correction.fetch("explanation") %></p>
+  </details>
+  <% if exercise.curriculum_unit.strict_hold? %>
+    <details class="card"><summary>Référence suspendue · Relecture adulte</summary>
+      <%= render "task_content", exercise: exercise, show_prompts: true %>
+    </details>
+  <% end %>
+  <%= render "exercise_remediation", exercise: exercise, families: exercise.possible_errors %>
+</div>
+<section class="card exercise-speech">
+  <%= render "speech_list", title: "Scripts vocaux de l’exercice", scripts: exercise.speech_specs %>
+</section>

@@ -1,0 +1,60 @@
+<details class="card edit-card" id="edition" <%= "open" if params[:edit] == "1" %>>
+  <summary><%= @kind == "words" ? "Modifier le mot" : "Modifier les variables par défaut" %></summary>
+  <% if @kind == "words" %>
+    <%= render "word", word: @row %>
+  <% else %>
+    <% if @kind == "exercises" %>
+      <p>Modifiez les paramètres JSON ou remplacez-les par <code>{"reference_seed": 1}</code> pour choisir une graine. Le moteur vérifie la fiche avant l’enregistrement.</p>
+      <% if MekaV2::VisualMaterial.collection?(@row) %>
+        <% model = @row.template_payload %>
+        <% items = @row.lesson.autonomy_contract.dig("support_layout", "illustrations").values.index_by { |o| o.fetch("id") } %>
+        <div class="collection-inputs">
+          <% if @row.lesson.autonomy_contract.dig("support_layout", "matching") %>
+            <%= render "matching_inputs", model: model %>
+          <% elsif @row.lesson.autonomy_contract.dig("support_layout", "calculation") %>
+            <p>Utilisez un identifiant de prénom du lexique pour <code>actor</code>.<% if model.dig("blueprint", "public", "situation").include?("|subject") %> Le genre du prénom doit être renseigné pour choisir « il » ou « elle ».<% end %></p>
+            <ul>
+              <% model.fetch("variables").each do |key, range| %>
+                <% next unless range["type"] == "int" %>
+                <li><code><%= key %></code> · de <%= range["min"] %> à <%= range["max"] %><%= " par pas de #{range['step']}" if range["step"] > 1 %></li>
+              <% end %>
+            </ul>
+            <% if (advice = calculation_advice(model.fetch("family"))) %><p><%= advice %></p><% end %>
+          <% else %>
+            <% relation = model.fetch("constraints").find { |_, left, right| left == "first" && right == "second" } %>
+            <p>Choisissez deux quantités de 1 à 9 avec un total de 10 au maximum.
+              <% if relation %>Gardez <code>first <%= { "le" => "≤", "lt" => "<", "ge" => "≥", "gt" => ">" }.fetch(relation.first) %> second</code> pour cette fiche.<% end %>
+              <% if model.fetch("variables").key?("higher") %>Avec <code>higher</code> à 1, le panier ou le plat à écarter contient un objet de plus. Limitez alors le total à 9.<% end %>
+            </p>
+          <% end %>
+          <% if model.dig("variables", "item", "choices").present? %>
+            <p>Valeurs possibles de <code>item</code></p>
+            <ul>
+              <% model.dig("variables", "item", "choices").each do |id| %>
+                <li><code><%= id %></code> · <%= items.fetch(id).fetch("plural") %></li>
+              <% end %>
+            </ul>
+          <% end %>
+        </div>
+      <% end %>
+    <% else %>
+      <p>Gardez uniquement les références à modifier dans <code>defaults</code>. Chaque fiche liée sera vérifiée avant l’enregistrement.</p>
+    <% end %>
+    <% inputs = if @kind == "exercises"
+      { "Paramètres de la fiche" => @row.template_defaults.slice("reference_inputs") }
+    else
+      values = @linked.to_h { |r| [r.code, r.template_defaults.slice("reference_inputs")] }
+      { "Paramètres par exercice" => { defaults: values } }.tap do |h|
+        h["Ordre des six contextes validés par famille"] = { entries: @row.entries } if @row.kind == "ct_contexts"
+      end
+    end %>
+    <% inputs.each_with_index do |(label, values), index| %>
+      <%= form_with url: admin_record_path(@kind, @row, @exercise_filters || {}), method: :patch do |f| %>
+        <%= f.hidden_field :stamp, value: @row.updated_at.iso8601(6), id: nil %>
+        <%= f.label :edit, label, for: "edit-#{index}" %>
+        <%= f.text_area :edit, value: JSON.pretty_generate(values), rows: 12, spellcheck: false, id: "edit-#{index}", required: true %>
+        <%= f.submit "Vérifier et enregistrer", class: "btn btn-primary" %>
+      <% end %>
+    <% end %>
+  <% end %>
+</details>
