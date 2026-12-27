@@ -1,0 +1,5 @@
+<span class="<%= detail ? 'svg-detail-preview svg-portrait-pair-detail' : 'svg-paper' %> svg-satin-paper svg-portrait-pair">
+  <% pair.each do |portrait| %>
+    <%= image_tag admin_satin_asset_image_path(portrait.fetch("id")), alt: detail ? portrait.fetch("label") : "", loading: ("lazy" unless detail) %>
+  <% end %>
+</span>

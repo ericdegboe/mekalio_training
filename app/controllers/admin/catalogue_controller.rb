@@ -37,34 +37,6 @@ module Admin
       raise ActiveRecord::RecordNotFound if @selected && !@graph.nodes.key?(@selected)
     end
 
-    def svg_library
-      @gallery = params[:vue].presence || "dessins"
-      raise ActiveRecord::RecordNotFound unless %w[dessins planches icones historique].include?(@gallery)
-
-      response.headers["Cache-Control"] = "private, no-store"
-      if @gallery == "planches"
-        @illustrated_units = MekaV2::VisualMaterial.illustrated_units.to_a
-        @unit = if params[:unite].present?
-          @illustrated_units.find { |unit| unit.code == params[:unite] } || raise(ActiveRecord::RecordNotFound)
-        else
-          @illustrated_units.first
-        end
-        @exercises = @unit ? @unit.exercises.merge(MekaV2::VisualMaterial.illustrated_exercises).preload(:lesson, :curriculum_unit).order(MekaV2::Classroom::EXERCISE_ORDER) : []
-      end
-      if @gallery == "dessins"
-        @reading_atlases = reading_atlases(VariableBank.all)
-        figures = VariableBank.find_by(code: "READ-CI-2-FIGURES", active: true)&.entries
-        if figures
-          @figures = { geometry: figures.fetch("geometry") }
-          %w[lettering scenes buttons].each do |group|
-            @figures[group] = figures.fetch(group).map { |item| item.slice("key", "path", "word", "action") }
-          end
-        end
-      elsif @unit&.subject == "READ"
-        @reading_atlases = reading_atlases(VariableBank.all)
-      end
-    end
-
     def index
       @grades = admin_grades
       if params.slice(:kind, :grade, :subject, :domain, :q, :page).empty?

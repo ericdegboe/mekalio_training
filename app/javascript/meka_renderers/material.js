@@ -6,6 +6,12 @@ const loaders = {
   READ: () => Promise.all([import("meka_renderers/generated/reading"), import("meka_renderers/reading_svg")])
 }
 
+async function mountSatinArtwork(root, replacements, signal) {
+  if (!replacements) return
+  const { mountSatinArtwork: enhance } = await import("meka_renderers/satin_svg")
+  if (!signal?.aborted) enhance(root, replacements, signal)
+}
+
 const paperStyle = `
   :host { display: block; container-type: inline-size; text-align: center; }
   .manuscript { color-scheme: light; background: #fff; padding: 10px; border-radius: 10px;
@@ -74,6 +80,35 @@ export function mathSheet(engine, { view, bbox }) {
 export function readingTiles(data, atlas, engine, svg) {
   const studio = { "READ-CI-6-RENDERING": engine.draw, "READ-CI-7-RENDERING": engine.paint }[data.bank]
   return data.tiles.map(tile => svg(studio(tile, atlas)))
+}
+
+function displayReadingTile(host, drawing, signal) {
+  const picture = host.querySelector(".reading-satin")
+  const showSource = () => {
+    delete host.dataset.direction
+    host.innerHTML = drawing
+  }
+  if (!picture || (picture.complete && !picture.naturalWidth)) {
+    showSource()
+    return
+  }
+  picture.addEventListener("error", showSource, { once: true, signal })
+
+  if (host.dataset.direction && !host.querySelector(".reading-direction")) {
+    // In lève/pose the original arrow is the final primitive of the drawing.
+    // Keep it at its original coordinates alongside the satin vignette.
+    const template = host.ownerDocument.createElement("template")
+    template.innerHTML = drawing
+    const overlay = template.content.firstElementChild
+    const arrow = overlay.lastElementChild
+    if (arrow?.localName !== "polygon") {
+      showSource()
+      return
+    }
+    overlay.replaceChildren(arrow)
+    overlay.classList.add("reading-direction")
+    host.append(overlay)
+  }
 }
 
 function mathBoard(root, data, factory) {
@@ -164,6 +199,7 @@ function collectionMaterial(canvas, data, engine, css, choices, answers, signal)
   }
   canvas.dataset.mode = "collection"
   root.replaceChildren(style, frame)
+  mountSatinArtwork(root, data.satin, signal)
 
   const order = []
   const change = (field, value) => {
@@ -217,7 +253,7 @@ export async function renderMaterial(data, { canvas, tiles, atlas, choices = [],
   if (data.subject === "READ") {
     if (tiles.length !== data.tiles.length) throw new Error("Nombre de vignettes incorrect")
     const drawings = readingTiles(data, atlas, engine, assets.readingSvg)
-    tiles.forEach((host, i) => { host.innerHTML = drawings[i] })
+    tiles.forEach((host, i) => displayReadingTile(host, drawings[i], signal))
     return
   }
   if (data.subject === "MATH" && data.autonomy.support_layout.illustrations) {
@@ -245,6 +281,7 @@ export async function renderMaterial(data, { canvas, tiles, atlas, choices = [],
       }
     }, { signal })
     root.replaceChildren(style, card)
+    mountSatinArtwork(root, data.satin, signal)
     signal?.addEventListener("abort", () => root.replaceChildren(), { once: true })
     return
   }
@@ -257,5 +294,22 @@ export async function renderMaterial(data, { canvas, tiles, atlas, choices = [],
     page.innerHTML = engine.mathEngine(data, page).task()
     canvas.dataset.mode = "board"
   } else mathBoard(root, data, engine.mathEngine)
+  mountSatinArtwork(root, data.satin, signal)
   signal?.addEventListener("abort", () => root.replaceChildren(), { once: true })
+}
+
+export function mountMaterial(element, signal) {
+  const target = name => `[data-exercise-material-target="${name}"]`
+  const material = JSON.parse(element.querySelector(target("input")).textContent)
+  const atlas = material.bank && element.ownerDocument.getElementById(`meka-atlas-${material.bank}`)
+  const task = element.closest(".collection-task")
+
+  return renderMaterial(material, {
+    canvas: element.querySelector(target("canvas")),
+    tiles: [...element.querySelectorAll(target("tile"))],
+    choices: task?.querySelectorAll("[data-choice]") || [],
+    answers: task?.querySelectorAll("[data-response-field]") || [],
+    atlas: atlas && JSON.parse(atlas.textContent),
+    signal
+  })
 }

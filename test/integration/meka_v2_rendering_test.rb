@@ -23,8 +23,6 @@ class MekaV2RenderingTest < ActionDispatch::IntegrationTest
       assert_equal first.fetch(unit.code), expected.first
       get admin_record_path("units", unit)
       assert_equal expected, texts("#exercices .unit-task > .row-link")
-      get admin_svg_library_path(vue: "planches", unite: unit.code)
-      assert_equal expected, texts(".svg-boards article header a.row-link")
       get admin_catalogue_path(kind: "exercises", q: unit.code)
       assert_equal expected, texts(".data-table tbody td:first-child a")
       get admin_class_path("CI", subject: unit.subject, tab: "exercises", q: unit.code)
@@ -324,6 +322,8 @@ class MekaV2RenderingTest < ActionDispatch::IntegrationTest
     assert_equal 4, rendered_reading.uniq.size
     assert_equal ["Case 1", "Case 2", "Case 3", "Case 4"], texts(".reading-choices strong")
     assert_equal ["le bol", "la mangue", "la tomate", "le sac"], css_select(".reading-choices .reading-tile").pluck("aria-label")
+    assert_equal %w[bol mangue tomate sac].map { |id| admin_satin_asset_image_path("#{id}-decor-preau") },
+      css_select(".reading-choices .reading-satin").pluck("src")
     assert_select ".reading-choices li small, .reading-choices li > span", count: 0
     get admin_record_path("units", vocab.curriculum_unit)
     assert_response :success
@@ -331,6 +331,7 @@ class MekaV2RenderingTest < ActionDispatch::IntegrationTest
     assert_select ".unit-preview .spoken-content", count: 6
     assert_select ".unit-preview .spoken-content li span", "La mangue."
     assert_select ".unit-preview .reading-choices .reading-tile[data-kind='object']", minimum: 4
+    assert_select ".unit-preview .reading-choices .reading-satin", minimum: 4
     assert_select ".unit-preview .private-answer", count: 0
     get admin_record_path("lessons", vocab.lesson)
     assert_response :success
@@ -350,32 +351,6 @@ class MekaV2RenderingTest < ActionDispatch::IntegrationTest
     assert_select ".spoken-content .phonetics", %r{/a/}
     assert_select ".spoken-content .articulation", /Voyelle ouverte/
     assert_no_match(/sound_/, css_select(".resolved-task").sole.text)
-  end
-
-  test "the SVG library gives reviewers only public artwork and links to the illustrated exercises" do
-    import_unit("CT", "CT-CI-A01")
-    import_unit("CT", "CT-CI-L01")
-    %w[R-CI-D02 R-CI-T02 R-CI-L01].each { |code| import_unit("READ", code) }
-    User.find_by!(email: "render@example.test").update!(role: "reviewer")
-    get admin_svg_library_path
-    assert_response :success
-    assert_select "#admin-nav .is-active", text: "Bibliothèque SVG"
-    data = JSON.parse(css_select("script[data-svg-library-target=data]").sole.text)
-    assert_equal %w[READ-CI-6-RENDERING READ-CI-7-RENDERING], data.fetch("atlases").keys.sort
-    assert_equal 8, data.dig("figures", "scenes").size
-    assert_select ".svg-library a[aria-current=page]", "Dessins"
-    %w[CT-CI-A01 R-CI-D02 R-CI-T02 R-CI-L01].each do |code|
-      get admin_svg_library_path(vue: "planches", unite: code)
-      assert_response :success
-      assert_select ".svg-boards article:has(a.row-link)", count: 6
-      assert_select ".svg-boards [data-controller=exercise-material]", minimum: 6
-      assert_select ".svg-boards a[href*='/catalogue/exercises/']", count: 6
-      assert_select ".svg-boards .support-table, .private-answer, .technical-section, #edition", count: 0
-      assert_select "option[value='CT-CE2-A01']", count: 0
-      assert_no_match(/"correction"|"probes"|"speech_specs"|"reference_inputs"/, css_select(".svg-library").sole.to_html)
-    end
-    get admin_svg_library_path(vue: "planches", unite: "CT-CE2-A01")
-    assert_response :not_found
   end
 
   test "critical thinking preserves the positions, table and collapsed scripts" do

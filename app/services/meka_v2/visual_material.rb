@@ -11,22 +11,6 @@ module MekaV2
 
     module_function
 
-    def illustrated_exercises
-      Exercise.where(template_engine: "math_declarative")
-        .or(Exercise.where(template_engine: "ct_context").where("template_payload->>'family' NOT IN (?)", CT_DOSSIER_FAMILIES))
-        .or(Exercise.where(template_engine: "read_material").where(
-          "vision_sheet IS NOT NULL OR payload #> '{steps,0,data,parameters}' @> ?", [{ id: "view_box" }].to_json
-        ))
-        .or(Exercise.where("provenance ? 'sealed_reader_route' OR provenance ? 'blind_id'").where(
-          "template_engine IN (?)", %w[ct_context read_material]
-        )).where(role: "LEARNING")
-    end
-
-    def illustrated_units
-      Curriculum.active.where(id: illustrated_exercises.select(:curriculum_unit_id))
-        .order(Arel.sql(Curriculum::ORDER)).preload(:grade_level)
-    end
-
     def illustrated_ct?(exercise)
       exercise.template_engine == "ct_context" &&
         !CT_DOSSIER_FAMILIES.include?(exercise.template_payload.fetch("family"))

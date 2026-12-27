@@ -1,5 +1,5 @@
 'use strict'
-const { chromium } = require('playwright')
+const { chromium } = require('./local_playwright.cjs')
 const assert = require('node:assert/strict')
 const { readFileSync } = require('node:fs')
 const viewport = { width: 1280, height: 960 }
@@ -127,7 +127,12 @@ async function run() {
           assert.deepEqual(await page.locator('.case-value').allInnerTexts(), ['h','u','n','m'])
         }
         if (['R-CI-L01-E01','R-CI-C02-E01'].includes(code)) {
-          assert.equal(await page.locator('.reading-choices .reading-tile svg').count(), code.includes('L01') ? 4 : 2)
+          const pictures = page.locator('.reading-choices .reading-satin')
+          assert.equal(await pictures.count(), code.includes('L01') ? 4 : 2)
+          assert.ok(await pictures.evaluateAll(async images => {
+            await Promise.all(images.map(image => image.decode()))
+            return images.every(image => image.naturalWidth > 0)
+          }))
           assert.doesNotMatch(await page.locator('.reading-choices').innerText(), /mangue|tomate|seau|sac|bol/i)
         }
         if (['R-CI-C03-E01','R-CI-T05-E01'].includes(code)) {
@@ -182,18 +187,9 @@ async function run() {
         for(const r of [...graph.relations,...graph.bridges])assert.ok(graph.nodes[r.source]&&graph.nodes[r.target])
       }
       assert.equal((await page.goto(origin+data.library,{waitUntil:'networkidle'})).status(),200)
-      await page.waitForFunction(()=>document.querySelector('.svg-paper img')?.naturalWidth>0)
-      await page.locator('.svg-card').first().click()
-      await page.waitForFunction(()=>document.querySelector('dialog[open] img')?.naturalWidth>0)
+      assert.equal(await page.locator('.svg-library h1').textContent(),'Bibliothèque SVG')
+      assert.equal(await page.locator('.svg-library a').filter({hasText:'Historique'}).count(), 0)
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=1280))
-      await page.keyboard.press('Escape')
-      for (const unit of ['CT-CI-A02','M-CI-G03']) {
-        const url = origin+data.library+'?vue=planches&unite='+unit
-        assert.equal((await page.goto(url,{waitUntil:'networkidle'})).status(),200)
-        assert.equal(await page.locator('.svg-boards .row-link').count(),6)
-        assert.ok(await page.locator('.svg-boards [data-rendered=true]').count() >= 6)
-        assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=1280))
-      }
     }
     assert.deepEqual(errors,[])
     console.log(JSON.stringify({checked,width:1280,errors:0}))

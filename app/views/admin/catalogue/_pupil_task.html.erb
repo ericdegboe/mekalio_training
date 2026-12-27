@@ -1,0 +1,8 @@
+<% if exercise.curriculum_unit.strict_hold? %>
+  <%= image_tag admin_sealed_unit_drawing_path(exercise.curriculum_unit, "hold"),
+    class: "sealed-reading-face hold-face", alt: "Accès suspendu. Facultatif. Je passe." %>
+  <p class="subdued">La lecture orale reste en attente de validation locale.</p>
+<% else %>
+  <%= render "admin/catalogue/task_content", exercise: exercise, show_prompts: true,
+    satin: local_assigns.fetch(:satin, true) %>
+<% end %>

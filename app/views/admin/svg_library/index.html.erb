@@ -1,0 +1,82 @@
+<% content_for :title, "Bibliothèque SVG · MEKA" %>
+<% content_for :breadcrumb, "Bibliothèque SVG" %>
+<section class="v2 svg-library">
+  <header class="v2-header">
+    <h1 class="page-title">Bibliothèque SVG</h1>
+  </header>
+  <%= render "collections", active: :svg if @satin_catalogue.size.positive? %>
+  <% if @entries %>
+    <p class="svg-inventory-summary">
+      <span><strong><%= number_with_delimiter(@inventory.size, delimiter: " ") %></strong> visuels métier</span>
+      <span><strong><%= number_with_delimiter(@inventory.standard_ui_count, delimiter: " ") %></strong> icônes UI masquées (Lucide)</span>
+      <span><strong><%= number_with_delimiter(@inventory.review_preview_count, delimiter: " ") %></strong> aperçus de relecture et maquettes masqués</span>
+    </p>
+    <% if @object_count.positive? %>
+      <% covered = @covered_objects.size %>
+      <p class="svg-inventory-summary" aria-label="Couverture 3D satinée">
+        <strong><%= number_to_percentage(100.0 * covered / @object_count, precision: (covered == @object_count ? 0 : 1)) %> couverts en 3D · Objets &amp; personnages</strong>
+        <span><%= covered %> / <%= @object_count %> · <%= @object_count - covered %> à raccorder</span>
+      </p>
+    <% end %>
+    <nav class="svg-categories" aria-label="Catégories de visuels">
+      <% [[nil, "Tous les visuels"], *MekaV2::SvgLibrary::CATEGORIES].each do |key, label| %>
+        <%= link_to admin_svg_library_path(@filters.merge("category" => key).compact),
+          class: "svg-category", aria: { current: ("page" if @filters["category"] == key) } do %>
+          <%= label %>
+          <span><%= number_with_delimiter(key ? @inventory.category_counts.fetch(key) : @inventory.size, delimiter: " ") %></span>
+        <% end %>
+      <% end %>
+    </nav>
+    <%= form_with url: admin_svg_library_path, method: :get, class: "svg-filters", role: "search" do |form| %>
+      <%= form.hidden_field :category, value: @filters["category"] if @filters["category"] %>
+      <%= form.hidden_field :exercise, value: @filters["exercise"] if @filters["exercise"] %>
+      <label class="svg-query">
+        <%= lucide_icon("search", size: 17) %>
+        <%= form.search_field :q, value: @filters["q"], placeholder: "Dessin ou code d’exercice", aria: { label: "Rechercher un dessin ou un exercice" } %>
+      </label>
+      <%= form.select :grade, admin_grades.map(&:code), { include_blank: "Toutes les classes", selected: @filters["grade"] }, aria: { label: "Classe" } %>
+      <%= form.select :subject, MekaV2::Curriculum::SUBJECTS.map { |code, label| [label, code] },
+        { include_blank: "Toutes les matières", selected: @filters["subject"] }, aria: { label: "Matière" } %>
+      <% if @filters["category"].blank? || @filters["category"] == "objets" %>
+        <%= form.select :coverage, [["Couvert 3D", "covered"], ["Restant", "remaining"]],
+          { include_blank: "Couverture 3D", selected: @filters["coverage"] }, aria: { label: "Couverture 3D" } %>
+      <% end %>
+      <%= form.submit "Filtrer", class: "btn btn-primary" %>
+      <% if @filters.except("category").any? %>
+        <%= link_to admin_svg_library_path(category: @filters["category"]), class: "btn" do %>
+          <%= lucide_icon("x", size: 16) %> Effacer
+        <% end %>
+      <% end %>
+    <% end %>
+    <% if @filters["exercise"].present? %>
+      <p class="subdued">Exercice <%= @filters["exercise"] %></p>
+    <% end %>
+    <p class="svg-results"><%= number_with_delimiter(@total, delimiter: " ") %> <%= @total == 1 ? "visuel" : "visuels" %> · <%= number_with_delimiter(@inventory.exercise_count, delimiter: " ") %> exercices analysés</p>
+    <% if @entries.any? %>
+      <div class="svg-tiles">
+        <% @entries.each do |entry, count| %>
+          <%= link_to admin_svg_asset_path(entry.fetch("id")), class: "svg-card", data: { category: entry.fetch("category") } do %>
+            <% satin = @satin_catalogue.for_svg(entry.fetch("id")) %>
+            <% pair = @satin_catalogue.portrait_pair_for_svg(entry.fetch("id")) %>
+            <% if satin %>
+              <%= render "satin_preview", entry: satin, detail: false, label: "" %>
+              <span class="svg-satin-label">3D satinée</span>
+            <% elsif pair.any? %>
+              <%= render "satin_portrait_pair", pair: pair, detail: false %>
+              <span class="svg-satin-label">3D satinée</span>
+            <% else %>
+              <span class="svg-paper" data-preview-tone="<%= entry.fetch("tone") %>"><%= image_tag admin_svg_asset_image_path(entry.fetch("id")), alt: "", loading: "lazy" %></span>
+            <% end %>
+            <strong><%= pair.any? ? "Deux portraits d’enfants" : entry.fetch("label") %></strong>
+            <span class="svg-caption"><%= count %> <%= count == 1 ? "exercice" : "exercices" %></span>
+          <% end %>
+        <% end %>
+      </div>
+      <%= render "pagination", path: ->(number) { admin_svg_library_path(@filters.merge(page: number)) } %>
+    <% else %>
+      <p class="card">Aucun visuel pour ces filtres.</p>
+    <% end %>
+  <% else %>
+    <p class="card">L’inventaire des visuels est à actualiser pour le catalogue courant.</p>
+  <% end %>
+</section>

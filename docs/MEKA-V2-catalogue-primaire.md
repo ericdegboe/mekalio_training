@@ -52,3 +52,41 @@ installés localement. Ils utilisent la base de test et contrôlent le format
 1 280 × 960, en clair et en sombre. Le script primaire peut enregistrer des
 captures témoins dans `MEKA_PRIMARY_SCREENSHOTS`. Il masque la page PDF dans
 ces captures et vérifie séparément son chargement depuis l’interface.
+
+## Bibliothèque SVG des exercices
+
+`bin/rails runner script/build_svg_library.rb` actualise la bibliothèque pour le
+catalogue importé de la base locale. Le script ouvre le rendu de référence
+dans Chrome à 1 280 × 960, réutilise les composants de la fiche élève et
+vérifie les identifiants affichés par les lecteurs scellés. Il recense les SVG
+visibles et les deux modes de présentation accessibles en Maths CI. Un SVG
+composite compte comme un dessin. La bibliothèque réunit les liens vers les
+exercices qui partagent le même SVG.
+
+Le recensement lit PostgreSQL dans une transaction en lecture seule. Chrome
+charge les ressources locales et l’index est publié dans `storage/svg_library/`
+après vérification de la couverture. Relancer la commande après un réimport ou
+une modification du catalogue. Chrome et le module Node Playwright sont requis.
+
+### Pack 3D satinée
+
+`MekaV2::SatinLibrary.open.resolve_svg(svg_id)` renvoie la présentation d'un
+dessin couvert, ou `nil` si l'association ou un PNG manque. Le résultat contient
+`layout` (`single`, `pair`, `sequence` ou `components`), les entrées `assets`,
+un éventuel `preview` et leur `presentation` (`cutout` en RGBA ou `scene` en
+RGB). `sequence` conserve les répétitions. Les `placements` désignent des
+composants dans le SVG d'origine, par chemin d'élément ou par attribut
+`data-figure`. Une vue composée sans placement utilise les assets avec la
+mise en page de l'activité. Elle ne doit pas substituer le premier PNG à la
+planche entière.
+
+L'aperçu natif applique les remplacements après comparaison de la signature du
+SVG affiché. Le SVG d'origine reste visible jusqu'au décodage des PNG. Les
+lecteurs scellés restent autonomes. Le recensement désactive les substitutions
+pour conserver les mêmes identifiants de référence.
+
+Depuis `meka_admin/`, `python3 script/audit_satin_library.py --baseline
+CHEMIN_DU_RELEVÉ_SHA256.json --require-full` contrôle les associations,
+les fichiers physiques et la couverture. Le relevé initial est un objet JSON
+associant chaque chemin protégé à son empreinte SHA‑256, avec les chemins
+relatifs au dossier parent de `meka_admin`.

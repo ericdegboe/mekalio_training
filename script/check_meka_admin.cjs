@@ -129,46 +129,9 @@ async function interact(page, task) {
 async function checkGallery(page, mode) {
   await page.locator('#admin-nav').getByRole('link', { name: 'Bibliothèque SVG' }).click()
   const gallery = page.locator('.svg-library')
-  const cards = gallery.locator('.svg-card')
-  const inspectTiles = async () => {
-    await cards.first().waitFor()
-    assert.equal(await page.locator('html').getAttribute('data-theme'), mode)
-    const broken = await cards.evaluateAll(async nodes => {
-      const errors = []
-      for (const card of nodes) {
-        const image = card.querySelector('img')
-        image.loading = 'eager'
-        try { await image.decode() } catch { errors.push(card.innerText) }
-        if (!image.naturalWidth || card.scrollWidth > card.clientWidth + 1) errors.push(card.innerText)
-      }
-      if (document.documentElement.scrollWidth > innerWidth) errors.push('page')
-      return errors
-    })
-    assert.deepEqual(broken, [])
-  }
-  await inspectTiles()
-  const search = gallery.getByRole('searchbox')
-  await search.fill('mangue')
-  assert.equal(await cards.count(), 5)
-  await cards.first().click()
-  const dialog = gallery.getByRole('dialog')
-  assert.match(await dialog.innerText(), /Collections/)
-  await page.keyboard.press('ArrowRight')
-  assert.match(await dialog.innerText(), /Problèmes/)
-  await page.keyboard.press('Escape')
-  await gallery.getByLabel('Matière', { exact: true }).selectOption({ label: 'Lecture' })
-  assert.equal(await cards.count(), 2)
-  await gallery.getByRole('button', { name: 'Réinitialiser les filtres' }).click()
-  assert.equal(await search.inputValue(), '')
-  for (const name of ['Icônes', 'Historique']) {
-    await gallery.getByRole('link', { name, exact: true }).click()
-    await gallery.locator('a[aria-current=page]').filter({ hasText: name }).waitFor()
-    await inspectTiles()
-  }
-  await gallery.getByRole('link', { name: 'Planches du catalogue' }).click()
-  await gallery.getByLabel('Unité illustrée').selectOption('CT-CI-A01')
-  await gallery.locator('[data-subject=CT][data-rendered=true]').nth(5).waitFor()
-  assert.equal(await gallery.locator('.support-table, .private-answer').count(), 0)
+  await gallery.getByRole('heading', { name: 'Bibliothèque SVG' }).waitFor()
+  assert.equal(await page.locator('html').getAttribute('data-theme'), mode)
+  assert.equal(await gallery.getByRole('link', { name: 'Historique' }).count(), 0)
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
 }
 
@@ -254,12 +217,7 @@ async function run() {
         continue
       }
       const sidebar = page.locator('#admin-nav')
-      await sidebar.getByRole('link', { name: 'Bibliothèque SVG' }).click()
-      await page.getByRole('link', { name: 'Planches du catalogue' }).click()
-      const mathBoards = page.locator('.svg-boards [data-subject=MATH][data-rendered=true]')
-      await mathBoards.nth(13).waitFor()
-      assert.equal(await mathBoards.count(), 14)
-      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+      await checkGallery(page, mode)
       await sidebar.getByRole('link', { name: 'Catalogue', exact: true }).click()
       await page.locator('.catalogue-grades').waitFor()
       assert.equal(await sidebar.locator('a[href*="/admin/classes/"]').count(), 0)

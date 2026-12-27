@@ -1,9 +1,10 @@
-<div class="sealed-reader" data-controller="sealed-reader" data-action="message@window->sealed-reader#resize">
+<div class="sealed-reader" data-controller="sealed-reader"
+     data-action="message@window->sealed-reader#resize message@window->sealed-reader#artwork">
   <% if local_assigns[:routes] %>
     <label class="sealed-reader-picker">À consulter
       <%= select_tag nil, options_for_select(routes), class: "select", data: { action: "change->sealed-reader#navigate" } %>
     </label>
   <% end %>
   <iframe title="<%= title %>" data-sealed-reader-target="frame" data-action="load->sealed-reader#measure" loading="lazy" sandbox="allow-scripts"
-          data-reader-url="<%= admin_sealed_reader_path(unit, anchor: local_assigns[:routes] ? routes.values.first : route) %>"></iframe>
+          data-reader-url="<%= admin_sealed_reader_path(unit, exercise: local_assigns[:exercise]&.id, anchor: local_assigns[:routes] ? routes.values.first : route) %>"></iframe>
 </div>

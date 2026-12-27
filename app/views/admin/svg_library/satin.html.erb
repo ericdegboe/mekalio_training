@@ -1,0 +1,46 @@
+<% content_for :title, "3D satinée · Bibliothèque SVG" %>
+<% content_for :breadcrumb, "Bibliothèque SVG" %>
+<section class="v2 svg-library">
+  <header class="v2-header">
+    <h1 class="page-title">Bibliothèque SVG</h1>
+  </header>
+  <%= render "collections", active: :satin %>
+  <%= form_with url: admin_satin_library_path, method: :get, class: "svg-filters", role: "search" do |form| %>
+    <label class="svg-query">
+      <%= lucide_icon("search", size: 17) %>
+      <%= form.search_field :q, value: @filters["q"], maxlength: 150,
+        placeholder: "Nom du visuel", aria: { label: "Rechercher un visuel 3D" } %>
+    </label>
+    <%= form.select :wave, @wave_options, { include_blank: "Toutes les vagues", selected: @filters["wave"] },
+      aria: { label: "Vague" } %>
+    <%= form.select :family, @family_options, { include_blank: "Toutes les familles", selected: @filters["family"] },
+      aria: { label: "Famille" } %>
+    <%= form.submit "Filtrer", class: "btn btn-primary" %>
+    <% if @filters.any? %>
+      <%= link_to "Effacer", admin_satin_library_path, class: "btn" %>
+    <% end %>
+  <% end %>
+  <% if @sections.empty? %>
+    <p class="svg-results">Aucun visuel pour ces filtres.</p>
+  <% end %>
+  <% @sections.each do |section| %>
+    <% key = section.fetch("id") %>
+    <section class="svg-satin-family" aria-labelledby="satin-<%= key %>">
+      <h2 id="satin-<%= key %>"><%= section.fetch("label") %></h2>
+      <% if section.fetch("comparisons").any? %>
+        <%= render "satin_comparisons", comparisons: section.fetch("comparisons"), family: key %>
+      <% end %>
+      <% if section.fetch("assets").any? %>
+        <div class="svg-tiles">
+          <% section.fetch("assets").each do |id| %>
+            <% entry = @satin_catalogue.asset(id) %>
+            <%= link_to admin_satin_asset_path(id, family: key), class: "svg-card" do %>
+              <%= render "satin_preview", entry: entry, detail: false, label: "" %>
+              <strong><%= entry.fetch("label") %></strong>
+            <% end %>
+          <% end %>
+        </div>
+      <% end %>
+    </section>
+  <% end %>
+</section>

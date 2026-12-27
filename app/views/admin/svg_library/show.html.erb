@@ -1,0 +1,65 @@
+<% content_for :title, "#{@entry.fetch('label')} · Bibliothèque SVG" %>
+<% content_for :breadcrumb, "Bibliothèque SVG" %>
+<section class="v2 svg-library">
+  <header class="v2-header">
+    <div>
+      <h1 class="page-title"><%= @portrait_pair.any? ? "Deux portraits d’enfants" : @entry.fetch("label") %></h1>
+      <p class="subdued"><%= MekaV2::SvgLibrary::CATEGORIES.fetch(@entry.fetch("category")) %></p>
+    </div>
+    <%= link_to admin_svg_library_path(category: @entry.fetch("category")), class: "btn" do %>
+      <%= lucide_icon("arrow-left", size: 16) %> Retour à la bibliothèque
+    <% end %>
+  </header>
+  <div class="svg-detail">
+    <% if @satin_entry %>
+      <section class="card svg-detail-artwork">
+        <%= render "satin_preview", entry: @satin_entry, detail: true, label: "#{@entry.fetch('label')} en 3D satinée" %>
+        <div class="svg-detail-links">
+          <%= link_to "Fiche 3D satinée", admin_satin_asset_path(@satin_entry.fetch("id")), class: "btn" %>
+          <%= link_to "Voir le SVG d’origine", admin_svg_asset_image_path(@entry.fetch("id")), class: "btn" %>
+        </div>
+      </section>
+    <% elsif @portrait_pair.any? %>
+      <section class="card svg-detail-artwork">
+        <%= render "satin_portrait_pair", pair: @portrait_pair, detail: true %>
+        <div class="svg-detail-links">
+          <% @portrait_pair.each do |portrait| %>
+            <%= link_to portrait.fetch("label"), admin_satin_asset_path(portrait.fetch("id")), class: "btn" %>
+          <% end %>
+          <%= link_to "Voir le SVG d’origine", admin_svg_asset_image_path(@entry.fetch("id")), class: "btn" %>
+        </div>
+      </section>
+    <% else %>
+      <div class="card svg-detail-preview" data-preview-tone="<%= @entry.fetch("tone") %>">
+        <%= image_tag admin_svg_asset_image_path(@entry.fetch("id")), alt: @entry.fetch("label") %>
+      </div>
+    <% end %>
+    <section class="card">
+      <h2><%= number_with_delimiter(@total, delimiter: " ") %> <%= @total == 1 ? "exercice lié" : "exercices liés" %></h2>
+      <ul class="svg-exercise-links">
+        <% @references.each do |row| %>
+          <li>
+            <%= link_to row.fetch("code"), admin_record_path("exercises", row.fetch("id")), class: "row-link" %>
+            <span><%= row.fetch("grade") %> · <%= subject_label(row.fetch("subject")) %></span>
+            <p><%= row.fetch("title") %></p>
+          </li>
+        <% end %>
+      </ul>
+      <%= render "pagination", path: ->(number) { admin_svg_asset_path(@entry.fetch("id"), page: number) } %>
+    </section>
+  </div>
+  <% if @satin_associations.any? %>
+    <section class="svg-satin-family" aria-labelledby="satin-linked-assets">
+      <h2 id="satin-linked-assets">Visuels 3D associés</h2>
+      <div class="svg-tiles">
+        <% @satin_associations.each do |asset| %>
+          <% id = asset.fetch("id") %>
+          <%= link_to admin_satin_asset_path(id), class: "svg-card" do %>
+            <%= render "satin_preview", entry: asset, detail: false, label: "" %>
+            <strong><%= asset.fetch("label") %></strong>
+          <% end %>
+        <% end %>
+      </div>
+    </section>
+  <% end %>
+</section>

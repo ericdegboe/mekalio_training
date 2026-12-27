@@ -1,0 +1,5 @@
+<%= content_tag detail ? :div : :span,
+  class: [detail ? "svg-detail-preview" : "svg-paper", "svg-satin-paper"],
+  data: { presentation: entry.fetch("presentation", "cutout") } do %>
+  <%= image_tag admin_satin_asset_image_path(entry.fetch("id")), alt: label, loading: ("lazy" unless detail) %>
+<% end %>

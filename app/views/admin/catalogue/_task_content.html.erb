@@ -1,11 +1,12 @@
 <% if (route = MekaV2::SealedReader.exercise_route(exercise)) %>
-  <%= render "sealed_reader", unit: exercise.curriculum_unit, route: route, title: "Exercice · #{exercise.code}" %>
+  <%= render "sealed_reader", unit: exercise.curriculum_unit, route: route, exercise: exercise, title: "Exercice · #{exercise.code}" %>
 <% elsif MekaV2::SealedReader.reading_svg(exercise) %>
   <%= image_tag admin_sealed_drawing_path(exercise), class: "sealed-reading-face", loading: "lazy",
     alt: [exercise.payload.dig("steps", 0, "scene"), exercise.payload.dig("steps", 0, "prompt")].join(" ") %>
 <% else %>
 <% if MekaV2::VisualMaterial.pilot?(exercise) || MekaV2::VisualMaterial.illustrated_math?(exercise) %>
-  <%= render "visual_material", material: MekaV2::VisualMaterial.board(exercise, task: true) %>
+  <%= render "visual_material", material: MekaV2::VisualMaterial.board(exercise, task: true),
+    exercise: exercise, satin: local_assigns.fetch(:satin, true) %>
 <% exercise.payload.fetch("steps").drop(1).each do |step| %>
     <p class="scene"><%= step["scene"] %></p><p class="prompt"><%= step["prompt"] %></p>
   <% end %>
@@ -36,9 +37,10 @@
     <%= render "reading_paths", material: MekaV2::VisualMaterial.reading_paths(parameters), options: nil %>
   <% end %>
 <% elsif !support && exercise.template_engine == "math_declarative" %>
-  <%= render "visual_material", material: MekaV2::VisualMaterial.board(exercise) %>
+  <%= render "visual_material", material: MekaV2::VisualMaterial.board(exercise),
+    exercise: exercise, satin: local_assigns.fetch(:satin, true) %>
 <% elsif support && !reading_legend?(support, stimuli) %>
-  <%= render "support", support: support, exercise: exercise, parameters: parameters %>
+  <%= render "support", support: support, exercise: exercise, parameters: parameters, satin: local_assigns.fetch(:satin, true) %>
 <% end %>
 <% if show_prompts %>
   <% steps.each_with_index do |step, i| %>
@@ -68,7 +70,8 @@
       <% if vectors %>
         <%= render "reading_paths", material: MekaV2::VisualMaterial.reading_paths(parameters, field: field, row: index + 1), options: field.fetch("options") %>
       <% elsif sheet %>
-        <%= render "reading_choices", field: field, sheet: sheet, spoken: stimuli %>
+        <%= render "reading_choices", field: field, sheet: sheet, spoken: stimuli,
+          satin: local_assigns.fetch(:satin, true) %>
       <% elsif field["options"].present? %>
         <ol class="choice-list"><% field["options"].each_with_index do |option, i| %><li><%= reading ? reading_option(option, field, i + 1, parameters) : option %></li><% end %></ol>
       <% end %>

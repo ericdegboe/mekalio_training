@@ -28,13 +28,21 @@ Rails.application.routes.draw do
     root to: "catalogue#overview"
     get "classes/:grade", to: "catalogue#classroom", as: :class
     get "graphe", to: "catalogue#knowledge", as: :knowledge
-    get "svg", to: "catalogue#svg_library"
+    get "svg", to: "svg_library#index"
     get "catalogue/synthese", to: "catalogue#overview", as: :catalogue_overview
     get "lecteurs/:id", to: "readers#show", as: :sealed_reader, format: false
     get "maquettes/:id/:card", to: "readers#unit_drawing", as: :sealed_unit_drawing, format: false,
       constraints: { card: /[a-z]+/ }
     get "planches/:id", to: "readers#drawing", as: :sealed_drawing, format: false
-    get "bibliotheque-svg", to: "catalogue#svg_library", as: :svg_library
+    get "bibliotheque-svg", to: "svg_library#index", as: :svg_library
+    get "bibliotheque-svg/3d-satinee", to: "svg_library#satin", as: :satin_library
+    get "bibliotheque-svg/3d-satinee/:slug", to: "svg_library#satin_show", as: :satin_asset,
+      constraints: { slug: /[a-z0-9-]+/ }
+    get "bibliotheque-svg/3d-satinee/:slug/image", to: "svg_library#satin_image", as: :satin_asset_image, format: false,
+      constraints: { slug: /[a-z0-9-]+/ }
+    get "bibliotheque-svg/:id", to: "svg_library#show", as: :svg_asset, constraints: { id: /[0-9a-f]{64}/ }
+    get "bibliotheque-svg/:id/image", to: "svg_library#image", as: :svg_asset_image, format: false,
+      constraints: { id: /[0-9a-f]{64}/ }
     get "sources/:sha256/page/:page", to: "sources#show", as: :source_page, format: false,
       constraints: { sha256: /[a-f0-9]{64}/, page: /[1-9][0-9]{0,4}/ }
     get "catalogue", to: "catalogue#index", as: :catalogue

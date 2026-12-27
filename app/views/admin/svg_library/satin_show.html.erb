@@ -1,0 +1,51 @@
+<% content_for :title, "#{@satin_entry.fetch('label')} · 3D satinée" %>
+<% content_for :breadcrumb, "Bibliothèque SVG" %>
+<section class="v2 svg-library">
+  <header class="v2-header">
+    <div>
+      <h1 class="page-title"><%= @comparison ? @comparison.fetch("label") : @satin_entry.fetch("label") %></h1>
+      <p class="subdued">3D satinée<%= " · #{@section.fetch('label')}" if @section %></p>
+    </div>
+    <%= link_to admin_satin_library_path(anchor: ("comparison-#{@comparison.fetch('id')}" if @comparison) ||
+      ("satin-#{@section.fetch('id')}" if @section)), class: "btn" do %>
+      <%= lucide_icon("arrow-left", size: 16) %> Retour aux visuels 3D
+    <% end %>
+  </header>
+  <% if @comparison %>
+    <div class="svg-comparison-detail" aria-label="Comparaison des variantes">
+      <% @comparison.fetch("items").each do |item| %>
+        <% id = item.fetch("id") %>
+        <% entry = @satin_catalogue.asset(id) %>
+        <% label = item.fetch("label") { entry.fetch("label") } %>
+        <figure class="card svg-detail-artwork">
+          <%= render "satin_preview", entry: entry, detail: true, label: label %>
+          <figcaption class="svg-comparison-caption">
+            <strong><%= label %></strong>
+            <%= link_to "Ouvrir le PNG", admin_satin_asset_image_path(id), class: "btn", aria: { label: "Ouvrir le PNG · #{label}" } %>
+          </figcaption>
+          <%= render "satin_sources", sources: @satin_sources.fetch(id, []) %>
+        </figure>
+      <% end %>
+    </div>
+  <% else %>
+    <div class="svg-satin-detail">
+      <section class="card svg-detail-artwork">
+        <%= render "satin_preview", entry: @satin_entry, detail: true, label: @satin_entry.fetch("label") %>
+        <div class="svg-detail-links">
+          <%= link_to "Ouvrir le PNG", admin_satin_asset_image_path(@satin_entry.fetch("id")), class: "btn" %>
+        </div>
+        <%= render "satin_sources", sources: @satin_sources.fetch(@satin_entry.fetch("id"), []) %>
+        <% if @satin_exercises.any? %>
+          <section class="svg-satin-family">
+            <h2>Exercices liés</h2>
+            <ul class="svg-exercise-links">
+              <% @satin_exercises.each do |exercise| %>
+                <li><%= link_to exercise.fetch("code"), admin_record_path("exercises", exercise.fetch("id")), class: "row-link" %></li>
+              <% end %>
+            </ul>
+          </section>
+        <% end %>
+      </section>
+    </div>
+  <% end %>
+</section>

@@ -1,0 +1,15 @@
+<% if @pages > 1 %>
+  <nav class="v2-pagination" aria-label="Pagination">
+    <% if @page > 1 %>
+      <%= link_to path.call(@page - 1), class: "btn btn-sm", rel: "prev" do %>
+        <%= lucide_icon("arrow-left", size: 15) %> Précédent
+      <% end %>
+    <% end %>
+    <span>Page <%= @page %> sur <%= @pages %></span>
+    <% if @page < @pages %>
+      <%= link_to path.call(@page + 1), class: "btn btn-sm", rel: "next" do %>
+        Suivant <%= lucide_icon("arrow-right", size: 15) %>
+      <% end %>
+    <% end %>
+  </nav>
+<% end %>

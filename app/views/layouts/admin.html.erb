@@ -19,7 +19,7 @@
         <% in_catalogue = controller_name == "catalogue" && (action_name == "classroom" || %w[grades units lessons exercises errors].include?(@kind)) %>
         <%= link_to admin_catalogue_path, class: nav_link_class(in_catalogue), aria: { current: in_catalogue ? "location" : nil } do %><%= admin_icon(:catalogue) %>Catalogue<% end %>
         <%= link_to admin_knowledge_path, class: nav_link_class(action_name == "knowledge") do %><%= admin_icon(:graph) %>Graphe des connaissances<% end %>
-        <%= link_to admin_svg_library_path, class: nav_link_class(action_name == "svg_library") do %><%= admin_icon(:gallery) %>Bibliothèque SVG<% end %>
+        <%= link_to admin_svg_library_path, class: nav_link_class(controller_name == "svg_library") do %><%= admin_icon(:gallery) %>Bibliothèque SVG<% end %>
       </div>
       <div class="nav-group">
         <% { "trees" => [:tree, "Arbres & empreintes"], "words" => [:book, "Lexique"],

@@ -1,6 +1,6 @@
 'use strict'
 
-const { chromium } = require('playwright')
+const { chromium } = require('./local_playwright.cjs')
 const assert = require('node:assert/strict')
 const { readFileSync, mkdirSync } = require('node:fs')
 const { join } = require('node:path')

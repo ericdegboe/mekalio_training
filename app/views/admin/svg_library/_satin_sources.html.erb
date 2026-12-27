@@ -1,0 +1,20 @@
+<% if sources.one? %>
+  <% id = sources.first.fetch("id") %>
+  <div class="svg-detail-links">
+    <%= link_to "Voir le SVG d’origine", admin_svg_asset_image_path(id), class: "btn" %>
+    <%= link_to "Exercices liés", admin_svg_asset_path(id), class: "btn" %>
+  </div>
+<% elsif sources.any? %>
+  <section class="svg-satin-family">
+    <h2>Visuels d’origine et exercices liés</h2>
+    <ul class="svg-exercise-links">
+      <% sources.each do |source| %>
+        <% count = source.fetch("exercises").size %>
+        <li>
+          <%= link_to source.fetch("label"), admin_svg_asset_path(source.fetch("id")), class: "row-link" %>
+          <span><%= count %> <%= count == 1 ? "exercice lié" : "exercices liés" %></span>
+        </li>
+      <% end %>
+    </ul>
+  </section>
+<% end %>

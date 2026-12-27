@@ -210,6 +210,23 @@ module Admin
       end
     end
 
+    def exercise_satin_artwork(exercise)
+      @satin_inventory ||= MekaV2::SvgLibrary.open
+      return {} unless @satin_inventory
+
+      catalogue = MekaV2::SatinLibrary.open
+      @satin_inventory.asset_ids_for(exercise.code).filter_map do |id|
+        artwork = catalogue.exercise_artwork(id)
+        next unless artwork
+
+        preview = artwork[:preview]
+        placements = artwork.fetch(:placements).map do |placement|
+          placement.except("asset").merge("url" => admin_satin_asset_image_path(placement.fetch("asset")))
+        end
+        [id, { preview: (admin_satin_asset_image_path(preview.fetch("id")) if preview), placements: placements }]
+      end.to_h
+    end
+
     private
 
     # Only the response line is numbered. Leave the original text intact if

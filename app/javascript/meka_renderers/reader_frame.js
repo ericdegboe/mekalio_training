@@ -21,5 +21,29 @@
     })
     new ResizeObserver(report).observe(content)
     report()
+
+    if (typeof satin !== "undefined") {
+      const active = () => decodeURIComponent(location.hash.slice(1)) === satin.route
+      const request = crypto.randomUUID()
+      const ids = [...new Set(Object.values(satin.drawings).flatMap(drawing =>
+        [drawing.preview, ...drawing.placements.map(placement => placement.asset)].filter(Boolean)))]
+      const receive = event => {
+        if (event.source !== parent || event.data?.type !== "meka-reader-artwork-result" || event.data.request !== request) return
+
+        window.removeEventListener("message", receive)
+        const images = event.data.images
+        const drawings = Object.fromEntries(Object.entries(satin.drawings).map(([id, drawing]) => [
+          id,
+          { preview: images[drawing.preview],
+            placements: drawing.placements.filter(placement => images[placement.asset])
+              .map(placement => ({ ...placement, url: images[placement.asset] })) }
+        ]))
+        mountSatinArtwork(content, drawings, undefined, active)
+      }
+      if (active()) {
+        window.addEventListener("message", receive)
+        parent.postMessage({ type: "meka-reader-artwork", request, ids }, "*")
+      }
+    }
   })
 })()

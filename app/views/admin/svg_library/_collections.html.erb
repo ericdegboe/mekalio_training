@@ -1,0 +1,7 @@
+<nav class="svg-categories svg-collections" aria-label="Collections de la bibliothèque">
+  <%= link_to "Inventaire SVG", admin_svg_library_path, class: "svg-category",
+    aria: { current: ("page" if active == :svg) } %>
+  <%= link_to admin_satin_library_path, class: "svg-category", aria: { current: ("page" if active == :satin) } do %>
+    3D satinée <span><%= @satin_catalogue.size %></span>
+  <% end %>
+</nav>

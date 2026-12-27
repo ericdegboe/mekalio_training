@@ -1,13 +1,22 @@
 <% material = MekaV2::VisualMaterial.reading(sheet, field) %>
+<% library = MekaV2::SatinLibrary.open if satin %>
 <ol class="reading-choices" data-controller="exercise-material" data-scenes="<%= sheet.fetch('scene_set') %>" data-atlas="<%= material.fetch('bank') %>">
   <script type="application/json" data-exercise-material-target="input"><%= raw json_escape(material.to_json) %></script>
   <% material.fetch("tiles").each_with_index do |tile, i| %>
     <% option = field.fetch("options").fetch(i) %>
     <% cue = tile["slot"] && spoken.find { |s| s[:field_id] == tile["slot"] } %>
     <% description = scene_description(tile) %>
+    <% artwork = library&.reading_ci(material.fetch("bank"), tile) %>
     <li>
       <strong><%= option %></strong>
-      <div class="reading-tile" data-kind="<%= tile.fetch("kind") %>" data-exercise-material-target="tile" role="img" aria-label="<%= description %>"></div>
+      <%= tag.div class: "reading-tile", role: "img", aria: { label: description },
+        data: { kind: tile.fetch("kind"), exercise_material_target: "tile", direction: artwork&.fetch(:direction) } do %>
+        <% if artwork %>
+          <% entry = artwork.fetch(:entry) %>
+          <%= image_tag admin_satin_asset_image_path(entry.fetch("id")), alt: "", class: "reading-satin",
+            data: { presentation: entry.fetch("presentation", "cutout") } %>
+        <% end %>
+      <% end %>
       <% if cue %><span class="spoken-choice" data-slot="<%= cue[:field_id] %>"><%= cue[:text] || cue[:ipa] || "Texte non fourni" %></span><% end %>
     </li>
   <% end %>

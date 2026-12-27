@@ -9,7 +9,8 @@ module Admin
       response.headers["Content-Security-Policy"] = "sandbox allow-scripts; default-src 'none'; " \
         "script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src data:; frame-ancestors 'self'; form-action 'none'"
       theme = params[:theme] == "dark" ? "dark" : "light"
-      render html: MekaV2::SealedReader.document(unit, theme: theme).html_safe, layout: false
+      exercise = Exercise.where(curriculum_unit_id: unit.id, role: "LEARNING").find_by(id: params[:exercise]) if params[:exercise]
+      render html: MekaV2::SealedReader.document(unit, theme: theme, exercise: exercise).html_safe, layout: false
     rescue MekaV2::Sources::Unavailable, SystemCallError => error
       Rails.logger.warn("Lecteur scellé indisponible · #{error.message}")
       render html: "Le lecteur scellé est indisponible pour cette fiche.", layout: false, status: :not_found
@@ -17,7 +18,7 @@ module Admin
 
     def drawing
       exercise = Exercise.joins(:lesson).where(curriculum_unit_id: MekaV2::Curriculum.active.select(:id)).find(params[:id])
-      send_drawing(MekaV2::SealedReader.reading_svg(exercise))
+      send_drawing(MekaV2::SealedReader.reading_svg(exercise), exercise: exercise)
     end
 
     def unit_drawing
@@ -27,11 +28,13 @@ module Admin
 
     private
 
-    def send_drawing(path)
+    def send_drawing(path, exercise: nil)
       return head :not_found unless path
 
-      response.headers["Content-Security-Policy"] = "sandbox; default-src 'none'; style-src 'unsafe-inline'"
-      send_data MekaV2::Sources.read(path), type: "image/svg+xml", disposition: "inline", filename: "planche.svg"
+      response.headers["Content-Security-Policy"] = "sandbox; default-src 'none'; style-src 'unsafe-inline'; img-src data:"
+      source = MekaV2::Sources.read(path)
+      source = MekaV2::ReadingSatin.render(source, exercise.curriculum_unit.code) if exercise
+      send_data source, type: "image/svg+xml", disposition: "inline", filename: "planche.svg"
     rescue MekaV2::Sources::Unavailable, SystemCallError => error
       Rails.logger.warn("Planche scellée indisponible · #{error.message}")
       head :not_found

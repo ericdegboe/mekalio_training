@@ -1,7 +1,7 @@
 <% material = MekaV2::VisualMaterial.board(exercise) unless exercise.template_engine == "read_material" %>
 <figure class="task-support <%= 'illustrated' if material %>">
   <figcaption><%= support["title"] %></figcaption>
-  <%= render "visual_material", material: material if material %>
+  <%= render "visual_material", material: material, exercise: exercise, satin: local_assigns.fetch(:satin, true) if material %>
   <% if support["type"] == "tableau" %>
     <% if exercise.template_engine == "math_declarative" %>
       <%= render "support_coordinates", support: support unless MekaV2::VisualMaterial.collection?(exercise) %>

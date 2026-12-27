@@ -1,0 +1,20 @@
+<div class="svg-comparisons">
+  <% comparisons.each do |group| %>
+    <% slug = group.fetch("id") %>
+    <% items = group.fetch("items") %>
+    <article class="svg-comparison" data-variants="<%= items.size %>" aria-labelledby="comparison-<%= slug %>">
+      <h3 id="comparison-<%= slug %>"><%= group.fetch("label") %></h3>
+      <div class="svg-comparison-items">
+        <% items.each do |item| %>
+          <% id = item.fetch("id") %>
+          <% entry = @satin_catalogue.asset(id) %>
+          <% label = item.fetch("label") { entry.fetch("label") } %>
+          <%= link_to admin_satin_asset_path(id, family: family, comparison: slug), class: "svg-card" do %>
+            <%= render "satin_preview", entry: entry, detail: false, label: "" %>
+            <strong><%= label %></strong>
+          <% end %>
+        <% end %>
+      </div>
+    </article>
+  <% end %>
+</div>

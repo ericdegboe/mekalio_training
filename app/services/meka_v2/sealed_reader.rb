@@ -8,11 +8,12 @@ module MekaV2
       unit && !unit.code.include?("-CI-") && %w[MATH CT].include?(unit.subject)
     end
 
-    def document(unit, theme: "light")
+    def document(unit, theme: "light", exercise: nil)
       folder = Sources.catalogue(unit.subject, unit.grade_level.code)
       path = folder.join(unit.subject == "CT" ? "apercu.html" : "index.html")
       html = Sources.read(path).force_encoding(Encoding::UTF_8)
-      adapter = Rails.root.join("app/javascript/meka_renderers/reader_frame.js").read
+      satin = reader_artwork(exercise)
+      adapter = reader_adapter(satin)
       style = Rails.root.join("app/assets/stylesheets/meka_reader_frame.css").read
       raise Sources::Unavailable, "Lecteur incomplet" unless html.include?("</body>") && html.include?("</head>")
 
@@ -22,6 +23,17 @@ module MekaV2
         raise Sources::Unavailable, "Politique du lecteur absente" unless head.match?(policy)
 
         head = head.sub(policy) { "#{Regexp.last_match(1)} 'sha256-#{script_hash}'#{Regexp.last_match(2)}" }
+        if satin
+          # The response policy still blocks remote images and all frame requests.
+          head = head.sub(/<meta\b[^>]*http-equiv=["']Content-Security-Policy["'][^>]*>/i) do |meta|
+            meta.sub(/\bcontent=(["'])(.*?)\1/i) do
+              quote = Regexp.last_match(1)
+              directives = Regexp.last_match(2).split(";").map(&:strip)
+              directives.reject! { |directive| directive.start_with?("img-src ") }
+              "content=#{quote}#{(directives << 'img-src data:').join('; ')}#{quote}"
+            end
+          end
+        end
         # Use the manuscript palettes with the parent document's preference.
         head = head.gsub(/(<style>.*?<\/style>)/m) do |stylesheet|
           stylesheet.gsub(/@media\s*\(\s*prefers-color-scheme:\s*(dark|light)\s*\)/) do
@@ -52,6 +64,33 @@ module MekaV2
       return unless exercise.provenance["sealed_reader_route"]
 
       exercise.provenance.fetch("sealed_reader_route")
+    end
+
+    def reader_artwork(exercise)
+      return unless exercise && (route = exercise_route(exercise))
+
+      inventory = SvgLibrary.open
+      return unless inventory
+
+      library = SatinLibrary.open
+      drawings = inventory.asset_ids_for(exercise.code).filter_map do |id|
+        artwork = library.exercise_artwork(id)
+        next unless artwork
+
+        [id, { preview: artwork[:preview]&.fetch("id"), placements: artwork.fetch(:placements) }]
+      end.to_h
+      { route: route, drawings: drawings } if drawings.any?
+    end
+
+    def reader_adapter(satin)
+      directory = Rails.root.join("app/javascript/meka_renderers")
+      adapter = directory.join("reader_frame.js").read
+      return adapter unless satin
+
+      config = ERB::Util.json_escape(satin.to_json)
+      signature = directory.join("svg_signature.js").read.sub("export function", "function")
+      renderer = directory.join("satin_svg.js").read.lines.drop(1).join.sub("export function", "function")
+      "(() => {\n#{signature}\n#{renderer}\nconst satin = #{config};\n#{adapter}\n})();"
     end
 
     def reading_unit_cards(unit)
