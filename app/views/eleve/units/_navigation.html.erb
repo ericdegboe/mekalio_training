@@ -1,5 +1,5 @@
 <%= render layout: "eleve/shared/page_heading", locals: { heading: unit.title,
-  back_path: eleve_root_path(matiere: unit.subject, classe: unit.grade_level.code),
-  back_label: "Retour aux unités de #{pupil_subjects.fetch(unit.subject).first} (#{unit.grade_level.code})" } do %>
+  back_path: pupil_category_path(unit),
+  back_label: "Retour à #{pupil_domain(unit.domain)} (#{unit.grade_level.code})" } do %>
   <%= yield if block_given? %>
 <% end %>

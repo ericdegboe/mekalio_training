@@ -57,8 +57,10 @@ module MekaV2
         end
         text.concat(board.fetch("reading_alts", []))
         text.concat(@task.reading_cues)
+        text.concat(@task.listening.prompts.map(&:last)) if @task.listening
         @task.fields.each_with_index do |field, position|
-          text << field.fetch("label")
+          text << @task.visible_text(field.fetch("label"))
+          text << @task.listening&.questions&.dig(field.fetch("id"), 1)
           vector = @task.vector_material(field, position)
           text << @task.answer_hint(field) if @task.fields.one? || field["type"] == "selection_multiple"
           field.fetch("options").each_index do |index|

@@ -29,14 +29,23 @@ module MekaV2
       "catalogue_maths_ce2" => "8dfd5a5e6cf307307aca73a082ee4378307fd01ce7595bcc1c3f3c6b04825983",
       "catalogue_maths_cm1" => "d5639528199edaca05fc2b6dc42b05f14d693b760fad1aad44ae36fd57650dd4",
       "catalogue_maths_cm2" => "6091c824ad6e672cfccb134ab77a93c257ad34dff310eabb6821a82ea867d585",
-      "catalogue_lecture" => "d420132e5ea055e38ef517ca3b2bfdf4107951d3b9c1402925c110672a64b425",
-      "catalogue_critique" => "759dc0bfd94d6a840e8dbdd86d9d9c03b0ae3e28062d6b1b841b95c59768fa02"
+      "catalogue_lecture" => "3acd42b1d0b8995678af7a7c7b5e1414106b7740edd098ac66cd22c65a65b563",
+      "catalogue_critique" => "3e7b04b954b3bf0151c4cb96f78925e5b172238b9818c2da35eae80ab0d8a9e2"
     }.freeze
     LEGACY_CI_PINS = {
       "MATH" => "b55ca521f9f8f0f23f4f909ff7e5996796586584cf7d6cda687a141e8fc7c38c",
       "READ" => "546c3f254bd36f734359f110ca6080f146f6168ac7839b196d845f16fe1e7d7c",
       "CT" => MANIFESTS.fetch("catalogue_critique")
     }.freeze
+    # Built by extract_meka_renderers.py from the two complementary signed CE2 packs.
+    CE2_READER = {
+      "apercu.html" => "b29f3bf857affcfb0fb0631fc90a027ac0a83318a1a53450ce9f3f32ca54c3ef",
+      "blind_review_ce2.json" => "706932db37abaf59e7249903547bc2fe9c9c9636cb912514421ff67a9193415c"
+    }.freeze
+
+    def ce2_reader(name)
+      checked_bytes(Rails.root.join("vendor/meka_v2/ce2"), name, CE2_READER.fetch(name))
+    end
     UNIT_FILE = %r{\Aunits/(?:(?<level>ci|cp2|ce1|ce2|cm1|cm2)/)?(?<code>[\w-]+)/pedagogy\.json\z}
     CT_CORRECTED = %w[CT-CI-A01 CT-CI-A02 CT-CI-C01 CT-CI-C02 CT-CI-O01].freeze
     TREE_MANIFESTS = {
@@ -130,6 +139,7 @@ module MekaV2
     end
 
     def verify!(subject, grade: nil)
+      CE2_READER.each_key { |name| ce2_reader(name) } if subject == "CT"
       tree_dir = tree(subject)
       inventory(tree_dir.join("SHA256SUMS"), TREE_MANIFESTS.fetch(subject)).each do |path, hash|
         verify_file(tree_dir.join(path), hash)

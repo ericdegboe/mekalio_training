@@ -1,6 +1,6 @@
 module MekaV2
   class PrimaryCatalogue
-    def self.verify!
+    def self.verify!(evidence: nil)
       units = CurriculumUnit.preload(:grade_level, :lessons, :exercises, :error_families).to_a
       raise "Classes incorrectes" unless GradeLevel.order(:position).pluck(:code) == Sources::GRADES
       raise "Arbres incorrects" unless CurriculumTree.count == 3 &&
@@ -33,11 +33,16 @@ module MekaV2
           raise "Exercices incomplets · #{unit.code}" unless unit.exercises.size == 6 && unit.exercises.pluck(:lineage_group_id).uniq.one?
           unit.exercises.each do |exercise|
             raise "Exercice incohérent · #{exercise.code}" unless exercise.lesson_id == lesson.id &&
-              exercise.status == "draft" && !exercise.publication_allowed && !exercise.training_allowed &&
+              exercise.role == "LEARNING" && !exercise.publication_allowed &&
               exercise.provenance.values_at("approved", "media_available") == [false, false] &&
               exercise.template_defaults["reference_seed"].is_a?(Integer) && exercise.provenance["revision"].present? &&
               exercise.revision == Meka::Exercise.digest(exercise.payload) &&
               exercise.speech_specs.all? { |script| script.values_at("media_available", "transcript_visible") == [false, false] }
+            next if exercise.status == "draft" && exercise.review_levels == Exercise.column_defaults.fetch("review_levels") &&
+              !exercise.training_allowed
+
+            evidence ||= ReviewEvidence.new
+            CatalogueReview.verify!(exercise, evidence.entries[exercise.code])
           end
           refs = sources.pages(unit, lessons: [lesson])
           raise "Aucune page PDF scellée · #{unit.code}" if refs.empty?

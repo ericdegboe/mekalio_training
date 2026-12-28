@@ -2,6 +2,27 @@ module EleveHelper
   include ReadingDisplayHelper
   def pupil_subjects = MekaV2::Pupil::Programme::SUBJECTS
   def pupil_domain(domain) = Admin::CatalogueHelper::DOMAIN_LABELS.fetch(domain, domain.tr("_", " ").capitalize)
+  def pupil_grade(code) = MekaV2::Pupil::Navigation::GRADE_CHOICES.fetch(code)
+  def pupil_grade_options = MekaV2::Pupil::Navigation::GRADES.invert
+
+  def pupil_category_art(domain)
+    image_tag eleve_artwork_path(MekaV2::Pupil::Navigation::ARTWORK.fetch(domain)), alt: "",
+      class: "pupil-category-art", width: 92, height: 92
+  end
+
+  def pupil_category_path(unit)
+    eleve_root_path(matiere: unit.subject, categorie: unit.domain, classe: unit.grade_level.code)
+  end
+
+  def pupil_exercises(progress)
+    total = pluralize(progress.total, "exercice", "exercices")
+    progress.study ? "#{progress.completed} / #{total}" : total
+  end
+
+  def pupil_course_action(study)
+    return "Commencer les exercices" unless study
+    study.phase == "mastered" ? "Revoir les exercices" : "Reprendre les exercices"
+  end
 
   def pupil_profile_name(child)
     return child.nickname if child.nickname.split.last == child.grade
@@ -17,6 +38,14 @@ module EleveHelper
   def pupil_speaker(label = "Écouter", size: 21)
     tag.button(lucide_icon("volume-2", size: size), type: "button", class: "pupil-speak",
       aria: { label: label, pressed: false }, data: { speak: true })
+  end
+
+  def pupil_stimulus(slot, label, compact: false)
+    path = stimulus_eleve_unit_path(@unit, slot: slot, tour: @study.turn_token)
+    tag.button(type: "button", class: class_names("pupil-speak", "pupil-audio": !compact),
+      aria: { label: label, pressed: false }, title: (label if compact), data: { stimulus: path }) do
+      safe_join([lucide_icon("volume-2", size: 21), (tag.span(label) unless compact)].compact)
+    end
   end
 
   def pupil_gesture_groups(board)

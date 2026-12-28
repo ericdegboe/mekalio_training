@@ -6,6 +6,8 @@ from pathlib import Path
 
 
 sys.dont_write_bytecode = True
+from meka_v2_sources import asset, primary_manifest
+
 request = json.load(sys.stdin)
 subject = request["subject"]
 name = {"MATH": "maths", "READ": "lecture", "CT": "critique"}[subject]
@@ -41,6 +43,8 @@ def ordered(values, source):
 
 def read(path):
     key = (root / path).relative_to(root).as_posix()
+    if subject == "READ" and key.startswith("units/ci/"):
+        return json.loads(asset(root, key, primary_manifest(root.name)[key]))
     doc = original(path)
     return ordered(banks[key], doc) if key in banks else doc
 
@@ -150,7 +154,7 @@ def resolve(job):
         raise ValueError("Unité hors catalogue")
     batch = read(folder / "v2_batch.json")
     pedagogy = read(folder / "pedagogy.json")
-    source = next(t for t in original(folder / "templates.json")["templates"] if t["reference_id"] == job["code"])
+    source = next(t for t in read(folder / "templates.json")["templates"] if t["reference_id"] == job["code"])
     if source != job["template"]:
         raise ValueError("Modèle différent du témoin scellé")
     template = ordered(job["template"], source)

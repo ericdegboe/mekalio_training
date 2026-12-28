@@ -10,8 +10,8 @@ module MekaV2
 
     def document(unit, theme: "light", exercise: nil)
       folder = Sources.catalogue(unit.subject, unit.grade_level.code)
-      path = folder.join(unit.subject == "CT" ? "apercu.html" : "index.html")
-      html = Sources.read(path).force_encoding(Encoding::UTF_8)
+      html = unit.subject == "CT" ? Sources.ce2_reader("apercu.html") : Sources.read(folder.join("index.html"))
+      html.force_encoding(Encoding::UTF_8)
       satin = reader_artwork(exercise)
       adapter = reader_adapter(satin)
       style = Rails.root.join("app/assets/stylesheets/meka_reader_frame.css").read

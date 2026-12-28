@@ -1,0 +1,6 @@
+<% if count.total.positive? %>
+  <span class="pupil-count"><%= count.mastered %> / <%= pluralize(count.total, "unité acquise", "unités acquises") %></span>
+  <progress class="pupil-progress" max="<%= count.total %>" value="<%= count.mastered %>" aria-hidden="true"></progress>
+<% else %>
+  <span class="pupil-count">Aucune unité disponible</span>
+<% end %>

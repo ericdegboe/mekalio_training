@@ -38,6 +38,7 @@ module MekaV2
         @banks = plan.keys.to_h { |s| [s, Banks.new(s, @grades).import!] }
         units = CurriculumUnit.where(curriculum_tree_id: @trees.values.map(&:id)).index_by(&:code)
         receipts = ImportBatch.where(subject: plan.keys).index_by(&:bundle_name)
+        evidence = nil
         plan.each do |subject, jobs|
           jobs.each do |folder, lot|
             unit = units.fetch(folder.basename.to_s)
@@ -58,6 +59,11 @@ module MekaV2
               unit.exercises.each do |item|
                 seed = item.template_defaults["reference_seed"]
                 raise "Graine invalide · #{item.code}" unless seed.is_a?(Integer) && seed >= 0
+                next if item.status == "draft" && item.review_levels == Exercise.column_defaults.fetch("review_levels") &&
+                  !item.training_allowed && !item.publication_allowed
+
+                evidence ||= ReviewEvidence.new
+                CatalogueReview.verify!(item, evidence.entries[item.code])
               end
               if subject == "READ"
                 ReadingScenes.backfill!(unit, folder) if unit.grade_level.code == "CI"

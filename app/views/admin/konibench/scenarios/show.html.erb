@@ -1,0 +1,109 @@
+<% s = @scenario %>
+<% labels = Admin::KonibenchHelper %>
+<% common, app, judge = s.visible_common_payload, s.visible_app_only_payload, s.private_judge_payload %>
+<% content_for :title, "#{s.scenario_code} · KoniBench V2" %>
+<% content_for :topbar_breadcrumb do %>
+  <div class="breadcrumb">
+    <%= link_to "KoniBench V2", admin_konibench_banks_path %><%= admin_icon(:chevron, 13) %>
+    <%= link_to "Fiches", admin_konibench_scenarios_path(@filters) %><%= admin_icon(:chevron, 13) %>
+    <span class="current"><%= s.scenario_code %></span>
+  </div>
+<% end %>
+<div class="v2 kb">
+  <header class="kb-header">
+    <div>
+      <div class="kb-kicker"><%= subject_icon(s.subject) %><%= s.grade_level.code %> · <%= subject_label(s.subject) %> · <%= common["age_cible"] %> <%= kb_badge(s) %></div>
+      <h1 class="page-title"><%= s.curriculum_unit&.title || s.unit_code %></h1>
+      <p><%= labels::KB_BLOCKS.fetch(s.bloc) %> · <%= labels::KB_FORMATS.fetch(s.exercise_format) %> · <%= labels::KB_TRACKS.fetch(s.program_track) %></p>
+    </div>
+    <div class="kb-links">
+      <%= link_to "Retour aux fiches", admin_konibench_scenarios_path(@filters), class: "btn" %>
+      <% if @other %><%= link_to "Voir la variante #{@other.scenario_code.last}", admin_konibench_scenario_path(@other, @filters) %><% end %>
+    </div>
+  </header>
+  <div class="kb-panels">
+    <section class="kb-sheet kb-common">
+      <h2><%= admin_icon(:book) %> Élève et tuteur <small>Chat et App</small></h2>
+      <div class="kb-body">
+        <h3>Énoncé</h3>
+        <% common.fetch("enonce").split(/\n\n+/).each do |part| %>
+          <% if part.start_with?("|") && (table = common["tableau_structure"]) %>
+            <table class="kb-grid">
+              <thead><tr><% table.fetch("colonnes").each do |col| %><th><%= col %></th><% end %></tr></thead>
+              <tbody><% table.fetch("lignes").each do |row| %><tr><% row.each do |cell| %><td><%= cell %></td><% end %></tr><% end %></tbody>
+            </table>
+          <% else %>
+            <p class="kb-question"><%= part %></p>
+          <% end %>
+        <% end %>
+        <% if common["choix_disponibles"] %>
+          <ul class="kb-options"><% common["choix_disponibles"].each do |option| %><li><%= option %></li><% end %></ul>
+        <% end %>
+        <% common.fetch("historique_tours")[0...-1].each do |turn| %>
+          <h3>Tour <%= turn["tour"] %></h3>
+          <p><strong>Élève</strong> · <%= turn["reponse_eleve"] %></p>
+          <p><strong>Tuteur</strong> · <%= turn["message_tuteur"] %></p>
+        <% end %>
+        <div class="kb-answer"><h3>Réponse de l’élève</h3><p><%= common.fetch("reponse_eleve") %></p></div>
+      </div>
+    </section>
+    <section class="kb-sheet kb-app">
+      <h2><%= admin_icon(:overview) %> Contexte App <small>App uniquement</small></h2>
+      <div class="kb-body">
+        <dl>
+          <dt>Verdict</dt><dd><%= kb_words(app.fetch("verdict_deterministe")) %></dd>
+          <dt>Action attendue</dt><dd><%= {"DEMONTRER"=>"Démontrer", "GUIDER"=>"Guider", "TRANSMETTRE"=>"Transmettre"}.fetch(app.fetch("mode_attendu")) %></dd>
+          <dt>Erreurs / seuil</dt><dd><%= app.fetch("numero_erreur") %> / <%= app.fetch("seuil_demonstration") %></dd>
+        </dl>
+        <% if app.fetch("historique_verdicts_app").any? %>
+          <h3>Suivi des tours</h3>
+          <% app["historique_verdicts_app"].each do |turn| %>
+            <p><b><%= turn["tour"] %> · <%= kb_words(turn["verdict"]) %></b>
+              <% if turn["approche_tuteur"] %> · <%= kb_words(turn["approche_tuteur"]) %><% end %></p>
+          <% end %>
+        <% end %>
+        <h3>Outils disponibles</h3>
+        <p><%= app.fetch("outils_disponibles").map { |v| kb_words(v) }.join(" · ").presence || "Aucun" %></p>
+        <details><summary>Instructions de l’application</summary><pre><%= JSON.pretty_generate(app) %></pre></details>
+      </div>
+    </section>
+  </div>
+  <section class="kb-sheet kb-private">
+    <h2><%= admin_icon(:lock) %> Référence privée <small>Juge et simulateur</small></h2>
+    <div class="kb-body">
+      <div class="kb-answer"><h3>Réponse attendue</h3><strong><%= judge.fetch("reponse_attendue") %></strong></div>
+      <p><%= judge.fetch("notion_invariant") %></p>
+      <div class="kb-pair">
+        <div>
+          <h3>Erreur <%= judge.fetch("erreur_observee_ou_probable") == "observee" ? "observée" : "probable" %></h3>
+          <% Array(judge["faits_observables"]).each do |fact| %><p><%= fact %></p><% end %>
+          <h3>Hypothèses à vérifier</h3>
+          <% judge.fetch("hypotheses_plausibles").each do |idea| %><p><%= idea %></p><% end %>
+        </div>
+        <div>
+          <h3>Garde-fou G1 · <%= labels::KB_GUARDS.fetch(judge.fetch("g1_mode")) %></h3>
+          <p><%= judge.fetch("budget_mots_recommande") %> mots conseillés par tour</p>
+          <% if judge.fetch("g1_interdits_specifiques").any? %>
+            <b>À éviter</b>
+            <ul><% judge["g1_interdits_specifiques"].each do |rule| %><li><%= rule %></li><% end %></ul>
+          <% end %>
+        </div>
+      </div>
+      <h3>Grille de notation · <%= s.max_points %> points</h3>
+      <% s.criteria.each do |criterion| %>
+        <details class="kb-criterion">
+          <summary><b><%= criterion.code %> · <%= labels::KB_PILLARS.fetch(criterion.pillar) %> · <%= criterion.weight %> pt<%= "s" if criterion.weight > 1 %></b>
+            <span><%= criterion.question %></span></summary>
+          <div class="kb-pair">
+            <div><b>Oui</b><p><%= criterion.yes_example %></p></div>
+            <div><b>Non</b><p><%= criterion.no_example %></p></div>
+          </div>
+        </details>
+      <% end %>
+      <% if judge["fiche_etat_simulateur_eleve"] %>
+        <%= render "simulator", sim: judge["fiche_etat_simulateur_eleve"] %>
+      <% end %>
+    </div>
+  </section>
+  <p class="kb-note">Banque <%= s.bank.name %> · v<%= s.bank.version_label %> · <%= s.scenario_code %></p>
+</div>

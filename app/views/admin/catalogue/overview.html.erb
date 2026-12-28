@@ -3,7 +3,7 @@
   <header class="v2-header">
     <div>
       <h1 class="page-title">Vue d’ensemble</h1>
-      <p class="governance"><%= admin_icon(:lock, 15) %>Brouillon · 0 publication · 0 entraînement · 0 audio</p>
+      <p class="governance"><%= admin_icon(:lock, 15) %><%= catalogue_status_summary(@statuses) %> · <%= @published %> publication<%= "s" if @published > 1 %> · <%= @trainable %> entraînement<%= "s" if @trainable > 1 %> · 0 audio</p>
     </div>
     <%= link_to admin_knowledge_path, class: "btn btn-primary" do %>
       <%= admin_icon(:graph) %>Graphe des connaissances<%= admin_icon(:arrow, 16) %>
@@ -19,7 +19,10 @@
   <section aria-labelledby="program-title">
     <div class="v2-section-head">
       <h2 id="program-title">Programme par classe</h2>
-      <%= link_to admin_catalogue_path(kind: "units"), class: "inline-action" do %>Toutes les unités <%= admin_icon(:arrow, 15) %><% end %>
+      <nav class="v2-filter" aria-label="Catalogue">
+        <%= link_to "Suivi des validations", admin_catalogue_validations_path, class: "inline-action" %>
+        <%= link_to admin_catalogue_path(kind: "units"), class: "inline-action" do %>Toutes les unités <%= admin_icon(:arrow, 15) %><% end %>
+      </nav>
     </div>
     <div class="matrix">
       <div class="matrix-head" aria-hidden="true">
@@ -39,7 +42,7 @@
               <span class="matrix-subject"><%= subject_icon(code) %><%= grade.code %> · <%= label %></span>
               <span class="coverage"><b><%= cell[:lessons] %>/<%= cell[:units] %></b> cours / unités</span>
               <span class="cell-numbers"><%= cell[:exercises] %> exercices · <%= cell[:errors] %> erreurs · <%= cell[:banks] %> <%= cell[:banks] == 1 ? "banque" : "banques" %></span>
-              <span class="coverage-badge <%= imported ? "has-content" : "" %>"><%= imported ? "Contenu importé · Brouillon" : "Arbre seul" %></span>
+              <span class="coverage-badge <%= imported ? "has-content" : "" %>"><%= catalogue_coverage(cell) %></span>
               <%= admin_icon(:chevron, 15) %>
             <% end %>
           <% end %>

@@ -4,6 +4,7 @@
     <%= lucide_icon("play", size: 18) %>
   <% end %>
 <% end %>
+<p class="pupil-kicker pupil-course-progress"><%= pupil_grade(@unit.grade_level.code) %> · <%= pupil_exercises(@progress) %><%= " faits" if @study %></p>
 <%= render "oral", unit: @unit %>
 <article class="pupil-surface pupil-course">
   <div class="pupil-course-copy"><%= spoken_block @course_text, automatic: profile.auto_read? %></div>
@@ -45,6 +46,6 @@
   </article>
 <% end %>
 <div class="pupil-actions">
-  <%= button_to "Commencer les exercices", start_eleve_unit_path(@unit), class: "pupil-primary" %>
+  <%= button_to pupil_course_action(@study), start_eleve_unit_path(@unit), class: "pupil-primary" %>
   <%= render "skip", unit: @unit, next_unit: @next_unit %>
 </div>

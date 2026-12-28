@@ -34,6 +34,7 @@ module Eleve
     def update
       child = family.profiles.find(params[:id])
       if child.update(profile_params)
+        session.delete(:pupil_active_grade) if child.saved_change_to_grade? && child.id == session[:pupil_profile_id]
         redirect_to eleve_parent_path, status: :see_other
       else
         @editing_profile = child

@@ -14,9 +14,9 @@ module MekaV2
         imported = ImportBatch.where(status: "completed").select(Arel.sql("split_part(bundle_name, '/', 3)"))
         catalog = Curriculum.active.where(code: imported, blocks_access: false)
           .where.not(code: "R-CP2-F04").where("channel_policy #>> '{human_observation,if_unchecked}' IS DISTINCT FROM 'hold'")
-        audio_only = Exercise.where(role: "LEARNING", curriculum_unit_id: catalog.where(subject: "READ").select(:id))
-          .group(:curriculum_unit_id).having("BOOL_AND(#{Voice::BLOCKED_SQL})").select(:curriculum_unit_id)
-        catalog.where.not(id: audio_only)
+        available = Exercise.where(role: "LEARNING").where.not(status: "archived")
+          .group(:curriculum_unit_id).having("NOT BOOL_AND(#{Voice.blocked_sql})").select(:curriculum_unit_id)
+        catalog.where(id: available)
       end
 
       def ordered(scope)
@@ -24,7 +24,7 @@ module MekaV2
       end
 
       def exercises(unit)
-        unit.exercises.where(role: "LEARNING").order(:id)
+        unit.exercises.where(role: "LEARNING").where.not(status: "archived").order(:id)
       end
 
       def optional?(unit) = unit.optional? || (unit.subject == "READ" && unit.code.end_with?("-T08"))

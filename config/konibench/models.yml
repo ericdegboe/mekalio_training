@@ -1,0 +1,60 @@
+# Identifiants du pilote. Les tarifs de repli sont en micro-USD par million de jetons.
+gemma4_e4b:
+  display_name: Gemma 4 E4B
+  provider: ollama
+  api_model_id: gemma4:e4b
+  family_kind: open_weight
+  is_local: true
+  parameter_label: E4B
+  roles: [tutor]
+  default_config: {max_tokens: 2048}
+  pricing_micro_usd: {input: 0, cached: 0, output: 0}
+mistral_5_flash:
+  display_name: Mistral 5 Flash
+  provider: mistral
+  api_model_id: mistralai/mistral-5-flash
+  family_kind: proprietary
+  roles: [tutor]
+  pricing_micro_usd: {input: 80000, cached: 80000, output: 240000}
+mistral_5_nano:
+  display_name: Mistral 5 Nano
+  provider: mistral
+  api_model_id: mistralai/mistral-5-nano
+  family_kind: proprietary
+  roles: [tutor]
+  pricing_micro_usd: {input: 40000, cached: 40000, output: 120000}
+qwen4_max:
+  display_name: Qwen4-Max
+  provider: alibaba
+  api_model_id: qwen/qwen4-max
+  family_kind: proprietary
+  roles: [tutor]
+  pricing_micro_usd: {input: 1420000, cached: 1420000, output: 4270000}
+claude_sonnet_5_5:
+  display_name: Claude Sonnet 5.5
+  provider: anthropic
+  api_model_id: anthropic/claude-sonnet-5.5
+  family_kind: proprietary
+  roles: [tutor]
+  pricing_micro_usd: {input: 3000000, cached: 300000, output: 15000000}
+gpt_6_2_sol:
+  display_name: GPT-6.2 Sol
+  provider: openai
+  api_model_id: gpt-6.2-sol
+  family_kind: proprietary
+  roles: [tutor, simulator]
+  pricing_micro_usd: {input: 2000000, cached: 200000, output: 8000000}
+gpt_6_3_astra:
+  display_name: GPT-6.3 Astra
+  provider: openai
+  api_model_id: gpt-6.3-astra
+  family_kind: proprietary
+  roles: [judge]
+  pricing_micro_usd: {input: 8000000, cached: 400000, output: 40000000}
+claude_opus_5_5:
+  display_name: Claude Opus 5.5
+  provider: anthropic
+  api_model_id: anthropic/claude-opus-5.5
+  family_kind: proprietary
+  roles: [judge]
+  pricing_micro_usd: {input: 4000000, cached: 400000, output: 20000000}

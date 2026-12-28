@@ -36,6 +36,7 @@ Rails.application.routes.draw do
     post "profils", to: "parents#create", as: :profiles
     patch "profils/:id", to: "parents#update", as: :profile
     post "profils/:id/ouvrir", to: "home#select", as: :select_profile
+    post "classe", to: "home#change_grade", as: :active_grade
     post "apparence", to: "home#theme", as: :theme
     get "visuels/:slug", to: "assets#show", as: :artwork, constraints: { slug: /[a-z0-9-]+/ }
     resources :units, path: "unites", only: :show do
@@ -52,10 +53,18 @@ Rails.application.routes.draw do
 
   namespace :admin do
     root to: "catalogue#overview"
+    namespace :konibench do
+      resources :banks, only: :index
+      resources :scenarios, only: %i[index show]
+      resources :runs, only: %i[index show]
+      resources :executions, only: %i[index show]
+      resources :blind_reviews, only: %i[index show update]
+    end
     get "classes/:grade", to: "catalogue#classroom", as: :class
     get "graphe", to: "catalogue#knowledge", as: :knowledge
     get "svg", to: "svg_library#index"
     get "catalogue/synthese", to: "catalogue#overview", as: :catalogue_overview
+    get "catalogue/validations", to: "catalogue#validations", as: :catalogue_validations
     get "lecteurs/:id", to: "readers#show", as: :sealed_reader, format: false
     get "maquettes/:id/:card", to: "readers#unit_drawing", as: :sealed_unit_drawing, format: false,
       constraints: { card: /[a-z]+/ }

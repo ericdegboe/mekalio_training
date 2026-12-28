@@ -9,6 +9,13 @@ class PupilTaskTest < ActiveSupport::TestCase
     assert_equal "Écoute la . Regarde la lumière et la merlette.", task.visible_text("Écoute la MER. Regarde la lumière et la merlette.")
   end
 
+  test "a short spoken word is hidden as an option without damaging a longer instruction" do
+    task = MekaV2::Pupil::Task.new(Exercise.new(curriculum_unit: CurriculumUnit.new(subject: "READ")))
+    task.define_singleton_method(:clips) { [{ "text" => "la", "transcript_visible" => false }] }
+    assert_empty task.visible_text("La")
+    assert_equal "Écoute la question.", task.visible_text("Écoute la question.")
+  end
+
   test "the pupil accepts ordinary casing for physical units and FCFA" do
     grading = MekaV2::Pupil::Grading
     assert_equal "4,5 kg", grading.correct_unit_case("4,5 KG")

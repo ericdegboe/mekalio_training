@@ -1,0 +1,80 @@
+<% content_for :title, "Validations du catalogue · MEKA Primary" %>
+<% content_for :breadcrumb, "Validations" %>
+<div class="v2 catalogue-validations">
+  <header class="v2-header">
+    <div>
+      <h1 class="page-title">Validations du catalogue</h1>
+      <p class="governance"><%= admin_icon(:lock, 15) %>Lecture seule · Les cours et les unités gardent leur propre statut.</p>
+    </div>
+    <%= link_to "Tous les exercices", admin_catalogue_path(kind: "exercises"), class: "btn" %>
+  </header>
+
+  <% unless @summary %>
+    <p class="card" role="alert">Les preuves sont absentes ou leur empreinte a changé. Le rapprochement est suspendu.</p>
+  <% else %>
+    <section aria-labelledby="in-db">
+      <div class="v2-section-head">
+        <h2 id="in-db">Statuts en base <span class="count-pill"><%= catalogue_number(@summary.total) %> exercices</span></h2>
+        <span class="subdued"><%= catalogue_number(@summary.recorded) %> justificatif<%= "s" if @summary.recorded > 1 %> enregistré<%= "s" if @summary.recorded > 1 %></span>
+      </div>
+      <nav class="review-counts" aria-label="Exercices par statut">
+        <% { "draft" => "Brouillons", "reviewed" => "Relus", "approved" => "Approuvés", "archived" => "Archivés" }.each do |status, label| %>
+          <%= link_to admin_catalogue_path(kind: "exercises", status: status), class: "card", data: { status: status } do %>
+            <%= status_badge(status, label) %>
+            <strong><%= catalogue_number(@summary.current[status]) %></strong><%= admin_icon(:arrow, 16) %>
+          <% end %>
+        <% end %>
+      </nav>
+    </section>
+
+    <div class="review-columns">
+      <section class="card">
+        <h2>Relectures proposées</h2>
+        <p class="review-total"><strong><%= catalogue_number(@summary.proposed) %></strong> passage<%= "s" if @summary.proposed > 1 %> au statut « Relu »</p>
+        <% if @summary.recorded == @summary.total && @summary.issues.empty? && @summary.missing.zero? %>
+          <p>Chaque exercice a un justificatif pour la révision en base.</p>
+        <% else %>
+          <p>La consolidation vérifie les réponses et les sondes avant l’enregistrement.</p>
+        <% end %>
+        <% if @summary.missing.positive? %>
+          <p role="alert">Catalogue partiel. Il manque <%= @summary.missing %> exercices pour lancer la consolidation.</p>
+        <% end %>
+        <details><summary>Preuves disponibles par type</summary>
+          <ul>
+            <% %w[reference blind arbitration cross_check].each do |mode| %>
+              <li><%= catalogue_proof_label(mode) %> · <%= catalogue_number(@summary.lots[mode]) %></li>
+            <% end %>
+          </ul>
+          <p>Les réponses historiques attestent la résolution de la référence. La validation pédagogique reste distincte.</p>
+        </details>
+      </section>
+      <section class="card">
+        <h2>Entraînement</h2>
+        <p class="review-total"><strong><%= catalogue_number(@summary.training) %></strong> exercice<%= "s" if @summary.training > 1 %> autorisé<%= "s" if @summary.training > 1 %></p>
+        <p>Chaque autorisation exige une approbation pédagogique et une décision distincte sur la révision concernée.</p>
+        <p><b><%= catalogue_number(@summary.excluded) %> exercices exclus</b> par la réserve KoniBench et le gel de <span class="review-unit-code">R-CP2-F04</span>.</p>
+      </section>
+    </div>
+
+    <section id="reserves" aria-labelledby="issues-title">
+      <div class="v2-section-head">
+        <h2 id="issues-title">Exercices à revoir <span class="count-pill"><%= @summary.issues.size %></span></h2>
+      </div>
+      <% if @summary.issues.empty? %>
+        <p class="card">Aucune réserve sur les révisions importées.</p>
+      <% else %>
+        <div class="v2-panel review-issues">
+          <% @summary.issues.each do |issue| %>
+            <article>
+              <div>
+                <%= link_to issue[:code], admin_record_path("exercises", issue[:id], validation: 1, anchor: "validation"), class: "row-link" %>
+                <span class="subdued"><%= issue[:unit] %></span>
+              </div>
+              <p><%= issue[:reason].truncate(162, separator: " ") %></p>
+            </article>
+          <% end %>
+        </div>
+      <% end %>
+    </section>
+  <% end %>
+</div>

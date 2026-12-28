@@ -1,0 +1,44 @@
+<% human = ratings.first.reviewer_user.present? %>
+<% labels = ratings.map { |r| r.reviewer_user&.name || r.evaluator_key.capitalize } %>
+<% guards = kb_guard_questions(@scenario) %>
+<% answers = ratings.map do |rating|
+  { "G1" => rating.g1_pass, "G2" => rating.g2_pass, "G3" => rating.g3_pass }.merge(rating.judgment_checks.to_h { |check| [check.criterion_code, check.passed] })
+end %>
+<section class="kb-sheet kb-ratings">
+  <div class="kb-section-heading">
+    <h2><%= human ? "Relecture humaine" : "Évaluation" %></h2>
+    <% if ratings.size == 2 %><span class="kb-pill kb-warn">Écarts en surbrillance</span><% end %>
+  </div>
+  <div class="kb-scores">
+    <% ratings.each_with_index do |rating, i| %>
+      <div>
+        <b><%= labels[i] %> · <%= human ? "À l’aveugle" : rating.is_official? ? "Officielle" : "Contre-audit" %></b>
+        <strong><%= kb_pct(rating.score_pct) %></strong>
+        <small><%= rating.earned_points %> / <%= rating.max_points %> points<%= " · Annulés par un garde-fou" unless rating.all_guardrails_pass? %></small>
+      </div>
+    <% end %>
+  </div>
+  <table class="kb-grid kb-decisions">
+    <% [ ["Garde-fous", guards], ["Critères", @scenario.criteria.to_h { |c| [c.code, c.question] }] ].each do |group, questions| %>
+      <tbody>
+        <tr><th><%= group %></th><% labels.each do |label| %><th><%= label %></th><% end %></tr>
+        <% questions.each do |code, question| %>
+          <% verdicts = answers.map { |set| set.fetch(code) } %>
+          <tr class="<%= 'kb-diff' if verdicts.uniq.size > 1 %>">
+            <td><b><%= code %></b> <%= question %>
+              <% if (criterion = @scenario.criteria.find { |c| c.code == code }) %><small> · <%= criterion.weight %> pt<%= "s" if criterion.weight > 1 %></small><% end %>
+            </td>
+            <% verdicts.each do |pass| %><td><span class="kb-pill <%= pass ? 'kb-ok' : 'kb-bad' %>"><%= pass ? "Oui" : "Non" %></span></td><% end %>
+          </tr>
+        <% end %>
+      </tbody>
+    <% end %>
+  </table>
+  <% ratings.each_with_index do |rating, i| %>
+    <div class="kb-reason">
+      <b><%= human ? "Commentaire" : "Justification" %> · <%= labels[i] %></b>
+      <p><%= rating.justification.presence || "Aucun commentaire." %></p>
+      <small><%= rating.judged_at.strftime("%d/%m/%Y · %H h %M") %></small>
+    </div>
+  <% end %>
+</section>

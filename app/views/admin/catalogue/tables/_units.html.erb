@@ -8,7 +8,7 @@
         <td data-label="Domaine"><%= domain_label(unit) %></td>
         <td data-label="Statut"><%= unit_badges(unit) %></td>
         <td data-label="Prérequis"><%= @hub.curriculum.prerequisites(unit) %></td>
-        <td data-label="Cours"><span class="coverage-badge <%= "has-content" if lessons.positive? %>"><%= lessons.positive? ? "Brouillon" : "À rédiger" %></span></td>
+        <td data-label="Cours"><span class="coverage-badge <%= "has-content" if lessons.positive? %>"><%= lessons.positive? ? catalogue_status(@hub.curriculum.course_status(unit)) : "À rédiger" %></span></td>
         <td data-label="Exercices"><%= exercises %></td>
         <td data-label="Erreurs"><%= errors %></td>
       </tr>

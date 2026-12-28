@@ -1,0 +1,5 @@
+<nav class="kb-pages" aria-label="Pages de résultats">
+  <% if @page > 1 %><%= link_to "Précédente", admin_konibench_scenarios_path(@filters.merge(page: @page - 1)) %><% end %>
+  <span>Page <%= @page %> sur <%= @pages %></span>
+  <% if @page < @pages %><%= link_to "Suivante", admin_konibench_scenarios_path(@filters.merge(page: @page + 1)) %><% end %>
+</nav>

@@ -13,6 +13,12 @@ module MekaV2
       def reading? = exercise.curriculum_unit.subject == "READ"
       def silent_text? = reading? && exercise.curriculum_unit.channel_policy["target_audio"] == "instructions_only"
 
+      def listening
+        return @listening if defined?(@listening)
+
+        @listening = Listening.new(self) if clips.any? && !audio_blocked?
+      end
+
       def answer_format
         return "qcm_2" if fields.one? && fields.first["type"] == "choix" && fields.first.fetch("options").size == 2
         return "qcm_3_4" if fields.all? { |field| %w[choix selection_multiple ordre passage].include?(field["type"]) }
@@ -23,7 +29,8 @@ module MekaV2
       def steps
         @steps ||= payload.fetch("steps").map do |step|
           visible = step.slice("scene", "prompt").transform_values { |value| visible_text(value) }
-          visible.delete("scene") if reading? && visible["scene"].to_s.squish == "À toi"
+          scene = visible["scene"].to_s.squish
+          visible.delete("scene") if reading? && (scene == "À toi" || (scene == "À toi." && clips.any?))
           visible
         end
       end
@@ -60,6 +67,7 @@ module MekaV2
       def support
         data = payload.dig("source", "support")
         return unless data
+        return if data["title"] == "À écouter" && listening
         case data["type"]
         when "texte_partage" then data.slice("type", "title").merge("text" => visible_text(data["text"]))
         when "tableau" then data.slice("type", "title", "rows", "columns", "units")
@@ -100,8 +108,7 @@ module MekaV2
 
       def option_label(field, index)
         value = field.fetch("options").fetch(index)
-        clip = tiles(field)&.dig("tiles", index)
-        clip&.fetch("kind") == "audio" ? "Carte #{index + 1}" : visible_text(value).presence || "Choix #{index + 1}"
+        visible_text(value).presence || "Choix #{index + 1}"
       end
 
       def selection_count(field)
@@ -204,6 +211,7 @@ module MekaV2
         clips.each do |clip|
           next if clip["transcript_visible"] == true
           spoken = Voice.transcript(clip).to_s
+          return "" if text.strip.casecmp?(spoken.strip)
           text = text.gsub(/(?<!\p{L})#{Regexp.escape(spoken)}(?!\p{L})/i, "") if spoken.length >= 3
         end
         text.strip

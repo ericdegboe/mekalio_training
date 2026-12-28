@@ -3,9 +3,12 @@
 <div class="v2">
   <header class="v2-header">
     <h1 class="page-title">Catalogue</h1>
-    <%= link_to admin_catalogue_path(kind: "units"), class: "inline-action" do %>
-      Toutes les unités <%= admin_icon(:arrow, 16) %>
-    <% end %>
+    <nav class="v2-filter" aria-label="Contenus du catalogue">
+      <%= link_to "Suivi des validations", admin_catalogue_validations_path, class: "inline-action" %>
+      <%= link_to admin_catalogue_path(kind: "units"), class: "inline-action" do %>
+        Toutes les unités <%= admin_icon(:arrow, 16) %>
+      <% end %>
+    </nav>
   </header>
   <nav class="catalogue-grades" aria-label="Classes du primaire">
     <% @grades.each do |grade| %>

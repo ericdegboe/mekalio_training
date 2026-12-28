@@ -1,0 +1,62 @@
+<% subject = pupil_subjects.fetch(navigation.subject).first %>
+<% category = navigation.category %>
+<% subject_params = { matiere: navigation.subject, classe: navigation.grade } %>
+<% if category %>
+  <% content_for :title, pupil_domain(category) %>
+  <%= link_to eleve_root_path(subject_params), class: "pupil-subject-back" do %>
+    <%= lucide_icon("arrow-left", size: 18) %> <%= subject %>
+  <% end %>
+  <header class="pupil-category-heading">
+    <%= pupil_category_art(category) %>
+    <div class="pupil-card-copy">
+      <h1><%= pupil_domain(category) %></h1>
+      <%= render "count", count: navigation.count(category) %>
+    </div>
+  </header>
+<% else %>
+  <%= render layout: "eleve/shared/page_heading", locals: { heading: subject, back_path: eleve_root_path, back_label: "Retour à Mon primaire" } do %>
+    <span class="pupil-current"><%= pupil_grade(navigation.grade) %></span>
+  <% end %>
+<% end %>
+
+<% if category %>
+  <%= render "units", units: @units if @units.any? %>
+<% elsif @categories.any? %>
+  <nav class="pupil-categories" aria-label="Catégories de <%= subject %>">
+    <% @categories.each do |domain, count| %>
+      <%= link_to eleve_root_path(subject_params.merge(categorie: domain)), class: "pupil-category" do %>
+        <%= pupil_category_art(domain) %>
+        <span class="pupil-card-copy">
+          <strong><%= pupil_domain(domain) %></strong>
+          <%= render "count", count: count %>
+        </span>
+        <%= lucide_icon("arrow-right", size: 18) %>
+      <% end %>
+    <% end %>
+  </nav>
+<% end %>
+
+<% if (category ? @units : @categories).empty? %>
+  <div class="pupil-empty pupil-surface">
+    <p>Aucune unité disponible pour cette classe.</p>
+    <%= link_to "Retour à Mon primaire", eleve_root_path %>
+  </div>
+<% end %>
+
+<% if category %>
+  <% previous_grade, next_grade = navigation.adjacent_grade(-1), navigation.adjacent_grade(1) %>
+  <% if previous_grade || next_grade %>
+    <nav class="pupil-continuity" aria-label="Même catégorie dans les autres classes">
+      <% if previous_grade %>
+        <%= link_to eleve_root_path(matiere: navigation.subject, categorie: category, classe: previous_grade), rel: "prev" do %>
+          <%= lucide_icon("arrow-left", size: 16) %> Revoir en <%= pupil_grade(previous_grade) %>
+        <% end %>
+      <% end %>
+      <% if next_grade %>
+        <%= link_to eleve_root_path(matiere: navigation.subject, categorie: category, classe: next_grade), rel: "next" do %>
+          Continuer en <%= pupil_grade(next_grade) %> <%= lucide_icon("arrow-right", size: 16) %>
+        <% end %>
+      <% end %>
+    </nav>
+  <% end %>
+<% end %>

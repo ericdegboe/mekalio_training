@@ -8,6 +8,7 @@ module MekaV2
         lessons, exercises, errors = curriculum.counts(unit)
         [unit.code, { code: unit.code, id: unit.id, grade: unit.grade_level.code, subject: unit.subject,
           title: unit.title, objective: unit.objective, optional: unit.optional, lessons: lessons,
+          course_status: CatalogueReview::LABELS[curriculum.course_status(unit)],
           exercises: exercises, errors: errors, intentions: unit.planned_bridges.reject { |b| b["target_unit_id"].present? } }]
       end
       @relations = build_relations

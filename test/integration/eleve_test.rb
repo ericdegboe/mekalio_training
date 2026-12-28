@@ -1,6 +1,8 @@
 require "test_helper"
+require_relative "../support/pupil_voice_helpers"
 
 class EleveTest < ActionDispatch::IntegrationTest
+  include PupilVoiceHelpers
   PASSWORD = "Un cahier de test 2026"
 
   test "a family registers separately, has grade specific defaults and unlocks the parent area" do
@@ -26,6 +28,9 @@ class EleveTest < ActionDispatch::IntegrationTest
     follow_redirect!
     assert_select ".pupil-parent-profile summary", count: 7
     assert_select ".pupil-parent-profile[open]", count: 0
+    assert_select "select[data-choose-grade]", count: 7 do |fields|
+      fields.each { |field| assert_equal MekaV2::Pupil::Navigation::GRADES.values, field.css("option").map(&:text) }
+    end
     patch eleve_profile_path(profile), params: { profile: { auto_read: "1" } }
     assert profile.reload.auto_read?
     get admin_root_path
@@ -38,16 +43,156 @@ class EleveTest < ActionDispatch::IntegrationTest
     import("READ", "CI", "R-CI-T03")
     child = login_child
     unit = CurriculumUnit.find_by!(code: "R-CI-T03")
-    assert unit.exercises.all? { |exercise| MekaV2::Pupil::Task.new(exercise).audio_blocked? }
+    with_local_text_tts(false) do
+      assert unit.exercises.all? { |exercise| MekaV2::Pupil::Task.new(exercise).audio_blocked? }
 
-    get eleve_root_path(matiere: "READ", classe: "CI")
-    assert_response :success
-    assert_select "a[href=?]", eleve_unit_path(unit), count: 0
-    get eleve_unit_path(unit)
-    assert_response :not_found
-    post start_eleve_unit_path(unit)
-    assert_response :not_found
-    assert_empty child.studies
+      get eleve_root_path(matiere: "READ", classe: "CI")
+      assert_response :success
+      assert_select "a[href=?]", eleve_unit_path(unit), count: 0
+      get eleve_unit_path(unit)
+      assert_response :not_found
+      post start_eleve_unit_path(unit)
+      assert_response :not_found
+      assert_empty child.studies
+    end
+  end
+
+  test "protected French listening serves a real WAV for the current turn only" do
+    skip "Requires macOS say" unless File.executable?(MekaV2::Pupil::Voice::SAY)
+    child = login_child
+    with_local_text_tts(true) do
+      %w[R-CI-T03 R-CI-L01 R-CP2-C01].each do |code|
+        import("READ", code.split("-")[1], code)
+        unit = CurriculumUnit.find_by!(code: code)
+        post start_eleve_unit_path(unit)
+        assert_redirected_to practice_eleve_unit_path(unit)
+        follow_redirect!
+        assert_response :success
+        study = child.studies.find_by!(curriculum_unit: unit)
+        task = MekaV2::Pupil::Task.new(study.exercise)
+        assert_equal "#{code}-E01", study.exercise.code
+        refute task.audio_blocked?
+        assert_select "[data-stimulus]", count: task.clips.size
+        assert_select ".pupil-reading", count: 0
+        assert_select ".pupil-option", count: task.fields.sum { |f| f["options"].size }
+        context = MekaV2::Pupil::TurnContext.new(study, task, theme: "light").call(
+          answer: nil, result: {}, repere: nil, mode: :guide, threshold: 3)
+        assert_includes context[:outils_disponibles], "Écouter"
+        assert_includes context[:visible_context], task.steps.first["prompt"]
+        task.clips.each_with_index do |clip, slot|
+          text = MekaV2::Pupil::Voice.transcript(clip)
+          refute_includes CGI.unescapeHTML(response.body), text
+          refute_includes context[:visible_context], text
+          assert_select "[data-stimulus=?]", stimulus_eleve_unit_path(unit, slot: slot, tour: study.turn_token), count: 1
+        end
+        token = study.turn_token
+        path = stimulus_eleve_unit_path(unit, slot: 0)
+        get path
+        assert_response :not_found
+        get path, params: { tour: "autre-tour" }
+        assert_response :not_found
+        get stimulus_eleve_unit_path(unit, slot: task.clips.size, tour: token)
+        assert_response :not_found
+        get path, params: { tour: token }
+        assert_response :success
+        assert_equal "audio/wav", response.media_type
+        assert_includes response.headers["Cache-Control"], "no-store"
+        refute_includes request.filtered_path, token
+        assert MekaV2::Pupil::Voice.wav_with_samples?(response.body)
+        assert_equal token, study.reload.turn_token
+        post answer_eleve_unit_path(unit), params: { turn: token, answer: task.fields.to_h { |field| [field["id"], "0"] } }
+        assert_redirected_to practice_eleve_unit_path(unit)
+        refute_equal token, study.reload.turn_token
+        get path, params: { tour: token }
+        assert_response :not_found
+      end
+    end
+  end
+
+  test "the local text switch never opens a phoneme or its audio route" do
+    import("READ", "CI", "R-CI-P01")
+    child = login_child
+    unit = CurriculumUnit.find_by!(code: "R-CI-P01")
+    with_local_text_tts(true) do
+      post start_eleve_unit_path(unit)
+      assert_response :not_found
+      get stimulus_eleve_unit_path(unit, slot: 0, tour: "inexistant")
+      assert_response :not_found
+      assert_raises(ActiveRecord::RecordNotFound) { MekaV2::Pupil::StudyFlow.start(child, unit) }
+      assert_empty child.studies
+    end
+  end
+
+  test "CI listening retries keep the exact scene order and direction of each illustrated choice" do
+    expected = {
+      "R-CI-C02-E04" => %w[suite-bol-sac-tomate suite-bol-tomate-sac suite-tomate-sac-bol suite-sac-tomate-bol],
+      "R-CI-L01-E02" => %w[court-jardin dort-jardin boit-jardin mange-jardin],
+      "R-CI-L01-E03" => %w[sac-decor-cour mangue-decor-cour banane-decor-cour bol-decor-cour],
+      "R-CI-L01-E04" => %w[dort-terrasse boit-terrasse mange-terrasse court-terrasse],
+      "R-CI-L01-E05" => %w[sac-decor-cour banane-decor-cour bol-decor-cour mangue-decor-cour],
+      "R-CI-L01-E06" => %w[sac-decor-cour banane-decor-cour bol-decor-cour mangue-decor-cour mange dort-natte boit court],
+      "R-CI-L02-E01" => %w[ballon-sous-banc ballon-sous-table ballon-sur-banc ballon-sur-table],
+      "R-CI-L02-E02" => %w[ballon-dehors-panier ballon-dehors-boite ballon-dedans-panier ballon-dedans-boite],
+      "R-CI-L02-E03" => %w[ballon-derriere-sac ballon-derriere-seau ballon-devant-sac ballon-devant-seau],
+      "R-CI-L02-E04" => %w[ballon-a-cote-sacs ballon-a-cote-seaux ballon-entre-sacs ballon-entre-seaux],
+      "R-CI-L02-E05" => %w[ballon-derriere-sac ballon-derriere-seau ballon-devant-sac ballon-devant-seau],
+      "R-CI-L02-E06" => %w[ballon-sur-banc ballon-sous-banc ballon-sur-table ballon-sous-table
+        mangue-derriere-sac mangue-devant-seau mangue-derriere-seau mangue-devant-sac],
+      "R-CI-T03-E01" => %w[pose-bol pose-sac leve-bol leve-sac],
+      "R-CI-T03-E02" => %w[ouvre-cahier ferme-cahier ouvre-boite ferme-boite],
+      "R-CI-T03-E03" => %w[montre-mangue cache-mangue montre-ballon cache-ballon],
+      "R-CI-T03-E04" => %w[entoure-banane entoure-tomate colorie-banane colorie-tomate],
+      "R-CI-T03-E05" => %w[pose-bol pose-sac pose-cahier leve-bol leve-sac leve-cahier],
+      "R-CI-T03-E06" => %w[cache leve montre pose bol ballon mangue cahier]
+    }
+    %w[R-CI-C02 R-CI-L01 R-CI-L02 R-CI-T03].each { |code| import("READ", "CI", code) }
+    child = login_child
+    with_local_text_tts(true) do
+      expected.each do |code, ids|
+        exercise = Exercise.find_by!(code: code)
+        unit = exercise.curriculum_unit
+        study = child.studies.find_or_initialize_by(curriculum_unit: unit)
+        study.update!(exercise: exercise, seen_ids: [exercise.id], phase: "demonstration", errors_count: 3,
+          resolved_variant: nil, analogue: false)
+        post advance_eleve_unit_path(unit), params: { turn: study.turn_token }
+        follow_redirect!
+        assert_response :success
+        assert study.reload.resolved_variant, code
+        assert_select ".pupil-tile img.reading-satin", count: ids.size do |images|
+          assert_equal ids.map { |id| eleve_artwork_path(id) }, images.pluck("src"), code
+          assert_equal ids.map { |id| { "leve" => "up", "pose" => "down" }.fetch(id.split("-").first, "") },
+            images.map { |img| img.parent["data-direction"] }, code
+        end
+      end
+    end
+  end
+
+  test "listening retries retain the story and all four private audio options" do
+    child = login_child
+    with_local_text_tts(true) do
+      %w[R-CE1-C09 R-CE2-C07].each do |code|
+        import("READ", code.split("-")[1], code)
+        study = open_card(child, "#{code}-E03")
+        2.times do |i|
+          if i == 1
+            exercise = study.curriculum_unit.exercises.find_by!(code: "#{code}-E04")
+            study.update!(exercise: exercise, seen_ids: [exercise.id], resolved_variant: nil, analogue: false)
+          end
+          study.update!(phase: "demonstration", errors_count: 3)
+          post advance_eleve_unit_path(study.curriculum_unit), params: { turn: study.turn_token }
+          follow_redirect!
+          assert_response :success
+          assert study.reload.resolved_variant
+          task = MekaV2::Pupil::Task.new(study.presented_exercise)
+          assert_equal %w[story response_1 response_2 response_3 response_4], task.clips.pluck("field_id")
+          assert_select ".pupil-stimuli [data-stimulus]", count: 1
+          assert_select ".pupil-audio-option [data-stimulus]", count: 4
+          task.clips.each do |clip|
+            refute_includes CGI.unescapeHTML(response.body), MekaV2::Pupil::Voice.transcript(clip)
+          end
+        end
+      end
+    end
   end
 
   test "binary questions ask for evidence before showing a demonstration and a fresh card" do
@@ -298,7 +443,7 @@ class EleveTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "notions link to prerequisites while the suspended oral unit remains inaccessible" do
+  test "categories retain the optional indicator and hide the suspended oral unit" do
     import("READ", "CP2", "R-CP2-F04")
     import("READ", "CM1", "R-CM1-T08")
     login_child
@@ -315,29 +460,273 @@ class EleveTest < ActionDispatch::IntegrationTest
     optional = CurriculumUnit.find_by!(code: "R-CM1-T08")
     get eleve_unit_path(optional)
     assert_select "a", text: /Je passe/
-    get eleve_root_path(matiere: "READ", classe: "CM1")
+    get eleve_root_path(matiere: "READ", classe: "CM1", categorie: optional.domain)
     assert_select ".pupil-unit-title[href=?]", eleve_unit_path(optional), text: /☆ Facultatif/
   end
 
-  test "class and notion menus keep the selected grade when switching views" do
+  test "the active grade belongs to the home page and old notion links stay readable" do
     import("MATH", "CI", "M-CI-C01")
     import("MATH", "CM2", "M-CM2-C05")
     child = login_child
     unit = CurriculumUnit.find_by!(code: "M-CM2-C05")
     other_grade = CurriculumUnit.find_by!(code: "M-CI-C01")
 
-    get eleve_root_path(matiere: "MATH", classe: "CM2")
-    assert_select 'select[name="classe"] option', count: 6
-    assert_select 'select[name="classe"] option[selected][value="CM2"]'
-    assert_select ".pupil-unit-title[href=?]", eleve_unit_path(unit)
-    assert_select ".pupil-unit-title[href=?]", eleve_unit_path(other_grade), count: 0
-    assert_select 'a[href=?]', eleve_root_path(matiere: "MATH", classe: "CM2", vue: "notion"), text: "Par notion"
+    get eleve_root_path
+    assert_response :success
+    assert_select "form[action=?][method=post] label[for=classe]", eleve_active_grade_path, text: "Classe active"
+    assert_select "select#classe option" do |options|
+      assert_equal %w[CI CP2 CE1 CE2 CM1 CM2 tout], options.map { |opt| opt["value"] }
+    end
+    assert_select "select#classe option[selected][value=CI]", "CI (5–7 ans)"
+    assert_select "select#classe option[value=tout]", "Tout le primaire"
+    assert_select "#statut", count: 0
+
+    get eleve_root_path(matiere: "MATH")
+    assert_response :success
+    assert_select ".pupil-tabs, .pupil-unit-title, select", count: 0
+    assert_select ".pupil-current", "CI (5–7 ans)"
+    assert_select ".pupil-category", count: 1 do
+      assert_select "img[src=?]", eleve_artwork_path("categorie-calcul")
+      assert_select "strong", "Calcul et opérations"
+    end
 
     get eleve_root_path(matiere: "MATH", classe: "CM2", vue: "notion", notion: unit.domain)
-    assert_select 'select[name="notion"] option[selected][value=?]', unit.domain
-    assert_select 'input[type="hidden"][name="classe"][value="CM2"]'
-    assert_select 'a[href=?]', eleve_root_path(matiere: "MATH", classe: "CM2"), text: "Par classe"
+    assert_select "select, [name=categorie]", count: 0
+    assert_select ".pupil-subject-back[href=?]", eleve_root_path(matiere: "MATH", classe: "CM2")
+    assert_select ".pupil-unit-title[href=?]", eleve_unit_path(unit), text: /1 cours · 6 exercices/
+    assert_select ".pupil-unit-title[href=?]", eleve_unit_path(other_grade), count: 0
+    assert_select ".pupil-continuity", count: 0
+
+    get eleve_root_path(matiere: "MATH", notion: unit.domain)
+    assert_select "select", count: 0
+    assert_select ".pupil-unit-title", count: 2
+    assert_select ".pupil-continuity", count: 0
+    get eleve_root_path(matiere: "MATH", classe: "autre", categorie: "phonological_awareness", statut: "autre")
+    assert_select ".pupil-current", "CI (5–7 ans)"
+    assert_select "select, [href*='statut=']", count: 0
+    assert_select ".pupil-category", count: 1
     assert_equal "CI", child.reload.grade
+  end
+
+  test "the six demo classes keep their order, their own progress and the selected class in the list" do
+    import("MATH", "CI", "M-CI-N01")
+    import("MATH", "CM2", "M-CM2-C05")
+    family = Pupil::Family.create!(email: "classes@example.test", consented_at: Time.current, password: PASSWORD)
+    classes = %w[CM2 CI CE1 CM1 CP2 CE2].index_with do |grade|
+      family.profiles.create!(nickname: "Démo #{grade}", grade: grade)
+    end
+    navigation_study(classes.fetch("CI"), "M-CI-N01", "mastered", 6)
+    recent = navigation_study(classes.fetch("CM2"), "M-CM2-C05", "exercise", 2)
+    post eleve_active_grade_path, params: { classe: "CI" }
+    assert_redirected_to eleve_login_path
+    post eleve_connexion_path, params: { email: family.email, password: PASSWORD }
+    post eleve_active_grade_path, params: { classe: "CI" }
+    assert_redirected_to eleve_root_path
+    follow_redirect!
+    assert_select "h1", "Choisis ta classe"
+    assert_select ".pupil-profile-card strong" do |labels|
+      assert_equal MekaV2::Pupil::Navigation::GRADES.values, labels.map(&:text)
+    end
+    refute_includes response.body, "Démo"
+    post eleve_select_profile_path(classes.fetch("CP2"))
+    classes.each do |grade, child|
+      post eleve_active_grade_path, params: { classe: grade }
+      assert_redirected_to eleve_root_path
+      follow_redirect!
+      assert_equal child.id, session[:pupil_profile_id]
+      assert_select ".pupil-switch, #statut", count: 0
+      refute_includes response.body, "Démo"
+      assert_select "select#classe option" do |options|
+        assert_equal %w[CI CP2 CE1 CE2 CM1 CM2 tout], options.map { |opt| opt["value"] }
+      end
+      assert_select "select#classe option[selected][value=?]", grade, count: 1
+      assert_select ".pupil-subject progress[value='1']", count: grade == "CI" ? 1 : 0
+      assert_select ".pupil-resume a[href=?]", practice_eleve_unit_path(recent.curriculum_unit), count: grade == "CM2" ? 1 : 0
+    end
+    assert_equal 2, Pupil::Study.where(profile: classes.values).count
+    get eleve_parent_path
+    assert_select "input[type=password]"
+  end
+
+  test "a grade choice follows the same child through subjects without changing family settings" do
+    import("MATH", "CI", "M-CI-N01")
+    import("MATH", "CP2", "M-CP2-N01")
+    child = login_child
+    sibling = child.family.profiles.create!(nickname: "Sali", grade: "CP2")
+    navigation_study(sibling, "M-CP2-N01", "mastered", 6)
+    post eleve_active_grade_path, params: { classe: "CP2" }
+    follow_redirect!
+    assert_select "select#classe option[selected][value=CP2]"
+    assert_select ".pupil-subject progress[value='1']", count: 0
+    assert_equal child.id, session[:pupil_profile_id]
+    assert_equal "CI", child.reload.grade
+    post eleve_theme_path, params: { theme: "dark" }
+    %w[MATH READ CT].each do |subject|
+      get eleve_root_path(matiere: subject)
+      assert_select ".pupil-current", "CP2 (6–8 ans)"
+      assert_select "select", count: 0
+    end
+    get eleve_root_path(matiere: "MATH", categorie: "numbers_and_numeration", classe: "CI")
+    assert_select ".pupil-unit-meta", text: "CI (5–7 ans)"
+    post eleve_active_grade_path, params: { classe: "autre" }
+    assert_response :bad_request
+    get eleve_root_path
+    assert_select "select#classe option[selected][value=CP2]"
+    post eleve_active_grade_path, params: { classe: "tout" }
+    follow_redirect!
+    assert_select ".pupil-subject progress[value='0'][max='2']"
+    post eleve_select_profile_path(sibling)
+    follow_redirect!
+    assert_select "select#classe option[selected][value=CP2]"
+    assert_select ".pupil-subject progress[value='1'][max='1']"
+    post eleve_active_grade_path, params: { classe: "CM2" }
+    post eleve_parent_access_path, params: { password: PASSWORD }
+    patch eleve_profile_path(sibling), params: { profile: { grade: "CE2" } }
+    get eleve_root_path
+    assert_select "select#classe option[selected][value=CE2]"
+  end
+
+  test "all sixteen domain illustrations come from the authenticated satin library" do
+    artwork = MekaV2::Pupil::Navigation::ARTWORK
+    assert_equal Admin::CatalogueHelper::DOMAIN_LABELS.keys.sort, artwork.keys.sort
+    assert_equal 16, artwork.values.uniq.size
+    get eleve_artwork_path(artwork.values.first)
+    assert_redirected_to eleve_login_path
+    login_child
+    artwork.each do |domain, slug|
+      entry = MekaV2::SatinLibrary.open.asset(slug)
+      assert_equal Admin::CatalogueHelper::DOMAIN_LABELS.fetch(domain), entry.fetch("label")
+      get eleve_artwork_path(slug)
+      assert_response :success
+      assert_equal "image/png", response.media_type
+      assert_equal 6, response.body.getbyte(25), "RGBA PNG required for #{slug}"
+    end
+  end
+
+  test "home resumes only the most recent available unfinished study for this child across grades" do
+    %w[M-CI-N01 M-CI-N02 M-CP2-N01 R-CI-P01].each do |code|
+      import(code.start_with?("M") ? "MATH" : "READ", code.split("-")[1], code)
+    end
+    child = login_child
+    sibling = child.family.profiles.create!(nickname: "Inès", grade: "CI")
+    get eleve_root_path
+    assert_select ".pupil-resume", count: 0
+    assert_select "select#classe", count: 1
+    assert_select ".pupil-subject", count: 3
+
+    first = navigation_study(child, "M-CI-N01", "review", 1)
+    current = navigation_study(child, "M-CP2-N01", "exercise", 3)
+    navigation_study(child, "M-CI-N02", "mastered", 6)
+    navigation_study(sibling, "M-CI-N02", "proof", 1)
+    navigation_study(child, "R-CI-P01", "exercise", 0)
+    %w[exercise proof demonstration summary review].each do |phase|
+      current.update!(phase: phase)
+      get eleve_root_path
+      assert_select ".pupil-resume h2", current.curriculum_unit.title
+      assert_select ".pupil-resume .pupil-kicker", "Mathématiques · CP2 · 3 / 6 exercices"
+      assert_select ".pupil-resume a[href=?]", practice_eleve_unit_path(current.curriculum_unit), text: "Reprendre", count: 1
+      assert_select ".pupil-subject[href=?] .pupil-count", eleve_root_path(matiere: "MATH"), text: "1 / 2 unités acquises"
+    end
+    first.touch
+    get eleve_root_path
+    assert_select ".pupil-resume h2", first.curriculum_unit.title
+    child.studies.where(id: [first.id, current.id]).update_all(phase: "mastered")
+    get eleve_root_path
+    assert_select ".pupil-resume", count: 0
+    assert_select ".pupil-subject progress[value='2'][max='2']"
+  end
+
+  test "former status parameters never hide categories or units, progress and adjacent grades remain visible" do
+    %w[M-CI-N01 M-CI-N02 M-CI-N03 M-CI-N04 M-CI-C01 M-CP2-N01 M-CE1-N01].each do |code|
+      import("MATH", code.split("-")[1], code)
+    end
+    child = login_child
+    navigation_study(child, "M-CI-N01", "mastered", 6)
+    navigation_study(child, "M-CI-N02", "exercise", 3)
+    navigation_study(child, "M-CI-N03", "review", 2)
+    fresh = CurriculumUnit.find_by!(code: "M-CI-N04")
+    domain = fresh.domain
+    query = { matiere: "MATH", categorie: domain }
+    get eleve_root_path(matiere: "MATH", statut: "a-revoir")
+    assert_select ".pupil-category", count: 2
+    assert_select ".pupil-category[href=?] .pupil-count", eleve_root_path(query.merge(classe: "CI")), text: "1 / 4 unités acquises"
+    assert_select "select, [href*='statut=']", count: 0
+    get eleve_root_path(query)
+    assert_select ".pupil-unit", count: 4
+    assert_select ".pupil-unit-status", text: /3 \/ 6 exercices · En cours/
+    assert_select ".pupil-unit-status", text: /6 \/ 6 exercices · Acquise/
+    assert_select ".pupil-unit-status", text: /2 \/ 6 exercices · À revoir/
+    assert_select ".pupil-unit-status", text: /1 cours · 6 exercices/
+    assert_select ".pupil-continuity a[rel=prev]", count: 0
+    assert_select ".pupil-continuity a[rel=next][href=?]", eleve_root_path(query.merge(classe: "CP2")), text: /Continuer en CP2 \(6–8 ans\)/
+
+    %w[a-faire a-revoir acquises toutes].each do |status|
+      get eleve_root_path(query.merge(statut: status))
+      assert_select ".pupil-unit-title", count: 4
+      assert_select "select, [href*='statut=']", count: 0
+      assert_select ".pupil-category-heading progress[value='1'][max='4']"
+    end
+    get eleve_root_path(query.merge(classe: "CP2"))
+    assert_select ".pupil-unit", count: 1
+    assert_select ".pupil-continuity a[rel=prev][href=?]", eleve_root_path(query.merge(classe: "CI"))
+    assert_select ".pupil-continuity a[rel=next][href=?]", eleve_root_path(query.merge(classe: "CE1"))
+    get eleve_root_path(query.merge(classe: "CP2", statut: "acquises"))
+    assert_select ".pupil-unit", count: 1
+    assert_select ".pupil-empty", count: 0
+    get eleve_root_path(query.merge(classe: "tout"))
+    assert_select ".pupil-unit", count: 6
+    assert_select ".pupil-continuity", count: 0
+    assert_equal "CI", child.reload.grade
+  end
+
+  test "courses and practice keep a playable step counter even on a different retry ID" do
+    import("MATH", "CI", "M-CI-N02")
+    child = login_child
+    unit = CurriculumUnit.find_by!(code: "M-CI-N02")
+    back = eleve_root_path(matiere: "MATH", categorie: unit.domain, classe: "CI")
+    get eleve_unit_path(unit)
+    assert_select ".pupil-course-progress", "CI (5–7 ans) · 6 exercices"
+    assert_select ".pupil-actions .pupil-primary", "Commencer les exercices"
+    assert_select ".pupil-heading-back[href=?]", back
+    study = navigation_study(child, unit.code, "exercise", 1)
+    get eleve_unit_path(unit)
+    assert_select ".pupil-course-progress", "CI (5–7 ans) · 1 / 6 exercices faits"
+    assert_select ".pupil-actions .pupil-primary", "Reprendre les exercices"
+    get practice_eleve_unit_path(unit)
+    assert_select ".pupil-heading-back[href=?]", back
+    assert_select ".pupil-series", text: "Exercice 2 sur 6"
+    assert_select ".pupil-segments [data-step=done]", count: 1
+    assert_select ".pupil-segments [data-step=current]", count: 1
+    assert_select ".pupil-segments [data-step=remaining]", count: 4
+    ids = MekaV2::Pupil::Programme.exercises(unit).ids
+    study.update!(analogue: true, exercise_id: ids.last, analogue_for_ids: [ids[1]], seen_ids: [ids.first, ids[1], ids.last])
+    get practice_eleve_unit_path(unit)
+    assert_select ".pupil-series", text: "Exercice 2 sur 6 · Un nouvel essai"
+    assert_select ".pupil-segments span:nth-child(2)[data-step=current]"
+    study.update!(analogue: false, phase: "mastered", completed_ids: ids, seen_ids: ids, analogue_for_ids: [])
+    get eleve_unit_path(unit)
+    assert_select ".pupil-actions .pupil-primary", "Revoir les exercices"
+  end
+
+  test "archived and unplayable cards are excluded consistently from lists, courses and practice" do
+    import("READ", "CI", "R-CI-D03")
+    child = login_child
+    unit = CurriculumUnit.find_by!(code: "R-CI-D03")
+    exercises = MekaV2::Pupil::Programme.exercises(unit).to_a
+    exercises.first.update_columns(status: "archived")
+    exercises.second.update_columns(speech_specs: [{ "stimulus_id" => "test", "ipa" => "/a/" }])
+    study = child.studies.create!(curriculum_unit: unit, exercise: exercises.fourth, completed_ids: exercises.first(3).map(&:id),
+      seen_ids: exercises.first(4).map(&:id))
+    with_local_text_tts(true) do
+      get eleve_root_path(matiere: "READ", categorie: unit.domain)
+      assert_select ".pupil-unit-status", text: /1 \/ 4 exercices · En cours/
+      get eleve_unit_path(unit)
+      assert_select ".pupil-course-progress", text: /1 \/ 4 exercices faits/
+      get practice_eleve_unit_path(unit)
+      assert_select ".pupil-series", "Exercice 2 sur 4"
+      assert_select ".pupil-segments span", count: 4
+      assert_equal exercises.first(3).map(&:id), study.reload.completed_ids
+    end
   end
 
   test "reading CI keeps its authored typography, cases, riddles and handwritten cards" do
@@ -655,6 +1044,13 @@ class EleveTest < ActionDispatch::IntegrationTest
   end
 
   private
+
+  def navigation_study(child, code, phase, done)
+    unit = CurriculumUnit.find_by!(code: code)
+    ids = MekaV2::Pupil::Programme.exercises(unit).ids
+    child.studies.create!(curriculum_unit: unit, exercise_id: ids[done] || ids.last, phase: phase,
+      completed_ids: ids.take(done), seen_ids: ids.take(done + 1))
+  end
 
   def open_card(child, code)
     exercise = Exercise.find_by!(code: code)

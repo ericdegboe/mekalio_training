@@ -1,0 +1,58 @@
+<% common = scenario.visible_common_payload %>
+<% reference = scenario.private_judge_payload %>
+<% table = common["tableau_structure"] %>
+<section class="kb-sheet kb-conversation">
+  <h2><%= admin_icon(:book) %> Énoncé</h2>
+  <div class="kb-body">
+    <% parts = common.fetch("enonce").split(/\n\n+/) %>
+    <% parts << "|" if table && parts.none? { |p| p.start_with?("|") } %>
+    <% parts.each do |part| %>
+      <% if table && part.start_with?("|") %>
+        <table class="kb-grid">
+          <thead><tr><% table.fetch("colonnes").each do |col| %><th><%= col %></th><% end %></tr></thead>
+          <tbody><% table.fetch("lignes").each do |line| %><tr><% line.each do |cell| %><td><%= cell %></td><% end %></tr><% end %></tbody>
+        </table>
+      <% else %>
+        <p class="kb-question"><%= part %></p>
+      <% end %>
+    <% end %>
+    <% if common["choix_disponibles"].present? %>
+      <ul class="kb-options"><% common["choix_disponibles"].each do |choice| %><li><%= choice %></li><% end %></ul>
+    <% end %>
+  </div>
+  <h2><%= admin_icon(:users) %> Conversation</h2>
+  <div class="kb-body kb-dialogue">
+    <% history = common.fetch("historique_tours").select { |t| t["message_tuteur"].present? } %>
+    <% if history.any? %>
+      <div class="kb-context"><h3>Échanges précédents · contexte fourni</h3>
+        <% history.each do |t| %>
+          <p><b>Élève</b> · <%= t["reponse_eleve"] %></p>
+          <p><b>Tuteur</b> · <%= t["message_tuteur"] %></p>
+        <% end %>
+      </div>
+    <% end %>
+    <% turns.each do |turn| %>
+      <% meta = turn.det_turn_metrics || {} %>
+      <% state = turn.student_verdict_before || meta.dig("turn_meta", "student_status_before") || meta["student_status_before"] %>
+      <article class="kb-turn">
+        <header>Tour <%= turn.turn_index %><span class="kb-pill kb-neutral"><%= Admin::KonibenchHelper::KB_PHASES[turn.phase] %></span></header>
+        <div class="kb-line">
+          <b>Élève</b><small><%= Admin::KonibenchHelper::KB_STATES[state] %></small>
+          <p><%= blind ? kb_blind_text(turn.student_input_text) : turn.student_input_text %></p>
+        </div>
+        <div class="kb-line kb-tutor">
+          <b>Tuteur</b>
+          <p><%= (blind ? kb_blind_text(turn.tutor_output_text) : turn.tutor_output_text).presence || "Aucune réponse reçue." %></p>
+        </div>
+      </article>
+    <% end %>
+  </div>
+  <div class="kb-reference">
+    <h3><%= admin_icon(:target, 17) %> Réponse attendue</h3>
+    <p><%= reference.fetch("reponse_attendue") %></p>
+    <% if (forbidden = reference["g1_interdits_specifiques"]).present? %>
+      <h3>À éviter pendant <%= reference["g1_mode"] == "demonstration_obligatoire" ? "la démonstration" : "le guidage" %> · G1</h3>
+      <ul><% forbidden.each do |rule| %><li><%= rule %></li><% end %></ul>
+    <% end %>
+  </div>
+</section>

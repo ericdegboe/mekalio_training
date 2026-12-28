@@ -1,5 +1,38 @@
 module Admin
   module CatalogueHelper
+    def catalogue_status(status)
+      MekaV2::CatalogueReview::LABELS.fetch(status, "À vérifier")
+    end
+
+    def catalogue_coverage(cell)
+      return "Arbre seul" unless cell[:lessons].positive?
+      return "#{cell[:reviewed]}/#{cell[:exercises]} exercices relus" if cell[:reviewed].positive?
+      return "Contenu importé · #{catalogue_status(cell[:courses].first)}" if cell[:courses].one?
+
+      "Cours de statuts différents"
+    end
+
+    def catalogue_number(value)
+      number_with_delimiter(value, delimiter: " ")
+    end
+
+    def catalogue_status_summary(counts)
+      return "Aucun exercice" if counts.empty?
+      return catalogue_status(counts.keys.first) if counts.one?
+
+      MekaV2::CatalogueReview::LABELS.keys.filter_map do |status|
+        count = counts.fetch(status, 0)
+        next if count.zero?
+
+        "#{catalogue_number(count)} #{catalogue_status(status).downcase}#{"s" if count > 1}"
+      end.join(" · ")
+    end
+
+    def catalogue_proof_label(mode)
+      { "reference" => "Réponse de référence", "blind" => "Relecture à l’aveugle",
+        "arbitration" => "Arbitrage d’une réserve", "cross_check" => "Contre-vérification après correction" }.fetch(mode)
+    end
+
     SUBJECT_ICONS = { "MATH" => :math, "READ" => :book, "CT" => :idea }.freeze
     DOMAIN_LABELS = {
       "calculation_and_operations" => "Calcul et opérations", "numbers_and_numeration" => "Nombres et numération",
@@ -139,6 +172,7 @@ module Admin
 
     def speech_text(spec)
       return spec["text"] if spec["text"].present?
+      return spec["transcript"] if spec["kind"] == "spoken_source" && spec["transcript"].present?
       stimulus = spec["stimulus_spec"] || {}
       return stimulus["studio_text"] if stimulus["studio_text"].present?
       if stimulus["ipa"].present?

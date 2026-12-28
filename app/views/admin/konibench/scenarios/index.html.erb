@@ -1,0 +1,49 @@
+<div class="v2 kb">
+  <%= render "admin/konibench/header", title: "Explorateur de fiches", subtitle: "KoniBench V2 · Du CI au CM2" %>
+  <%= form_with url: admin_konibench_scenarios_path, method: :get, class: "kb-filter kb-sheet" do |form| %>
+    <div class="kb-search">
+      <label><%= admin_icon(:search) %><%= form.search_field :q, value: @filters[:q], placeholder: "Rechercher dans les énoncés ou par code…", aria: {label: "Recherche"} %></label>
+      <%= form.select :bank_id, @banks.map { |b| ["#{b.name} · v#{b.version_label}", b.id] },
+        { include_blank: "Toutes les banques", selected: @filters[:bank_id] }, aria: {label: "Banque"} %>
+      <%= form.submit "Filtrer", class: "btn btn-primary" %>
+      <%= link_to "Réinitialiser", admin_konibench_scenarios_path %>
+    </div>
+    <div class="kb-fields">
+      <% kb_filters.each do |key, (name, options)| %>
+        <label><%= name %>
+          <%= form.select key, options, include_blank: "Tout", selected: @filters[key] %>
+        </label>
+      <% end %>
+    </div>
+  <% end %>
+  <div class="kb-results">
+    <h2><%= @count %> <%= @count == 1 ? "fiche" : "fiches" %></h2>
+    <%= render "pages" if @pages > 1 %>
+  </div>
+  <div class="kb-sheet">
+    <% if @count.zero? %>
+      <p class="kb-empty">Aucune fiche ne correspond à ces filtres. <%= link_to "Voir toutes les fiches", admin_konibench_scenarios_path %></p>
+    <% else %>
+      <table class="kb-table kb-list">
+        <thead><tr><th>Classe</th><th>Énoncé et référence</th><th>Bloc et forme</th><th>Lot</th><th></th></tr></thead>
+        <tbody>
+        <% @scenarios.each do |s| %>
+          <tr>
+            <td><%= subject_icon(s.subject) %> <b><%= s.grade_level.code %></b></td>
+            <td>
+              <%= link_to admin_konibench_scenario_path(s, @filters), class: "kb-open" do %>
+                <%= s.visible_common_payload.fetch("enonce").split("|").first.squish.truncate(100, separator: " ") %>
+              <% end %>
+              <small><%= subject_label(s.subject) %> · <%= s.scenario_code %></small>
+            </td>
+            <td><%= Admin::KonibenchHelper::KB_BLOCKS.fetch(s.bloc) %><small><%= Admin::KonibenchHelper::KB_FORMATS.fetch(s.exercise_format) %></small></td>
+            <td><%= kb_badge(s) %></td>
+            <td><%= admin_icon(:chevron, 16) %></td>
+          </tr>
+        <% end %>
+        </tbody>
+      </table>
+    <% end %>
+  </div>
+  <div class="kb-bottom"><%= render "pages" if @pages > 1 %></div>
+</div>

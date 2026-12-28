@@ -129,4 +129,6 @@ L’espace local s’ouvre sur [Mon primaire](http://127.0.0.1:3001/eleve). Apr�
 
 Les exercices utilisent la correction Rails et un état par enfant, unité et tour. Pour les lecteurs CP2–CM2, Chrome et Playwright sont nécessaires sur la machine hôte. Ils ouvrent les fichiers signés dans un navigateur privé sans accès au réseau. L’application récupère les dessins SVG de la planche et les commandes de manipulation autorisées. Le lecteur de relecture lui-même reste dans l’espace admin.
 
-La voix du navigateur accompagne le texte affiché. La synthèse locale d’un stimulus protégé exige une autorisation explicite dans le catalogue. Les fiches dont le son doit être validé affichent une possibilité de poursuivre le parcours sans attribuer de maîtrise.
+La voix du navigateur accompagne le texte affiché. En développement sur macOS, les 12 unités de Lecture avec texte français complet utilisent temporairement la voix Thomas de `/usr/bin/say` à la demande. La transcription reste côté serveur. Les 12 unités de phonèmes API seuls restent masquées.
+
+Pour revenir au mode strict, définir `MEKA_LOCAL_TEXT_TTS=0` et redémarrer le serveur. Le mode strict exige une autorisation explicite du catalogue et s’applique par défaut hors développement. `MEKA_LOCAL_TEXT_TTS=1` permet d’activer le mode local si `/usr/bin/say` est exécutable.

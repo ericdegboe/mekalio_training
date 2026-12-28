@@ -1,0 +1,32 @@
+<details class="kb-sheet kb-traces">
+  <summary>Traces techniques · requêtes et réponses brutes</summary>
+  <div class="kb-body">
+    <% if execution.det_flags["error_message"].present? %><p class="kb-attention"><%= execution.det_flags["error_message"] %></p><% end %>
+    <p>Tuteur <%= kb_usd(execution.cost_micro_usd) %> · Simulateur <%= kb_usd(execution.simulator_cost) %> · Évaluations <%= kb_usd(ratings.sum { |r| r.cost_micro_usd.to_i }) %></p>
+    <% @turns.each do |turn| %>
+      <details>
+        <summary>Tour <%= turn.turn_index %> · Tuteur · <%= turn.finish_reason %> · <%= kb_usd(turn.cost_micro_usd) %></summary>
+        <%= render "trace", request_body: turn.tutor_request_payload, raw: turn.tutor_raw_response,
+          metrics: turn.attributes.slice("latency_ms", "finish_reason", "cost_micro_usd", "prompt_tokens", "completion_tokens",
+            "reasoning_tokens", "app_context_sent", "cached", "cache_key", "det_turn_metrics", "student_verdict_before") %>
+      </details>
+      <% if turn.sim_request_payload %>
+        <details>
+          <summary>Tour <%= turn.turn_index %> · Simulateur · <%= kb_usd(turn.det_turn_metrics["sim_cost_micro_usd"]) %></summary>
+          <%= render "trace", request_body: turn.sim_request_payload, raw: turn.sim_raw_response,
+            metrics: { sim_state_after: turn.sim_state_after, cost_micro_usd: turn.det_turn_metrics["sim_cost_micro_usd"],
+              finish_reason: turn.sim_raw_response.dig("choices", 0, "finish_reason") || turn.sim_raw_response["done_reason"],
+              usage: turn.sim_raw_response["usage"] } %>
+        </details>
+      <% end %>
+    <% end %>
+    <% ratings.reject(&:reviewer_user_id).each do |rating| %>
+      <details>
+        <summary>Juge · <%= rating.evaluator_key.capitalize %> · <%= rating.finish_reason %> · <%= kb_usd(rating.cost_micro_usd) %></summary>
+        <%= render "trace", request_body: rating.judge_request_payload, raw: rating.judge_raw_response,
+          metrics: rating.attributes.slice("judge_prompt_version", "latency_ms", "finish_reason", "cost_micro_usd",
+            "prompt_tokens", "completion_tokens", "reasoning_tokens", "judged_at") %>
+      </details>
+    <% end %>
+  </div>
+</details>

@@ -59,6 +59,8 @@ function speak(button) {
 
 async function playStimulus(button) {
   window.speechSynthesis?.cancel()
+  activeSpeech?.setAttribute("aria-pressed", "false")
+  activeSpeech = null
   if (currentAudio?.button === button) {
     if (!currentAudio.audio.paused) {
       currentAudio.audio.pause()
@@ -67,15 +69,21 @@ async function playStimulus(button) {
     }
   } else {
     stopAudio()
-    currentAudio = { button, audio: new Audio(button.dataset.stimulus) }
-    currentAudio.audio.addEventListener("ended", stopAudio, { once: true })
+    const audio = new Audio(button.dataset.stimulus)
+    currentAudio = { button, audio }
+    audio.addEventListener("ended", () => {
+      if (currentAudio?.audio === audio) stopAudio()
+    }, { once: true })
   }
-  const message = button.closest(".pupil-stimuli").querySelector(".pupil-audio-message")
+  const playback = currentAudio
+  const message = button.closest(".pupil-exercise").querySelector(".pupil-audio-message")
+  message.hidden = true
   try {
-    await currentAudio.audio.play()
-    message.hidden = true
+    await playback.audio.play()
+    if (currentAudio !== playback || playback.audio.paused) return
     button.setAttribute("aria-pressed", "true")
-  } catch {
+  } catch (error) {
+    if (currentAudio !== playback || error.name === "AbortError") return
     stopAudio()
     message.hidden = false
   }
@@ -113,7 +121,7 @@ document.addEventListener("change", event => {
   if (countGroup) updateAnswerCount(countGroup)
   const sequence = event.target.closest("[data-answer-sequence]")
   if (sequence) updateAnswerSequence(sequence)
-  if (event.target.matches("[data-pupil-filter] select")) event.target.form.requestSubmit()
+  if (event.target.matches("[data-active-grade] select")) event.target.form.requestSubmit()
   if (event.target.matches("[data-choose-grade]")) {
     const preference = event.target.form.querySelector("[data-auto-preference=default]")
     if (preference) preference.checked = ["CI", "CP2"].includes(event.target.value)
@@ -174,8 +182,10 @@ function updateNativeTable(board, material) {
 }
 
 function openCahier() {
-  for (const form of document.querySelectorAll("[data-pupil-filter]")) {
-    form.querySelector("button[type=submit]").hidden = true
+  for (const form of document.querySelectorAll("[data-active-grade]")) {
+    // Keep the manual action if a selection changed while the module loaded.
+    const pending = form.querySelector("option:checked:not([selected])")
+    form.querySelector("button[type=submit]").hidden = !pending
   }
   for (const group of document.querySelectorAll("[data-answer-count]")) updateAnswerCount(group)
   for (const sequence of document.querySelectorAll("[data-answer-sequence]")) updateAnswerSequence(sequence)
@@ -224,6 +234,13 @@ function openCahier() {
     start()
   }
 }
+
+window.addEventListener("pageshow", event => {
+  // A cached page already contains the results of its original selection.
+  if (event.persisted) {
+    for (const form of document.querySelectorAll("[data-active-grade]")) form.reset()
+  }
+})
 
 if (document.readyState === "loading") {
   document.addEventListener("DOMContentLoaded", openCahier, { once: true })

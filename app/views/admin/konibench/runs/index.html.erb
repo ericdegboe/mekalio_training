@@ -1,0 +1,47 @@
+<div class="v2 kb kb-runs">
+  <%= render "admin/konibench/header", title: "Campagnes", subtitle: "KoniBench V2 · Historique des évaluations" %>
+  <% if @runs.empty? %>
+    <section class="kb-sheet kb-start">
+      <%= admin_icon(:journal, 30) %>
+      <h2>Aucune campagne importée</h2>
+      <p>Les résultats apparaîtront ici après le premier import officiel.</p>
+    </section>
+  <% else %>
+    <% reports = @reports.values %>
+    <div class="kb-stats kb-totals">
+      <div><strong><%= @runs.size %></strong>Campagnes</div>
+      <div><strong><%= reports.sum { |r| r.rows.size } %></strong>Exécutions</div>
+      <div><strong><%= reports.sum { |r| r.completed.size } %></strong>Terminées</div>
+      <div><strong><%= reports.sum(&:interrupted) %></strong>Interrompues</div>
+      <div><strong><%= reports.sum(&:missing) %></strong>Notes manquantes</div>
+    </div>
+    <section class="kb-sheet">
+      <table class="kb-table kb-history">
+        <thead><tr><th>Campagne</th><th>Banques gelées</th><th>Statut</th><th>Exécutions</th><th>Coût total</th><th></th></tr></thead>
+        <tbody>
+          <% @reports.each do |run, report| %>
+            <tr>
+              <td>
+                <%= link_to run.name, admin_konibench_run_path(run), class: "kb-open" %>
+                <small><%= run.code %> · <%= run.scope %></small>
+                <small><%= (run.started_at || run.created_at).strftime("%d/%m/%Y · %H h %M") %> · Runner v<%= run.runner_version %></small>
+              </td>
+              <td><div class="kb-banks-list"><% run.banks.each do |bank| %><span class="kb-pill"><%= bank.name %></span><% end %></div></td>
+              <td><%= kb_status(run.status) %>
+                <% if run.traps_gate_passed? %><small class="kb-proof"><%= admin_icon(:check, 15) %> Stress-test 7/7 × 2</small><% end %>
+              </td>
+              <td>
+                <b><%= report.completed.size %> / <%= report.rows.size %></b> terminées
+                <small><%= report.interrupted %> interrompue<%= "s" if report.interrupted > 1 %></small>
+                <small class="<%= 'kb-attention' if report.missing.positive? %>"><%= report.missing %> <%= report.missing == 1 ? "note manquante" : "notes manquantes" %></small>
+              </td>
+              <td><%= kb_usd(run.total_cost_micro_usd) %></td>
+              <td><%= admin_icon(:chevron) %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </section>
+    <p class="kb-fine">Le coût total comprend les réponses, la simulation, les évaluations et les deux passages du stress-test.</p>
+  <% end %>
+</div>

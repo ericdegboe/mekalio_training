@@ -18,6 +18,9 @@ module MekaV2
         db.execute("SELECT pg_advisory_xact_lock(20261221)")
         names = TABLES.map { |model| model.quoted_table_name }
         db.execute("LOCK TABLE #{names.join(', ')} IN SHARE ROW EXCLUSIVE MODE")
+        if Exercise.where("status <> 'draft' OR training_allowed OR publication_allowed OR review_levels ? 'receipt'").exists?
+          raise "Le remplacement supprimerait des validations du catalogue"
+        end
         before = site_fingerprints(db)
         TABLES.each(&:delete_all)
         importer.run!

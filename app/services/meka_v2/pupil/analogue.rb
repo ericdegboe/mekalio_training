@@ -16,7 +16,7 @@ module MekaV2
 
         variant = exercise.dup
         Resolver.call([variant], exercise.code => { "reference_seed" => seed })
-        return if variant.payload == exercise.payload
+        return if variant.payload == exercise.payload || missing_audio?(exercise, variant)
 
         variant.attributes.slice(*DATA)
       rescue ArgumentError, KeyError, Sources::Unavailable => error
@@ -40,15 +40,30 @@ module MekaV2
 
         payload = payload.merge("unit" => unit.code, "prerequisites" => payload.fetch("prerequisites").map { |code| Document.canonical(code) })
         variant = exercise.dup
+        stimuli = ReadingStimuli.resolve(row.fetch("stimuli"), exercise.lesson.autonomy_contract)
+        # Upper-grade listening variants carry their own token/slot instead
+        # of the stimulus_id/field_id pair used by the imported references.
+        stimuli = stimuli.map do |cue|
+          next cue unless cue["kind"] == "spoken_source" && cue["token"].present? && cue["slot"].present?
+
+          { "stimulus_id" => cue["token"], "field_id" => cue["slot"] }.merge(cue)
+        end
         variant.assign_attributes(payload: payload, revision: Meka::Exercise.digest(payload),
           template_defaults: exercise.template_defaults.merge("reference_seed" => seed, "reference_inputs" => row.fetch("parameters")),
-          speech_specs: Importer.lock_speech(ReadingStimuli.resolve(row.fetch("stimuli"), exercise.lesson.autonomy_contract)),
+          speech_specs: Importer.lock_speech(stimuli),
           provenance: exercise.provenance.merge("blind_id" => row.fetch("blind_id")),
           vision_sheet: nil)
-        return if Task.new(variant).audio_blocked?
+        return if missing_audio?(exercise, variant)
         return if SealedReader.reading_svg(exercise) && !SealedReader.reading_svg(variant)
 
         variant.attributes.slice(*DATA)
+      end
+
+      def missing_audio?(exercise, variant)
+        return false unless exercise.curriculum_unit.subject == "READ"
+
+        task = Task.new(variant)
+        task.audio_blocked? || (Voice.bindings(exercise).any? && task.clips.empty?)
       end
     end
   end

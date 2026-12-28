@@ -341,8 +341,14 @@ class SvgLibraryTest < ActionDispatch::IntegrationTest
 
     get admin_satin_library_path
     assert_response :success
-    assert_select 'section[aria-labelledby="satin-gestes-lecture-ci"] .svg-card img', count: 24
-    assert_select 'section[aria-labelledby="satin-positions-lecture-ci"] .svg-card img', count: 24
+    assert_select 'section[aria-labelledby="satin-gestes-lecture-ci"] .svg-card img', count: 36
+    assert_select 'section[aria-labelledby="satin-positions-lecture-ci"] .svg-card img', count: 40
+    assert_select "#comparison-lecture-ci-leve-pose-cahier + .svg-comparison-items img", count: 2 do |images|
+      assert_equal %w[leve-cahier pose-cahier].map { |id| admin_satin_asset_image_path(id) }, images.pluck("src")
+    end
+    assert_select "#comparison-lecture-ci-ballon-seau + .svg-comparison-items img", count: 2 do |images|
+      assert_equal %w[ballon-devant-seau ballon-derriere-seau].map { |id| admin_satin_asset_image_path(id) }, images.pluck("src")
+    end
     assert_select "#comparison-lecture-ci-leve-pose-sac + .svg-comparison-items img", count: 2 do |images|
       assert_equal %w[leve-sac pose-sac].map { |id| admin_satin_asset_image_path(id) },
         images.map { |image| image["src"] }
@@ -375,7 +381,8 @@ class SvgLibraryTest < ActionDispatch::IntegrationTest
       admin_satin_asset_image_path("visage-portrait-13")
     assert_select 'section[aria-labelledby="satin-vocabulaire-lecture-ci"] .svg-card img[src=?]',
       admin_satin_asset_image_path("soleil-lune-jour-nuit")
-    assert_select 'section[aria-labelledby="satin-decors-lecture-ci"] .svg-card img', count: 16
+    assert_select 'section[aria-labelledby="satin-decors-lecture-ci"] .svg-card img', count: 20
+    assert_select 'section[aria-labelledby="satin-suites-lecture-ci"] .svg-card img', count: 8
     assert_select 'section[aria-labelledby="satin-couvertures-lecture-ci"] .svg-card img', count: 12
     assert_select "#comparison-lecture-ci-couverture-sac + .svg-comparison-items img", count: 2 do |images|
       assert_equal %w[livre-sac-cadre-rond livre-sac-cadre-rectangulaire].map { |id| admin_satin_asset_image_path(id) },

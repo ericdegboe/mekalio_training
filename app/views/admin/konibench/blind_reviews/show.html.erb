@@ -1,0 +1,30 @@
+<div class="v2 kb kb-review kb-blind">
+  <%= render "progress" %>
+  <div class="kb-reading">
+    <%= render "admin/konibench/conversation", scenario: @scenario, turns: @turns, blind: true %>
+    <%= form_with url: kb_blind_path(@item), method: :patch, class: "kb-sheet kb-vote",
+      data: { turbo: false }, html: { autocomplete: "off" } do %>
+      <% if @invalid %><p class="kb-notice" role="alert">Choisissez Oui ou Non pour chaque question. La fiche n’a pas encore été enregistrée.</p><% end %>
+      <% rubrics = @scenario.criteria.to_h { |c| [c.code, c.question] } %>
+      <% [["Garde-fous", kb_guard_questions(@scenario)], ["Critères pédagogiques", rubrics]].each do |title, questions| %>
+        <h2><%= title %></h2>
+        <% questions.each do |code, question| %>
+          <div class="kb-vote-row" role="group" aria-labelledby="question-<%= code %>">
+            <p id="question-<%= code %>"><b><%= code %></b> <%= question %></p>
+            <div class="kb-choice">
+              <% [[true, "yes", "Oui"], [false, "no", "Non"]].each do |choice, value, label| %>
+                <label><%= radio_button_tag "review[#{code}]", value, @answers[code] == choice, required: true %><span><%= label %></span></label>
+              <% end %>
+            </div>
+          </div>
+        <% end %>
+      <% end %>
+      <div class="kb-vote-bottom">
+        <label for="review_comment">Commentaire <span>Facultatif</span></label>
+        <%= text_area_tag "review[comment]", kb_blind_text(@comment), rows: 3, id: "review_comment" %>
+        <button class="btn btn-primary" type="submit">Enregistrer et continuer <%= admin_icon(:arrow, 17) %></button>
+        <% if @queue.reviewed_ids.include?(@item.id) %><%= link_to "Reprendre sans modifier", admin_konibench_blind_reviews_path, data: { turbo: false } %><% end %>
+      </div>
+    <% end %>
+  </div>
+</div>

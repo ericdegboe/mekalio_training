@@ -1,0 +1,22 @@
+<% content_for :title, "#{title} · KoniBench V2 · MeKalio" %>
+<% content_for :breadcrumb, "KoniBench V2" %>
+<header class="kb-header">
+  <div>
+    <h1 class="page-title"><%= title %></h1>
+    <p><%= subtitle %></p>
+  </div>
+  <nav aria-label="KoniBench V2" class="kb-tabs">
+    <%= link_to admin_konibench_banks_path, aria: {current: controller_name == "banks" ? "page" : nil} do %>
+      <%= admin_icon(:bank, 16) %> Banques
+    <% end %>
+    <%= link_to admin_konibench_scenarios_path, aria: {current: controller_name == "scenarios" ? "page" : nil} do %>
+      <%= admin_icon(:catalogue, 16) %> Fiches
+    <% end %>
+    <%= link_to admin_konibench_runs_path, aria: {current: controller_name == "runs" ? "page" : nil} do %>
+      <%= admin_icon(:journal, 16) %> Campagnes
+    <% end %>
+    <%= link_to admin_konibench_blind_reviews_path, data: { turbo: false } do %>
+      <%= admin_icon(:edit, 16) %> Relecture
+    <% end %>
+  </nav>
+</header>

@@ -1,0 +1,47 @@
+<div class="v2 kb">
+  <%= render "admin/konibench/header", title: "Banques scellées",
+    subtitle: "KoniBench V2 · #{@banks.size} banques en lecture seule" %>
+  <div class="kb-stats">
+    <% [["Fiches", @counts.values.sum], ["Critères", @criteria_count], ["Pièges", ::Konibench::Trap.count]].each do |label, count| %>
+      <div><strong><%= number_with_delimiter(count, delimiter: " ") %></strong><span><%= label %></span></div>
+    <% end %>
+    <div class="kb-distribution">
+      <% totals = Admin::KonibenchHelper::KB_SPLITS.keys.index_with { |s| @counts.sum { |(_, split), n| split == s ? n : 0 } } %>
+      <div class="kb-bar" aria-hidden="true">
+        <% totals.each do |split, n| %><span class="kb-<%= split %>" style="flex: <%= n %>"></span><% end %>
+      </div>
+      <div class="kb-legend">
+        <% totals.each do |split, n| %>
+          <span class="kb-<%= split %>"><b><%= n %></b> <%= Admin::KonibenchHelper::KB_SPLITS.fetch(split) %></span>
+        <% end %>
+      </div>
+    </div>
+  </div>
+  <div class="kb-sheet">
+    <table class="kb-table kb-banks">
+      <thead><tr><th>Banque</th><th>Version</th><th>Fiches</th><th>Répartition</th><th>Empreinte SHA-256 du fichier</th><th></th></tr></thead>
+      <tbody>
+      <% @banks.each do |bank| %>
+        <% link = admin_konibench_scenarios_path(bank_id: bank.id) %>
+        <tr>
+          <td><%= link_to link, class: "kb-bank" do %>
+            <span class="kb-seal"><%= admin_icon(:lock, 16) %></span><%= bank.name %>
+          <% end %></td>
+          <td>v<%= bank.version_label %></td>
+          <td><strong><%= bank.metadata.fetch("count") %></strong></td>
+          <td><% if bank.split_group == "dev" %>
+            <span class="kb-dev kb-dot">Développement</span>
+          <% else %>
+            <span class="kb-test_vu kb-dot"><%= @counts[[bank.id, "test_vu"]] %> vues</span>
+            <span class="kb-test_reserve kb-dot"><%= @counts[[bank.id, "test_reserve"]] %> réservées</span>
+          <% end %></td>
+          <td><code title="<%= bank.source_path %>"><%= bank.source_sha256 %></code></td>
+          <td><%= link_to admin_icon(:arrow), link, aria: {label: "Voir les fiches · #{bank.name}"} %></td>
+        </tr>
+      <% end %>
+      </tbody>
+    </table>
+    <% if @banks.empty? %><p class="kb-empty">Aucune banque scellée pour le moment.</p><% end %>
+  </div>
+  <p class="kb-note"><%= admin_icon(:lock, 15) %> Les fiches restent hors entraînement. Le lot Holdout porte sur des unités réservées au test.</p>
+</div>

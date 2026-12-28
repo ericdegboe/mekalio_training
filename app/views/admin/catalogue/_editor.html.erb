@@ -4,6 +4,9 @@
     <%= render "word", word: @row %>
   <% else %>
     <% if @kind == "exercises" %>
+      <% if @row.review_levels["receipt"] %>
+        <p>Une modification du contenu remet l’exercice en brouillon et retire sa validation et ses autorisations.</p>
+      <% end %>
       <p>Modifiez les paramètres JSON ou remplacez-les par <code>{"reference_seed": 1}</code> pour choisir une graine. Le moteur vérifie la fiche avant l’enregistrement.</p>
       <% if MekaV2::VisualMaterial.collection?(@row) %>
         <% model = @row.template_payload %>

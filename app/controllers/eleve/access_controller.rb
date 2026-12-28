@@ -35,6 +35,7 @@ module Eleve
     def destroy
       session.delete(:pupil_family_id)
       session.delete(:pupil_profile_id)
+      session.delete(:pupil_active_grade)
       session.delete(:pupil_parent_at)
       redirect_to eleve_login_path, status: :see_other
     end

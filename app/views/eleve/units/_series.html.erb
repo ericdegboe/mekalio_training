@@ -1,0 +1,8 @@
+<% if progress.position %>
+  <div class="pupil-series">
+    <span>Exercice <%= progress.position %> sur <%= progress.total %><% if progress.study.analogue? %> · <span>Un nouvel essai</span><% end %></span>
+    <span class="pupil-segments" aria-hidden="true">
+      <% progress.segments.each do |state| %><span data-step="<%= state %>"></span><% end %>
+    </span>
+  </div>
+<% end %>

@@ -12,8 +12,8 @@
     <%= button_to "Continuer", advance_eleve_unit_path(@unit), params: { turn: @study.turn_token }, class: "pupil-primary" %>
   </section>
 <% elsif %w[exercise proof].include?(@study.phase) %>
-  <article class="pupil-surface pupil-exercise">
-    <% if @study.analogue? %><p class="pupil-kicker">Un nouvel essai</p><% end %>
+  <article class="<%= class_names("pupil-surface pupil-exercise", "pupil-listening": @task.listening) %>">
+    <%= render "series", progress: @progress %>
     <%= spoken_group "Écouter l’énoncé", automatic: profile.auto_read?, css_class: "pupil-statement" do %>
       <% @task.steps.each do |step| %>
         <% if step["scene"].present? %><p data-speak-text><%= pupil_text(step["scene"]) %></p><% end %>
@@ -32,6 +32,7 @@
   </article>
 <% else %>
   <section class="pupil-surface pupil-summary">
+    <%= render "series", progress: @progress if @study.phase == "demonstration" %>
     <h2><%= { "demonstration" => "Regardons ensemble", "summary" => "Ce que tu peux retenir",
       "mastered" => "Ton cahier avance", "review" => "À revoir ensemble" }.fetch(@study.phase) %></h2>
     <% @guidance.each_with_index do |sentence, i| %>
@@ -41,7 +42,7 @@
       <%= button_to (@study.phase == "demonstration" ? "Essayer sur un nouvel exercice" : "Continuer"),
         advance_eleve_unit_path(@unit), params: { turn: @study.turn_token }, class: "pupil-primary" %>
     <% else %>
-      <%= link_to "Continuer le parcours", @next_unit ? eleve_unit_path(@next_unit) : eleve_root_path(matiere: @unit.subject, classe: @unit.grade_level.code),
+      <%= link_to "Continuer le parcours", @next_unit ? eleve_unit_path(@next_unit) : pupil_category_path(@unit),
         class: "pupil-primary" %>
     <% end %>
   </section>

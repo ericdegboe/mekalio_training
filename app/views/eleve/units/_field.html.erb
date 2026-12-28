@@ -7,11 +7,12 @@
 <% multiple = type == "selection_multiple" %>
 <% count = task.selection_count(field) if multiple %>
 <% tiles = task.tiles(field) %>
+<% tiles = nil if task.listening && tiles && tiles.fetch("tiles").all? { |tile| tile["kind"] == "audio" } %>
 <% paths = task.vector_material(field, index) %>
 <% single = task.fields.one? %>
 <% hint = task.answer_hint(field) if single %>
 <% hint_id = "answer_#{name}_hint" if hint %>
-<% label = pupil_text(field.fetch("label")) %>
+<% label = pupil_text(task.visible_text(field.fetch("label"))) %>
 <% speak_label = !single && (%w[CI CP2].include?(task.exercise.curriculum_unit.grade_level.code) ||
   task.steps.none? { |step| pupil_text(step["prompt"]).squish == label.squish }) %>
 <%= tag.fieldset class: "pupil-fieldset", aria: { describedby: hint_id }, data: { answer_count: count } do %>
@@ -26,6 +27,9 @@
     <% end %>
     <% if !single && multiple %><output class="pupil-choice-counter" data-answer-progress hidden></output><% end %>
   </legend>
+  <% if (question = task.listening&.questions&.fetch(name, nil)) %>
+    <div class="pupil-stimuli"><%= pupil_stimulus(*question) %></div>
+  <% end %>
   <% if %w[juste incorrect].include?(verdict) %>
     <p class="pupil-field-result" data-verdict="<%= verdict %>"><%= verdict == "juste" ? "Juste" : "À revoir" %></p>
   <% end %>

@@ -1,8 +1,11 @@
 <% content_for :breadcrumb, @title %>
 <div class="v2">
-  <h1 class="page-title"><%= @title %> <small><%= @count %></small></h1>
+  <h1 class="page-title"><%= @title %> <small><%= catalogue_number(@count) %></small></h1>
   <%= form_with url: admin_catalogue_path, method: :get, class: "v2-filter" do |f| %>
     <%= f.hidden_field :kind, value: @kind %>
+    <% if @kind == "exercises" %>
+      <%= f.select :status, MekaV2::CatalogueReview::LABELS.invert, { include_blank: "Tous les statuts", selected: params[:status] }, class: "select", "aria-label": "Statut" %>
+    <% end %>
     <%= f.select :subject, [["Mathématiques","MATH"],["Lecture","READ"],["Pensée critique","CT"]], { include_blank: "Toutes les matières", selected: params[:subject] }, class: "select", "aria-label": "Matière" %>
     <% unless %w[words imports trees].include?(@kind) %>
       <%= f.select :grade, @grades.map(&:code), { include_blank: "Toutes les classes", selected: params[:grade] }, class: "select", "aria-label": "Classe" %>
@@ -19,17 +22,21 @@
   <% end %>
   <div class="card-flush table-wrap">
     <table class="data-table">
-      <thead><tr><th>Référence</th><th>Détail</th><th>Rattachement</th></tr></thead>
+      <thead><tr><th>Référence</th><th>Détail</th><th>Rattachement</th><% if @kind == "exercises" %><th>Statut</th><th>Entraînement</th><% end %></tr></thead>
       <tbody>
       <% @rows.each do |row| %>
         <tr>
           <td><%= link_to row[@key], admin_record_path(@kind, row, @unit_filters || {}) %></td>
-          <td data-label="Détail"><%= row[@detail].to_s.truncate(105) %></td>
+          <td data-label="Détail"><%= (@kind == "exercises" ? row.payload.dig("steps", 0, "prompt") : row[@detail]).to_s.truncate(105) %></td>
           <td data-label="Rattachement"><% if @kind == "units" %>
-            <%= row.lessons.empty? ? "Arbre seul" : "Cours · Brouillon" %>
+            <%= row.lessons.empty? ? "Arbre seul" : "Cours · #{catalogue_status(row.lessons.first.status)}" %>
           <% elsif row.respond_to?(:curriculum_unit) %>
             <%= link_to row.curriculum_unit.code, admin_record_path("units", row.curriculum_unit) if row.curriculum_unit %>
           <% else %><%= row.try(:subject) || row.subject_scopes.join(" · ") %><% end %></td>
+          <% if @kind == "exercises" %>
+            <td data-label="Statut"><%= status_badge(row.status, catalogue_status(row.status)) %></td>
+            <td data-label="Entraînement"><%= row.training_allowed? ? "Autorisé" : "Non autorisé" %></td>
+          <% end %>
         </tr>
       <% end %>
       </tbody>

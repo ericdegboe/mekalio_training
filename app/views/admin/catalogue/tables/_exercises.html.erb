@@ -8,7 +8,7 @@
         <td data-label="Unité"><%= render "unit_link", unit: @hub.curriculum.by_id.fetch(exercise.curriculum_unit_id), compact: true %></td>
         <td class="text-column" data-label="Consigne"><%= exercise.prompt.truncate(160) %></td>
         <td data-label="Paire"><%= exercise.pair_code %></td>
-        <td data-label="Statut"><%= status_badge(exercise.status, "Brouillon") %></td>
+        <td data-label="Statut"><%= status_badge(exercise.status, catalogue_status(exercise.status)) %></td>
       </tr>
     <% end %>
   </tbody>

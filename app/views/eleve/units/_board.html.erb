@@ -1,16 +1,12 @@
-<% if @task.clips.any? %>
-  <div class="pupil-stimuli" aria-label="À écouter">
-    <% @task.clips.each_with_index do |clip, index| %>
-      <div class="pupil-audio">
-        <button type="button" class="pupil-speak" aria-label="Écouter <%= @task.clips.one? ? "le message" : "le son #{index + 1}" %>" aria-pressed="false"
-          data-stimulus="<%= stimulus_eleve_unit_path(@unit, slot: index, tour: @study.turn_token) %>">
-          <%= lucide_icon("volume-2", size: 21) %>
-        </button>
-        <span><%= @task.clips.one? ? "Écouter le message" : "Écoute #{index + 1}" %></span>
-      </div>
-    <% end %>
-    <p class="pupil-audio-message" role="status" hidden>La lecture audio est indisponible.</p>
-  </div>
+<% if (listening = @task.listening) %>
+  <% if listening.prompts.any? %>
+    <div class="pupil-stimuli" role="group" aria-label="À écouter">
+      <% listening.prompts.each do |slot, label| %>
+        <%= pupil_stimulus(slot, label) %>
+      <% end %>
+    </div>
+  <% end %>
+  <p class="pupil-audio-message" role="status" hidden>La lecture audio est indisponible.</p>
 <% end %>
 <% material = @task.native_board %>
 <% drawings = @task.clips.empty? ? @board.fetch("drawings") : [] %>

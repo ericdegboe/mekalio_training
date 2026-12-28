@@ -51,6 +51,11 @@ module MekaV2
       @prerequisites.fetch(unit.id, 0)
     end
 
+    def course_status(unit)
+      @course_statuses ||= Lesson.where(curriculum_unit_id: by_id.keys).pluck(:curriculum_unit_id, :status).to_h
+      @course_statuses[unit.id]
+    end
+
     # A global bank counts only where an exercise actually references it.
     def bank_codes(group = units)
       @bank_codes ||= begin
@@ -70,9 +75,12 @@ module MekaV2
     end
 
     def overview
+      reviewed = Exercise.where(status: %w[reviewed approved]).group(:curriculum_unit_id).count
       units.group_by { |u| [u.grade_level.code, u.subject] }.transform_values do |group|
         lessons, exercises, errors = group.map { |unit| counts(unit) }.transpose.map(&:sum)
-        { units: group.size, lessons: lessons, exercises: exercises, errors: errors, banks: bank_codes(group).size }
+        { units: group.size, lessons: lessons, exercises: exercises, errors: errors, banks: bank_codes(group).size,
+          reviewed: group.sum { |unit| reviewed.fetch(unit.id, 0) },
+          courses: group.filter_map { |unit| course_status(unit) }.uniq }
       end
     end
   end

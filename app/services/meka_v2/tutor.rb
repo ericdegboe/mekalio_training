@@ -69,9 +69,17 @@ module MekaV2
       def demonstration
         correction = @exercise.payload.fetch("correction")
         steps = Array(correction["steps"]).grep(String).reject(&:blank?)
+        # Some worked examples quote the audio options verbatim. In that case
+        # use the lesson's strategy together with the public choice numbers.
+        task = Pupil::Task.new(@exercise)
+        listening = task.reading? && task.clips.any?
+        steps = [] if listening && steps.any? { |step| task.visible_text(step) != step.strip }
         steps = Array(strategy.dig("demonstration", "guidance")).grep(String) if steps.empty?
         result = correction["answer"].presence
-        (steps + (result.is_a?(String) ? [result] : solution)).uniq
+        messages = (steps + (result.is_a?(String) ? [result] : solution)).uniq
+        return messages unless listening
+
+        messages.reject { |line| task.visible_text(line) != line.strip }
       end
 
       def solution

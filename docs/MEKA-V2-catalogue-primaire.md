@@ -1,5 +1,9 @@
 # Relecture locale du catalogue primaire MEKA V2
 
+Le [suivi des validations](VALIDATION_CATALOGUE.md) détaille les preuves, les
+statuts des exercices et les deux simulations en lecture seule. Une remise
+à plat est bloquée dès qu’elle ferait perdre des justificatifs ou des décisions.
+
 `bin/rails meka_v2:import` importe les références du CI au CM2. Les filtres
 `SUBJECT`, `GRADE` et `LOT` permettent de cibler un sous-ensemble. Les reçus se
 rattachent à l’unité et au manifeste de son catalogue. Un filtre de lot

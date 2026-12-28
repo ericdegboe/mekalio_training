@@ -1,0 +1,13 @@
+<div class="v2 kb kb-review">
+  <%= render "progress" %>
+  <section class="kb-sheet kb-start">
+    <% if @queue.items.any? %>
+      <%= admin_icon(:check, 32) %>
+      <h2>Toutes vos fiches sont relues</h2>
+      <p>Vos réponses sont enregistrées. Vous pouvez encore les corriger en choisissant une fiche.</p>
+    <% else %>
+      <%= admin_icon(:book, 30) %>
+      <h2>Aucune fiche à relire pour le moment</h2>
+    <% end %>
+  </section>
+</div>

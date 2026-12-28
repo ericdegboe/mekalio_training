@@ -567,6 +567,25 @@ class MekaV2RenderingTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "upper grade spoken sources are transcribed for adult review while pupil media stays locked" do
+    %w[R-CP2-C01 R-CE1-C09 R-CE2-C07].each do |code|
+      MekaV2::Importer.new(subject: "READ", grade: code.split("-")[1], lot: code).run!
+      exercise = show_exercise("#{code}-E01")
+      story = exercise.speech_specs.find { |s| s["field_id"] == "story" }
+      assert_equal "spoken_source", story.fetch("kind")
+      assert_equal [false, false], story.values_at("transcript_visible", "media_available")
+      text = story.fetch("transcript").squish
+      assert_not_empty text
+      assert_includes css_select(".exercise-speech").text.squish, text
+      assert_select ".exercise-speech", { text: /Référence sonore seule/, count: 0 }
+      assert_select ".resolved-task audio", 0
+      next unless code == "R-CP2-C01"
+
+      assert_includes css_select(".spoken-content [data-stimulus=story]").text.squish, text
+      assert_select ".speech-locks", /Texte masqué à l’élève/
+    end
+  end
+
   private
 
   # The HTML catalogues are independent reference fixtures. No test imports

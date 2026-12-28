@@ -5,6 +5,8 @@ module Eleve
     before_action :load_study, except: %i[show start]
 
     def show
+      @study = profile.studies.find_by(curriculum_unit: @unit)
+      @progress = MekaV2::Pupil::Progress.for_unit(@unit, @study)
       @lesson = @unit.lessons.order(version_number: :desc).first!
       @next_unit = programme.next_unit(@unit)
       @course_text = course_text
@@ -20,6 +22,7 @@ module Eleve
     end
 
     def practice
+      @progress = MekaV2::Pupil::Progress.for_unit(@unit, @study)
       prepare
     end
 
@@ -75,8 +78,9 @@ module Eleve
       return head :not_found unless %w[exercise proof].include?(@study.phase) &&
         ActiveSupport::SecurityUtils.secure_compare(@study.turn_token, params[:tour].to_s)
       slot = Integer(params[:slot].to_s, 10, exception: false)
-      clip = @task.clips[slot] if slot && slot >= 0
-      return head :not_found unless clip
+      return head :not_found if @task.audio_blocked? || !slot&.between?(0, @task.clips.size - 1)
+
+      clip = @task.clips.fetch(slot)
       bytes = MekaV2::Pupil::Voice.synthesize(MekaV2::Pupil::Voice.transcript(clip))
       return head :service_unavailable unless bytes
 
@@ -156,7 +160,7 @@ module Eleve
     def prepare
       @next_unit = programme.next_unit(@unit)
       @board = MekaV2::Pupil::ReaderBoard::EMPTY
-      if %w[exercise proof].include?(@study.phase) && !@task.audio_blocked?
+      if %w[exercise proof].include?(@study.phase) && !@task.audio_blocked? && @task.clips.empty?
         @board = MekaV2::Pupil::ReaderBoard.new(@task.exercise, theme: pupil_theme, moves: @study.observations).call
         support = @task.support
         @coverage = @task.table_coverage(support) if support&.dig("type") == "tableau"

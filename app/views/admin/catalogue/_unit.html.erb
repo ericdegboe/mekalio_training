@@ -48,6 +48,7 @@
   <% @exercises.each do |exercise| %>
     <article class="unit-task">
       <%= link_to exercise.code, admin_record_path("exercises", exercise), class: "row-link" %>
+      <%= status_badge(exercise.status, catalogue_status(exercise.status)) %>
       <% collection = MekaV2::VisualMaterial.collection?(exercise) %>
       <% held = @unit.strict_hold? %>
       <% unless held || MekaV2::VisualMaterial.pilot?(exercise) || MekaV2::VisualMaterial.illustrated_math?(exercise) %>

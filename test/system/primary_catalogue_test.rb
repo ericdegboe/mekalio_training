@@ -38,6 +38,9 @@ class PrimaryCatalogueTest < ActiveSupport::TestCase
     Capybara.server = :puma, { Silent: true }
     server = Capybara::Server.new(Rails.application, host: "127.0.0.1").boot
     pages = { "Catalogue" => admin_catalogue_path, "Synthèse" => admin_catalogue_overview_path,
+      "Validations" => admin_catalogue_validations_path,
+      "Brouillons" => admin_catalogue_path(kind: "exercises", status: "draft"),
+      "Justificatif" => admin_record_path("exercises", Exercise.find_by!(code: "R-CM2-C07-E06"), validation: 1, anchor: "validation"),
       "Graphe 2D" => admin_knowledge_path(vue: "2d"), "Graphe 3D" => admin_knowledge_path(vue: "3d"),
       "Bibliothèque SVG" => "/admin/svg" }
     MekaV2::Sources::GRADES.each do |grade|

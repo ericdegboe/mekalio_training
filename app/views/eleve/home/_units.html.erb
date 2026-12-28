@@ -1,0 +1,27 @@
+<ul class="pupil-unit-rows">
+  <% units.each do |progress| %>
+    <% unit = progress.unit %>
+    <li class="pupil-unit">
+      <%= link_to eleve_unit_path(unit), class: "pupil-unit-title",
+        aria: { labelledby: "unit-title-#{unit.id}", describedby: "unit-class-#{unit.id} unit-status-#{unit.id}" } do %>
+        <span class="pupil-unit-copy">
+          <strong id="unit-title-<%= unit.id %>"><%= unit.title %></strong>
+          <span class="pupil-unit-meta" id="unit-class-<%= unit.id %>">
+            <%= pupil_grade(unit.grade_level.code) %>
+            <% if MekaV2::Pupil::Programme.optional?(unit) %> · <span aria-hidden="true">☆</span> Facultatif<% end %>
+            <%= " · Préparation à l’oral" if MekaV2::Pupil::Programme.oral?(unit) %>
+          </span>
+        </span>
+        <span class="pupil-unit-meta pupil-unit-status" id="unit-status-<%= unit.id %>">
+          <% if progress.study %>
+            <%= pupil_exercises(progress) %> · <%= MekaV2::Pupil::Programme.status(progress.study) %>
+          <% else %>
+            1 cours · <%= pupil_exercises(progress) %>
+          <% end %>
+          <progress class="pupil-progress" value="<%= progress.completed %>" max="<%= progress.total %>" aria-hidden="true"></progress>
+        </span>
+        <%= lucide_icon("arrow-right", size: 16) %>
+      <% end %>
+    </li>
+  <% end %>
+</ul>

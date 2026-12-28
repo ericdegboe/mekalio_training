@@ -1,87 +1,63 @@
 <% if !profile %>
-  <%= render "eleve/shared/page_heading", heading: "Qui ouvre son cahier ?" %>
+  <%= render "eleve/shared/page_heading", heading: @demo_profiles ? "Choisis ta classe" : "Qui ouvre son cahier ?" %>
   <div class="pupil-profile-list">
     <% @profiles.each do |child| %>
       <%= button_to eleve_select_profile_path(child), class: "pupil-profile-card" do %>
-        <strong><%= pupil_profile_name(child) %></strong><%= lucide_icon("arrow-right") %>
+        <strong><%= @demo_profiles ? pupil_grade(child.grade) : pupil_profile_name(child) %></strong><%= lucide_icon("arrow-right") %>
       <% end %>
     <% end %>
     <% if @profiles.empty? %><%= link_to "Créer le premier profil", eleve_parent_path, class: "pupil-primary" %><% end %>
   </div>
-<% elsif !@subject %>
-  <%= render layout: "eleve/shared/page_heading", locals: { heading: "Mon primaire" } do %>
-    <% if @profiles.size > 1 %>
-      <details class="pupil-switch">
-        <summary title="Changer de profil"><span><%= pupil_profile_name(profile) %></span></summary>
-        <div class="pupil-switch-list">
-          <% @profiles.reject { |child| child == profile }.each do |child| %>
-            <%= button_to pupil_profile_name(child), eleve_select_profile_path(child) %>
-          <% end %>
-        </div>
-      </details>
-    <% else %>
-      <span class="pupil-current"><%= pupil_profile_name(profile) %></span>
-    <% end %>
-  <% end %>
-  <div class="pupil-subjects">
-    <% pupil_subjects.each do |code, (label, slug)| %>
-      <%= link_to eleve_root_path(matiere: code), class: "pupil-subject" do %>
-        <span class="pupil-subject-art"><%= image_tag eleve_artwork_path(slug), alt: "", width: 82, height: 82 %></span>
-        <strong><%= label %></strong>
-        <%= lucide_icon("arrow-right") %>
-      <% end %>
-    <% end %>
-  </div>
-<% else %>
-  <%= render "eleve/shared/page_heading", heading: pupil_subjects.fetch(@subject).first,
-    back_path: eleve_root_path, back_label: "Retour à Mon primaire" %>
-
-  <div class="pupil-catalogue-controls">
-    <nav class="pupil-tabs" aria-label="Choisir un parcours">
-      <%= link_to "Par classe", eleve_root_path(matiere: @subject, classe: @grade), aria: { current: @notions ? nil : "page" } %>
-      <%= link_to "Par notion", eleve_root_path(matiere: @subject, classe: @grade, vue: "notion"), aria: { current: @notions ? "page" : nil } %>
-    </nav>
-    <%= form_with url: eleve_root_path, method: :get, class: "pupil-filter-form", data: { pupil_filter: true } do %>
-      <%= hidden_field_tag :matiere, @subject %>
-      <% if @notions %>
-        <%= hidden_field_tag :vue, "notion" %>
-        <%= hidden_field_tag :classe, @grade %>
-        <%= label_tag :notion, "Notion" %>
-        <%= select_tag :notion, options_for_select(@domains.map { |domain| [pupil_domain(domain), domain] }, @notion), include_blank: "Toutes les notions" %>
-      <% else %>
-        <%= label_tag :classe, "Classe" %>
-        <%= select_tag :classe, options_for_select(MekaV2::Sources::GRADES, @grade) %>
-      <% end %>
-      <button type="submit" class="pupil-icon-button" aria-label="Appliquer le filtre" title="Appliquer le filtre"><%= lucide_icon("arrow-right") %></button>
-    <% end %>
-  </div>
-
-  <% @units.group_by(&:domain).each do |domain, units| %>
-    <section class="pupil-unit-list">
-      <h2><%= pupil_domain(domain) %></h2>
-      <ul class="pupil-unit-rows">
-        <% units.each do |unit| %>
-          <li class="pupil-unit">
-            <%= link_to eleve_unit_path(unit), class: "pupil-unit-title", aria: { labelledby: "unit-title-#{unit.id}", describedby: "unit-status-#{unit.id}" } do %>
-              <strong id="unit-title-<%= unit.id %>"><%= unit.title %></strong>
-              <span class="pupil-unit-meta" id="unit-status-<%= unit.id %>">
-                <%= "#{unit.grade_level.code} · " if @notions %><%= MekaV2::Pupil::Programme.status(@studies[unit.id]) %>
-                <% if MekaV2::Pupil::Programme.optional?(unit) %> · <span aria-hidden="true">☆</span> Facultatif<% end %>
-                <%= " · Préparation à l’oral" if MekaV2::Pupil::Programme.oral?(unit) %>
-              </span>
-              <%= lucide_icon("arrow-right", size: 16) %>
-            <% end %>
-            <% if @notions && @relations[unit.id].present? %>
-              <div class="pupil-requisites">
-                <span>À voir avant</span>
-                <% @relations[unit.id].each do |edge| %>
-                  <%= link_to "#{edge.target_unit.title} (#{edge.target_unit.grade_level.code})", eleve_unit_path(edge.target_unit) %>
-                <% end %>
-              </div>
-            <% end %>
-          </li>
+<% elsif !@navigation.subject %>
+  <% content_for :title, "Mon primaire" %>
+  <header class="pupil-page-heading pupil-home-heading">
+    <div class="pupil-home-title">
+      <h1>Mon primaire</h1>
+      <% unless @demo_profiles %>
+        <% if @profiles.size > 1 %>
+          <details class="pupil-switch">
+            <summary title="Changer de profil"><span><%= profile.nickname %></span></summary>
+            <div class="pupil-switch-list">
+              <% @profiles.each do |child| %>
+                <%= button_to pupil_profile_name(child), eleve_select_profile_path(child), disabled: child == profile %>
+              <% end %>
+            </div>
+          </details>
+        <% else %>
+          <span class="pupil-current"><%= profile.nickname %></span>
         <% end %>
-      </ul>
+      <% end %>
+    </div>
+    <%= form_with url: eleve_active_grade_path, class: "pupil-active-grade", data: { active_grade: true } do %>
+      <div>
+        <%= label_tag :classe, "Classe active" %>
+        <%= select_tag :classe, options_for_select(MekaV2::Pupil::Navigation::GRADE_CHOICES.invert, @navigation.grade) %>
+      </div>
+      <button type="submit" class="pupil-icon-button" aria-label="Changer de classe"><%= lucide_icon("arrow-right") %></button>
+    <% end %>
+  </header>
+  <% if @resume %>
+    <section class="pupil-resume pupil-surface" aria-label="Dernière activité">
+      <div>
+        <% resume_grade = @resume.unit.grade_level.code %>
+        <span class="pupil-kicker"><%= pupil_subjects.fetch(@resume.unit.subject).first %><%= " · #{resume_grade}" if resume_grade != @navigation.grade %> · <%= pupil_exercises(@resume) %></span>
+        <h2><%= @resume.unit.title %></h2>
+      </div>
+      <%= link_to "Reprendre", practice_eleve_unit_path(@resume.unit), class: "pupil-primary" %>
     </section>
   <% end %>
+  <nav class="pupil-subjects" aria-label="Matières · <%= pupil_grade(@navigation.grade) %>">
+    <% pupil_subjects.each do |code, (label, slug)| %>
+      <%= link_to eleve_root_path(matiere: code), class: "pupil-subject" do %>
+        <%= image_tag eleve_artwork_path(slug), alt: "", class: "pupil-subject-art", width: 96, height: 96 %>
+        <span class="pupil-card-copy">
+          <strong><%= label %></strong>
+          <%= render "count", count: @subjects.fetch(code) %>
+        </span>
+        <%= lucide_icon("arrow-right", size: 18) %>
+      <% end %>
+    <% end %>
+  </nav>
+<% else %>
+  <%= render "catalogue", navigation: @navigation %>
 <% end %>

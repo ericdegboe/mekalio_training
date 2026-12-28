@@ -1,0 +1,32 @@
+<% content_for :title, "Relecture à l’aveugle · KoniBench V2" %>
+<% content_for :breadcrumb, "KoniBench V2" %>
+<% total = @queue.items.size %>
+<% done = @queue.reviewed_ids.size %>
+<header class="kb-header kb-review-head">
+  <div>
+    <h1 class="page-title">Relecture à l’aveugle</h1>
+    <% if @item %>
+      <div class="kb-kicker"><span class="kb-pill kb-neutral"><%= @item.blind_code %></span>
+        <%= subject_icon(@scenario.subject) %> <%= @scenario.grade_level.code %> · <%= subject_label(@scenario.subject) %>
+        <span><%= @scenario.visible_common_payload["age_cible"] %></span>
+        <% if @queue.reviewed_ids.include?(@item.id) %><span class="kb-pill kb-ok">Déjà relue</span><% end %>
+      </div>
+    <% end %>
+  </div>
+  <% if total.positive? %>
+    <div class="kb-progress">
+      <strong><%= done %> / <%= total %> fiches relues</strong>
+      <progress value="<%= done %>" max="<%= total %>" aria-label="Fiches relues"></progress>
+      <% if done.positive? %>
+        <details>
+          <summary>Revenir sur une fiche</summary>
+          <div class="kb-revisions">
+            <% @queue.items.select { |item| @queue.reviewed_ids.include?(item.id) }.each do |item| %>
+              <%= link_to "Série #{item.run_id} · #{item.blind_code}", kb_blind_path(item), data: { turbo: false } %>
+            <% end %>
+          </div>
+        </details>
+      <% end %>
+    </div>
+  <% end %>
+</header>

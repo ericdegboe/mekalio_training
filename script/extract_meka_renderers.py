@@ -3,40 +3,15 @@ from argparse import ArgumentParser
 from hashlib import sha256
 import json
 import re
-from pathlib import Path
 from zipfile import ZipFile
 
-ADMIN = Path(__file__).resolve().parents[1]
-SOURCE = ADMIN.parent / "audit_documentaire_meka/etape_2"
+from meka_v2_sources import ADMIN, SOURCE, asset, manifest, pinned, primary_pins, primary_manifest
+
 DEST = ADMIN / "app/javascript/meka_renderers/generated"
 MATH_PIN = "b55ca521f9f8f0f23f4f909ff7e5996796586584cf7d6cda687a141e8fc7c38c"
-CT_PIN = "759dc0bfd94d6a840e8dbdd86d9d9c03b0ae3e28062d6b1b841b95c59768fa02"
-READ_PIN = "546c3f254bd36f734359f110ca6080f146f6168ac7839b196d845f16fe1e7d7c"
 CT = "b2b59f969558efcc7779e9bc3bd26bf33b6c9d1c68d94d7f03f11eef0d7cd8cd"
 READ6 = "7c809985035388a9ab16e71edcc5f1140262708955099dad963898e453ee4fd6"
 READ7 = "f141ee1754205ac920026069d2042d679a3f316a562d67e6ad34c248da152c94"
-
-
-def pinned(data, digest):
-    if sha256(data).hexdigest() != digest:
-        raise ValueError("Source de rendu différente de la version validée")
-    return data.decode("utf8")
-
-
-def manifest(filename, pin):
-    raw = (ADMIN / "vendor/meka_v2" / (filename + ".sha256")).read_bytes()
-    return {line[66:]: line[:64] for line in pinned(raw, pin).splitlines()}
-
-
-def asset(base, name, digest):
-    for folder in (None, "compatibility", "waves"):
-        paths = [base / name] if folder is None else (base / folder).rglob(Path(name).name)
-        for path in paths:
-            if path.is_file() and path.resolve().is_relative_to(base.resolve()):
-                raw = path.read_bytes()
-                if sha256(raw).hexdigest() == digest:
-                    return raw.decode("utf8")
-    raise ValueError("Ressource scellée introuvable · " + name)
 
 
 def source(script, spans):
@@ -107,7 +82,7 @@ return {
 
 def pilot_assets():
     base = SOURCE / "catalogue_critique"
-    refs = manifest("critique_ci_v2_1", CT_PIN)
+    refs = primary_manifest("catalogue_critique")
     def join_assets(ext):
         names = ["tools/view/ci_" + wave + "." + ext for wave in ("v2", "1b")]
         return "\n".join(asset(base, name, refs[name]) for name in names)
@@ -134,7 +109,7 @@ def thinking(html):
 
 def reading():
     root = SOURCE / "catalogue_lecture/tools"
-    refs = manifest("lecture_ci_ce1_polish", READ_PIN)
+    refs = primary_manifest("catalogue_lecture")
     meaning = asset(root.parent, "tools/meaning_studio.cjs", refs["tools/meaning_studio.cjs"])
     story = asset(root.parent, "tools/story_studio.cjs", refs["tools/story_studio.cjs"])
     return ("// meaning_studio.cjs\n" + source(meaning, [(5, 5), (11, 128)]) +
@@ -166,22 +141,68 @@ def generate():
         critique = pinned(archive.read("index.html"), CT)
     yield "math", "catalogue_maths/index.html", MATH, math(maths, refs)
     yield "math_style", "catalogue_maths/index.html", MATH, styles(maths)
-    yield "thinking", "catalogue_critique/index.html", CT_PIN + " " + CT, thinking(critique)
+    yield "thinking", "catalogue_critique/index.html", primary_pins()["catalogue_critique"] + " " + CT, thinking(critique)
     yield "thinking_style", "catalogue_critique/index.html", CT, styles(critique)
     yield "reading", "catalogue_lecture/tools/{meaning,story}_studio.cjs", READ6 + " " + READ7, reading()
 
 
-def verify_embedded_readers():
+def ce2_reader(folder, refs, reader, write):
+    """Join the two signed CE2 waves by the IDs of the 14 current units."""
+    def fetch(name):
+        return json.loads(asset(folder, name, refs[name]))
+
+    wanted = set()
+    for path in sorted(refs):
+        if not re.fullmatch(r"units/CT-CE2-[A-Z]\d\d/review\.json", path):
+            continue
+        rows = fetch(path)["tasks"]
+        models = fetch(path.replace("review.json", "variants.json"))["models"]
+        ids = {t["blind_id"] for t in rows} | {v["blind_id"] for m in models for v in m["versions"]}
+        if len(rows) != 6 or len(ids) != 24 or ids & wanted:
+            raise ValueError(f"Cartes CE2 incohérentes · {path}")
+        wanted.update(ids)
+
+    pack = fetch("blind_review_ce2.json")
+    cards = {}
+    for row in pack["cases"] + fetch("blind_review_ce1_cm2_v2.json")["cases"]:
+        code = row["code"]
+        if code not in wanted:
+            continue
+        face = json.dumps(row["task"], ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+        if (row["grade"] != "CE2" or code != "V-" + sha256(face.encode()).hexdigest()[:12].upper()
+                or cards.setdefault(code, row) != row):
+            raise ValueError(f"Carte publique CE2 incohérente · {code}")
+    if len(wanted) != 336 or cards.keys() != wanted:
+        raise ValueError("La totalité des 336 cartes CE2 est requise")
+
+    pack["cases"] = [cards[key] for key in sorted(wanted)]
+    tag = re.search(r'<script[^>]*type="application/json"[^>]*>(.*?)</script>', reader, re.S)
+    preview = json.loads(tag[1])
+    slots = [i for i, row in enumerate(preview["cases"]) if row["grade"] == "CE2"]
+    for i, row in zip(slots, pack["cases"], strict=True):
+        preview["cases"][i] = row
+    text = json.dumps(preview, ensure_ascii=False, separators=(",", ":"))
+    for char in "&<>\u2028\u2029":
+        text = text.replace(char, f"\\u{ord(char):04x}")
+    html = reader[:tag.start(1)] + text + reader[tag.end(1):]
+    output = ADMIN / "vendor/meka_v2/ce2"
+    if write:
+        output.mkdir(exist_ok=True)
+    for name, content in [("apercu.html", html), ("blind_review_ce2.json", json.dumps(pack, ensure_ascii=False, indent=2) + "\n")]:
+        path = output / name
+        if write and (not path.exists() or path.read_bytes() != content.encode()):
+            path.write_bytes(content.encode())
+        if path.read_bytes() != content.encode():
+            raise ValueError(f"Édition CE2 à régénérer · {name}")
+    return html
+
+
+def verify_embedded_readers(write=False):
     # The admin streams these readers directly. Check their manifest entries
     # and the public route-to-reference mapping without generating new art.
-    source_code = (ADMIN / "app/services/meka_v2/sources.rb").read_text(encoding="utf8")
-    pins = dict(re.findall(r'"(catalogue_[a-z0-9_]+)" => "([a-f0-9]{64})"', source_code))
-    if len(pins) != 6:
-        raise ValueError("Les six manifestes scellés sont requis")
-    for group, pin in pins.items():
+    for group in primary_pins():
         folder = SOURCE / group
-        pinned((folder / "SHA256SUMS").read_bytes(), pin)
-        refs = manifest(group, pin)
+        refs = primary_manifest(group)
         if group == "catalogue_lecture":
             previews = [name for name in refs if re.fullmatch(r"shared/[^/]+/previews/[^/]+\.svg", name)]
             for name in previews:
@@ -192,13 +213,17 @@ def verify_embedded_readers():
         critical = group == "catalogue_critique"
         name = "apercu.html" if critical else "index.html"
         reader = asset(folder, name, refs[name])
+        if critical:
+            reader = ce2_reader(folder, refs, reader, write)
         data = json.loads(re.search(r'<script[^>]*type="application/json"[^>]*>(.*?)</script>', reader, re.S)[1])
         if critical:
             for renderer in ("cp2_v2.js", "cp2_v2.css", "upper.js", "upper.css", "ce.js", "ce2.js", "cm1.js", "cm2.js"):
                 path = "tools/view/" + renderer
                 asset(folder, path, refs[path])
-            cases = {case["code"] for case in data["cases"]}
+            cases = {case["code"] for case in data["cases"] + data["originals"]}
             lessons = {lesson["code"] for lesson in data["lessons"]}
+            dashboard = asset(folder, "index.html", refs["index.html"])
+            report = json.loads(re.search(r'<script[^>]*type="application/json"[^>]*>(.*?)</script>', dashboard, re.S)[1])
             for path in refs:
                 if not re.fullmatch(r"units/CT-(?!CI-)[^/]+/review\.json", path):
                     continue
@@ -209,7 +234,15 @@ def verify_embedded_readers():
                 routes = {code + "-cours"}
                 routes.update(f"{code}-palier-{i}" for i in range(1, len(course["steps"]) + 1))
                 routes.update(f"{code}-exemple-{i}" for i in range(1, len(course["examples"]) + 1))
-                if not routes <= lessons or not {task["blind_id"] for task in review["tasks"]} <= cases:
+                expected = {task["blind_id"] for task in review["tasks"]}
+                if code.startswith("CT-CE2-"):
+                    path = f"units/{code}/variants.json"
+                    variants = json.loads(asset(folder, path, refs[path]))
+                    expected.update(v["blind_id"] for m in variants["models"] for v in m["versions"])
+                    content = json.dumps(report["units"][code])
+                    if len(expected) != 24 or not all(ref in content for ref in expected):
+                        raise ValueError(f"Tableau de relecture CE2 incomplet · {code}")
+                if not routes <= lessons or not expected <= cases:
                     raise ValueError(f"Référence de Pensée critique absente du lecteur · {code}")
         else:
             for unit in data["units"]:
@@ -238,4 +271,4 @@ if __name__ == "__main__":
         if target.read_bytes() != code.encode("utf8"):
             raise SystemExit(f"Module différent de la source · {target.name}")
         print(f"{target.name} · {len(code.splitlines())} lignes · OK")
-    verify_embedded_readers()
+    verify_embedded_readers(args.write)

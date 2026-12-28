@@ -1,0 +1,43 @@
+<% ex = @execution %>
+<% content_for :title, "#{@scenario.scenario_code} · KoniBench V2" %>
+<% content_for :topbar_breadcrumb do %>
+  <div class="breadcrumb">
+    <%= link_to "Campagnes", admin_konibench_runs_path %><%= admin_icon(:chevron, 13) %>
+    <%= link_to @run.name, admin_konibench_run_path(@run, anchor: "executions") %><%= admin_icon(:chevron, 13) %>
+    <span class="current"><%= @scenario.scenario_code %></span>
+  </div>
+<% end %>
+<div class="v2 kb kb-review">
+  <header class="kb-header">
+    <div>
+      <div class="kb-kicker"><%= subject_icon(@scenario.subject) %><%= @scenario.grade_level.code %> · <%= subject_label(@scenario.subject) %>
+        <span><%= Admin::KonibenchHelper::KB_BLOCKS.fetch(@scenario.bloc) %></span><%= kb_status(ex.status) %></div>
+      <h1 class="page-title"><%= ex.tutor_model.display_name %> · <%= ex.mode.capitalize %></h1>
+      <p><%= ex.turns_count %> tour<%= "s" if ex.turns_count > 1 %> · Temps du tuteur <%= kb_seconds(ex.total_latency_ms) %> · Coût total <%= kb_usd(ex.total_cost) %></p>
+    </div>
+    <div class="kb-links">
+      <%= link_to "Voir la fiche source", admin_konibench_scenario_path(@scenario), class: "btn" %>
+      <%= link_to "Retour à la campagne", admin_konibench_run_path(@run, anchor: "executions") %>
+    </div>
+  </header>
+  <div class="kb-reading">
+    <%= render "admin/konibench/conversation", scenario: @scenario, turns: @turns, blind: false %>
+    <div class="kb-assessments">
+      <% if ex.status != "completed" %>
+        <div class="kb-notice"><b>Exécution interrompue</b><p>La réponse est conservée sans note et exclue de la moyenne.</p></div>
+      <% end %>
+      <% ex.missing_judges.each do |key| %>
+        <div class="kb-notice"><b>Note manquante · <%= key.capitalize %></b>
+          <p>Cette évaluation est absente du calcul.</p>
+          <% if ex.judge_errors[key].present? %><p><%= ex.judge_errors[key] %></p><% end %>
+        </div>
+      <% end %>
+      <% if @ratings.any? %>
+        <% automatic, human = @ratings.partition { |rating| rating.reviewer_user_id.nil? } %>
+        <% if automatic.any? %><%= render "ratings", ratings: automatic %><% end %>
+        <% human.each do |review| %><%= render "ratings", ratings: [review] %><% end %>
+      <% end %>
+    </div>
+  </div>
+  <%= render "traces", execution: ex, ratings: @ratings %>
+</div>

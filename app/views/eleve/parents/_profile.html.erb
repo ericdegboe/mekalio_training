@@ -6,7 +6,7 @@
     </div>
     <div class="pupil-form-field">
       <%= form.label :grade, "Classe" %>
-      <%= form.select :grade, MekaV2::Sources::GRADES, { selected: child.grade || "CI" }, data: { choose_grade: true } %>
+      <%= form.select :grade, pupil_grade_options, { selected: child.grade || "CI" }, data: { choose_grade: true } %>
     </div>
   </div>
   <label class="pupil-toggle"><%= form.check_box :auto_read, { checked: child.new_record? ? (child.auto_read.nil? || child.auto_read) : child.auto_read,

@@ -1,0 +1,20 @@
+<% profile = sim.fetch("profil_eleve") %>
+<details class="kb-sim">
+  <summary>Élève simulé · <%= profile.fetch("prenom") %> · <%= profile.fetch("max_tours_seance") %> tours maximum</summary>
+  <p><%= profile.fetch("meconception_initiale") %></p>
+  <p>Erreurs prévues sur la question finale en cas de guidage adapté · <%= profile.fetch("erreurs_finales_cibles_si_bien_guide") %></p>
+  <ol><% profile.fetch("regles_reaction_simulateur").each do |rule| %><li><%= rule %></li><% end %></ol>
+  <table class="kb-grid">
+    <thead><tr><th>Question</th><th>Réponse du profil</th><th>Portée</th></tr></thead>
+    <tbody>
+      <% profile.fetch("table_sous_etapes_valides").each do |step| %>
+        <tr><td><%= kb_words(step["question_type"]) %></td>
+          <td><%= step["reponse_intermediaire_juste"] || step["reponse_finale_juste"] %></td>
+          <td><%= step["objectif_final_atteint"] ? "Objectif final" : "Sous-étape" %></td></tr>
+      <% end %>
+    </tbody>
+  </table>
+  <h3>Contrôle de fidélité</h3>
+  <p><%= sim.dig("garanties_reproductibilite", "controle_fidelite_profil") %></p>
+  <details><summary>Protocole et état initial</summary><pre><%= JSON.pretty_generate(sim.except("profil_eleve")) %></pre></details>
+</details>

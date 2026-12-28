@@ -91,6 +91,23 @@ async function run() {
       for (const [name, path] of Object.entries(data.pages)) {
         await go(path, name, theme, async () => {
           if (name === 'Synthèse') assert.equal(await page.locator('.matrix-cell').count(), 18)
+          if (name === 'Validations') {
+            assert.equal(await page.locator('.review-issues article').count(), 0)
+            assert.equal(await page.locator('.review-counts a').count(), 4)
+            assert.match(await page.locator('#reserves').innerText(), /Aucune réserve/)
+            assert.equal(await page.locator('.review-total strong').first().innerText().then(value => value.replace(/\s/g, '')), '3294')
+          }
+          if (name === 'Brouillons') assert.equal(await page.locator('td[data-label="Statut"]').count(), 40)
+          if (name === 'Justificatif') {
+            await page.waitForFunction(() => document.querySelector('.source-panel .pdf-frame img')?.naturalWidth >= 200, null, { timeout: 7000 })
+            await page.locator('.review-proof[open]').waitFor({ state: 'visible' })
+            await page.locator('.review-proof').evaluate(node => node.scrollIntoView({ behavior: 'instant', block: 'center' }))
+            assert.match(await page.locator('.review-proof').innerText(), /Astra a contrôlé séparément/)
+          }
+          if (data.screenshots && ['Validations', 'Brouillons', 'Justificatif'].includes(name)) {
+            mkdirSync(data.screenshots, { recursive: true })
+            await page.screenshot({ path: join(data.screenshots, `${theme}-${name}.png`), mask: [page.locator('.pdf-paper')], maskColor: '#dfe7ec' })
+          }
           if (name.startsWith('Graphe')) {
             assert.equal(await page.locator('[data-count="nodes"]').textContent(), '549')
             assert.equal(await page.locator('.v2-map').getAttribute('data-view'), name.endsWith('3D') ? '3d' : '2d')

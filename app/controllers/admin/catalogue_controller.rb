@@ -16,9 +16,19 @@ module Admin
     def overview
       inventory = MekaV2::Curriculum.new
       @matrix = inventory.overview
+      @statuses = Exercise.group(:status).count
+      @published = Exercise.where(publication_allowed: true).count
+      @trainable = Exercise.where(training_allowed: true).count
       @totals = { "Arbres" => CurriculumTree.where(status: "active").count, "Unités" => inventory.units.size,
         "Cours" => Lesson.count, "Exercices" => Exercise.count, "Familles d’erreurs" => ErrorFamily.count,
         "Banques" => VariableBank.count, "Entrées lexicales" => LexicalEntry.count }
+    end
+
+    def validations
+      response.headers["Cache-Control"] = "private, no-store"
+      @summary = MekaV2::ReviewSummary.new
+    rescue MekaV2::ReviewEvidence::Invalid, MekaV2::Sources::Unavailable, Errno::ENOENT
+      render :validations, status: :service_unavailable
     end
 
     def classroom
@@ -64,10 +74,14 @@ module Admin
         scope = scope.where(grade_level_id: [nil, grade.id]) if grade && @kind == "banks"
       else scope = scope.joins(curriculum_unit: :grade_level).preload(:curriculum_unit).where(curriculum_unit: units)
       end
+      if @kind == "exercises" && params[:status].present?
+        raise ActiveRecord::RecordNotFound unless MekaV2::CatalogueReview::LABELS.key?(params[:status])
+        scope = scope.where(exercises: { status: params[:status] })
+      end
       if @kind != "units" && params[:q].present?
         pattern = "%#{ApplicationRecord.sanitize_sql_like(params[:q].to_s)}%"
         condition = "#{@model.table_name}.#{@key} ILIKE :q OR #{@model.table_name}.#{@detail} ILIKE :q"
-        condition += " OR curriculum_units.code ILIKE :q" if @kind == "exercises"
+        condition += " OR curriculum_units.code ILIKE :q OR exercises.payload#>>'{steps,0,prompt}' ILIKE :q" if @kind == "exercises"
         scope = scope.where(condition, q: pattern)
       end
       @count = scope.count
@@ -91,6 +105,7 @@ module Admin
         @errors = @unit.error_families.order(:code).to_a
       elsif @kind == "exercises" && @unit
         load_exercise_neighbors
+        load_review_evidence
       end
       if @unit && %w[units exercises].include?(@kind)
         response.headers["Cache-Control"] = "private, no-store"
@@ -127,6 +142,15 @@ module Admin
     end
 
     private
+
+    def load_review_evidence
+      @excluded = MekaV2::TrainingPolicy.exclusions.include?(@unit.code)
+      entry = MekaV2::ReviewEvidence.new.entries[@row.code]
+      MekaV2::CatalogueReview.verify!(@row, entry) if @row.role == "LEARNING"
+      @evidence = entry if entry&.matches?(@unit.code, @row.provenance["revision"], @row.revision, @row.version_number)
+    rescue MekaV2::ReviewEvidence::Invalid, MekaV2::Sources::Unavailable, Errno::ENOENT
+      @evidence_unavailable = true
+    end
 
     def reading_atlases(scope)
       scope.where(subject: "READ", kind: "visual_atlas", active: true).where("entries->'atlas'->'glyphs' IS NOT NULL").order(:code)

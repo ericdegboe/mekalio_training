@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <title><%= content_for(:title) || "MeKalio · Admin" %></title>
-  <% if @source_pages %><meta name="turbo-cache-control" content="no-cache"><% end %>
+  <% if @source_pages || @summary || controller_path.start_with?("admin/konibench/") %><meta name="turbo-cache-control" content="no-cache"><% end %>
   <%= render "layouts/admin_theme" %>
   <%= render "layouts/head_common" %>
 </head>
@@ -16,7 +16,7 @@
       </div>
       <div class="nav-group">
         <%= link_to admin_root_path, class: nav_link_class(current_page?(admin_root_path)) do %><%= admin_icon(:overview) %>Vue d’ensemble<% end %>
-        <% in_catalogue = controller_name == "catalogue" && (action_name == "classroom" || %w[grades units lessons exercises errors].include?(@kind)) %>
+        <% in_catalogue = controller_name == "catalogue" && (%w[classroom validations].include?(action_name) || %w[grades units lessons exercises errors].include?(@kind)) %>
         <%= link_to admin_catalogue_path, class: nav_link_class(in_catalogue), aria: { current: in_catalogue ? "location" : nil } do %><%= admin_icon(:catalogue) %>Catalogue<% end %>
         <%= link_to admin_knowledge_path, class: nav_link_class(action_name == "knowledge") do %><%= admin_icon(:graph) %>Graphe des connaissances<% end %>
         <%= link_to admin_svg_library_path, class: nav_link_class(controller_name == "svg_library") do %><%= admin_icon(:gallery) %>Bibliothèque SVG<% end %>
@@ -25,6 +25,11 @@
         <% { "trees" => [:tree, "Arbres & empreintes"], "words" => [:book, "Lexique"],
              "banks" => [:bank, "Banques de variables"], "imports" => [:journal, "Journal des imports"] }.each do |kind, (icon, label)| %>
           <%= link_to admin_catalogue_path(kind: kind), class: nav_link_class(@kind == kind) do %><%= admin_icon(icon) %><%= label %><% end %>
+        <% end %>
+        <% if current_user.admin? %>
+          <%= link_to admin_konibench_banks_path, class: nav_link_class(controller_path.start_with?("admin/konibench/")) do %><%= admin_icon(:lock) %>KoniBench V2<% end %>
+        <% else %>
+          <%= link_to admin_konibench_blind_reviews_path, class: nav_link_class(controller_name == "blind_reviews"), data: { turbo: false } do %><%= admin_icon(:edit) %>Relecture à l’aveugle<% end %>
         <% end %>
       </div>
       <div class="nav-group">
@@ -55,7 +60,7 @@
           </div>
         <% end %>
         <div class="topbar-right">
-          <% if current_user.viewer? %><span class="badge badge-green">Lecture seule</span><% end %>
+          <% if current_user.viewer? && controller_name != "blind_reviews" %><span class="badge badge-green">Lecture seule</span><% end %>
           <div class="theme-switch" role="group" aria-label="Thème de l’interface">
             <% [["light", "Clair", :sun], ["dark", "Sombre", :moon]].each do |theme, label, icon| %>
               <button type="button" data-value="<%= theme %>" data-admin-shell-target="theme" data-action="admin-shell#choose" aria-label="<%= label %>" title="<%= label %>"><%= admin_icon(icon, 16) %><span><%= label %></span></button>

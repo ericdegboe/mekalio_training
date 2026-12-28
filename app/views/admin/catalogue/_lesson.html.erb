@@ -1,7 +1,7 @@
 <% if (routes = MekaV2::SealedReader.course_routes(lesson)) %>
   <article class="card lesson-content">
     <div class="v2-section-head">
-      <h2>Cours <%= status_badge(lesson.status, "Brouillon") %></h2>
+      <h2>Cours <%= status_badge(lesson.status, catalogue_status(lesson.status)) %></h2>
       <%= link_to "Détail de la leçon", admin_record_path("lessons", lesson), class: "inline-action" unless @kind == "lessons" %>
     </div>
     <%= render "sealed_reader", unit: lesson.curriculum_unit, routes: routes, title: "Cours · #{lesson.curriculum_unit.title}" %>
@@ -10,7 +10,7 @@
 <article class="card lesson-content">
   <% pilot = MekaV2::Sources::CT_UNITS.include?(lesson.autonomy_contract["unit_id"]) && lesson.autonomy_contract["course_cards"] %>
   <div class="v2-section-head">
-    <h2>Cours <%= status_badge(lesson.status, "Brouillon") %></h2>
+    <h2>Cours <%= status_badge(lesson.status, catalogue_status(lesson.status)) %></h2>
     <%= link_to (pilot ? "Détail de la leçon" : lesson.code), admin_record_path("lessons", lesson), class: "inline-action" %>
   </div>
   <% if pilot %>

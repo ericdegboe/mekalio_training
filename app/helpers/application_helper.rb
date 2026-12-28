@@ -67,7 +67,7 @@ module ApplicationHelper
     css = case status.to_s
           when "champion", "validated", "approved", "ACCEPTE", "PASS", "completed", "frozen", "active"
             "badge-green"
-          when "in_review", "pilot", "in_progress", "open", "blind_duel"
+          when "in_review", "reviewed", "pilot", "in_progress", "open", "blind_duel"
             "badge-iris"
           when "revision_needed", "pending", "revised", "review_exercises", "draft"
             "badge-amber"

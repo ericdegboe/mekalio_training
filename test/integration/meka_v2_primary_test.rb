@@ -1,6 +1,9 @@
 require "test_helper"
+require_relative "../support/pupil_voice_helpers"
 
 class MekaV2PrimaryTest < ActionDispatch::IntegrationTest
+  include PupilVoiceHelpers
+
   test "the primary import is complete, idempotent and provides signed visual and PDF previews" do
     user = User.create!(name: "Relecture primaire", email: "primary@example.test", password: "local-primary-test")
     importer = MekaV2::Importer.new
@@ -10,6 +13,7 @@ class MekaV2PrimaryTest < ActionDispatch::IntegrationTest
     assert_operator totals.fetch(:cross_grade_prerequisites), :>, 0
     assert_equal 239, totals.fetch(:bridges)
     assert_equal 18, totals.fetch(:matrix).size
+    assert_pupil_listening_catalogue
     receipts = ImportBatch.order(:id).pluck(:id, :updated_at)
     importer.run!
     assert_equal receipts, ImportBatch.order(:id).pluck(:id, :updated_at)
@@ -63,5 +67,66 @@ class MekaV2PrimaryTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_equal "image/svg+xml", response.media_type
     assert_includes response.body.b, "Aucune suite à lire".b
+  end
+
+  private
+
+  def assert_pupil_listening_catalogue
+    voice = MekaV2::Pupil::Voice
+    programme = MekaV2::Pupil::Programme
+    exercises = Exercise.where(role: "LEARNING")
+    readings = exercises.where(curriculum_unit_id: CurriculumUnit.where(code: TEXT_UNITS + PHONEME_UNITS))
+      .includes(curriculum_unit: :grade_level).to_a
+    assert_equal 144, readings.size
+    strict = with_local_text_tts(false) do
+      assert_equal readings.map(&:id).sort, exercises.where(voice.blocked_sql).order(:id).ids
+      assert readings.all? { |exercise| voice.clips(exercise).empty? }
+      programme.units.pluck(:code)
+    end
+    assert_equal 524, strict.size
+    assert_empty strict & (TEXT_UNITS + PHONEME_UNITS)
+
+    with_local_text_tts(true) do
+      local = programme.units.pluck(:code)
+      assert_equal 536, local.size
+      assert_equal (strict + TEXT_UNITS).sort, local.sort
+      assert_empty local & (PHONEME_UNITS + %w[R-CP2-F04])
+      phonemes, texts = readings.partition { |e| PHONEME_UNITS.include?(e.curriculum_unit.code) }
+      assert_equal 72, phonemes.size
+      assert_equal phonemes.map(&:id).sort, exercises.where(voice.blocked_sql).order(:id).ids
+      assert phonemes.all? { |exercise| voice.clips(exercise).empty? }
+      assert_equal 299, texts.sum { |exercise| voice.clips(exercise).size }
+      texts.each { |exercise| assert_public_listening_text(exercise) }
+    end
+    with_local_text_tts(false) { assert_equal strict.sort, programme.units.order(:code).pluck(:code) }
+  end
+
+  def assert_public_listening_text(exercise)
+    task = MekaV2::Pupil::Task.new(exercise)
+    refute task.audio_blocked?, exercise.code
+    exercise.payload.fetch("steps").each do |step|
+      assert_equal step.fetch("prompt"), task.visible_text(step.fetch("prompt")), exercise.code
+      Array(step.dig("data", "parameters")).each do |param|
+        next unless param.fetch("id").start_with?("instruction_script")
+
+        assert_equal param.fetch("value"), task.visible_text(param.fetch("value")), exercise.code
+      end
+    end
+    task.fields.each do |field|
+      assert_equal field["label"], task.visible_text(field["label"]), exercise.code
+      options = field.fetch("options")
+      assert_equal options, options.each_index.map { |index| task.option_label(field, index) }, exercise.code
+    end
+    study = Pupil::Study.new(curriculum_unit: exercise.curriculum_unit, exercise: exercise)
+    context = MekaV2::Pupil::TurnContext.new(study, task, theme: "light").call(
+      answer: nil, result: {}, repere: nil, mode: :guide, threshold: 3)
+    assert_includes context[:outils_disponibles], "Écouter"
+    demo = MekaV2::Tutor.new.call(exercise: exercise, field: task.fields.first["id"],
+      mode: :demonstration, numero_erreur: 3)
+    assert_not_empty demo, exercise.code
+    assert_equal demo, demo.map { |step| task.visible_text(step) }, exercise.code
+    task.clips.each do |spec|
+      refute_includes context[:visible_context], MekaV2::Pupil::Voice.transcript(spec), exercise.code
+    end
   end
 end

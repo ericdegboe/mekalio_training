@@ -3,7 +3,7 @@
 <% value = field["indexing"] == "position_zero" ? index : field.fetch("options")[index] %>
 <% checked = Array(local_assigns[:previous]).include?(value) %>
 <% native_choice = { field: field.fetch("id"), option: field.fetch("options")[index] } unless task.reading? %>
-<%= label_tag value_id, class: "pupil-option" do %>
+<% option = label_tag value_id, class: "pupil-option" do %>
   <% if multiple %>
     <%= check_box_tag "#{name}[]", index, checked, id: value_id, data: native_choice %>
   <% else %>
@@ -16,7 +16,9 @@
     <span class="reading-tile pupil-tile" data-exercise-material-target="tile"
       data-kind="<%= tile.fetch("kind") %>" data-direction="<%= artwork&.fetch(:direction) %>">
       <% if artwork %>
-        <%= image_tag eleve_artwork_path(artwork.fetch(:entry).fetch("id")), class: "reading-satin", alt: "" %>
+        <% entry = artwork.fetch(:entry) %>
+        <%= image_tag eleve_artwork_path(entry.fetch("id")), class: "reading-satin", alt: "",
+          data: { presentation: entry.fetch("presentation", "cutout") } %>
       <% end %>
     </span>
   <% elsif vector %>
@@ -28,4 +30,12 @@
     <% label = pupil_text(task.option_label(field, index)) %>
     <span><%= task.reading? ? reading_option(label, field, index + 1, reading_parameters(task.exercise)) : label %></span>
   <% end %>
+<% end %>
+<% if (slot = task.listening&.option_slot(field, index)) %>
+  <div class="pupil-audio-option">
+    <%= pupil_stimulus(slot, "Écouter · #{task.option_label(field, index)}", compact: true) %>
+    <%= option %>
+  </div>
+<% else %>
+  <%= option %>
 <% end %>

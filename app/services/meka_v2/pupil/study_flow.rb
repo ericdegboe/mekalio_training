@@ -9,7 +9,7 @@ module MekaV2
         profile.with_lock do
           profile.studies.find_or_create_by!(curriculum_unit: unit) do |study|
             exercises = Programme.exercises(unit)
-            study.exercise = exercises.where.not(Voice::BLOCKED_SQL).first || exercises.first!
+            study.exercise = exercises.where.not(Voice.blocked_sql).first!
             study.seen_ids = [study.exercise_id]
           end
         end
@@ -120,7 +120,7 @@ module MekaV2
           return
         end
 
-        candidates = Programme.exercises(study.curriculum_unit).where.not(Voice::BLOCKED_SQL).where.not(id: study.seen_ids)
+        candidates = Programme.exercises(study.curriculum_unit).where.not(Voice.blocked_sql).where.not(id: study.seen_ids)
         pair = study.exercise.paired_exercise
         family = study.exercise.template_payload["family"]
         fresh = (candidates.find_by(id: pair.id) if pair) ||

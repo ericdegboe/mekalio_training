@@ -5,7 +5,7 @@
       <div class="record-tags">
         <% unit = exercise.curriculum_unit %>
         <%= unit_badges(unit) if unit.optional? || unit.channel_policy["screen_scope"] == "silent_preparation_only" %>
-        <%= status_badge(exercise.status, "Brouillon") %>
+        <%= status_badge(exercise.status, catalogue_status(exercise.status)) %>
       </div>
     </header>
     <%= render "pupil_task", exercise: exercise %>
@@ -25,6 +25,7 @@
     </details>
   <% end %>
   <%= render "exercise_remediation", exercise: exercise, families: exercise.possible_errors %>
+  <%= render "validation", exercise: exercise %>
 </div>
 <section class="card exercise-speech">
   <%= render "speech_list", title: "Scripts vocaux de l’exercice", scripts: exercise.speech_specs %>

@@ -625,7 +625,7 @@
         <span class="unit-code">${escape(n.code)}</span>
         <h2>${escape(n.title)}</h2><p>${escape(n.grade)} · ${escape(subjects[n.subject])}</p>
         <div class="record-tags"><span class="badge badge-muted">${n.optional ? "Enrichissement facultatif" : "Socle"}</span>
-          <span class="badge ${n.lessons ? "badge-green" : "badge-muted"}">${n.lessons ? "Contenu importé · Brouillon" : "Arbre seul"}</span></div>
+          <span class="badge ${n.lessons ? "badge-green" : "badge-muted"}">${n.lessons ? "Cours · " + escape(n.course_status || "À vérifier") : "Arbre seul"}</span></div>
         <p class="graph-objective">${escape(n.objective)}</p>
         <p class="graph-numbers">${n.lessons} cours · ${n.exercises} exercices · ${n.errors} erreurs</p>
         <a class="btn btn-primary" href="${escape(n.url)}">Ouvrir la fiche unité →</a></div>

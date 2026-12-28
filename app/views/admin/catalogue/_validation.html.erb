@@ -1,0 +1,56 @@
+<details class="card review-proof" id="validation" <%= "open" if params[:validation] == "1" %>>
+  <summary>Validation de l’exercice · <%= catalogue_status(exercise.status) %></summary>
+  <% receipt = exercise.review_levels["receipt"] %>
+  <% if @evidence_unavailable %>
+    <p>Les preuves n’ont pas pu être vérifiées.</p>
+  <% elsif !@evidence %>
+    <p>Aucune preuve ne correspond à cette révision. Une nouvelle relecture est nécessaire.</p>
+  <% else %>
+    <p><strong><%= catalogue_proof_label(@evidence.mode) %></strong> · <%= @evidence.lot %></p>
+    <% if receipt && receipt["sha256"] != @evidence.digest %>
+      <p>Le justificatif enregistré ne correspond plus au lot.</p>
+    <% elsif receipt %>
+      <p>Justificatif enregistré le <%= l(Time.iso8601(receipt.fetch("recorded_at")).to_date) %> par l’administrateur nº <%= receipt["recorded_by_id"] %>.</p>
+    <% else %>
+      <p>Preuve disponible, en attente de consolidation.</p>
+    <% end %>
+    <% if @evidence.mode == "cross_check" %>
+      <p>Gemini a appliqué la correction puis revérifié les quatre cartes. Astra a contrôlé séparément la référence et ses trois variantes.</p>
+    <% elsif @evidence.reconciliation %>
+      <p>Le lot a changé d’empreinte. Astra a vérifié que la référence et ses trois variantes gardent le même contenu.</p>
+    <% end %>
+    <% if !@evidence.passed? %>
+      <p><strong>Nouvelle relecture requise.</strong> La réserve reste ouverte pour cette révision.</p>
+    <% elsif @evidence.mode == "reference" && !exercise.review_levels["approved"] %>
+      <p>La réponse de référence a été retrouvée. La pédagogie et la langue restent à valider.</p>
+    <% end %>
+    <% if @evidence.observations.any? %>
+      <ul><% @evidence.observations.each do |note| %><li><%= note %></li><% end %></ul>
+    <% end %>
+    <% %w[approved archived].each do |key| %>
+      <% if (decision = exercise.review_levels[key]) %>
+        <p><b><%= catalogue_status(key) %></b> le <%= l(Time.iso8601(decision.fetch("at")).to_date) %> · <%= decision["reason"] %></p>
+      <% end %>
+    <% end %>
+    <details>
+      <summary>Révisions et empreintes SHA-256</summary>
+      <dl>
+        <dt>Révision source</dt><dd><code><%= @evidence.source %></code></dd>
+        <dt>Révision importée</dt><dd><code><%= @evidence.revision %></code></dd>
+        <dt>Lot de preuves</dt><dd><code><%= @evidence.digest %></code></dd>
+        <% if (variants = @evidence.receipt["variants_sha256"]) %>
+          <dt>Variantes de l’unité</dt><dd><code><%= variants %></code></dd>
+        <% end %>
+        <% if (trace = @evidence.reconciliation) %>
+          <dt>Révision importée avant correction</dt><dd><code><%= trace["rails_before"] %></code></dd>
+          <dt>Rapprochement vérifié par Astra</dt><dd><code><%= trace["sha256"] %></code></dd>
+        <% end %>
+        <% if @evidence.origin %>
+          <dt>Réponse d’origine · <%= @evidence.origin["file"] %></dt><dd><code><%= @evidence.origin["sha256"] %></code></dd>
+        <% end %>
+      </dl>
+    </details>
+  <% end %>
+  <p>Entraînement <%= @excluded ? "exclu pour cette unité" : (exercise.training_allowed? ? "autorisé" : "non autorisé") %> · Publication <%= exercise.publication_allowed? ? "autorisée" : "non autorisée" %></p>
+  <%= link_to "Suivi des validations", admin_catalogue_validations_path, class: "inline-action" %>
+</details>

@@ -52,7 +52,7 @@
       <% if @kind == "units" %>
         <div class="record-tags">
           <%= unit_badges(@unit) %>
-          <span class="coverage-badge <%= 'has-content' if @lessons.any? %>"><%= @lessons.any? ? "Cours · Brouillon" : "Arbre seul" %></span>
+          <span class="coverage-badge <%= 'has-content' if @lessons.any? %>"><%= @lessons.any? ? "Cours · #{catalogue_status(@lessons.first.status)}" : "Arbre seul" %></span>
         </div>
       <% end %>
     </div>
@@ -103,7 +103,7 @@
     <% end %>
   <% end %>
 
-  <% editable = %w[words banks].include?(@kind) || (@kind == "exercises" && @grade&.code == "CI") %>
+  <% editable = %w[words banks].include?(@kind) || (@kind == "exercises" && @grade&.code == "CI" && @row.status != "archived") %>
   <% if current_user.admin? && editable %><%= render "editor" %><% end %>
 
   <details class="technical-section card">

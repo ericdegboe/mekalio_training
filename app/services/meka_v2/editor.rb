@@ -24,12 +24,12 @@ module MekaV2
            edit.keys == ["reference_inputs"] && edit["reference_inputs"].is_a?(Hash))
       end
       raise ArgumentError, "Fiche verrouillée" unless exercises.all? do |e|
-        e.status == "draft" && !e.training_allowed && !e.publication_allowed && e.role == "LEARNING"
+        %w[draft reviewed approved].include?(e.status) && !e.publication_allowed && e.role == "LEARNING" &&
+          (!e.training_allowed || TrainingPolicy.authorized?(e))
       end
       Resolver.call(exercises, changes)
       exercises.each do |exercise|
         next unless exercise.changed?
-        exercise.version_number += 1
         exercise.save!
       end
     end

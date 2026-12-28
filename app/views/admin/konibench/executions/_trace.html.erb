@@ -1,0 +1,4 @@
+<% [["Mesures", metrics], ["Requête envoyée", request_body], ["Réponse brute", raw]].each do |title, payload| %>
+  <h3><%= title %></h3>
+  <pre><%= JSON.pretty_generate(payload) %></pre>
+<% end %>

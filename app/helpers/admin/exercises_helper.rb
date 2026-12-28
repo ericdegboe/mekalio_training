@@ -95,8 +95,9 @@ module Admin
       stimuli.each_with_index.map do |spec, i|
         field = exercise.payload.dig("interaction", "fields").find { |f| f["id"] == spec["field_id"] }
         detail = spec["stimulus_spec"] || {}
+        transcript = spec["transcript"].presence if spec["kind"] == "spoken_source"
         { role: field&.fetch("label") || roles[i] || "Son #{i + 1}", field_id: spec["field_id"],
-          id: spec.fetch("stimulus_id"), text: detail["studio_text"].presence || spec["text"].presence || detail["text"],
+          id: spec.fetch("stimulus_id"), text: detail["studio_text"].presence || spec["text"].presence || transcript || detail["text"],
           ipa: detail["ipa"].presence || spec["ipa"], articulation: detail["articulation_fr"] }
       end
     end

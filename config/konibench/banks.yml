@@ -1,0 +1,40 @@
+pilote_8:
+  name: "Pilote"
+  path: docs/konibench_v2_pilote_8.json
+  sha256: e53654d7fbe42990ede484978cb328bc9277bf8ef8d8ce1c084d59382564e2b5
+  review_sha256: 00058e8d940447b8b09d7a5192e2509eca92c076eb79f7b5185b116ffc00701f
+dev_22:
+  name: "Développement"
+  path: konibench_v2/banque_dev/dev_22_restantes.json
+  sha256: 4bbe15716c5242ffd2fe15996200c03a5f49666b0615451e8e3d8ef6b6d2c270
+  review_sha256: 623c57c14a85ae0b81db46a20be32f74d40fb9b7133ec80726cc964a9f0c54e7
+vague_01_ci:
+  name: "CI"
+  path: konibench_v2/banque_test/vague_01_ci.json
+  sha256: 64945e1eaaae5391ab35eaefef2f6efe29f33eed83b6f0ca47f3fff85f0c7c55
+  review_sha256: d3fe1edc44543c3a022bc41137f35165d86940b551276d70fc8a3f0b1364f1d1
+vague_02_cp2:
+  name: "CP2"
+  path: konibench_v2/banque_test/vague_02_cp2.json
+  sha256: 4081defd1899aaedaec5be641598318099d19c5757cfd20961528b22410bdecc
+  review_sha256: d7150eb097230e734786b355d740ff4666f50282f39a3782b1d788c6458e690a
+vague_03_ce1:
+  name: "CE1"
+  path: konibench_v2/banque_test/vague_03_ce1.json
+  sha256: 7b40302c83de6ead5da5e72028d2cb570795fa206a450eb703a6600c6dc4f449
+  review_sha256: c33ebb3f4008f9828fc31b3aa90290419712129e5d80c38bda2da95c5034255f
+vague_04_ce2:
+  name: "CE2"
+  path: konibench_v2/banque_test/vague_04_ce2.json
+  sha256: 8c476fa6a6c53cbba47310d769ba935dca549829b5888ea9db6ef114e9b8e73b
+  review_sha256: 6c68e99b1b04945859bd6201429252c3957bca7b39dcbaef6644d2d6a8c54829
+vague_05_cm1:
+  name: "CM1"
+  path: konibench_v2/banque_test/vague_05_cm1.json
+  sha256: af69ad60b9ff8e1a1d14f67d0e14f6f93dd928fd0c658e92359fe09f2907ffca
+  review_sha256: a17aed237023816f59dae099f7a07f7cc74ffebb44245182d4b962621ee52c84
+vague_06_cm2:
+  name: "CM2"
+  path: konibench_v2/banque_test/vague_06_cm2.json
+  sha256: 49cc009ccfa7a30840089a6658c19b61db4637e780b6569c7ceeb5c7c6bf1548
+  review_sha256: a00d9f2b0d3f0d646647bf65892d012c40a173f65c5344ca31f230172c79fc09

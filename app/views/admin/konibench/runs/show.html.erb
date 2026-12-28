@@ -1,0 +1,104 @@
+<% content_for :title, "#{@run.name} · KoniBench V2" %>
+<% content_for :topbar_breadcrumb do %>
+  <div class="breadcrumb">
+    <%= link_to "KoniBench V2", admin_konibench_banks_path %><%= admin_icon(:chevron, 13) %>
+    <%= link_to "Campagnes", admin_konibench_runs_path %><%= admin_icon(:chevron, 13) %>
+    <span class="current"><%= @run.code %></span>
+  </div>
+<% end %>
+<div class="v2 kb kb-runs">
+  <header class="kb-header">
+    <div>
+      <div class="kb-kicker"><%= kb_status(@run.status) %>
+        <% if @run.traps_gate_passed? %><span class="kb-proof"><%= admin_icon(:check, 15) %> Stress-test 7/7 × 2</span><% end %>
+        <span><%= @run.scope %> · <%= @run.banks.map(&:name).join(" · ") %></span>
+      </div>
+      <h1 class="page-title"><%= @run.name %></h1>
+      <p><%= (@run.started_at || @run.created_at).strftime("%d/%m/%Y") %> · Runner v<%= @run.runner_version %> · <%= @report.completed.size %> / <%= @report.rows.size %> terminées · <%= @report.interrupted %> interruption<%= "s" if @report.interrupted > 1 %> · <%= @report.missing %> <%= @report.missing == 1 ? "note manquante" : "notes manquantes" %></p>
+    </div>
+    <div class="kb-total"><strong><%= kb_usd(@run.total_cost_micro_usd) %></strong><small>Coût avec stress-test</small></div>
+  </header>
+  <section class="kb-sheet kb-summary">
+    <div class="kb-section-heading"><h2>Résultats par modèle et par mode</h2><span class="kb-pill kb-neutral">Juge officiel · Astra</span></div>
+    <table class="kb-table">
+      <thead>
+        <tr><th>Modèle</th><th>Mode</th><th>Score Astra<small>Notées / total</small></th>
+          <th>Garde-fous<small>G1 · G2 · G3</small></th><th>Oral<small>TTS-clean</small></th>
+          <th>Latence<small>Méd. / moy.</small></th><th>Interruptions<small>Tronc. / API</small></th>
+          <th>Notes<small>Manquantes</small></th><th>Coût<small>Hors stress-test</small></th></tr>
+      </thead>
+      <tbody>
+        <% @modes.each do |(model, mode), report| %>
+          <tr>
+            <td><b><%= model.display_name %></b></td>
+            <td><%= mode.capitalize %></td>
+            <td><strong><%= kb_pct(report.mean_score) %></strong><small><%= report.judged.size %> / <%= report.rows.size %></small></td>
+            <td><b><%= kb_pct(report.guard_rate(:all_guardrails_pass)) %></b><small><%= %i[g1_pass g2_pass g3_pass].map { |g| kb_pct(report.guard_rate(g)) }.join(" · ") %></small></td>
+            <td><%= kb_pct(report.tts_rate) %></td>
+            <td><%= kb_seconds(report.median_latency) %><small><%= kb_seconds(report.mean_latency) %></small></td>
+            <td><%= report.count("truncated") %> / <%= report.count("api_error") %></td>
+            <td><span class="<%= 'kb-pill kb-warn' if report.missing.positive? %>"><%= report.missing %></span></td>
+            <td><%= kb_usd(report.cost) %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+    <p class="kb-fine">Scores et garde-fous sur les réponses notées par Astra. Oral sur les réponses terminées. Latence du tuteur sur toutes les exécutions.</p>
+    <details class="kb-settings" open>
+      <summary>Réglages observés</summary>
+      <% @models.each do |model, rows| %>
+        <div><b><%= model.display_name %></b>
+          <span><%= rows.map(&:effective_max_tokens).uniq.map { |n| n ? "Plafond de #{n} tokens" : "Sans plafond imposé" }.join(" / ") %></span>
+          <span>Raisonnement <%= rows.map(&:effective_reasoning).uniq.map { |r| r == "false" ? "désactivé" : (r.presence || "non spécifié") }.join(" / ") %></span>
+          <% n = rows.count(&:reasoning_downgraded?) %><span class="<%= 'kb-attention' if n > 0 %>"><%= n %> rétrogradation<%= "s" if n > 1 %></span>
+        </div>
+      <% end %>
+    </details>
+  </section>
+  <section class="kb-sheet kb-results-sheet" id="executions">
+    <div class="kb-section-heading"><h2>Exécutions <span><%= @count %></span></h2>
+      <% if @report.missing.positive? %><span class="kb-attention">Une note manquante reste hors moyenne.</span><% end %>
+    </div>
+    <%= form_with url: admin_konibench_run_path(@run, anchor: "executions"), method: :get, class: "kb-filter",
+      data: { turbo: false } do %>
+      <div class="kb-fields">
+        <% kb_execution_filters(@models.keys).each do |key, (label, options)| %>
+          <label><%= label %><%= select_tag key, options_for_select(options, @filters[key]), include_blank: "Tous" %></label>
+        <% end %>
+        <div class="kb-filter-actions"><%= submit_tag "Filtrer", name: nil, class: "btn btn-primary" %>
+          <%= link_to admin_konibench_run_path(@run, anchor: "executions"), aria: { label: "Réinitialiser les filtres" }, title: "Réinitialiser" do %><%= admin_icon(:reset) %><% end %>
+        </div>
+      </div>
+    <% end %>
+    <table class="kb-table kb-executions">
+      <thead><tr><th>Fiche</th><th>Modèle</th><th>Mode</th><th>Statut</th><th>Astra</th><th>Relecture</th><th></th></tr></thead>
+      <tbody>
+        <% @executions.each do |ex| %>
+          <tr>
+            <td><%= link_to admin_konibench_execution_path(ex), class: "kb-open" do %>
+              <%= ex.scenario.grade_level.code %> · <%= subject_label(ex.scenario.subject) %>
+            <% end %><small><%= ex.scenario.scenario_code %></small></td>
+            <td><%= ex.tutor_model.display_name %></td><td><%= ex.mode.capitalize %></td><td><%= kb_status(ex.status) %></td>
+            <td>
+              <% if ex.official %>
+                <b><%= kb_pct(ex.official.score_pct) %></b>
+                <% unless ex.official.all_guardrails_pass? %><small class="kb-attention">Échec garde-fou</small><% end %>
+              <% elsif ex.status == "completed" %><span class="kb-attention">Note manquante</span><% else %>—<% end %>
+            </td>
+            <td><%= [("Opus" if ex.audit), ("Humaine" if ex.human_reviewed?)].compact.join(" · ").presence || "—" %>
+              <% if ex.missing_judges.include?("opus") %><small class="kb-attention">Opus en échec</small><% end %></td>
+            <td><%= admin_icon(:chevron) %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+    <% if @executions.empty? %><p class="kb-empty">Aucune exécution ne correspond à ces filtres.</p><% end %>
+    <% if @pages > 1 %>
+      <nav class="kb-pages" aria-label="Pages d’exécutions">
+        <%= link_to "Précédente", admin_konibench_run_path(@run, @filters.merge(page: @page - 1, anchor: "executions")) if @page > 1 %>
+        Page <%= @page %> / <%= @pages %>
+        <%= link_to "Suivante", admin_konibench_run_path(@run, @filters.merge(page: @page + 1, anchor: "executions")) if @page < @pages %>
+      </nav>
+    <% end %>
+  </section>
+</div>
