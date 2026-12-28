@@ -1,0 +1,15 @@
+<%= form_with model: child, scope: :profile, url: url, method: method, class: "pupil-form", namespace: "child_#{child.id || 'new'}" do |form| %>
+  <div class="pupil-profile-fields">
+    <div class="pupil-form-field">
+      <%= form.label :nickname, "Surnom" %>
+      <%= form.text_field :nickname, required: true, maxlength: 24, autocomplete: "off" %>
+    </div>
+    <div class="pupil-form-field">
+      <%= form.label :grade, "Classe" %>
+      <%= form.select :grade, MekaV2::Sources::GRADES, { selected: child.grade || "CI" }, data: { choose_grade: true } %>
+    </div>
+  </div>
+  <label class="pupil-toggle"><%= form.check_box :auto_read, { checked: child.new_record? ? (child.auto_read.nil? || child.auto_read) : child.auto_read,
+    data: { auto_preference: child.new_record? ? "default" : "fixed" } } %> Lire les consignes à voix haute automatiquement</label>
+  <%= form.submit(child.new_record? ? "Ajouter le profil" : "Enregistrer", class: "pupil-secondary") %>
+<% end %>

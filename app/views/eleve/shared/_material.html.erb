@@ -1,0 +1,11 @@
+<% if material["bank"] %>
+  <% bank = VariableBank.find_by(subject: "READ", kind: "visual_atlas", active: true, code: material.fetch("bank")) %>
+  <% if bank&.entries&.dig("atlas", "glyphs") %>
+    <script type="application/json" id="meka-atlas-<%= material.fetch("bank") %>"><%= raw json_escape(bank.entries.slice("drawing", "atlas").to_json) %></script>
+  <% end %>
+<% end %>
+<div class="pupil-material" data-controller="exercise-material">
+  <script type="application/json" data-exercise-material-target="input"><%= raw json_escape(pupil_material(material).to_json) %></script>
+  <div data-exercise-material-target="canvas"></div>
+  <%= yield if block_given? %>
+</div>

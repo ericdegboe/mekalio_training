@@ -1,0 +1,26 @@
+<% submission = local_assigns[:submission] %>
+<%= form_with url: answer_eleve_unit_path(unit), class: "pupil-form pupil-response", data: { grading_form: true },
+  html: { aria: { label: "Réponse" } } do %>
+  <%= hidden_field_tag :turn, study.turn_token %>
+  <%= hidden_field_tag :gestures, "", data: { pupil_gestures: true } %>
+  <% if study.phase == "proof" %>
+    <fieldset class="pupil-fieldset">
+      <% young = %w[CI CP1 CP2 CE1].include?(unit.grade_level.code) %>
+      <% question = young ? "Qu’est-ce qui t’aide à trouver la réponse ?" : "Où vas-tu chercher ton indice ?" %>
+      <legend class="pupil-visually-hidden"><%= question %></legend>
+      <%= spoken_block question %>
+      <% choices = [["consigne", young ? "Les mots de la question" : "Dans ce que la consigne demande"],
+        ["support", young ? "Ce que je vois ou j’entends" : "Dans ce que je vois ou j’entends"]] %>
+      <% choices.each do |value, label| %>
+        <label class="pupil-option"><%= radio_button_tag :repere, value, submission&.repere == value, required: true %><span><%= label %></span></label>
+      <% end %>
+    </fieldset>
+  <% end %>
+  <% task.fields.each_with_index do |field, index| %>
+    <%= render "field", field: field, index: index, task: task, submission: submission %>
+    <% if index.zero? && @board["drawings"].any? && (measurement = @coverage&.measurement_after_choice) %>
+      <p class="pupil-measurement" role="status">Mesure obtenue · <strong><%= pupil_text(measurement) %></strong></p>
+    <% end %>
+  <% end %>
+  <%= submit_tag "Vérifier", class: "pupil-primary", name: nil %>
+<% end %>

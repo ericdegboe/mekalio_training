@@ -1,0 +1,94 @@
+module MekaV2
+  class Tutor
+    def initialize(adapter: StaticBaseline)
+      @adapter = adapter
+    end
+
+    def adapter_name = @adapter.name.demodulize.underscore
+
+    def call(exercise:, field:, mode:, reasons: {}, **context)
+      unless @adapter == StaticBaseline
+        unit = exercise.curriculum_unit
+        return @adapter.new(**context, exercise_code: exercise.payload.fetch("code", exercise.code),
+          unit_code: unit.code, subject: unit.subject, format_exercice: Pupil::Task.new(exercise).answer_format,
+          reasons: reasons).call
+      end
+
+      messages = StaticBaseline.new(exercise: exercise, field: field, errors: context.fetch(:numero_erreur),
+        mode: mode, reasons: reasons).call
+      Meka::PupilCorrection.new(answer: "", explanation: "", steps: messages).display(demonstrated: true).fetch(:steps)
+    end
+
+    class StaticBaseline
+      FRACTION_HINT = "Ta fraction a la bonne valeur. Divise le numérateur et le dénominateur par un même nombre pour la simplifier."
+
+      def initialize(exercise:, field:, errors:, mode:, reasons:)
+        @exercise, @field, @errors, @mode, @reasons = exercise, field, errors, mode, reasons
+      end
+
+      def call
+        case @mode
+        when :hint
+          return [FRACTION_HINT] if @reasons.value?(:reduce)
+
+          [hints.fetch(@errors - 1, default_hint)]
+        when :proof then [hints.first || default_hint]
+        when :demonstration
+          @reasons.value?(:reduce) ? [FRACTION_HINT, *demonstration] : demonstration
+        when :transmission then ["Tu as trouvé la réponse.", notion]
+        when :review then [course_rule]
+        else []
+        end
+      end
+
+      private
+
+      def strategy
+        @strategy ||= begin
+          candidates = @exercise.possible_errors
+          item = candidates.find { |e| @field && Array(e.applies_when).include?(@field) } || candidates.first
+          item&.strategy || {}
+        end
+      end
+
+      def hints = Array(strategy["hints"]).grep(String).reject(&:blank?)
+
+      def default_hint = "Relis la question. Repère ce que tu dois trouver."
+
+      def notion
+        correction = @exercise.payload["correction"] || {}
+        correction["explanation"].presence || strategy.dig("analogue", "principle").presence || course_rule
+      end
+
+      def course_rule
+        lesson = @exercise.lesson
+        lesson.autonomy_contract.dig("native_course", "rule").presence || lesson.representations["rule"].presence ||
+          lesson.representations["abstract"].presence || @exercise.curriculum_unit.objective
+      end
+
+      def demonstration
+        correction = @exercise.payload.fetch("correction")
+        steps = Array(correction["steps"]).grep(String).reject(&:blank?)
+        steps = Array(strategy.dig("demonstration", "guidance")).grep(String) if steps.empty?
+        result = correction["answer"].presence
+        (steps + (result.is_a?(String) ? [result] : solution)).uniq
+      end
+
+      def solution
+        fields = @exercise.payload.dig("interaction", "fields").index_by { |field| field.fetch("id") }
+        @exercise.payload.dig("correction", "controls").filter_map do |control|
+          next unless control["mode"] == "automatique"
+          field = fields.fetch(control.fetch("field"))
+          answer = control["reference"]
+          if field["indexing"] == "position_zero" && answer.is_a?(Array)
+            answer = answer.map { |index| field.fetch("options")[index] }
+          end
+          answer = answer.flatten.join(" puis ") if answer.is_a?(Array)
+          answer = control["model"] if answer.blank? && control["rule"] == "expression_structuree"
+          next if answer.blank?
+          "#{field.fetch('label').sub(/[?\s]+\z/, '')} : #{answer}."
+        end
+      end
+    end
+  end
+end

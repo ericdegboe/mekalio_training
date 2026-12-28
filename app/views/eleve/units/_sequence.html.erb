@@ -1,0 +1,14 @@
+<% id = field.fetch("id") %>
+<% options = field.fetch("options").map.with_index do |option, i|
+     [task.option_label(field, i), i, (task.reading? ? {} : { data: { native_option: option } })]
+   end %>
+<div class="pupil-answer-sequence" data-answer-sequence="<%= id %>">
+  <% task.selection_count(field).times do |index| %>
+    <% value = Array(local_assigns[:previous])[index] %>
+    <% selected = field["indexing"] == "position_zero" ? value : field.fetch("options").index(value) %>
+    <% slot = "answer_#{id}_#{index + 1}" %>
+    <%= label_tag slot, index.zero? ? "1er choix" : "#{index + 1}e choix" %>
+    <%= select_tag "answer[#{id}][]", options_for_select(options, selected), id: slot, include_blank: "Choisir",
+      required: field["required"], aria: { describedby: hint_id } %>
+  <% end %>
+</div>

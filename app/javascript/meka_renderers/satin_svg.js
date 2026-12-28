@@ -11,7 +11,14 @@ export function mountSatinArtwork(root, replacements, signal, active = () => tru
     rouge: "sepia(.3) saturate(1.6) hue-rotate(322deg)",
     bleu: "sepia(.5) saturate(1.6) hue-rotate(166deg)",
     vert: "sepia(.6) saturate(1.5) hue-rotate(48deg)",
-    jaune: "sepia(.65) saturate(1.7)"
+    jaune: "sepia(.65) saturate(1.7)",
+    "toile-verte": "hue-rotate(-105deg) saturate(1.8)",
+    "toile-rouge": "hue-rotate(135deg) saturate(2.8)",
+    "bille-bleue": "saturate(2)",
+    "bille-jaune": "sepia(1) saturate(2.25)",
+    "bille-verte": "saturate(2) hue-rotate(-92deg)",
+    "cauri-rouge": "brightness(.53) sepia(1) hue-rotate(-44deg) saturate(2.9)",
+    "cauri-bleu": "sepia(1) saturate(3) hue-rotate(168deg) brightness(.88)"
   }
   const reusable = Object.values(replacements).flatMap(artwork =>
     artwork.placements.filter(placement => placement.board && placement.selector))
@@ -36,6 +43,9 @@ export function mountSatinArtwork(root, replacements, signal, active = () => tru
     picture.setAttribute("preserveAspectRatio",
       placement.stretch ? "none" : placement.crop ? "xMidYMax meet" : "xMidYMid meet")
     if (variants[placement.tint]) image.style.filter = variants[placement.tint]
+    if (Number.isFinite(placement.rotate)) {
+      picture.setAttribute("transform", "rotate(" + placement.rotate + " " + (box.x + box.width / 2) + " " + (box.y + box.height / 2) + ")")
+    }
     if (placement.crop) {
       picture.style.pointerEvents = "none"
       picture.setAttribute("viewBox", placement.crop.join(" "))
@@ -76,7 +86,7 @@ export function mountSatinArtwork(root, replacements, signal, active = () => tru
   }
 
   async function apply(svg) {
-    if (!svg.isConnected || !active() || signal?.aborted) return
+    if (!svg.isConnected || !active() || signal?.aborted || !svg.checkVisibility({ opacityProperty: true, visibilityProperty: true })) return
     const source = svgSignature(svg)
     const digest = await crypto.subtle.digest("SHA-256", encoder.encode(source))
     const id = Array.from(new Uint8Array(digest), n => n.toString(16).padStart(2, "0")).join("")
@@ -86,10 +96,12 @@ export function mountSatinArtwork(root, replacements, signal, active = () => tru
     function add(node, placement) {
       if (!node || targets.some(target => target.node === node)) return
 
-      const box = placement.box ? new DOMRect(...placement.box) : node.getBBox()
+      const outline = placement.box_from && node.querySelector(placement.box_from)
+      const box = placement.box ? new DOMRect(...placement.box) : (outline || node).getBBox()
       if (!box.width || !box.height) return
 
       const concealed = (placement.hide_siblings || []).map(index => node.parentElement.children[index]).filter(Boolean)
+      if (placement.hide_next && node.nextElementSibling?.matches(placement.hide_next)) concealed.push(node.nextElementSibling)
       targets.push({ node, url: placement.url, box, placement, concealed })
     }
 
@@ -107,34 +119,46 @@ export function mountSatinArtwork(root, replacements, signal, active = () => tru
       for (const placement of reusable) {
         if (!svg.matches(placement.board)) continue
 
-        for (const node of svg.querySelectorAll(placement.selector)) add(node, placement)
+        if (placement.selector === ":scope") {
+          if (!targets.length) add(svg, placement)
+        } else {
+          for (const node of svg.querySelectorAll(placement.selector)) add(node, placement)
+        }
       }
     }
     if (!targets.length || targets.some(({ box }) => !box.width || !box.height)) return
-    if (!(await Promise.all(targets.map(({ url }) => preload(url)))).every(Boolean)) return
+    const available = await Promise.all(targets.map(({ url }) => preload(url)))
     if (signal?.aborted || !active() || !svg.isConnected || source !== svgSignature(svg)) return
 
-    for (const { node, url, box, placement, concealed } of targets) replaceDrawing(node, url, box, placement, concealed)
+    targets.forEach(({ node, url, box, placement, concealed }, index) => {
+      if (available[index]) replaceDrawing(node, url, box, placement, concealed)
+    })
   }
 
   function scan() {
-    if (!active()) return
+    if (!active()) return []
+    const work = []
     for (const svg of root.querySelectorAll("svg")) {
       if (inspected.has(svg) || !svg.getClientRects().length) continue
 
       const parent = svg.parentElement?.closest("svg")
       const parentWork = inspected.get(parent) || Promise.resolve()
-      inspected.set(svg, parentWork.then(() => apply(svg)))
+      const task = parentWork.then(() => apply(svg))
+      inspected.set(svg, task)
+      work.push(task)
     }
+    return work
   }
 
-  scan()
-  const observer = new MutationObserver(scan)
+  const refresh = () => Promise.allSettled(scan())
+  const initial = refresh()
+  const observer = new MutationObserver(refresh)
   observer.observe(root, { childList: true, subtree: true, attributes: true, attributeFilter: ["hidden"] })
-  const visibility = new IntersectionObserver(scan)
+  const visibility = new IntersectionObserver(refresh)
   visibility.observe(root.host || root)
   signal?.addEventListener("abort", () => {
     observer.disconnect()
     visibility.disconnect()
   }, { once: true })
+  return initial
 }

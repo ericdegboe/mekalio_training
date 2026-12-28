@@ -44,12 +44,15 @@ class MekaV2Test < ActionDispatch::IntegrationTest
     end
   end
 
-  test "twenty business tables, four GIN indexes, and PostgreSQL rejects invalid writes without Rails validations" do
+  test "the catalogue and pupil tables preserve the schema and database constraints" do
     db = ApplicationRecord.connection
     tables = db.tables - %w[schema_migrations ar_internal_metadata]
     schema = Rails.root.join("db/schema.rb").read.scan(/create_table "([^"]+)"/).flatten
-    assert_equal 20, tables.size
+    assert_equal %w[pupil_families pupil_profiles pupil_studies pupil_turns], tables.grep(/\Apupil_/).sort
+    assert_equal 20, tables.reject { |table| table.start_with?("pupil_") }.size
     assert_equal tables.sort, schema.sort
+    assert db.index_exists?(:pupil_turns, %i[study_id turn_index], unique: true)
+    assert db.foreign_key_exists?(:pupil_turns, :pupil_studies, column: :study_id)
     assert_equal %w[exercises.tags lexical_entries.subject_scopes lexical_entries.tags variable_banks.tags],
       tables.flat_map { |t| db.indexes(t).select { |i| i.using == :gin }.map { |i| "#{t}.#{i.columns.sole}" } }.sort
     import("MATH", MATH_UNIT)

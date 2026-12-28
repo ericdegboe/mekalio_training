@@ -1,0 +1,63 @@
+<% if @task.clips.any? %>
+  <div class="pupil-stimuli" aria-label="À écouter">
+    <% @task.clips.each_with_index do |clip, index| %>
+      <div class="pupil-audio">
+        <button type="button" class="pupil-speak" aria-label="Écouter <%= @task.clips.one? ? "le message" : "le son #{index + 1}" %>" aria-pressed="false"
+          data-stimulus="<%= stimulus_eleve_unit_path(@unit, slot: index, tour: @study.turn_token) %>">
+          <%= lucide_icon("volume-2", size: 21) %>
+        </button>
+        <span><%= @task.clips.one? ? "Écouter le message" : "Écoute #{index + 1}" %></span>
+      </div>
+    <% end %>
+    <p class="pupil-audio-message" role="status" hidden>La lecture audio est indisponible.</p>
+  </div>
+<% end %>
+<% material = @task.native_board %>
+<% drawings = @task.clips.empty? ? @board.fetch("drawings") : [] %>
+<% support = @task.support %>
+<% if support&.fetch("type") == "tableau" %>
+  <% coverage = @coverage %>
+  <% figures = drawings.empty? ? [] : @board.fetch("visual_data", []) %>
+  <% fallback = coverage.fallback?(material: material, figures: figures) %>
+  <% captions = coverage.captions(figures) if fallback %>
+<% end %>
+<% if material %>
+  <%= tag.div data: { pupil_native_board: true, pupil_repeats_table: (true if fallback) },
+    role: ("group" if fallback), aria: { label: (coverage.description if fallback) } do %>
+    <%= render "eleve/shared/material", material: material.merge("satin" => pupil_artwork(@task.exercise)) %>
+  <% end %>
+<% end %>
+<% if drawings.any? %>
+  <div class="<%= class_names("pupil-board", "pupil-scenes": drawings.size > 1) %>">
+    <% drawings.each_with_index do |drawing, index| %>
+      <% alt = @board.dig("reading_alts", index) || @board.dig("visual_data", index, "label") %>
+      <% alt = coverage.description if fallback && index.zero? %>
+      <% image = image_tag drawing, alt: alt.to_s, class: "pupil-drawing", data: { pupil_repeats_table: (true if fallback) } %>
+      <% if captions %>
+        <figure><%= image %><figcaption><%= pupil_text(captions.fetch(index)) %></figcaption></figure>
+      <% elsif @board.dig("visual_data", index, "plates").to_i >= 4 %>
+        <div class="pupil-plates" data-plates="<%= @board.dig("visual_data", index, "plates") %>"><%= image %></div>
+      <% else %>
+        <%= image %>
+      <% end %>
+    <% end %>
+  </div>
+<% end %>
+<% if @board.fetch("moves").compact.any? %>
+  <%= render "gestures", board: @board, unit: @unit, study: @study %>
+<% end %>
+<% if support %>
+  <% if support["type"] == "texte_partage" && !@board["includes_reading_text"] && support["text"].presence && support["text"] !~ /\AÉcoute\.?\z/ %>
+    <section class="pupil-reading">
+      <h3><%= pupil_text(support["title"].presence || "À lire") %></h3>
+      <% if @task.reading? %>
+        <% display = reading_text(support["text"], reading_parameters(@task.exercise), options: reading_case_options(@task.fields)) %>
+      <% end %>
+      <%= spoken_block support["text"], audible: !@task.silent_text?, display: display %>
+    </section>
+  <% elsif support["type"] == "tableau" %>
+    <% table = render "support_table", support: support %>
+    <%= tag.div table, data: { pupil_table: true, pupil_fallback: (true if fallback) } %>
+    <% if fallback %><noscript><%= table %></noscript><% end %>
+  <% end %>
+<% end %>

@@ -12,7 +12,13 @@ export function svgSignature(svg) {
     if (node.nodeType !== Node.ELEMENT_NODE || descriptions.has(node.localName)) return null
     const attrs = [...node.attributes].filter(attr => !ignored.test(attr.name))
       .filter(attr => node !== svg || !svg.hasAttribute("viewBox") || !["width", "height"].includes(attr.name))
-      .map(attr => [attr.name, ref(attr.value)]).sort(([a], [b]) => a.localeCompare(b))
+      .map(attr => {
+        if (attr.name === "class" && /\bpupil-(?:collection|native)-answer-art\b/.test(attr.value)) {
+          return [attr.name, attr.value.replace(/(?:^|\s)pupil-(?:collection|native)-answer-art\b/g, "").trim()]
+        }
+        return [attr.name, ref(attr.value)]
+      }).filter(([name, value]) => name !== "class" || value || node.getAttribute("class") === "")
+      .sort(([a], [b]) => a.localeCompare(b))
     return [node.localName, attrs, [...node.childNodes].map(canonical).filter(item => item !== null)]
   }
 

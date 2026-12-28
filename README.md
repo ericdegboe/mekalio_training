@@ -122,3 +122,11 @@ bin/rails runner script/check_primary_rendering.rb
 La première commande vérifie le contenu des documents et des fiches dans la transaction puis répète l’import. Une révision locale conserve les versions précédentes. Un brouillon généré et non attribué est archivé si une nouvelle version de la même unité le remplace. Un avis ou une affectation existante bloque ce remplacement automatique. Le reçu local conserve les lots antérieurs. La seconde commande ne fait que lire la base.
 
 La tâche générique `mekalio:import_primary` appelle le service transactionnel seul. Elle ne réalise pas les contrôles supplémentaires du script local ni l’archivage de ses anciens brouillons. Les fiches de vérification, rappel et bilan sont isolées de l’entraînement de l’enfant. Les objets complets comprennent les réponses et les indications destinées aux adultes. Utiliser uniquement la projection de scène publique pour l’enfant. L’import ne produit aucune affectation, notification ou validation pédagogique.
+
+## Interface élève MEKA V2
+
+L’espace local s’ouvre sur [Mon primaire](http://127.0.0.1:3001/eleve). Après les migrations, `bin/rails runner script/seed_eleve_demo.rb` crée ou retrouve le compte local `famille.demo@meka.test` avec le mot de passe `Cahier-vivant-2026` et un profil de démonstration par classe. Le seed refuse de s’exécuter hors de la base locale de développement.
+
+Les exercices utilisent la correction Rails et un état par enfant, unité et tour. Pour les lecteurs CP2–CM2, Chrome et Playwright sont nécessaires sur la machine hôte. Ils ouvrent les fichiers signés dans un navigateur privé sans accès au réseau. L’application récupère les dessins SVG de la planche et les commandes de manipulation autorisées. Le lecteur de relecture lui-même reste dans l’espace admin.
+
+La voix du navigateur accompagne le texte affiché. La synthèse locale d’un stimulus protégé exige une autorisation explicite dans le catalogue. Les fiches dont le son doit être validé affichent une possibilité de poursuivre le parcours sans attribuer de maîtrise.

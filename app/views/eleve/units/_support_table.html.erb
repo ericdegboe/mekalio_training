@@ -1,0 +1,16 @@
+<div class="pupil-table" tabindex="0" role="region" aria-label="<%= pupil_text(support["title"].presence || 'Tableau du cahier') %>">
+  <table>
+    <% if support["title"].present? %><caption><%= pupil_text(support["title"]) %></caption><% end %>
+    <thead><tr><% support.fetch("columns", []).each_with_index do |column, index| %>
+      <% unit = support["units"]&.[](index).presence %>
+      <% label = pupil_text(column) %>
+      <% label = "#{label} (#{unit})" if unit && !label.end_with?("(#{unit})") %>
+      <th scope="col"><%= label %></th>
+    <% end %></tr></thead>
+    <tbody>
+      <% support.fetch("rows", []).each do |row| %>
+        <tr><% row.each do |value| %><td><%= pupil_text(value) %></td><% end %></tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>

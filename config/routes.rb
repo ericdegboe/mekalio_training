@@ -24,6 +24,32 @@ Rails.application.routes.draw do
   post "/login", to: "sessions#create"
   delete "/logout", to: "sessions#destroy", as: :logout
 
+  namespace :eleve do
+    root "home#show"
+    get "connexion", to: "access#new", as: :login
+    post "connexion", to: "access#create"
+    get "inscription", to: "access#register", as: :registration
+    post "inscription", to: "access#signup"
+    delete "deconnexion", to: "access#destroy", as: :logout
+    get "parent", to: "parents#show", as: :parent
+    post "parent/acces", to: "parents#unlock", as: :parent_access
+    post "profils", to: "parents#create", as: :profiles
+    patch "profils/:id", to: "parents#update", as: :profile
+    post "profils/:id/ouvrir", to: "home#select", as: :select_profile
+    post "apparence", to: "home#theme", as: :theme
+    get "visuels/:slug", to: "assets#show", as: :artwork, constraints: { slug: /[a-z0-9-]+/ }
+    resources :units, path: "unites", only: :show do
+      member do
+        post :start, path: "commencer"
+        get :practice, path: "exercices"
+        post :answer, path: "repondre"
+        post :advance, path: "continuer"
+        post :gesture, path: "manipuler"
+        get "ecouter/:slot", action: :stimulus, as: :stimulus, constraints: { slot: /[0-9]+/ }
+      end
+    end
+  end
+
   namespace :admin do
     root to: "catalogue#overview"
     get "classes/:grade", to: "catalogue#classroom", as: :class

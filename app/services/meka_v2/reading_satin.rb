@@ -17,11 +17,11 @@ module MekaV2
 
     module_function
 
-    def render(source, unit_code)
+    def render(source, unit_code, thumbnails: false)
       return source unless unit_code == BOWLS || MODELS.include?(unit_code)
 
       document = Nokogiri::XML(source) { |config| config.strict.nonet }
-      png = Hash.new { |cache, id| cache[id] = SatinLibrary.open.data_uri(id) }
+      png = Hash.new { |cache, id| cache[id] = thumbnails ? thumbnail(id) : SatinLibrary.open.data_uri(id) }
       modified = if unit_code == BOWLS
         document.xpath("//*[local-name()='svg' and @viewBox='0 0 120 116']").count do |bowl|
           render_bowl(bowl, png)
@@ -44,6 +44,11 @@ module MekaV2
       end
       document.root.prepend_child(definitions)
       document.to_xml
+    end
+
+    def thumbnail(id)
+      path = Rails.root.join("app/assets/images/eleve/lecture/#{id}.png")
+      "data:image/png;base64,#{Base64.strict_encode64(path.binread)}" if path.file?
     end
 
     def render_bowl(bowl, png)

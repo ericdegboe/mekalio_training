@@ -1,0 +1,14 @@
+<section class="pupil-access pupil-surface">
+  <%= render "eleve/shared/page_heading", heading: "Créer un compte famille" %>
+  <%= form_with model: @account, scope: :account, url: eleve_registration_path, class: "pupil-form" do |form| %>
+    <%= form.label :email, "Adresse e-mail du parent" %>
+    <%= form.email_field :email, required: true, autocomplete: "username" %>
+    <%= form.label :password, "Mot de passe, 10 caractères minimum" %>
+    <%= form.password_field :password, required: true, minlength: 10, autocomplete: "new-password" %>
+    <%= form.label :password_confirmation, "Confirmer le mot de passe" %>
+    <%= form.password_field :password_confirmation, required: true, minlength: 10, autocomplete: "new-password" %>
+    <label class="pupil-toggle"><%= check_box_tag :consent, "1", params[:consent] == "1", required: true %> J’autorise la création de profils enfants et le suivi de leur progression.</label>
+    <%= form.submit "Créer le compte", class: "pupil-primary" %>
+  <% end %>
+  <%= link_to "J’ai déjà un compte", eleve_login_path %>
+</section>

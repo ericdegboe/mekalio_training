@@ -1,0 +1,4 @@
+<% if MekaV2::Pupil::Programme.optional?(unit) %>
+  <% destination = next_unit ? eleve_unit_path(next_unit) : eleve_root_path(matiere: unit.subject, classe: unit.grade_level.code) %>
+  <%= link_to destination, class: "pupil-text-button" do %>Je passe <%= lucide_icon("arrow-right") %><% end %>
+<% end %>

@@ -1,0 +1,76 @@
+<% name = field.fetch("id") %>
+<% submission = local_assigns[:submission] %>
+<% verdict = submission&.field_verdicts&.fetch(name, nil) %>
+<% previous = submission.submitted_answer[name] if verdict == "juste" %>
+<% options = field.fetch("options") %>
+<% type = field.fetch("type") %>
+<% multiple = type == "selection_multiple" %>
+<% count = task.selection_count(field) if multiple %>
+<% tiles = task.tiles(field) %>
+<% paths = task.vector_material(field, index) %>
+<% single = task.fields.one? %>
+<% hint = task.answer_hint(field) if single %>
+<% hint_id = "answer_#{name}_hint" if hint %>
+<% label = pupil_text(field.fetch("label")) %>
+<% speak_label = !single && (%w[CI CP2].include?(task.exercise.curriculum_unit.grade_level.code) ||
+  task.steps.none? { |step| pupil_text(step["prompt"]).squish == label.squish }) %>
+<%= tag.fieldset class: "pupil-fieldset", aria: { describedby: hint_id }, data: { answer_count: count } do %>
+  <legend class="<%= 'pupil-visually-hidden' if single %>">
+    <% if speak_label %>
+      <span class="pupil-subquestion" data-speak-block>
+        <%= pupil_speaker("Écouter la question", size: 17) %>
+        <span data-speak-text><%= label %></span>
+      </span>
+    <% else %>
+      <%= label %>
+    <% end %>
+    <% if !single && multiple %><output class="pupil-choice-counter" data-answer-progress hidden></output><% end %>
+  </legend>
+  <% if %w[juste incorrect].include?(verdict) %>
+    <p class="pupil-field-result" data-verdict="<%= verdict %>"><%= verdict == "juste" ? "Juste" : "À revoir" %></p>
+  <% end %>
+  <% if hint %>
+    <div class="pupil-answer-guide">
+      <span class="pupil-field-hint" id="<%= hint_id %>"><%= hint %></span>
+      <% if multiple %><output class="pupil-choice-counter" data-answer-progress hidden></output><% end %>
+    </div>
+  <% end %>
+
+  <% if %w[ordre passage].include?(type) %>
+    <%= render "sequence", field: field, task: task, hint_id: hint_id, previous: previous %>
+  <% elsif type == "fraction" %>
+    <%= render "fraction", field: field, hint_id: hint_id, allow_whole_number: task.whole_number_fraction?(field), previous: previous %>
+  <% elsif %w[entier decimal].include?(type) %>
+    <div class="pupil-number-answer">
+      <% unit = field["unit"].presence %>
+      <%= text_field_tag "answer[#{name}]", previous, aria: { label: label, describedby: [hint_id, ("answer_#{name}_unit" if unit)].compact.join(" ").presence },
+        inputmode: type == "entier" ? "numeric" : "decimal", autocomplete: "off", maxlength: 96, required: field["required"] %>
+      <% if unit %><span id="answer_<%= name %>_unit" class="pupil-answer-unit"><%= unit %></span><% end %>
+    </div>
+  <% elsif %w[choix selection_multiple].include?(type) %>
+    <% if tiles || paths %>
+      <%= render layout: "eleve/shared/material", locals: { material: tiles || paths } do %>
+        <div class="pupil-choices">
+          <% options.each_index do |i| %>
+            <%= render "option", field: field, index: i, task: task, multiple: multiple, material: tiles, vector: paths.present?, previous: previous %>
+          <% end %>
+        </div>
+      <% end %>
+    <% else %>
+      <div class="pupil-choices">
+        <% options.each_index do |i| %>
+          <%= render "option", field: field, index: i, task: task, multiple: multiple, material: nil, vector: false, previous: previous %>
+        <% end %>
+      </div>
+    <% end %>
+  <% elsif type == "pliage_cube" %>
+    <div class="pupil-answer-sequence">
+      <%= label_tag "#{name}_column", "Colonne" %>
+      <%= number_field_tag "answer[#{name}][]", Array(previous)[0], min: 0, id: "#{name}_column", required: true %>
+      <%= label_tag "#{name}_row", "Ligne" %>
+      <%= number_field_tag "answer[#{name}][]", Array(previous)[1], min: 0, id: "#{name}_row", required: true %>
+    </div>
+  <% else %>
+    <%= text_field_tag "answer[#{name}]", previous, aria: { label: label, describedby: hint_id }, autocomplete: "off", maxlength: 180, required: field["required"] %>
+  <% end %>
+<% end %>

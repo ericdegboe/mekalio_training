@@ -1,0 +1,178 @@
+// Installed inside the isolated catalogue page. Only the names, ranges and
+// positions of public drawing controls cross the boundary to the pupil view.
+module.exports = function installPupilGestures() {
+  const forbidden = /vérifi|corrig|solution|réponse|valid|confirm|indice|rappel|aide|bilan|démonstration|je ne sais pas|j’hésite/i
+  const forbiddenAction = /verify|check|reveal|solution|correct|answer|feedback|grade|confirm|hint|demo|submit|recall|pause|select|pick|option|hesitate|bank|word/i
+  const gestures = /^(move|next|undo|reset|restart|clear|pour|trade|trace|erase|fold|unfold|align|drag|slide|give|add|start|measure|place|step|mark|tap|action)$/i
+  const safeLabels = /^(?:verser|transvaser|remplir|poser|ajouter|retirer|déplacer|tracer|plier|déplier|pivoter|tourner|regrouper|échanger|former|partager|avancer|reculer|décomposer|superposer|recommencer|annuler|effacer|montrer la pesée|passer à la représentation|comparer les longueurs|ranger les bandes|piquer en [ab]|relier)(?:\s|$)/i
+
+  function allowed(button) {
+    const label = button.textContent.trim() || button.getAttribute("aria-label") || ""
+    const { act, do: command, action, token } = button.dataset
+    return button.checkVisibility({ visibilityProperty: true }) && label.length <= 100 &&
+      !button.matches("[data-field],[data-key],[data-value],[data-option],:is(form) [type=submit]") &&
+      !forbidden.test([label, button.getAttribute("aria-label"), button.title].join(" ")) &&
+      ![act, command, action, token].some(value => value && forbiddenAction.test(value))
+  }
+
+  function range(max, make) {
+    if (!Number.isInteger(max) || max < 0 || max > 32) return []
+    return Array.from({ length: max + 1 }, (_, index) => make(index))
+  }
+
+  // Preserve the ordering of saved p2 positions. New actions are appended,
+  // even when they appear before existing controls in the sealed reader.
+  function original(button) {
+    const label = button.textContent.trim() || button.getAttribute("aria-label") || ""
+    const action = button.dataset.act || button.dataset.do || button.dataset.action || ""
+    const token = button.dataset.token || ""
+    if (token === "ruler25" && button.dataset.geo === "ruler" && !button.disabled) {
+      const limit = Number(button.dataset.nx)
+      return range(limit, index => {
+        const offset = (index + 0.5) / (limit + 1)
+        return { button, label: "Marquer la graduation " + index, group: "Graduation", short: String(index),
+          point: button.dataset.ny === "1" ? [0.5, offset] : [offset, 0.5] }
+      })
+    }
+    if (action === "move" && /^radius:\d{1,2}$/.test(token)) {
+      const short = token.split(":")[1] + " cm"
+      return [{ button, label: "Ouvrir le compas à " + short, group: "Compas", short }]
+    }
+    if (action === "move" && /^dir25:[1-6]$/.test(token)) {
+      const short = token.split(":")[1]
+      return [{ button, label: "Choisir la direction " + short, group: "Direction", short }]
+    }
+    if (safeLabels.test(label) && (gestures.test(action) || !action) &&
+        (!button.disabled || /^(?:Annuler|Recommencer|Comparer les longueurs|Ranger les bandes|Piquer|Relier)/i.test(label))) {
+      return [{ button, label }]
+    }
+    return []
+  }
+
+  function extra(button) {
+    const { act, token = "", geo, identifier, plane, count, area } = button.dataset
+    if (act !== "move") return []
+    const label = button.textContent.trim() || button.getAttribute("aria-label") || ""
+    const one = (title = label, group, short) => [{ button, label: title, group, short }]
+    if (geo === "point" && token === "grid25" && /^[A-Z](?:\/[A-Z])?$/.test(identifier)) {
+      const nx = Number(button.dataset.nx), ny = Number(button.dataset.ny)
+      if (![nx, ny].every(n => Number.isInteger(n) && n >= 1 && n <= 32)) return []
+      return [{ button, label: identifier === "O" ? "Placer la pointe" : "Placer le point " + identifier,
+        inputs: [["Colonne", nx], ["Ligne", ny]],
+        coordinates: ([x, y]) => [(x + 0.5) / (nx + 1), 1 - (y + 0.5) / (ny + 1)] }]
+    }
+    if (/^pin[HM]:point$/.test(token) && plane) {
+      const [, , , , nx, ny, kind] = plane.split(",").map(Number)
+      if (kind !== 0 || !/une (?:colonne|ligne)/i.test(label)) return []
+      const vertical = /une ligne/i.test(label)
+      const max = vertical ? ny : nx
+      if (!max) return []
+      const group = (vertical ? "Ligne" : "Colonne") + " de " + token[3]
+      return range(max, i => ({ button, group, short: String(i), label: group + " · " + i,
+        point: vertical ? [0.5, 1 - i / max] : [i / max, 0.5] }))
+    }
+    if (/^bar[0-9]$/.test(area) && count && token.startsWith(area + ":")) {
+      const [width, height, pad] = count.split(",").map(Number)
+      if (width !== 1 || pad !== 0 || height < 1) return []
+      const group = label.match(/^Hauteur pour ([^.]+)/)?.[1] || "Barre " + (Number(area.slice(3)) + 1)
+      return range(height - 1, i => ({ button, group, short: String(i + 1), label: group + " · " + (i + 1) + " pas",
+        point: [0.5, 1 - (i + 0.5) / height] }))
+    }
+    if (/^(?:anchor|fourth)$/.test(area) && count && token === area + ":0") {
+      const [width, height, pad] = count.split(",").map(Number)
+      if (![width, height].every(n => Number.isInteger(n) && n >= 3 && n <= 32) || ![0, 1].includes(pad)) return []
+      return [{ button, label: area === "anchor" ? "Placer l’équerre" : "Placer D",
+        inputs: [["Colonne", width - 1 - pad, pad], ["Ligne", height - 1 - pad, pad]],
+        coordinates: ([x, y]) => [(x + 0.5) / width, 1 - (y + 0.5) / height] }]
+    }
+    if (/^sq25:[ABCGD]$/.test(token)) return one("Poser l’équerre " + label[0].toLowerCase() + label.slice(1), "Équerre", label)
+    if (/^origin:[12]$/.test(token)) return one("Placer le zéro " + label.toLowerCase(), "Zéro", label)
+    if (/^ray:\d{1,2}$/.test(token) && /^[A-Z]$/.test(label)) return one("Tracer vers " + label, "Tracer vers", label)
+    if (/^lens25:[A-D]$/.test(token)) return one("Placer le guide sur " + token.at(-1), "Guide", label)
+    if (/^gap25:\d$/.test(token)) return one(button.getAttribute("aria-label") || label, "Compas", label)
+    if (/^round25:\d+,\d+:\d$/.test(token)) return one("Tracer le cercle")
+    if (/^(?:east|north):-?1$/.test(token)) {
+      const direction = { "east:-1": "à gauche", "east:1": "à droite", "north:1": "en haut", "north:-1": "en bas" }
+      return one("Déplacer le fanion " + direction[token], "Fanion", label)
+    }
+    if (/^lid:-?1$/.test(token)) return one(token === "lid:1" ? "Fixer en bas" : "Fixer en haut")
+    if (/^pen:[HM]$/.test(token)) return one("Choisir le point " + token.at(-1))
+    if (/^graduation:\d+$/.test(token)) return one("Choisir le pas " + label, "Pas", label)
+    if (/^comma:\d+$/.test(token)) return one(label, "Virgule après", label.replace(/^Placer la virgule après /i, ""))
+    if (/^tick:\d+$/.test(token)) {
+      const arrival = label.match(/^Arrivée à (.+)/)
+      const mark = label.match(/(?:Marque |sur le trait )(\d+)/)
+      return one(label, arrival ? "Arrivée" : mark ? "Trait" : "Pas depuis le départ",
+        arrival?.[1] || mark?.[1] || token.split(":")[1])
+    }
+    // Only direct manipulation tokens. Never forward arbitrary catalogue
+    // actions, answer fields or commands for help, grading and correction.
+    if (/^(?:rule25|set25|equal25|fold25|side25:(?:lift|close|open)|pen25:[A-Z]|edge:[12]|drawn:1|flip:1|fold(?::1)?|extend|part:[0-3]|slope:(?:0|90)|guide[AB]|equal)$/.test(token)) return one()
+    if (/^(?:place|tips|slide|length|angle|spin|flip|hidden|edge|pivot:[12]|cm)$/.test(token) &&
+        /^(?:Placer la règle|Repérer les deux bouts|Faire glisser|Mesurer|Poser l’équerre|Faire tourner|Retourner la boîte|Voir en pointillés|Sur [OA]|Agrandir un décimètre)/i.test(label)) return one()
+    if (/^[A-H]$/.test(token) && /^Point [A-H]$/.test(label)) return one(label, "Point", token)
+    return []
+  }
+
+  function drafts(root) {
+    // "write" is the sealed reader's scratchpad. It is distinct from the
+    // graded "key" and "field" inputs. Only these two instruments are writable.
+    const candidates = root.querySelectorAll('input[data-write="land"], input[data-write="ray"]')
+    return [...candidates].filter(node => allowed(node) && !node.readOnly).flatMap(button => {
+      if (button.dataset.write === "ray") {
+        return [{ button, label: "Tracer le rayon", inputs: [["Angle en degrés", 180]], write: true }]
+      }
+      const ticks = [...root.querySelectorAll("svg.e-drawing text")].map(node => node.textContent.trim()).filter(t => /^\d+$/.test(t))
+      return range(Math.max(...ticks.map(Number)), value => ({ button, group: "Graduation", short: String(value),
+        label: "Placer la droite à la graduation " + value, write: true, value }))
+    })
+  }
+
+  window.pupilMoves = () => {
+    const root = pupilMain()
+    const buttons = [...root.querySelectorAll("button")].filter(allowed)
+    const previous = buttons.flatMap(original)
+    const used = new Set(previous.map(move => move.button.dataset.token))
+    const additions = []
+    for (const button of buttons) {
+      if (used.has(button.dataset.token)) continue
+      const moves = extra(button)
+      if (moves.length) {
+        used.add(button.dataset.token)
+        additions.push(...moves)
+      }
+    }
+    return [...previous, ...additions, ...drafts(root)].slice(0, 64)
+  }
+
+  window.pupilConstruction = () => {
+    const control = pupilMain().querySelector('.e-course button[data-act="move"][data-token="construct"]')
+    if (control && allowed(control) && !control.disabled &&
+        /^(?:Voir la construction|Voir la démarche|Revenir au départ)$/.test(control.textContent.trim())) return control
+  }
+
+  window.replayPupilMove = index => {
+    if (Number.isInteger(index)) {
+      const button = pupilLegacyMoves()[index]
+      if (!button || !allowed(button)) return false
+      button.click()
+      return button.textContent.trim()
+    }
+    if (typeof index !== "string" || !/^p2:\d{1,2}(?::\d{1,3}){0,2}$/.test(index)) return false
+    const [position, ...values] = index.slice(3).split(":").map(Number)
+    const move = pupilMoves()[position]
+    if (!move || move.button.disabled) return false
+    const { button, inputs = [] } = move
+    if (values.length !== inputs.length || inputs.some(([, max, min = 0], i) => values[i] < min || values[i] > max)) return false
+    const point = move.coordinates ? move.coordinates(values) : move.point
+    if (point) {
+      const { x, y, width, height } = button.getBoundingClientRect()
+      button.dispatchEvent(new MouseEvent("click", { bubbles: true, detail: 1,
+        clientX: x + width * point[0], clientY: y + height * point[1] }))
+    } else if (move.write) {
+      button.value = String(move.value ?? values[0])
+      button.dispatchEvent(new InputEvent("input", { bubbles: true, inputType: "insertText" }))
+    } else button.click()
+    return [move.label, ...inputs.map(([name], i) => name + " " + values[i])].join(" · ")
+  }
+}

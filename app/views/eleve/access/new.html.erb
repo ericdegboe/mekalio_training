@@ -1,0 +1,11 @@
+<section class="pupil-access pupil-surface">
+  <%= render "eleve/shared/page_heading", heading: "Ouvre ton cahier" %>
+  <%= form_with url: eleve_login_path, class: "pupil-form" do |form| %>
+    <%= form.label :email, "Adresse e-mail" %>
+    <%= form.email_field :email, value: params[:email], required: true, autocomplete: "username" %>
+    <%= form.label :password, "Mot de passe" %>
+    <%= form.password_field :password, required: true, autocomplete: "current-password" %>
+    <%= form.submit "Se connecter", class: "pupil-primary" %>
+  <% end %>
+  <%= link_to "Créer un compte famille", eleve_registration_path %>
+</section>

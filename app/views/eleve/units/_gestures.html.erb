@@ -1,0 +1,26 @@
+<div class="pupil-gestures" role="group" aria-label="Manipuler la planche">
+  <% pupil_gesture_groups(board).each do |group, controls| %>
+    <%= tag.div class: class_names("pupil-gesture-row", "pupil-gesture-scale": group && controls.size >= 6,
+      "pupil-gesture-wide": group && (controls.size > 7 || group.size > 6)), role: ("group" if group), aria: { label: group } do %>
+      <% if group %><span class="pupil-gesture-label"><%= group %></span><% end %>
+      <% controls.each do |control| %>
+        <% if control["inputs"] %>
+          <%= form_with url: gesture_eleve_unit_path(unit), class: "pupil-gesture-point" do %>
+            <%= hidden_field_tag :turn, study.turn_token, id: nil %>
+            <%= hidden_field_tag :position, control["position"], id: nil %>
+            <% control["inputs"].each do |name, maximum, minimum| %>
+              <label><%= name %>
+                <%= select_tag "coordinates[]", options_for_select((minimum || 0)..maximum), id: nil, required: true, include_blank: "–" %>
+              </label>
+            <% end %>
+            <%= button_tag control["label"], class: "pupil-secondary", name: nil %>
+          <% end %>
+        <% else %>
+          <%= button_to control["short"] || pupil_text(control["label"]), gesture_eleve_unit_path(unit), class: "pupil-secondary",
+            aria: ({ label: control["label"] } if control["short"]),
+            params: { position: control["position"], turn: study.turn_token } %>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+</div>

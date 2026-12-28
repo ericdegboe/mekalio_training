@@ -1,0 +1,31 @@
+<% name = "answer[#{field.fetch('id')}]" %>
+<% value_id = "#{field.fetch('id')}_option_#{index}" %>
+<% value = field["indexing"] == "position_zero" ? index : field.fetch("options")[index] %>
+<% checked = Array(local_assigns[:previous]).include?(value) %>
+<% native_choice = { field: field.fetch("id"), option: field.fetch("options")[index] } unless task.reading? %>
+<%= label_tag value_id, class: "pupil-option" do %>
+  <% if multiple %>
+    <%= check_box_tag "#{name}[]", index, checked, id: value_id, data: native_choice %>
+  <% else %>
+    <%= radio_button_tag name, index, checked, id: value_id, required: field["required"],
+      data: native_choice %>
+  <% end %>
+  <% if material %>
+    <% tile = material.fetch("tiles").fetch(index) %>
+    <% artwork = MekaV2::SatinLibrary.open.reading_ci(material.fetch("bank"), tile) %>
+    <span class="reading-tile pupil-tile" data-exercise-material-target="tile"
+      data-kind="<%= tile.fetch("kind") %>" data-direction="<%= artwork&.fetch(:direction) %>">
+      <% if artwork %>
+        <%= image_tag eleve_artwork_path(artwork.fetch(:entry).fetch("id")), class: "reading-satin", alt: "" %>
+      <% end %>
+    </span>
+  <% elsif vector %>
+    <span class="pupil-tile" data-exercise-material-target="tile"></span>
+  <% end %>
+  <% if vector %>
+    <span class="pupil-visually-hidden">Carte <%= index + 1 %></span>
+  <% else %>
+    <% label = pupil_text(task.option_label(field, index)) %>
+    <span><%= task.reading? ? reading_option(label, field, index + 1, reading_parameters(task.exercise)) : label %></span>
+  <% end %>
+<% end %>

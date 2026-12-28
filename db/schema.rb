@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_12_21_000000) do
+ActiveRecord::Schema[8.0].define(version: 2026_12_28_000002) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -49,7 +49,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_21_000000) do
     t.datetime "updated_at", null: false
     t.index ["subject"], name: "index_curriculum_trees_on_subject", unique: true, where: "((status)::text = 'active'::text)"
     t.index ["tree_sha256"], name: "index_curriculum_trees_on_tree_sha256", unique: true
-    t.check_constraint "subject::text = ANY (ARRAY['MATH'::character varying::text, 'READ'::character varying::text, 'CT'::character varying::text])"
+    t.check_constraint "subject::text = ANY (ARRAY['MATH'::character varying, 'READ'::character varying, 'CT'::character varying]::text[])"
   end
 
   create_table "curriculum_units", force: :cascade do |t|
@@ -77,7 +77,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_21_000000) do
     t.index ["curriculum_tree_id", "code"], name: "index_curriculum_units_on_curriculum_tree_id_and_code", unique: true
     t.index ["curriculum_tree_id", "grade_level_id", "domain"], name: "idx_on_curriculum_tree_id_grade_level_id_domain_56b292845a"
     t.index ["subject", "optional"], name: "index_curriculum_units_on_subject_and_optional"
-    t.check_constraint "subject::text = ANY (ARRAY['MATH'::character varying::text, 'READ'::character varying::text, 'CT'::character varying::text])"
+    t.check_constraint "subject::text = ANY (ARRAY['MATH'::character varying, 'READ'::character varying, 'CT'::character varying]::text[])"
   end
 
   create_table "error_families", force: :cascade do |t|
@@ -94,8 +94,8 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_21_000000) do
     t.datetime "updated_at", null: false
     t.index ["curriculum_unit_id", "code"], name: "index_error_families_on_curriculum_unit_id_and_code", unique: true
     t.check_constraint "action::text = 'coach'::text AND strategy IS NOT NULL OR action::text = 'quarantine_source'::text AND strategy IS NULL"
-    t.check_constraint "action::text = ANY (ARRAY['coach'::character varying::text, 'quarantine_source'::character varying::text])"
-    t.check_constraint "origin::text = ANY (ARRAY['observed'::character varying::text, 'documented'::character varying::text, 'distractor'::character varying::text, 'inferred'::character varying::text, 'synthetic'::character varying::text, 'source_error'::character varying::text])"
+    t.check_constraint "action::text = ANY (ARRAY['coach'::character varying, 'quarantine_source'::character varying]::text[])"
+    t.check_constraint "origin::text = ANY (ARRAY['observed'::character varying, 'documented'::character varying, 'distractor'::character varying, 'inferred'::character varying, 'synthetic'::character varying, 'source_error'::character varying]::text[])"
   end
 
   create_table "exercises", force: :cascade do |t|
@@ -136,8 +136,8 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_21_000000) do
     t.index ["template_code"], name: "index_exercises_on_template_code"
     t.check_constraint "role::text = 'HOMEWORK_PHOTO'::text OR lineage_group_id IS NOT NULL"
     t.check_constraint "role::text = 'LEARNING'::text OR training_allowed = false"
-    t.check_constraint "role::text = ANY (ARRAY['LEARNING'::character varying::text, 'REGIONAL_EVAL'::character varying::text, 'INTERNATIONAL_EVAL'::character varying::text, 'HOMEWORK_PHOTO'::character varying::text])"
-    t.check_constraint "template_engine::text = ANY (ARRAY['none'::character varying::text, 'math_declarative'::character varying::text, 'read_material'::character varying::text, 'ct_context'::character varying::text])"
+    t.check_constraint "role::text = ANY (ARRAY['LEARNING'::character varying, 'REGIONAL_EVAL'::character varying, 'INTERNATIONAL_EVAL'::character varying, 'HOMEWORK_PHOTO'::character varying]::text[])"
+    t.check_constraint "template_engine::text = ANY (ARRAY['none'::character varying, 'math_declarative'::character varying, 'read_material'::character varying, 'ct_context'::character varying]::text[])"
     t.check_constraint "version_number > 0"
   end
 
@@ -173,7 +173,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_21_000000) do
     t.datetime "imported_at", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.check_constraint "subject::text = ANY (ARRAY['MATH'::character varying::text, 'READ'::character varying::text, 'CT'::character varying::text])"
+    t.check_constraint "subject::text = ANY (ARRAY['MATH'::character varying, 'READ'::character varying, 'CT'::character varying]::text[])"
   end
 
   create_table "job_applications", force: :cascade do |t|
@@ -253,8 +253,8 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_21_000000) do
     t.index ["category", "gender", "onset", "active"], name: "idx_on_category_gender_onset_active_a9951a9fa5"
     t.index ["subject_scopes"], name: "index_lexical_entries_on_subject_scopes", using: :gin
     t.index ["tags"], name: "index_lexical_entries_on_tags", using: :gin
-    t.check_constraint "gender::text = ANY (ARRAY['f'::character varying::text, 'm'::character varying::text, 'n'::character varying::text])"
-    t.check_constraint "onset::text = ANY (ARRAY['c'::character varying::text, 'v'::character varying::text])"
+    t.check_constraint "gender::text = ANY (ARRAY['f'::character varying, 'm'::character varying, 'n'::character varying]::text[])"
+    t.check_constraint "onset::text = ANY (ARRAY['c'::character varying, 'v'::character varying]::text[])"
   end
 
   create_table "lineage_groups", force: :cascade do |t|
@@ -268,8 +268,8 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_21_000000) do
     t.index ["code"], name: "index_lineage_groups_on_code", unique: true
     t.index ["id", "role"], name: "index_lineage_groups_on_id_and_role", unique: true
     t.index ["role", "kind"], name: "index_lineage_groups_on_role_and_kind"
-    t.check_constraint "kind::text = ANY (ARRAY['document_lineage'::character varying::text, 'template_family'::character varying::text, 'original_family'::character varying::text])"
-    t.check_constraint "role::text = ANY (ARRAY['LEARNING'::character varying::text, 'REGIONAL_EVAL'::character varying::text, 'INTERNATIONAL_EVAL'::character varying::text, 'HOMEWORK_PHOTO'::character varying::text])"
+    t.check_constraint "kind::text = ANY (ARRAY['document_lineage'::character varying, 'template_family'::character varying, 'original_family'::character varying]::text[])"
+    t.check_constraint "role::text = ANY (ARRAY['LEARNING'::character varying, 'REGIONAL_EVAL'::character varying, 'INTERNATIONAL_EVAL'::character varying, 'HOMEWORK_PHOTO'::character varying]::text[])"
   end
 
   create_table "publication_authors", force: :cascade do |t|
@@ -307,6 +307,68 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_21_000000) do
     t.index ["slug"], name: "index_publications_on_slug", unique: true
   end
 
+  create_table "pupil_families", force: :cascade do |t|
+    t.string "email", limit: 254, null: false
+    t.string "password_digest", null: false
+    t.datetime "consented_at", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["email"], name: "index_pupil_families_on_email", unique: true
+  end
+
+  create_table "pupil_profiles", force: :cascade do |t|
+    t.bigint "family_id", null: false
+    t.string "nickname", limit: 24, null: false
+    t.string "grade", limit: 3, null: false
+    t.boolean "auto_read", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["family_id"], name: "index_pupil_profiles_on_family_id"
+  end
+
+  create_table "pupil_studies", force: :cascade do |t|
+    t.bigint "profile_id", null: false
+    t.bigint "curriculum_unit_id", null: false
+    t.bigint "exercise_id", null: false
+    t.string "phase", default: "exercise", null: false
+    t.string "turn_token", limit: 48, null: false
+    t.integer "errors_count", default: 0, null: false
+    t.boolean "analogue", default: false, null: false
+    t.jsonb "completed_ids", default: [], null: false
+    t.jsonb "seen_ids", default: [], null: false
+    t.jsonb "analogue_for_ids", default: [], null: false
+    t.jsonb "observations", default: [], null: false
+    t.string "focus_field"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.jsonb "resolved_variant"
+    t.index ["curriculum_unit_id"], name: "index_pupil_studies_on_curriculum_unit_id"
+    t.index ["exercise_id"], name: "index_pupil_studies_on_exercise_id"
+    t.index ["profile_id", "curriculum_unit_id"], name: "index_pupil_studies_on_profile_id_and_curriculum_unit_id", unique: true
+    t.index ["profile_id"], name: "index_pupil_studies_on_profile_id"
+  end
+
+  create_table "pupil_turns", force: :cascade do |t|
+    t.bigint "study_id", null: false
+    t.bigint "exercise_id", null: false
+    t.integer "turn_index", null: false
+    t.string "phase", null: false
+    t.string "mode_attendu", null: false
+    t.integer "numero_erreur", null: false
+    t.jsonb "submitted_answer"
+    t.string "repere"
+    t.string "verdict_deterministe"
+    t.jsonb "field_verdicts", default: {}, null: false
+    t.jsonb "approches_deja_essayees", default: [], null: false
+    t.jsonb "outils_disponibles", default: [], null: false
+    t.jsonb "gestures", default: [], null: false
+    t.jsonb "tutor_messages", default: [], null: false
+    t.string "tutor_adapter", null: false
+    t.datetime "created_at", null: false
+    t.index ["exercise_id"], name: "index_pupil_turns_on_exercise_id"
+    t.index ["study_id", "turn_index"], name: "index_pupil_turns_on_study_id_and_turn_index", unique: true
+  end
+
   create_table "unit_relations", force: :cascade do |t|
     t.bigint "curriculum_tree_id", null: false
     t.bigint "source_unit_id", null: false
@@ -318,7 +380,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_21_000000) do
     t.datetime "updated_at", null: false
     t.index ["source_unit_id", "target_unit_id"], name: "index_unit_relations_on_source_unit_id_and_target_unit_id", unique: true
     t.index ["target_unit_id", "relation_type"], name: "index_unit_relations_on_target_unit_id_and_relation_type"
-    t.check_constraint "relation_type::text = ANY (ARRAY['prerequisite'::character varying::text, 'recommended'::character varying::text, 'related'::character varying::text])"
+    t.check_constraint "relation_type::text = ANY (ARRAY['prerequisite'::character varying, 'recommended'::character varying, 'related'::character varying]::text[])"
     t.check_constraint "source_unit_id <> target_unit_id"
   end
 
@@ -332,7 +394,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_21_000000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["email"], name: "index_users_on_email", unique: true
-    t.check_constraint "role::text = ANY (ARRAY['admin'::character varying::text, 'reviewer'::character varying::text])"
+    t.check_constraint "role::text = ANY (ARRAY['admin'::character varying, 'reviewer'::character varying]::text[])"
   end
 
   create_table "variable_banks", force: :cascade do |t|
@@ -356,8 +418,8 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_21_000000) do
     t.index ["grade_level_id", "subject"], name: "index_variable_banks_on_grade_level_id_and_subject"
     t.index ["subject", "kind", "active"], name: "index_variable_banks_on_subject_and_kind_and_active"
     t.index ["tags"], name: "index_variable_banks_on_tags", using: :gin
-    t.check_constraint "kind::text = ANY (ARRAY['lexical_pool'::character varying::text, 'unit_preset'::character varying::text, 'phonology_bank'::character varying::text, 'story_material'::character varying::text, 'ct_contexts'::character varying::text, 'visual_atlas'::character varying::text])"
-    t.check_constraint "subject::text = ANY (ARRAY['MATH'::character varying::text, 'READ'::character varying::text, 'CT'::character varying::text, 'COMMON'::character varying::text])"
+    t.check_constraint "kind::text = ANY (ARRAY['lexical_pool'::character varying, 'unit_preset'::character varying, 'phonology_bank'::character varying, 'story_material'::character varying, 'ct_contexts'::character varying, 'visual_atlas'::character varying]::text[])"
+    t.check_constraint "subject::text = ANY (ARRAY['MATH'::character varying, 'READ'::character varying, 'CT'::character varying, 'COMMON'::character varying]::text[])"
     t.check_constraint "version_number > 0"
   end
 
@@ -374,6 +436,12 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_21_000000) do
   add_foreign_key "publication_authors_publications", "publication_authors"
   add_foreign_key "publication_authors_publications", "publications"
   add_foreign_key "publications", "publication_categories", column: "category_id"
+  add_foreign_key "pupil_profiles", "pupil_families", column: "family_id"
+  add_foreign_key "pupil_studies", "curriculum_units"
+  add_foreign_key "pupil_studies", "exercises"
+  add_foreign_key "pupil_studies", "pupil_profiles", column: "profile_id"
+  add_foreign_key "pupil_turns", "exercises"
+  add_foreign_key "pupil_turns", "pupil_studies", column: "study_id"
   add_foreign_key "unit_relations", "curriculum_trees"
   add_foreign_key "unit_relations", "curriculum_units", column: "source_unit_id"
   add_foreign_key "unit_relations", "curriculum_units", column: "target_unit_id"

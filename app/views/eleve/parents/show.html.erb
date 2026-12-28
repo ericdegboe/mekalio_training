@@ -1,0 +1,32 @@
+<% if @unlocked %>
+  <%= render "eleve/shared/page_heading", heading: "Espace parent", back_path: eleve_root_path, back_label: "Retour à Mon primaire" %>
+  <section class="pupil-parent-list" aria-label="Profils enfants">
+    <% @profiles.each do |child| %>
+      <% editing = @editing_profile&.id == child.id %>
+      <details class="pupil-parent-profile" <%= 'open' if editing %>>
+        <summary>
+          <strong><%= pupil_profile_name(child) %></strong>
+          <span><%= pluralize(child.studies.count { |study| study.phase == "mastered" && !MekaV2::Pupil::Programme.oral?(study.curriculum_unit) }, "unité acquise", "unités acquises") %></span>
+        </summary>
+        <%= render "profile", child: editing ? @editing_profile : child, url: eleve_profile_path(child), method: :patch %>
+      </details>
+    <% end %>
+    <details class="pupil-parent-profile" <%= 'open' if @profiles.empty? || @new_profile.errors.any? %>>
+      <summary><strong>Ajouter un enfant</strong></summary>
+      <%= render "profile", child: @new_profile, url: eleve_profiles_path, method: :post %>
+    </details>
+  </section>
+  <div class="pupil-actions">
+    <%= button_to "Se déconnecter", eleve_logout_path, method: :delete, class: "pupil-text-button" %>
+  </div>
+<% else %>
+  <section class="pupil-access pupil-surface">
+    <%= render "eleve/shared/page_heading", heading: "Espace parent", back_path: eleve_root_path, back_label: "Retour à Mon primaire" %>
+    <p>Entre le mot de passe du compte famille pour gérer les profils.</p>
+    <%= form_with url: eleve_parent_access_path, class: "pupil-form" do |form| %>
+      <%= form.label :password, "Mot de passe du parent" %>
+      <%= form.password_field :password, required: true, autocomplete: "current-password" %>
+      <%= form.submit "Ouvrir l’espace parent", class: "pupil-primary" %>
+    <% end %>
+  </section>
+<% end %>

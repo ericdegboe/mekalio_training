@@ -7,9 +7,9 @@ const loaders = {
 }
 
 async function mountSatinArtwork(root, replacements, signal) {
-  if (!replacements) return
+  if (!replacements || !Object.keys(replacements).length) return
   const { mountSatinArtwork: enhance } = await import("meka_renderers/satin_svg")
-  if (!signal?.aborted) enhance(root, replacements, signal)
+  if (!signal?.aborted) return enhance(root, replacements, signal)
 }
 
 const paperStyle = `
@@ -51,6 +51,24 @@ const paperStyle = `
 
 // The admin font variable crosses the shadow boundary, its CSS selectors do not.
 function panelFont(canvas) {
+  if (canvas.closest(".pupil-space")) {
+    return `
+      :host button, :host input, :host label, :host p, :host h2, :host h3 { font-family: Nunito, system-ui, sans-serif; }
+      :host .material-switch { background: #f3f3f3; border-color: #dedede; }
+      :host .material-switch button[aria-pressed=true], :host .material-switch button[aria-pressed=true]:hover {
+        background: #171717; color: #fff;
+      }
+      :host .material-switch button[aria-pressed=false]:hover, :host .material-toolbar .sheet-zoom:hover { background: #ececec; }
+      :host .collection-stage { --ci-green: var(--soft); --ci-gold: var(--soft); background: var(--paper); }
+      :host .collection-stage .story-row, :host .collection-stage .bag-row { border-color: var(--line); }
+      :host .collection-stage .pupil-reference-card { cursor: default; }
+      :host .collection-stage .calc-rim.is-plate { display: none; }
+      :host .collection-stage .op-sign, :host .collection-stage .choice-card[aria-pressed=true] .choice-title {
+        background: var(--action); color: var(--on-action);
+      }
+      :host .collection-stage :is(.move-toggle, .restart-move, .move-pieces button) { min-height: 44px; min-width: 44px; }
+    `
+  }
   return canvas.closest(".admin-space") ? "\n:host * { font-family: var(--font-ui) !important; }" : ""
 }
 
@@ -178,9 +196,75 @@ function mathBoard(root, data, factory) {
     "parts", "fill_sum", "mental_path", "unit_track", "jump_track"].includes(view.tool))
 }
 
+function usePupilResponseForm(page, view, form) {
+  for (const node of page.querySelectorAll(".scene, .prompt")) {
+    if ([view.scene, view.prompt].includes(node.textContent.trim())) node.hidden = true
+  }
+
+  const responses = page.querySelector(".responses")
+  if (!responses) return
+
+  const choices = Array.from(form.querySelectorAll('input[type="radio"][data-field][data-option]'))
+  for (const entry of responses.querySelectorAll('.entry[data-type="choix"]')) {
+    const field = view.fields[Number(entry.dataset.field)]
+    if (!field) continue
+
+    for (const key of entry.querySelectorAll('button[data-do="key"]')) {
+      const artwork = key.querySelector(".key-symbol svg")
+      if (!artwork) continue
+
+      const option = field.options[Number(key.dataset.key)]
+      const input = choices.find(choice => choice.dataset.field === field.id && choice.dataset.option === option)
+      if (!input) continue
+
+      artwork.classList.add("pupil-native-answer-art")
+      artwork.setAttribute("aria-hidden", "true")
+      input.after(artwork)
+    }
+  }
+  responses.hidden = true
+}
+
+function usePupilCollectionOptions(frame, field, form) {
+  const cards = Array.from(frame.querySelectorAll("button[data-collection-choice]"))
+  if (!cards.length) return
+
+  const choices = Array.from(form.querySelectorAll('input[type="radio"][data-field][data-option]'))
+  const placements = cards.map(card => ({
+    artwork: card.querySelector(":scope > svg.items"),
+    input: choices.find(choice => choice.dataset.field === field.id &&
+      choice.dataset.option === field.options[Number(card.dataset.collectionChoice)])
+  }))
+  const grid = cards[0].closest(".choices-grid")
+  const heading = grid?.previousElementSibling
+  if (heading?.matches(".zone-label")) {
+    if (heading.previousElementSibling?.matches(".divider")) heading.previousElementSibling.remove()
+    heading.remove()
+  }
+
+  if (grid && placements.every(({ artwork, input }) => artwork && input)) {
+    for (const { artwork, input } of placements) {
+      const label = input.closest("label")
+      label.classList.add("pupil-option-illustrated")
+      artwork.classList.add("pupil-collection-answer-art")
+      label.append(artwork)
+    }
+    grid.remove()
+  } else {
+    // The numbers and illustrated baskets remain visible as evidence.
+    for (const card of cards) {
+      const reference = card.ownerDocument.createElement("div")
+      reference.className = `${card.className} pupil-reference-card`
+      reference.append(...card.childNodes)
+      card.replaceWith(reference)
+    }
+    frame.querySelector(".mp-order")?.remove()
+  }
+}
+
 // Public preview only. A host may provide response buttons outside the
 // shadow tree. The choices and the manipulation never read a correction.
-function collectionMaterial(canvas, data, engine, css, choices, answers, signal) {
+async function collectionMaterial(canvas, data, engine, css, choices, answers, signal, onBoardRendered) {
   const root = canvas.shadowRoot || canvas.attachShadow({ mode: "open" })
   const style = canvas.ownerDocument.createElement("style")
   style.textContent = ":host{display:block;--sea:var(--accent-soft,#0b675c);--cool:#dfefe7}" + css + panelFont(canvas)
@@ -199,7 +283,8 @@ function collectionMaterial(canvas, data, engine, css, choices, answers, signal)
   }
   canvas.dataset.mode = "collection"
   root.replaceChildren(style, frame)
-  mountSatinArtwork(root, data.satin, signal)
+  const form = canvas.closest(".pupil-exercise")?.querySelector("[data-grading-form]")
+  if (form && view) usePupilCollectionOptions(frame, view.fields[0], form)
 
   const order = []
   const change = (field, value) => {
@@ -237,9 +322,14 @@ function collectionMaterial(canvas, data, engine, css, choices, answers, signal)
     root.replaceChildren()
     delete canvas.dataset.mode
   }, { once: true })
+  onBoardRendered?.()
+  await Promise.all([
+    mountSatinArtwork(root, data.satin, signal),
+    form && view && mountSatinArtwork(form, data.satin, signal)
+  ])
 }
 
-export async function renderMaterial(data, { canvas, tiles, atlas, choices = [], answers = [], signal }) {
+export async function renderMaterial(data, { canvas, tiles, atlas, choices = [], answers = [], signal, onBoardRendered }) {
   if (data.subject === "READ" && data.paths) {
     const { readingPaths } = await import("meka_renderers/reading_svg")
     if (signal?.aborted) return
@@ -257,7 +347,7 @@ export async function renderMaterial(data, { canvas, tiles, atlas, choices = [],
     return
   }
   if (data.subject === "MATH" && data.autonomy.support_layout.illustrations) {
-    return collectionMaterial(canvas, data, engine, assets.collectionStyles, choices, answers, signal)
+    return collectionMaterial(canvas, data, engine, assets.collectionStyles, choices, answers, signal, onBoardRendered)
   }
   const root = canvas.shadowRoot || canvas.attachShadow({ mode: "open" })
   const style = canvas.ownerDocument.createElement("style")
@@ -265,7 +355,7 @@ export async function renderMaterial(data, { canvas, tiles, atlas, choices = [],
     const renderer = engine.CiWave.kind(data.support) ? engine.CiWave : engine.CiStory
     // The reader, the preview and the admin share one SVG and one set of public controls.
     // Only an ephemeral, ungraded selection lives in this shadow root.
-    style.textContent = ":host{display:block;width:100%}" + engine.storyCSS
+    style.textContent = ":host{display:block;width:100%}" + engine.storyCSS + panelFont(canvas)
     const card = canvas.ownerDocument.createElement("div")
     card.className = "ci-material"
     card.innerHTML = data.task ? renderer.card({ ...data.task, support: data.support }) : engine.shownBoard(data.support)
@@ -281,24 +371,28 @@ export async function renderMaterial(data, { canvas, tiles, atlas, choices = [],
       }
     }, { signal })
     root.replaceChildren(style, card)
-    mountSatinArtwork(root, data.satin, signal)
     signal?.addEventListener("abort", () => root.replaceChildren(), { once: true })
-    return
+    onBoardRendered?.()
+    return mountSatinArtwork(root, data.satin, signal)
   }
   style.textContent = pageStyles(assets.default) + panelFont(canvas)
   const page = canvas.ownerDocument.createElement("div")
   page.className = "manuscript v24"
   root.replaceChildren(style, page)
+  let form
   if (data.subject === "CT") page.innerHTML = engine.shownBoard(data.support)
   else if (data.autonomy.support_layout.illustrated_ci) {
     page.innerHTML = engine.mathEngine(data, page).task()
     canvas.dataset.mode = "board"
+    form = canvas.closest(".pupil-exercise")?.querySelector("[data-grading-form]")
+    if (form) usePupilResponseForm(page, data.view, form)
   } else mathBoard(root, data, engine.mathEngine)
-  mountSatinArtwork(root, data.satin, signal)
   signal?.addEventListener("abort", () => root.replaceChildren(), { once: true })
+  onBoardRendered?.()
+  await Promise.all([mountSatinArtwork(root, data.satin, signal), form && mountSatinArtwork(form, data.satin, signal)])
 }
 
-export function mountMaterial(element, signal) {
+export function mountMaterial(element, signal, onBoardRendered) {
   const target = name => `[data-exercise-material-target="${name}"]`
   const material = JSON.parse(element.querySelector(target("input")).textContent)
   const atlas = material.bank && element.ownerDocument.getElementById(`meka-atlas-${material.bank}`)
@@ -310,6 +404,7 @@ export function mountMaterial(element, signal) {
     choices: task?.querySelectorAll("[data-choice]") || [],
     answers: task?.querySelectorAll("[data-response-field]") || [],
     atlas: atlas && JSON.parse(atlas.textContent),
-    signal
+    signal,
+    onBoardRendered
   })
 }
