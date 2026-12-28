@@ -10,21 +10,23 @@
 <% end %>
 <% material = @task.native_board %>
 <% drawings = @task.clips.empty? ? @board.fetch("drawings") : [] %>
-<% support = @task.support %>
+<% support = @task.support unless @board["statement_only"] %>
 <% if support&.fetch("type") == "tableau" %>
   <% coverage = @coverage %>
   <% figures = drawings.empty? ? [] : @board.fetch("visual_data", []) %>
   <% fallback = coverage.fallback?(material: material, figures: figures) %>
   <% captions = coverage.captions(figures) if fallback %>
 <% end %>
-<% if material %>
+<% if @task.empty_bowl? %>
+  <%= image_tag eleve_artwork_path("bol-noix-vide"), alt: "Un bol vide", class: "pupil-empty-bowl" %>
+<% elsif material %>
   <%= tag.div data: { pupil_native_board: true, pupil_repeats_table: (true if fallback) },
     role: ("group" if fallback), aria: { label: (coverage.description if fallback) } do %>
     <%= render "eleve/shared/material", material: material.merge("satin" => pupil_artwork(@task.exercise)) %>
   <% end %>
 <% end %>
 <% if drawings.any? %>
-  <div class="<%= class_names("pupil-board", "pupil-scenes": drawings.size > 1) %>">
+  <div class="<%= class_names("pupil-board", "pupil-scenes": drawings.size > 1 || @board["single_object"]) %>">
     <% drawings.each_with_index do |drawing, index| %>
       <% alt = @board.dig("reading_alts", index) || @board.dig("visual_data", index, "label") %>
       <% alt = coverage.description if fallback && index.zero? %>
@@ -43,7 +45,7 @@
   <%= render "gestures", board: @board, unit: @unit, study: @study %>
 <% end %>
 <% if support %>
-  <% if support["type"] == "texte_partage" && !@board["includes_reading_text"] && support["text"].presence && support["text"] !~ /\AÉcoute\.?\z/ %>
+  <% if support["type"] == "texte_partage" && !@task.letter_models && !@board["includes_reading_text"] && support["text"].presence && support["text"] !~ /\AÉcoute\.?\z/ %>
     <section class="pupil-reading">
       <h3><%= pupil_text(support["title"].presence || "À lire") %></h3>
       <% if @task.reading? %>

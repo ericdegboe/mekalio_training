@@ -51,6 +51,9 @@
       </dl>
     </details>
   <% end %>
-  <p>Entraînement <%= @excluded ? "exclu pour cette unité" : (exercise.training_allowed? ? "autorisé" : "non autorisé") %> · Publication <%= exercise.publication_allowed? ? "autorisée" : "non autorisée" %></p>
+  <% if @pilot_revision %>
+    <p>Pilote SFT · <%= @pilot_revision == exercise.revision ? "révision sélectionnée" : "révision modifiée, nouvelle validation requise" %></p>
+  <% end %>
+  <p>Entraînement <%= @training_exclusion || (exercise.training_allowed? && !@evidence_unavailable ? "autorisé" : "non autorisé") %> · Publication <%= exercise.publication_allowed? ? "autorisée" : "non autorisée" %></p>
   <%= link_to "Suivi des validations", admin_catalogue_validations_path, class: "inline-action" %>
 </details>

@@ -128,6 +128,56 @@ module.exports = function installPupilGestures() {
     })
   }
 
+  // Tools which used to be printed as instructions on a detached image.
+  // Only re-use the public drawing actions for the corresponding lesson.
+  // A card used as a graded answer must stay in the pupil's response form.
+  function drawingTools(button, unit, root) {
+    const { act, token = "", action } = button.dataset
+    const label = button.textContent.trim() || button.getAttribute("aria-label") || ""
+    const one = (title = label, group, short) => [{ button, label: title, group, short }]
+    if (unit === "M-CP2-G02" && action === "give23" && /^(Poser la règle|Tracer le segment)$/.test(label)) return one()
+    if (unit === "M-CP2-G04" && /^(across|along)23$/.test(action) && /^(← Gauche|Droite →|Haut ↑|Bas ↓)$/.test(label)) return one()
+    if (/^M-CP2-G0[24]$/.test(unit) && /^(back|clear)23$/.test(action) && /^(Annuler|Recommencer)$/.test(label)) return one()
+    if (act !== "move" || !label) return []
+
+    if (unit === "M-CE1-M07" && /^(short|long|fives)$/.test(token)) return one()
+    if (unit === "M-CE1-G06") {
+      if (/^title:\p{L}+$/u.test(token)) return one("Placer le titre " + label, "Titres", label)
+      if (/^put:\d$/.test(token)) return one("Ajouter un trait pour " + label, "Un trait pour", label)
+    }
+    if (unit === "M-CE1-M08" && /^cash:\d{1,3}$/.test(token)) {
+      return one("Ajouter " + label, "Monnaie", label)
+    }
+    if (unit === "M-CM1-C06" && /^shift:-?[0-3]$/.test(token)) {
+      const left = button === root.querySelector('button[data-act="move"][data-token^="shift:"]')
+      return one(left ? "Un rang à gauche" : "Un rang à droite")
+    }
+    if (unit === "M-CM1-C13") {
+      if (/^edit:[01]$/.test(token)) return one(label + " carré")
+      if (/^side[01]:\d{1,2}$/.test(token)) return one("Côté de " + label, "Côté", label)
+    }
+    if (unit === "M-CM1-M12" && /^(period|century):\d+$/.test(token)) return one()
+    if (unit === "M-CM1-N03") {
+      if (/^cuts:\d{1,2}$/.test(token)) return one("Découper en " + label + " parts", "Parts égales", label)
+      if (/^color:\d{1,2}$/.test(token)) return one(label, "Colorier", token === "color:0" ? "Aucune part" : token.split(":")[1])
+    }
+    if (/^M-CM1-N0[46]$/.test(unit) && /^(band[0-2]|ticks):\d+$/.test(token)) return one()
+    if (unit === "M-CM1-N05" && token === "draw:1") return one()
+    if (unit === "M-CM1-N11" && /^steps[01]:\d+$/.test(token)) return one()
+    if (/^M-CM1-N(05|11)$/.test(unit) && /^by:\d+$/.test(token)) {
+      const group = unit === "M-CM1-N05" ? "Parts par groupe" : "Diviseur"
+      return one(group + " " + label, group, label)
+    }
+    if (/^M-CM1-N0[68]$/.test(unit) && /^line:[123]$/.test(token)) return one("Comparer la ligne " + label, "Ligne", label)
+    if (unit === "M-CM1-N08" && /^zoom:\d{1,2}$/.test(token)) return one(label, "Intervalle", token.split(":")[1])
+    if (/^M-CM1-N0[78]$/.test(unit) && /^point:\d{1,2}$/.test(token)) return one(label, "Pas depuis le début", token.split(":")[1])
+    if (unit === "M-CM2-N05") {
+      if (/^card:\d$/.test(token)) return one(label, "Carte", label.slice(-1))
+      if (/^(lessFive|shorter|longer|five)$/.test(token)) return one("Graines par rangée " + label, "Graines par rangée", label)
+    }
+    return []
+  }
+
   window.pupilMoves = () => {
     const root = pupilMain()
     const buttons = [...root.querySelectorAll("button")].filter(allowed)
@@ -142,7 +192,15 @@ module.exports = function installPupilGestures() {
         additions.push(...moves)
       }
     }
-    return [...previous, ...additions, ...drafts(root)].slice(0, 64)
+    const moves = [...previous, ...additions, ...drafts(root)]
+    const unit = location.hash.match(/^#(M-\w+-[A-Z]\d+)\/tasks\//)?.[1]
+    if (unit) {
+      const known = new Set(moves.map(move => move.button))
+      for (const button of buttons) {
+        if (!known.has(button)) moves.push(...drawingTools(button, unit, root))
+      }
+    }
+    return moves.slice(0, 64)
   }
 
   window.pupilConstruction = () => {

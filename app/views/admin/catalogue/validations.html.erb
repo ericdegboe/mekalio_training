@@ -53,6 +53,8 @@
         <p class="review-total"><strong><%= catalogue_number(@summary.training) %></strong> exercice<%= "s" if @summary.training > 1 %> autorisé<%= "s" if @summary.training > 1 %></p>
         <p>Chaque autorisation exige une approbation pédagogique et une décision distincte sur la révision concernée.</p>
         <p><b><%= catalogue_number(@summary.excluded) %> exercices exclus</b> par la réserve KoniBench et le gel de <span class="review-unit-code">R-CP2-F04</span>.</p>
+        <p>La sonde mémoire réserve <%= @summary.reserved_memory %> exercices. Le contrôle de six mots en écarte <%= @summary.overlaps %> autres.</p>
+        <p>Pilote SFT · <b><%= @summary.pilot_revisions %> / 60</b> révisions correspondent à la sélection.</p>
       </section>
     </div>
 

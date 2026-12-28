@@ -98,6 +98,22 @@ module MekaV2
       end
 
       def captions(figures)
+        # The axis numbers of a grid are not segment lengths. A scale
+        # factor is not encoded by a drawing of the starting figure either.
+        if figures.one? && @rows.one? && @exercise.curriculum_unit.subject == "MATH"
+          givens = @columns.each_with_index.filter_map do |column, index|
+            value = @rows.first[index]
+            next unless value.present?
+
+            case column
+            when /\A[A-Z]{2} en carreaux\z/ then "#{column.delete_suffix(" en carreaux")} = #{value} carreaux"
+            when "Facteur pour agrandir", "Longueurs à multiplier par" then "Multiplie chaque longueur par #{value}."
+            when "Facteur pour réduire", "Longueurs à diviser par" then "Divise chaque longueur par #{value}."
+            end
+          end
+          return [givens.join(" · ")] if givens.any?
+        end
+
         # A short set of side lengths belongs beside the figure. Never
         # transcribe its internal grid coordinates or the answer fields.
         if segment_lengths?(figures)
@@ -128,6 +144,41 @@ module MekaV2
         return :native if native?(material)
 
         figures.find_index { |figure| projected?(figure) }
+      end
+
+      # Some readers export an empty scratchpad as an image, without its
+      # input cells. Drop it only when the statement supplies all the data.
+      def redundant_workspace?(board)
+        return false if @explicit || @exercise.curriculum_unit.subject != "MATH" || !@rows.one?
+        return false unless board.fetch("moves").compact.empty? && board.fetch("visual_data").one?
+
+        labels = board.fetch("visual_data").first.fetch("labels").map(&:last)
+        scratchpad = labels.intersect?([
+          "Pose les deux nombres.", "Pose le calcul à gauche.", "Pose les deux facteurs.",
+          "Aligne les unités à droite.", "La partie cherchée suivra ta réponse.",
+          "La longueur de la seconde barre suivra ton prix de vente."
+        ])
+        values = @rows.first
+        statement = normalize(@statement)
+        if labels.include?("Classe des milliers") && labels.none? { |item| item.match?(/\d/) }
+          return false unless values.first.present? && statement.include?(normalize(values.first))
+          return true if @columns == ["Nombre en lettres"]
+
+          return @columns == ["Nombre de départ en lettres", "À ajouter"] &&
+            values.last == 1 && statement.include?("ajoute une unité.")
+        end
+        if labels == %w[Milliards Millions Milliers Unités] ||
+            labels.reject { |label| label == "," } == ["Unités entières", "Dixièmes", "Centièmes", "Millièmes"]
+          return false unless ["Classes du tableau", "Rangs après la virgule", "Rangs"].include?(@columns.last)
+
+          values = values[0...-1]
+        elsif !scratchpad
+          return false
+        end
+
+        values.present? && values.all? do |value|
+          value.present? && statement.match?(/(?<![[:alnum:]])#{Regexp.escape(normalize(value))}(?![[:alnum:]])/)
+        end
       end
 
       def description

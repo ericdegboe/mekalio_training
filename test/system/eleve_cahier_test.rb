@@ -11,6 +11,15 @@ class EleveCahierTest < ActiveSupport::TestCase
     family = Pupil::Family.create!(email: "cahier-systeme@example.test", password: password, consented_at: Time.current)
     child = family.profiles.create!(nickname: "Camille", grade: "CI", auto_read: true)
     cases = {
+      "M-CI-N03" => "M-CI-N03-BOL", "M-CI-C05" => "M-CI-C05-PERTE2",
+      "M-CI-G03" => "M-CI-G03-RELATIVESIDE1",
+      "M-CI-C07" => "M-CI-C07-APRES1",
+      "M-CI-M03" => "M-CI-M03-COUNTCUPS2",
+      "R-CI-D02" => "R-CI-D02-E04", "R-CI-T02" => "R-CI-T02-E06",
+      "CT-CE1-C02" => "CE1-CT-MISPLACEDA", "M-CE1-C07" => "M-CE1-C07-COLONNES1",
+      "M-CE1-M07" => "M-CE1-M07-HEURE1", "M-CP2-G02" => "M-CP2-G02-REGLE1",
+      "M-CM1-N03" => "M-CM1-N03-PLI1", "M-CM1-N07" => "M-CM1-N07-POINT1",
+      "M-CM2-G05" => "M-CM2-G05-RECOIN1",
       "CT-CI-O01" => "CI-CT-LINEBLOCK", "R-CI-D13" => "R-CI-D13-E01",
       "R-CE1-T04" => "R-CE1-T04-E01", "R-CM1-T05" => "R-CM1-T05-E01",
       "R-CM1-T09" => "R-CM1-T09-E05",

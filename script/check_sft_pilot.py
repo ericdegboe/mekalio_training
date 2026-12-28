@@ -35,11 +35,13 @@ def check(data):
     preview = {"simulation_only": True, "graph": graph, "exercises": rows}
     result = verify_export_bundle(preview, excluded_units=excluded, kb_6grams=grams, require_authorized=False)
     blocks = [b["block_key"] for row in rows for b in row["purge_provenance"]["purged_blocks"]]
-    units = {row["unit_code"] for row in rows if row["purge_provenance"]["purged_blocks"]}
-    if not result["passed"] or count != 270 or len(rows) != 60 or len(units) != 8:
+    units = {row["unit_code"] for row in rows for block in row["purge_provenance"]["purged_blocks"]
+             if block["block_key"] == "review"}
+    if (not result["passed"] or count != 270 or len(rows) != 60 or len(units) != 8
+            or Counter(blocks) != {"review": 21, "memory_recall": 2}):
         raise ValueError("Contrôle de la sélection refusé")
     return {"projection_sha256": canonical_digest(preview), "konibench_cards": count,
-            "purged_blocks": Counter(blocks), "purged_units": len(units),
+            "purged_blocks": Counter(blocks), "purged_units": len(units), "graph": graph["stats"],
             "six_word_hits": result["konibench_6word_hits"]}
 
 

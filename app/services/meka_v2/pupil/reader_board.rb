@@ -27,7 +27,7 @@ module MekaV2
       end
 
       def call
-        return sealed_math_or_thinking if SealedReader.exercise_route(@exercise)
+        return exercise_board if SealedReader.exercise_route(@exercise)
         return EMPTY unless (path = SealedReader.reading_svg(@exercise))
 
         CACHE.fetch([:reading_region_v2, @exercise.revision, @theme, catalogue_version], expires_in: 30.minutes) do
@@ -38,6 +38,30 @@ module MekaV2
       end
 
       private
+
+      def exercise_board
+        board = sealed_math_or_thinking
+        return board if board["drawings"].empty? || board["moves"].compact.any?
+
+        task = Task.new(@exercise)
+        table = task.support
+        return board unless table&.dig("type") == "tableau"
+
+        if task.table_coverage(table).redundant_workspace?(board)
+          return EMPTY.merge("statement_only" => true)
+        end
+
+        # In a sorting grid the two renderings show the very same object
+        # before and after moving it. The grid itself stays in the table.
+        # Repeated images in comparisons or sequences have distinct roles.
+        figures = board.fetch("visual_data")
+        if @exercise.template_payload&.dig("family") == "misplaced" && table["columns"] == ["Dans la grille", "Couleur", "Matière"] &&
+            table.dig("rows", 1, 0) == "Case de départ" && figures.size == 2 &&
+            figures.first["label"].present? && figures.first["label"] == figures.last["label"]
+          return board.merge("drawings" => board.fetch("drawings").take(1), "visual_data" => figures.take(1), "single_object" => true)
+        end
+        board
+      end
 
       def reading_board(path)
         source = ReadingSatin.render(Sources.read(path), @exercise.curriculum_unit.code, thumbnails: true)
@@ -94,7 +118,7 @@ module MekaV2
       end
 
       def sealed_math_or_thinking
-        key = [:styled_board_v4, @exercise.revision, @theme, @moves, catalogue_version]
+        key = [:styled_board_v5, @exercise.revision, @theme, @moves, catalogue_version]
         CACHE.fetch(key, expires_in: 30.minutes, skip_nil: true) do
           unit = @exercise.curriculum_unit
           document = SealedReader.document(unit, theme: @theme)

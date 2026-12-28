@@ -37,7 +37,7 @@ module MekaV2
       end
 
       def visible_context(board)
-        support = @task.support
+        support = @task.support unless board["statement_only"]
         material = @task.native_board
         table = @task.table_coverage(support) if support&.fetch("type") == "tableau"
         figures = board.fetch("visual_data")
@@ -50,7 +50,7 @@ module MekaV2
           # from pixels, even when the pupil has a fully legible board.
           text << table.description
         end
-        text << grid_text(material&.dig("view"))
+        text << (@task.empty_bowl? ? "Un bol vide" : grid_text(material&.dig("view")))
         figures.each do |figure|
           text << figure["label"]
           text.concat(figure.fetch("labels").map(&:last))

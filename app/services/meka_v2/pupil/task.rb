@@ -1,6 +1,11 @@
 module MekaV2
   module Pupil
     class Task
+      NUMBERED_CARD_DIRECTIONS = [
+        "Touche deux cartes.", "Montre deux cartes.", "Touche ses deux places.",
+        "Touche le mot avant ce point.", "Retrouve ce morceau sur deux cartes."
+      ].freeze
+
       attr_reader :exercise
 
       def initialize(exercise)
@@ -29,8 +34,8 @@ module MekaV2
       def steps
         @steps ||= payload.fetch("steps").map do |step|
           visible = step.slice("scene", "prompt").transform_values { |value| visible_text(value) }
-          scene = visible["scene"].to_s.squish
-          visible.delete("scene") if reading? && (scene == "À toi" || (scene == "À toi." && clips.any?))
+          visible["prompt"] = form_prompt(visible["prompt"]) if visible["prompt"].present?
+          visible.delete("scene") if reading? && visible["scene"].to_s.squish.match?(/\AÀ toi\.?\z/)
           visible
         end
       end
@@ -40,19 +45,35 @@ module MekaV2
       def reading_cues
         return [] unless reading?
 
-        params = Array(payload.dig("steps", 0, "data", "parameters")).to_h { |p| p.values_at("id", "value") }
+        params = reading_parameters
         scripts = ["instruction_script", *fields.map { |field| "instruction_script_#{field.fetch('id')}" }]
+        # For pictogram cards the request itself ("Je veux…") identifies
+        # the button. The other scripts only repeat the task above the cards.
+        if card_legend?
+          return [] unless fields.any? { |field| field["id"] == "action" }
+
+          scripts = [fields.one? ? "instruction_script" : "instruction_script_action"]
+        end
         known = (steps.flat_map(&:values) + fields.map { |field| field["label"] }).map { |text| text.to_s.squish }.to_set
         scripts.filter_map do |key|
           text = visible_text(params[key]).squish
           next if text.blank? || known.include?(text)
 
-          text.split(/(?<=[.?!])\s+/).select { |sentence| known.add?(sentence) }.join(" ").presence
+          # Retain the clue itself. The numbered form tells the child how
+          # to select a position, and the words above it are not buttons.
+          sentences = text.split(/(?<=[.?!])\s+/)
+          sentences -= NUMBERED_CARD_DIRECTIONS if numbered_reading?
+          sentences.select { |sentence| known.add?(sentence) }.join(" ").presence
         end
       end
 
       def answer_hint(field)
+        if numbered_reading?
+          return field["type"] == "choix" ? "Choisis le numéro de la case." : "Coche les #{selection_count(field)} numéros."
+        end
+
         case field["type"]
+        when "entier" then "Écris un chiffre dans la case." if field["label"] == "Chiffre"
         when "selection_multiple" then "Coche #{selection_count(field)} réponses."
         when "ordre", "passage" then "Du premier au dernier."
         when "decimal" then "Utilise une virgule si nécessaire."
@@ -69,15 +90,32 @@ module MekaV2
         return unless data
         return if data["title"] == "À écouter" && listening
         case data["type"]
-        when "texte_partage" then data.slice("type", "title").merge("text" => visible_text(data["text"]))
+        when "texte_partage"
+          return if card_legend?
+
+          data.slice("type", "title").merge("text" => visible_text(data["text"]))
         when "tableau" then data.slice("type", "title", "rows", "columns", "units")
         end
       end
 
-      def native_board
-        return if reading? || SealedReader.exercise_route(exercise)
+      # An explicitly empty counting frame is an observation. Neither a
+      # missing support nor a zero in the correction establishes emptiness.
+      def empty_bowl?
+        grid = payload.dig("source", "support")
+        grid&.dig("id") == "figure_bol" && grid["type"] == "grille" && grid["squares"] == [] &&
+          exercise.template_payload&.dig("family") == "digit_match" &&
+          exercise.lesson.autonomy_contract.dig("support_layout", "tools", "visit", "empty") == "zero"
+      end
 
-        VisualMaterial.board(exercise)
+      def native_board
+        return if reading? || SealedReader.exercise_route(exercise) || empty_bowl?
+
+        board = VisualMaterial.board(exercise)
+        return board unless board&.dig("view", "tool") == "read_words" && fields.all? { |field| field["type"] == "entier" }
+
+        # Supply one instruction to both the drawing and the text tutor.
+        # The nested tools in the catalogue projection belong to the lesson.
+        board.deep_merge("autonomy" => { "tools" => { "read_words" => "Écris un chiffre pour chaque mot." } })
       end
 
       def table_coverage(table)
@@ -95,10 +133,19 @@ module MekaV2
         material
       end
 
+      def letter_models
+        return unless reading? && reading_parameters["baseline"] && reading_parameters["view_box"]
+
+        models = VisualMaterial.reading_paths(reading_parameters)
+        models if models["paths"].size == fields.size && models["paths"].all?(&:present?)
+      rescue KeyError
+        nil
+      end
+
       def vector_material(field, index)
         return unless reading?
 
-        params = Array(payload.dig("steps", 0, "data", "parameters")).to_h { |entry| entry.values_at("id", "value") }
+        params = reading_parameters
         return unless params["view_box"] && (params.key?("path_1_1") || params.key?("baseline"))
 
         VisualMaterial.reading_paths(params, field: field, row: index + 1)
@@ -125,12 +172,14 @@ module MekaV2
       end
 
       def answer_instruction(field, cards: false)
+        return answer_hint(field) if numbered_reading?
+
         case field["type"]
         when "choix" then cards ? "Choisis une carte." : "Choisis une réponse."
         when "selection_multiple" then "Coche #{selection_count(field)} #{cards ? 'cartes' : 'réponses'}."
         when "ordre" then "Choisis les éléments dans l’ordre, du premier au dernier."
         when "passage" then "Choisis #{selection_count(field)} étiquettes dans l’ordre."
-        when "entier" then "Écris le nombre en chiffres, sans virgule."
+        when "entier" then answer_hint(field) || "Écris le nombre en chiffres, sans virgule."
         when "decimal" then "Écris le nombre en chiffres. Utilise une virgule si nécessaire."
         when "pliage_cube" then "Indique la colonne, puis la ligne. Commence à compter à zéro."
         when "fraction"
@@ -170,6 +219,61 @@ module MekaV2
       private
 
       def payload = exercise.payload
+
+      def form_prompt(prompt)
+        if reading?
+          if numbered_reading?
+            return prompt.sub(/\ATouche /, "Repère ").sub("les deux cartes qui montrent ce mot", "les deux écritures de ce mot")
+              .sub("ce mot sur deux cartes", "les deux écritures de ce mot")
+          end
+          return prompt.sub(/\ARelie /, "Associe ") if fields.many? && fields.all? { |field| field["type"] == "choix" }
+
+          return prompt
+        end
+
+        # The pupil works out a written operation off-screen, then fills
+        # only the requested result or the two division fields here.
+        if fields.map { |field| field["label"] } == ["Quotient", "Reste à la fin"]
+          return prompt.sub(/\APose la division\./, "Pose la division au brouillon.")
+        end
+        return prompt unless fields.one?
+
+        field = fields.first
+        if field["type"] == "entier" && prompt == "Pose le calcul et trouve le résultat."
+          "Pose le calcul au brouillon, puis écris le résultat dans la case."
+        elsif field["type"] == "ordre" && field["options"] == %w[A B C D]
+          prompt.sub(/\ATouche les cartes dans l’ordre,/, "Choisis les lettres des cartes dans l’ordre,")
+        elsif field["type"] == "passage"
+          prompt.sub(/\AÉcris ce nombre en lettres(?: ou choisis les trois étiquettes dans l’ordre)?\.\z/,
+            "Choisis les étiquettes dans l’ordre pour écrire ce nombre en lettres.")
+        else
+          prompt
+        end
+      end
+
+      def reading_parameters
+        @reading_parameters ||= Array(payload.dig("steps", 0, "data", "parameters")).to_h { |entry| entry.values_at("id", "value") }
+      end
+
+      def numbered_reading?
+        return false unless reading? && fields.one? && %w[choix selection_multiple].include?(fields.first["type"])
+        return false unless Voice.bindings(exercise).empty? && payload.dig("source", "support", "type") == "texte_partage"
+
+        options = fields.first.fetch("options")
+        options.any? && options.each_with_index.all? { |label, i| label == "Case #{i + 1}" }
+      end
+
+      # Keep gaps inside a word (po□) and numbered cases. Only a legend
+      # made entirely of placeholders for existing vector cards is redundant.
+      def card_legend?
+        return false unless reading? && reading_parameters["path_1_1"]
+
+        lines = payload.dig("source", "support", "text").to_s.lines
+        lines.size == fields.size && fields.each_with_index.all? do |field, index|
+          cards = vector_material(field, index)&.fetch("paths")
+          cards.present? && cards.all?(&:present?) && lines[index].strip.split(/\s*·\s*/) == Array.new(cards.size, "□")
+        end
+      end
 
       def fraction_value(field, input)
         if input.is_a?(String)

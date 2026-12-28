@@ -4,11 +4,14 @@ module MekaV2
   # The admin page compares revision identifiers only. Replay of the full
   # grading suite and receipt verification stay in ReviewConsolidation.
   class ReviewSummary
-    attr_reader :current, :proposed, :issues, :lots, :excluded, :training, :recorded, :missing
+    attr_reader :current, :proposed, :issues, :lots, :excluded, :training, :recorded, :missing,
+      :reserved_memory, :overlaps, :pilot_revisions
 
     def initialize
       evidence = ReviewEvidence.new.entries
       exclusions = TrainingPolicy.exclusions
+      selection = TrainingPolicy.proposal
+      @reserved_memory = @overlaps = @pilot_revisions = 0
       @proposed = @excluded = @training = @recorded = 0
       @current = Hash.new(0)
       @lots = Hash.new(0)
@@ -21,6 +24,9 @@ module MekaV2
         @current[status] += 1
         @training += 1 if allowed
         @excluded += 1 if exclusions.include?(unit)
+        @reserved_memory += 1 if selection.fetch("memory_probe").key?(unit)
+        @overlaps += 1 if selection.fetch("excluded_for_overlap").include?(code)
+        @pilot_revisions += 1 if selection.fetch("exercises")[code] == revision
         entry = evidence[code]
         if !entry&.matches?(unit, source, revision, version)
           problem = "Aucune preuve pour cette révision."

@@ -33,6 +33,15 @@
   <% if %w[juste incorrect].include?(verdict) %>
     <p class="pupil-field-result" data-verdict="<%= verdict %>"><%= verdict == "juste" ? "Juste" : "À revoir" %></p>
   <% end %>
+  <% if (models = task.letter_models) %>
+    <%= render layout: "eleve/shared/material", locals: { material: models.merge("paths" => [models.fetch("paths").fetch(index)]) } do %>
+      <div class="pupil-letter-model">
+        <span>Modèle</span>
+        <span class="pupil-tile" data-exercise-material-target="tile" role="img"
+          aria-label="<%= task.support&.dig("text").to_s.lines[index]&.strip.presence || "Lettre tracée" %>"></span>
+      </div>
+    <% end %>
+  <% end %>
   <% if hint %>
     <div class="pupil-answer-guide">
       <span class="pupil-field-hint" id="<%= hint_id %>"><%= hint %></span>
@@ -54,7 +63,7 @@
   <% elsif %w[choix selection_multiple].include?(type) %>
     <% if tiles || paths %>
       <%= render layout: "eleve/shared/material", locals: { material: tiles || paths } do %>
-        <div class="pupil-choices">
+        <div class="<%= class_names("pupil-choices", "pupil-vector-choices": paths.present?) %>">
           <% options.each_index do |i| %>
             <%= render "option", field: field, index: i, task: task, multiple: multiple, material: tiles, vector: paths.present?, previous: previous %>
           <% end %>

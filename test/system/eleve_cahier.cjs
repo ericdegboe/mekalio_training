@@ -3,6 +3,10 @@ const { readFileSync } = require("node:fs")
 const { chromium } = require("../../script/local_playwright.cjs")
 
 const movements = {
+  "M-CE1-M07": "Voir la petite aiguille",
+  "M-CP2-G02": "Poser la règle",
+  "M-CM1-N03": "Découper en 3 parts",
+  "M-CM1-N07": "Marquer la graduation à 4 pas du début",
   "M-CE2-N08": "Placer le point sur le trait 2",
   "M-CM1-M01": "Placer la virgule après hm",
   "M-CE2-G02": "Marquer la graduation 2",
@@ -32,6 +36,24 @@ async function checkLayout(page, theme, code) {
     await page.setViewportSize({ width, height: 900 })
     const name = [code, theme, width].join("-")
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), name)
+    if (code === "M-CI-M03") {
+      const cups = page.locator(".m-cup")
+      await cups.first().waitFor()
+      const sizes = await cups.evaluateAll(nodes => nodes.map(cup => cup.getBoundingClientRect().width))
+      assert.equal(sizes.length, 6, name)
+      assert.ok(Math.min(...sizes) >= 44 && Math.max(...sizes) - Math.min(...sizes) < 1, name)
+    }
+    if (code === "M-CI-G03") {
+      const spots = page.locator("[data-tool=look_around] .g-sensor")
+      await spots.first().waitFor()
+      const boxes = await spots.evaluateAll(nodes => nodes.map(node => node.getBoundingClientRect().toJSON()))
+      assert.equal(boxes.length, 8)
+      assert.ok(boxes.every((box, i) => boxes.slice(i + 1).every(other =>
+        box.right <= other.left || box.left >= other.right || box.bottom <= other.top || box.top >= other.bottom)), name)
+      await page.getByRole("button", { name: "Regard", exact: true }).click()
+      assert.deepEqual(await spots.evaluateAll(nodes => nodes.filter(node => node.ariaPressed === "true").map(node => node.ariaLabel)), ["Regard"])
+      await page.getByRole("button", { name: "Regard", exact: true }).click()
+    }
     if (code === "M-CP2-C06") {
       const plates = page.locator('.pupil-plates[data-plates="4"]')
       assert.equal(await plates.locator("img:visible").count(), width === 390 ? 2 : 1, name)
@@ -75,6 +97,12 @@ async function checkGesture(page, code, theme) {
   }
   await Promise.all([page.waitForNavigation(), gesture.click()])
   assert.ok(await picture.getAttribute("src") !== initial, code + " must change the figure")
+  if (code === "M-CE1-M07" || code === "M-CM1-N03") {
+    const after = await picture.getAttribute("src")
+    const label = code === "M-CE1-M07" ? "Voir la grande aiguille" : "Colorier jusqu’à la part 1"
+    await Promise.all([page.waitForNavigation(), row.getByRole("button", { name: label, exact: true }).click()])
+    assert.ok(await picture.getAttribute("src") !== after, code + " must update the figure on the second gesture")
+  }
   if (code === "M-CM1-G03") {
     for (const name of ["Piquer en A", "Piquer en B", "Annuler", "Recommencer"]) {
       assert.ok(await row.getByRole("button", { name, exact: true }).isEnabled(), name)
@@ -217,16 +245,56 @@ async function main() {
         checked += await checkLayout(page, theme, unit.code)
         await checkStatement(page, unit.code)
 
-        if (unit.subject !== "READ") {
+        if (unit.code === "M-CI-N03") {
+          const bowl = page.getByRole("img", { name: "Un bol vide" })
+          assert.ok((await bowl.boundingBox()).width >= 160)
+          assert.equal(await page.locator("[data-pupil-native-board], [data-pupil-table], .pupil-gestures").count(), 0)
+          assert.equal(await page.locator(".pupil-response input[inputmode=numeric]").inputValue(), "")
+        } else if (unit.code === "M-CE1-C07") {
+          assert.match(await page.locator(".pupil-statement").innerText(), /12 × 2/)
+          assert.equal(await page.locator(".pupil-board, [data-pupil-table]").count(), 0)
+        } else if (unit.subject !== "READ") {
           const table = page.locator("[data-pupil-table]")
           assert.equal(await table.count(), 1, unit.code)
-          if (unit.code === "CT-CE1-A01") {
+          if (unit.code === "CT-CE1-A01" || unit.code === "CT-CE1-C02") {
             assert.ok(await table.isVisible(), unit.code)
+            if (unit.code === "CT-CE1-C02") assert.equal(await page.locator(".pupil-board img").count(), 1)
           } else {
             await page.locator("[data-pupil-table-covered]").first().waitFor({ state: "attached" })
             assert.equal(await table.isVisible(), false, unit.code)
             assert.equal(await page.evaluate(() => window.tableFlash), false, unit.code)
           }
+        }
+        if (unit.code === "R-CI-D02" || unit.code === "R-CI-T02") {
+          await page.locator(".pupil-choices svg").first().waitFor()
+          assert.equal(await page.locator(".pupil-reading").count(), 0)
+          if (unit.code === "R-CI-D02") {
+            await page.locator(".pupil-letter-model svg path").waitFor()
+            assert.equal(await page.locator(".pupil-choices svg").count(), 4)
+          } else {
+            assert.equal(await page.locator(".pupil-choices svg").count(), 8)
+            assert.match(await page.locator(".pupil-statement").innerText(), /Je veux entendre la consigne/)
+          }
+        }
+        if (unit.code === "M-CI-C05") {
+          const fruit = page.locator('button[data-calc-action="strike"]')
+          assert.equal(await fruit.count(), 15)
+          assert.equal(await page.locator(".calc-rim:visible").count(), 0)
+          await fruit.last().click()
+          assert.equal(await fruit.last().getAttribute("aria-pressed"), "true")
+        }
+        if (unit.code === "M-CI-C07") {
+          assert.equal(await page.locator(".calc-rim:visible").count(), 2)
+          assert.equal(await page.locator(".calc-vessel:has(.calc-items.is-empty) .calc-rim:visible").count(), 1)
+        }
+        if (unit.code === "M-CI-M03") {
+          await page.locator(".m-cup").last().click()
+          assert.equal(await page.locator(".m-cup[aria-pressed=true]").count(), 1)
+          await page.getByRole("button", { name: "Range les gobelets" }).click()
+          assert.equal(await page.locator("[data-revealed=true] .m-cup:visible").count(), 6)
+        }
+        if (unit.code === "M-CM2-G05") {
+          assert.equal(await page.locator(".pupil-board figcaption").innerText(), "Multiplie chaque longueur par 2.")
         }
         if (unit.code === "CT-CI-O01") {
           await page.locator("[data-pupil-native-board] [data-material-status=ready]").waitFor()

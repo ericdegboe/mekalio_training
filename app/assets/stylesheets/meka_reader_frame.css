@@ -5,7 +5,9 @@ html body { margin: 0; min-height: 0; }
 #app .cp-main > nav, #app .cp-main > .cp-tabs, #app .e-navigation,
 #app .cp-selector, #app .e-switch, #app .e-top,
 #app [data-act="private"], #app [data-act="answer"], #app [data-act="show-answer"],
-#app [data-action="private"], #app [data-action="answer"],
+#app [data-action="private"],
+/* In CP2 the pupil's choices also use "answer". Keep the private solution hidden. */
+#app [data-action="answer"]:not(.cp-option[data-field][data-value]),
 #app [data-act="demo"], #app [data-act="show"], #app [data-act="show-again"] {
   display: none !important;
 }
@@ -29,3 +31,10 @@ html body { margin: 0; min-height: 0; }
 #app .e-foot .e-row,
 #app .e-history { flex-wrap: wrap; row-gap: 6px; }
 #app .e-foot button { flex-shrink: 0; }
+
+/* Keep all compass settings inside the narrow review pane. */
+#app .e-tools-group:has(> [data-token^="radius:"]) {
+  max-width: 100%;
+  flex-wrap: wrap;
+  justify-content: center;
+}

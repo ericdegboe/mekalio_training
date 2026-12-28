@@ -144,7 +144,9 @@ module Admin
     private
 
     def load_review_evidence
-      @excluded = MekaV2::TrainingPolicy.exclusions.include?(@unit.code)
+      selection = MekaV2::TrainingPolicy.proposal
+      @training_exclusion = MekaV2::TrainingPolicy.exclusion_reason(@unit.code, @row.code, selection)
+      @pilot_revision = selection.fetch("exercises")[@row.code]
       entry = MekaV2::ReviewEvidence.new.entries[@row.code]
       MekaV2::CatalogueReview.verify!(@row, entry) if @row.role == "LEARNING"
       @evidence = entry if entry&.matches?(@unit.code, @row.provenance["revision"], @row.revision, @row.version_number)

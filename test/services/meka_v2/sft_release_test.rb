@@ -48,6 +48,8 @@ class SftReleaseTest < ActiveSupport::TestCase
           assert_equal 0, check["six_word_hits"]
           assert_equal 8, check["purged_units"]
           assert_equal({ "review" => 21, "memory_recall" => 2 }, check["purged_blocks"])
+          assert_equal 1439, check.dig("graph", "relations_kept")
+          assert_equal 177, check.dig("graph", "bridges_kept")
           digest = service.prepare!(**reasons)
           assert_equal Digest::SHA256.file(path).hexdigest, digest
           assert_equal 0, Exercise.where(training_allowed: true).count
@@ -64,6 +66,16 @@ class SftReleaseTest < ActiveSupport::TestCase
           end
           path.binwrite(raw)
           stub_const(Policy, :MANIFEST_SHA256, digest) do
+            # An out-of-date revision must invalidate the batch before the first decision.
+            [plan["exercises"].keys.last, plan["memory_probe"].values.first.fetch("exercise_code")].each do |code|
+              Exercise.transaction(requires_new: true) do
+                stale = Exercise.find_by!(code: code)
+                stale.update_column(:revision, "a" * 64)
+                assert_raises(Invalid) { service.activate!(actor: actor, manifest_sha256: digest) }
+                assert_equal 0, Exercise.where(training_allowed: true).count
+                raise ActiveRecord::Rollback
+              end
+            end
             assert_raises(Invalid) { service.activate!(actor: actor, manifest_sha256: "0" * 64) }
             assert_raises(ArgumentError) { service.activate!(actor: reader, manifest_sha256: digest) }
             # Fail after an actual save to exercise the outer transaction, not just preflight.

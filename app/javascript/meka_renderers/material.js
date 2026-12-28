@@ -63,6 +63,48 @@ function panelFont(canvas) {
       :host .collection-stage .story-row, :host .collection-stage .bag-row { border-color: var(--line); }
       :host .collection-stage .pupil-reference-card { cursor: default; }
       :host .collection-stage .calc-rim.is-plate { display: none; }
+      /* Keep actual baskets, including the empty side of a comparison. */
+      :host .pupil-loose-items .calc-vessel:has(.calc-items:not(.is-empty)) .calc-rim { display: none; }
+      /* The arrow and the nearest object can be only 40/310 of the plot apart. */
+      :host [data-tool=look_around] .g-plot .g-sensor {
+        min-width: 0; min-height: 0; width: min(12.8%, 48px); height: min(12.8%, 48px);
+      }
+      /* Both pots use the same measuring cup, even with different counts. */
+      :host .v24 .m-board[data-tool=tap_cups] .m-cup-track {
+        display: grid; grid-template-columns: repeat(var(--count), minmax(0, 64px)); justify-content: start;
+      }
+      :host .v24 .m-board[data-tool=tap_cups][data-revealed=false] .m-cup-track { gap: 4px; }
+      @container (max-width: 430px) {
+        :host .v24 .m-board .m-cup-row { grid-template-columns: minmax(0, 1fr) 22px minmax(0, 2.5fr); gap: 4px; }
+        :host .v24 .m-cup-row .water-pot, :host .v24 .m-cup-row .water-arrow { width: 100%; }
+        :host .v24 .m-cup-row .jar-column { min-width: 0; font-size: 13px; }
+      }
+      @container (max-width: 310px) {
+        :host .v24 .m-board .m-cup-row { grid-template-columns: 1fr; justify-items: center; }
+        :host .v24 .m-cup-row .jar-column { display: flex; align-items: center; gap: 5px; }
+        :host .v24 .m-cup-row .water-pot { width: 70px; }
+        :host .v24 .m-cup-row .water-arrow { width: 24px; margin: 6px auto; transform: rotate(90deg); }
+        :host .v24 .m-board .m-cup-track { width: 100%; }
+        :host .v24 .m-board[data-tool=tap_cups][data-revealed=false] .m-cup-track { display: flex; justify-content: center; }
+        :host .v24 .m-board .m-cup-track .m-cup { flex: 0 0 min(64px, calc((100% - 12px) / 4)); }
+      }
+      @container (max-width: 320px) {
+        :host .v24 .m-board .m-week-circle { aspect-ratio: .9; }
+        :host .v24 .m-board .m-week-circle .m-day { font-size: clamp(11px, 4.2cqi, 14px); }
+        :host .v24 .m-board .m-week-circle .vignette { width: 38px; height: 38px; }
+      }
+      /* Keep the first ten together, with the loose units alongside or below. */
+      :host .v24 .calc-stage .calc-items.calc-packed { flex-wrap: wrap; justify-content: center; }
+      :host .v24 .calc-stage[data-kind=mental_more] .calc-pair:has(.calc-packed) {
+        grid-template-columns: minmax(0, 1.65fr) auto minmax(0, 1fr);
+      }
+      :host .v24 .calc-stage[data-kind=mental_more] .calc-packed { --piece: clamp(18px, 6.5cqi, 32px); }
+      :host .v24 .calc-stage .calc-packed:has([data-calc-action=strike]) {
+        --piece: 44px;
+      }
+      :host .v24 .calc-packed:has([data-calc-action=strike]) .calc-loose {
+        grid-template-columns: repeat(5, var(--piece));
+      }
       :host .collection-stage .op-sign, :host .collection-stage .choice-card[aria-pressed=true] .choice-title {
         background: var(--action); color: var(--on-action);
       }
@@ -284,7 +326,12 @@ async function collectionMaterial(canvas, data, engine, css, choices, answers, s
   canvas.dataset.mode = "collection"
   root.replaceChildren(style, frame)
   const form = canvas.closest(".pupil-exercise")?.querySelector("[data-grading-form]")
-  if (form && view) usePupilCollectionOptions(frame, view.fields[0], form)
+  if (form && view) {
+    if (["mental_less", "mental_more", "gap_left", "gap_right", "via_ten"].includes(card.kind)) {
+      frame.classList.add("pupil-loose-items")
+    }
+    usePupilCollectionOptions(frame, view.fields[0], form)
+  }
 
   const order = []
   const change = (field, value) => {

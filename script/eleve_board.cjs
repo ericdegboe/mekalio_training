@@ -74,6 +74,17 @@ async function main() {
       const drawings = figures.slice(0, 12).map(svg => {
         // Adjust the detached presentation only, after the original signature
         // has been matched. Retain all measuring ticks and numerical labels.
+        const instructions = location.hash.includes("/tasks/") ? svg.querySelectorAll("text") : []
+        for (const text of instructions) {
+          const value = text.textContent
+          const instruction = value
+            .replace(/^Touche une graduation(?: sur cette partie agrandie)?\. /, "")
+            .replace(/^Touche un intervalle pour le voir en plus grand\./, "Choisis un intervalle à agrandir.")
+            .replace(/^Touche une carte pour étudier son nombre\.$/, "Choisis une carte pour étudier son nombre.")
+            .replace("Touche la dernière part à colorier", "Choisis la dernière part à colorier")
+            .replace(/^Coche les cases\.$/, "Repère les cases libres.")
+          if (value !== instruction) text.textContent = instruction
+        }
         if (svg.querySelector('[data-segment="AB"]')) {
           const ruler = svg.querySelector('rect[fill="var(--e-warm)"]')
           const unit = [...svg.querySelectorAll("text")].find(node => node.textContent.trim() === "cm")

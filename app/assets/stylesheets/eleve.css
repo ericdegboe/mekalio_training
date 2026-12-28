@@ -146,6 +146,7 @@
 .pupil-oral-note { color: var(--quiet); }
 .pupil-exercise, .pupil-summary { min-width: 0; }
 .pupil-board { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; padding: 10px 0; }
+.pupil-empty-bowl { display: block; width: min(100%, 224px); aspect-ratio: 3 / 2; object-fit: cover; margin: 12px auto; }
 .pupil-drawing { display: block; width: auto; max-width: 100%; max-height: 430px; object-fit: contain; }
 .pupil-board .pupil-drawing:only-child { width: min(100%, 780px); }
 .pupil-plates { width: min(100%, 780px); overflow: hidden; }
@@ -218,6 +219,20 @@
 .pupil-response { border-top: 1px solid var(--line); padding-top: 8px; }
 .pupil-tile { min-width: 0; display: grid; place-items: center; flex: 1 1 60px; }
 .pupil-tile img, .pupil-tile svg { display: block; width: 100%; max-width: 106px; max-height: 112px; object-fit: contain; }
+.pupil-letter-model { display: flex; align-items: center; justify-content: center; gap: 16px; font-weight: 700; }
+.pupil-letter-model .pupil-tile { flex: 0 0 88px; }
+.pupil-choices.pupil-vector-choices { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 620px) {
+  .pupil-choices.pupil-vector-choices { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pupil-vector-choices .pupil-tile svg { max-height: 80px; }
+  .pupil-fieldset:has(.pupil-subquestion) .pupil-vector-choices {
+    grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px;
+  }
+  .pupil-fieldset:has(.pupil-subquestion) .pupil-vector-choices .pupil-option {
+    flex-direction: column-reverse; padding: 6px 3px; gap: 5px;
+  }
+  .pupil-fieldset:has(.pupil-subquestion) .pupil-vector-choices .pupil-tile { flex: 0 0 auto; width: 100%; }
+}
 .pupil-listening .pupil-option { gap: 6px; padding: 6px; }
 .pupil-listening .pupil-option input { margin: 0; }
 .pupil-listening .pupil-option:has(.pupil-tile) {

@@ -1,6 +1,38 @@
 require "test_helper"
 
 class PupilTableCoverageTest < ActiveSupport::TestCase
+  test "static scratchpads disappear only when all the data stays in the statement" do
+    table = { "columns" => ["Nombre à multiplier", "Nombre de fois"], "rows" => [[12, 2]] }
+    board = { "moves" => [nil], "visual_data" => [{ "labels" => [[5, 20, "Pose les deux nombres."]] }] }
+    covered = coverage(table, "Le calcul est 12 × 2.")
+    assert covered.redundant_workspace?(board)
+    refute covered.redundant_workspace?(board.merge("moves" => ["Déplacer"]))
+    refute covered.redundant_workspace?(board.merge("visual_data" => [{ "labels" => [] }]))
+    refute coverage(table, "Le calcul est 12 × 22.").redundant_workspace?(board)
+    refute coverage(table, "Lis 12 × 2 dans le tableau.").redundant_workspace?(board)
+  end
+
+  test "an empty place value grid requires the starting number and increment in the question" do
+    table = { "columns" => ["Nombre de départ en lettres", "À ajouter"], "rows" => [["quatre mille", 1]] }
+    labels = [[250, 120, "Classe des milliers"]]
+    board = { "moves" => [], "visual_data" => [{ "labels" => labels }] }
+    question = "La carte porte les mots « quatre mille ». Ajoute une unité."
+    assert coverage(table, question).redundant_workspace?(board)
+    refute coverage(table, "Ajoute une unité.").redundant_workspace?(board)
+    refute coverage(table, "On lit quatre mille.").redundant_workspace?(board)
+    refute coverage(table.merge("rows" => [["quatre mille", 2]]), question).redundant_workspace?(board)
+    labels << [235, 300, "4"]
+    refute coverage(table, question).redundant_workspace?(board)
+  end
+
+  test "a scale or given length on a grid remains readable without exposing the coordinates" do
+    grid = [{ "labels" => [[15, 60, "2"], [55, 60, "4"], [75, 60, "6"]] }]
+    scale = coverage({ "columns" => ["Largeur en carreaux", "Facteur pour agrandir"], "rows" => [[6, 2]] })
+    assert_equal ["Multiplie chaque longueur par 2."], scale.captions(grid)
+    lengths = coverage({ "columns" => ["Colonne du point O", "AC en carreaux", "BD en carreaux"], "rows" => [[8, 4, 6]] })
+    assert_equal ["AC = 4 carreaux · BD = 6 carreaux"], lengths.captions(grid)
+  end
+
   test "a picture hides technical layout and counting rows by default, even with no SVG text" do
     [["A, colonne", "Ligne de B"], ["Portée des chemins", "Milieu A"], ["Paquets de 10", "Bâtonnets seuls"],
       ["Plaques", "Barres"]].each do |columns|

@@ -61,10 +61,19 @@ class CatalogueReviewsTest < ActionDispatch::IntegrationTest
     assert_select ".review-issues article", 0
     assert_select "#reserves", /Aucune réserve/
     assert_select ".review-columns details", /Contre-vérification après correction · 15/
+    assert_select ".review-columns p", /sonde mémoire réserve 108 exercices.*écarte 2 autres/
+    assert_select ".review-columns p", /60 \/ 60 révisions/
     assert_select ".catalogue-validations form", 0
     assert_equal before, snapshot
     get admin_record_path("exercises", Exercise.find_by!(code: "R-CP2-F04-E01"))
     assert_select ".review-proof", /Entraînement exclu/
+    get admin_record_path("exercises", Exercise.find_by!(code: "R-CI-D03-E04"))
+    assert_select ".review-proof", /exclu · unité réservée à la sonde mémoire/
+    get admin_record_path("exercises", Exercise.find_by!(code: "M-CE1-M02-ROUTE1"))
+    assert_select ".review-proof", /exclu pour reprise de six mots/
+    get admin_record_path("exercises", Exercise.find_by!(code: "M-CI-C03-COTES1"))
+    assert_select ".review-proof", /révision sélectionnée/
+    assert_select ".review-proof", /Entraînement non autorisé/
     service = MekaV2::ReviewConsolidation.new
     plan = service.preview
     assert_equal before, snapshot

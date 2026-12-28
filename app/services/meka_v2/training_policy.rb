@@ -34,7 +34,7 @@ module MekaV2
 
     def exclusion_reason(unit_code, exercise_code, selection = proposal)
       return "exclu pour cette unité" if exclusions.include?(unit_code)
-      return "réservé à la sonde mémoire" if selection.fetch("memory_probe").key?(unit_code)
+      return "exclu · unité réservée à la sonde mémoire" if selection.fetch("memory_probe").key?(unit_code)
       return "exclu pour reprise de six mots" if selection.fetch("excluded_for_overlap").include?(exercise_code)
 
       nil

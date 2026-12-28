@@ -328,6 +328,121 @@ class EleveTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "an empty bowl is observed without marking objects, and zero is still an answer" do
+    import("MATH", "CI", "M-CI-N03")
+    study = open_card(login_child, "M-CI-N03-BOL")
+    unit = study.curriculum_unit
+    assert_select ".pupil-statement h2", "Quel chiffre indique le nombre de noix ?"
+    assert_select 'img.pupil-empty-bowl[alt="Un bol vide"][src=?]', eleve_artwork_path("bol-noix-vide")
+    assert_select "[data-pupil-native-board], [data-pupil-table], .pupil-gestures", count: 0
+    assert_select ".pupil-field-hint", "Écris un chiffre dans la case."
+    assert_select 'form[data-grading-form] input[inputmode=numeric]:not([value])', count: 1
+    assert_select 'input[type=submit][value="Vérifier"]', count: 1
+    task = MekaV2::Pupil::Task.new(study.exercise)
+    context = MekaV2::Pupil::TurnContext.new(study, task, theme: "light").call(
+      answer: nil, result: {}, repere: nil, mode: :guide, threshold: 3)
+    assert_includes context[:visible_context], "Un bol vide"
+    refute_includes context[:visible_context], "Grille"
+    refute_includes context[:outils_disponibles], "Marque chaque objet une fois."
+    assert_equal "incorrect", MekaV2::Pupil::Grading.grade(study.exercise.payload, { "digit" => "1" })[:status]
+    post answer_eleve_unit_path(unit), params: { turn: study.turn_token, answer: { digit: "0" } }
+    assert_redirected_to practice_eleve_unit_path(unit)
+    assert_equal "summary", study.reload.phase
+
+    post advance_eleve_unit_path(unit), params: { turn: study.turn_token }
+    assert_equal "M-CI-N03-PAGNE", study.reload.exercise.code
+    follow_redirect!
+    assert_select ".pupil-empty-bowl", count: 0
+    assert_select "[data-pupil-native-board] [data-controller=exercise-material]", count: 1
+  end
+
+  test "the word cards and tutor describe number inputs without changing the lesson" do
+    import("MATH", "CI", "M-CI-N03")
+    child = login_child
+    unit = CurriculumUnit.find_by!(code: "M-CI-N03")
+    study = child.studies.build(curriculum_unit: unit)
+    %w[BOITES CHAMPS].each do |suffix|
+      exercise = unit.exercises.find_by!(code: "M-CI-N03-#{suffix}")
+      study.update!(exercise: exercise, seen_ids: [exercise.id])
+      get practice_eleve_unit_path(unit)
+      assert_response :success
+      task = MekaV2::Pupil::Task.new(study.exercise)
+      source = study.exercise.lesson.autonomy_contract.fetch("tools")
+      instruction = "Écris un chiffre pour chaque mot."
+      assert_equal instruction, task.native_board.dig("autonomy", "tools", "read_words")
+      assert_select '.pupil-response input[inputmode="numeric"]', count: 2
+      context = MekaV2::Pupil::TurnContext.new(study, task, theme: "light").call(
+        answer: nil, result: {}, repere: nil, mode: :guide, threshold: 3)
+      assert_includes context[:outils_disponibles], instruction
+      assert_equal "Lis les mots et choisis leurs chiffres.", source.fetch("read_words")
+    end
+  end
+
+  test "empty collections are identified by the drawing and never by the expected answer" do
+    import("MATH", "CI", "M-CI-N03")
+    exercise = Exercise.find_by!(code: "M-CI-N03-BOL")
+    grid = exercise.payload.dig("source", "support")
+    [nil, [[0, 0]]].each do |squares|
+      grid["squares"] = squares
+      refute MekaV2::Pupil::Task.new(exercise).empty_bowl?
+    end
+    %w[NIDS BOUTONS BOITES CHAMPS].each do |name|
+      task = MekaV2::Pupil::Task.new(Exercise.find_by!(code: "M-CI-N03-#{name}"))
+      assert task.native_board, name
+    end
+  end
+
+  test "vector cards replace empty legends and retain the request, the letter models and meaningful gaps" do
+    %w[R-CI-T02 R-CI-D02 R-CI-D09].each { |code| import("READ", "CI", code) }
+    child = login_child
+    open_card(child, "R-CI-T02-E06")
+    assert_select ".pupil-reading", count: 0
+    assert_select ".pupil-statement", /Je veux entendre la consigne/
+    assert_select ".pupil-choices .pupil-tile", count: 8
+    open_card(child, "R-CI-D02-E06")
+    assert_select ".pupil-letter-model [data-exercise-material-target=tile]", count: 2
+    assert_select ".pupil-reading", count: 0
+    assert_select ".pupil-choices .pupil-tile", count: 8
+    open_card(child, "R-CI-D09-E05")
+    assert_select ".pupil-reading", /po□/
+  end
+
+  test "numbered reading cases preserve the riddle and distinguish finding a word from choosing its number" do
+    import("READ", "CI", "R-CI-D07")
+    import("READ", "CI", "R-CI-F01")
+    child = login_child
+    open_card(child, "R-CI-D07-E05")
+    assert_select ".pupil-statement h2", "Repère les deux écritures de ce mot."
+    assert_select ".pupil-statement", /On me soigne sur ton genou/
+    assert_select ".pupil-statement", text: /Touche deux cartes/, count: 0
+    assert_select ".pupil-reading .reading-case", count: 4
+    assert_select ".pupil-field-hint", "Coche les 2 numéros."
+    assert_select ".pupil-option input[type=checkbox]", count: 4
+    open_card(child, "R-CI-F01-E01")
+    assert_select ".pupil-field-hint", "Choisis le numéro de la case."
+    assert_select ".pupil-reading .reading-case", count: 6
+    assert_select ".pupil-option input[type=radio]", count: 6
+  end
+
+  test "pupil instructions describe the available fields and keep the actual reading question" do
+    child = login_child
+    [
+      ["MATH", "CE1", "M-CE1-C07", "M-CE1-C07-COLONNES1", "Pose le calcul au brouillon, puis écris le résultat dans la case."],
+      ["MATH", "CE1", "M-CE1-C09", "M-CE1-C09-TOURS1", "Pose la division au brouillon. Combien y a-t-il dans chaque part et combien reste-t-il ?"],
+      ["MATH", "CM1", "M-CM1-N01", "M-CM1-N01-TRI1", "Choisis les lettres des cartes dans l’ordre, en commençant par le plus petit nombre."],
+      ["MATH", "CE2", "M-CE2-N01", "M-CE2-N01-ECRIRE1", "Choisis les étiquettes dans l’ordre pour écrire ce nombre en lettres."],
+      ["READ", "CE2", "R-CE2-C01", "R-CE2-C01-E06", "Associe un titre à une précision."],
+      ["READ", "CP2", "R-CP2-C02", "R-CP2-C02-E01", "Dans cette histoire, qui agit en premier ?"]
+    ].each do |subject, grade, unit, code, question|
+      import(subject, grade, unit)
+      open_card(child, code)
+      assert_select ".pupil-statement h2", question
+      assert_select ".pupil-statement", text: /À toi\./, count: 0
+      assert_select "[data-grading-form] [type=submit]", count: 1
+    end
+    assert_select ".pupil-reading", /Au début du jeu/
+  end
+
   test "the timeline marks its table as a fallback only after the board loads" do
     import("MATH", "CI", "M-CI-M04")
     login_child

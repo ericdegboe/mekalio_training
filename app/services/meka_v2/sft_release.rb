@@ -66,7 +66,7 @@ module MekaV2
       raise Invalid, "Lot non conforme" unless revisions.size == 60 && @reserve.size == 18 &&
         Digest::SHA256.file(Rails.root.parent.join("docs/MEKA-V2-PIPELINE-SFT-SPEC.md")).hexdigest == @selection.fetch("spec_sha256")
       @proofs = ReviewEvidence.new
-      scope = Exercise.preload(:curriculum_unit, :lesson).order(:code)
+      scope = Exercise.preload(:lesson, curriculum_unit: [:grade_level, :error_families]).order(:code)
       scope = scope.lock if lock
       selected = scope.where(code: revisions.keys + @reserve.values.pluck("exercise_code")).to_a
       raise Invalid, "Références absentes ou communes" unless selected.size == 78 &&
