@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="fr" data-pupil-theme="<%= @theme %>">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
+    <meta name="turbo-cache-control" content="no-cache">
+    <title>Atelier des aides · <%= @pilot %> · MEKA</title>
+    <%= csrf_meta_tags %>
+    <%= stylesheet_link_tag "/fonts/nunito-v3.602.css", skip_pipeline: true %>
+    <%= stylesheet_link_tag "eleve", "adaptive_supports" %>
+    <%= javascript_importmap_tags "eleve" %>
+  </head>
+  <body class="pupil-space aide-lab">
+    <a class="pupil-skip" href="#contenu">Aller à l’exercice</a>
+    <header class="pupil-header">
+      <div class="pupil-header-inner">
+        <%= link_to admin_root_path, class: "pupil-wordmark", aria: { label: "Revenir dans l’administration" } do %>
+          <%= lucide_icon("arrow-left") %>MEKA<span>.</span>
+        <% end %>
+        <nav aria-label="Options de l’atelier">
+          <span class="aide-offline">Simulation hors ligne</span>
+          <%= button_to admin_support_pilot_path(@pilot), class: "pupil-icon-button",
+            params: { theme: @theme == "light" ? "dark" : "light", trace: @lab_trace, change_theme: "1" },
+            aria: { label: @theme == "light" ? "Activer le thème sombre" : "Activer le thème clair" } do %>
+            <%= lucide_icon("lightbulb", size: 20) %>
+          <% end %>
+        </nav>
+      </div>
+    </header>
+    <main id="contenu" class="pupil-main">
+      <% if flash[:alert] %><p class="pupil-notice" role="alert"><%= flash[:alert] %></p><% end %>
+      <%= yield %>
+    </main>
+  </body>
+</html>

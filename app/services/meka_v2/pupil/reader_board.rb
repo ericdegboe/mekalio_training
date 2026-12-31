@@ -3,6 +3,11 @@ require "open3"
 module MekaV2
   module Pupil
     class ReaderBoard
+      MAX_MOVES = 64
+      # These boards have independent drawing controls. They can refresh
+      # without replacing the answer form or restarting automatic speech.
+      INLINE_UNITS = %w[M-CE1-P02 M-CE2-M08 M-CE2-P09 M-CM1-M05 M-CM1-M07 M-CM1-M08 M-CM1-M11
+        M-CM2-C03 M-CM2-G14 M-CM2-M05 M-CM2-M10 M-CM2-M11 M-CM2-M12 M-CM2-M13 M-CM2-M15 M-CM2-M16].freeze
       CACHE = ActiveSupport::Cache::MemoryStore.new(size: 24.megabytes)
       EMPTY = { "drawings" => [], "moves" => [], "visual_data" => [] }.freeze
       OUTSIDE_CAPTION = /\A(?:Modèle|Résultat|Dessin [AB]|Plan [A-D]|Entrée|En (?:haut|bas) · .+)\z/
@@ -26,12 +31,66 @@ module MekaV2
         new(nil, theme: theme).send(:sealed_course, lesson, lesson.curriculum_unit, route, false)
       end
 
+      def self.reading_example(lesson, index, theme:)
+        code = lesson.curriculum_unit.code
+        return EMPTY unless ReadingDocument::CODES.include?(code) || code == "R-CP2-T03"
+
+        cards = lesson.autonomy_contract.fetch("lesson_cards", [])
+        position = cards.index { |card| card["slot"] == "example" && card["index"] == index + 1 }
+        return EMPTY unless position
+
+        card = cards.fetch(position)
+        problem = lesson.worked_examples.fetch(index).fetch("problem")
+        return EMPTY unless problem.include?(card.fetch("instruction"))
+        if code == "R-CP2-T03"
+          path = SealedReader.comic_svg("guided", position)
+          return EMPTY unless path
+
+          return new(nil, theme: theme).send(:comic_board, path, card.fetch("support"))
+        end
+        return EMPTY unless problem.include?(card.fetch("support"))
+
+        EMPTY.merge("document" => ReadingDocument.build(code, card.fetch("data")))
+      rescue Sources::Unavailable, Nokogiri::XML::SyntaxError
+        EMPTY
+      end
+
+      # These public documents are HTML, independent of the drawing service.
+      def self.document(exercise)
+        code = exercise.curriculum_unit.code
+        return unless ReadingDocument::CODES.include?(code) && exercise.template_engine == "read_material"
+
+        document = ReadingDocument.build(code, exercise.payload.dig("steps", 0, "data"))
+        EMPTY.merge("document" => document, "reading_alts" => [ReadingDocument.transcript(document)])
+      end
+
       def call
+        paper = PaperWork.for(@exercise)
+        return EMPTY.merge("statement_only" => true) if paper&.support == :statement
+        return EMPTY if paper&.support == :table
+
+        tool = LocalTool.for(@exercise)
+        return EMPTY if tool && !tool[:supplementary]
+
+        if @exercise.curriculum_unit.code == "M-CE1-M05"
+          return EMPTY if @moves.any? { |move| move.to_s.start_with?("estimation:") }
+
+          # Only the public "avant de mesurer" picture. The two choices
+          # are always available through the form, including without JS.
+          return sealed_math_or_thinking.slice("drawings", "visual_data").merge("moves" => [])
+        end
         return exercise_board if SealedReader.exercise_route(@exercise)
+        code = @exercise.curriculum_unit.code
+        document = self.class.document(@exercise)
+        return document if document
         return EMPTY unless (path = SealedReader.reading_svg(@exercise))
 
-        CACHE.fetch([:reading_region_v2, @exercise.revision, @theme, catalogue_version], expires_in: 30.minutes) do
-          reading_board(path)
+        CACHE.fetch([:reading_region_v3, @exercise.revision, @theme, catalogue_version], expires_in: 30.minutes) do
+          if code == "R-CP2-T03"
+            comic_board(path, @exercise.payload.dig("source", "support", "text"))
+          else
+            reading_board(path)
+          end
         end
       rescue Sources::Unavailable, Nokogiri::XML::SyntaxError
         EMPTY
@@ -39,12 +98,46 @@ module MekaV2
 
       private
 
+      # Strip the preview's instructions and multiple-choice cards. Keep
+      # the original tails, speakers, numbers and order of the two stories.
+      def comic_board(path, support)
+        root = ReadOnlySvg.document(Sources.read(path)).root
+        stories = root.element_children.select { |node| node.name == "g" }
+        labels = support.split("\n\n")
+        return EMPTY unless stories.size == labels.size && stories.size.between?(1, 2)
+
+        drawings = stories.zip(labels).map do |story, label|
+          frame = story.element_children.find { |n| n.name == "g" && n["transform"] == "translate(0 69)" }
+          return EMPTY unless frame
+          text = frame.xpath(".//*[@data-kind='dialogue' or @data-kind='name']").map(&:text)
+          return EMPTY unless text.size == 6 && text.all? { |word| label.include?(word) }
+
+          strip = svg_element(root, "svg", "viewBox" => "0 0 900 420")
+          story.element_children.select { |n| %w[title line].include?(n["data-kind"]) }.each do |heading|
+            title = heading.dup
+            title["fill"] = "#f5f5f5" if @theme == "dark"
+            strip.add_child(title)
+          end
+          strip.add_child(frame.dup)
+          ReadOnlySvg.image(strip)
+        end
+        EMPTY.merge("drawings" => drawings, "comic" => true, "reading_alts" => labels,
+          "includes_reading_text" => true)
+      end
+
       def exercise_board
         board = sealed_math_or_thinking
         return board if board["drawings"].empty? || board["moves"].compact.any?
 
         task = Task.new(@exercise)
         table = task.support
+        if table&.dig("type") == "livraison"
+          # Ignore the two decorative icons. A stale reference image must
+          # never be paired with a different variant of the parcel.
+          label = "Le #{table.fetch('object')} est #{table.fetch('colour')}"
+          index = board.fetch("visual_data").index { |figure| figure["label"] == label }
+          return EMPTY.merge("parcel" => index && board.fetch("drawings")[index])
+        end
         return board unless table&.dig("type") == "tableau"
 
         if task.table_coverage(table).redundant_workspace?(board)
@@ -118,7 +211,7 @@ module MekaV2
       end
 
       def sealed_math_or_thinking
-        key = [:styled_board_v5, @exercise.revision, @theme, @moves, catalogue_version]
+        key = [:styled_board_v6, @exercise.revision, @theme, @moves, catalogue_version]
         CACHE.fetch(key, expires_in: 30.minutes, skip_nil: true) do
           unit = @exercise.curriculum_unit
           document = SealedReader.document(unit, theme: @theme)
@@ -147,6 +240,17 @@ module MekaV2
           return
         end
         result = JSON.parse(output)
+        # The two CP2 bundle diagrams cycle back to the start on click
+        # three. Use the actual sequence of recorded gestures for undo.
+        if !course && %w[M-CP2-C02 M-CP2-C03].include?(unit.code) && @moves.any?
+          result.fetch("moves").push("Annuler", "Recommencer")
+          result.fetch("controls").push({ "history" => "undo" }, { "history" => "restart" })
+        end
+        if @moves.size >= MAX_MOVES
+          result.fetch("moves").each_index do |index|
+            result["moves"][index] = nil unless result.dig("controls", index, "history")
+          end
+        end
         drawings = result.fetch("drawings").filter_map do |figure|
           root = ReadOnlySvg.document(figure.fetch("svg")).root
           inline_artwork(root, result.fetch("images"), art[:files])
@@ -175,6 +279,8 @@ module MekaV2
       end
 
       def display_code(document)
+        return @exercise.provenance.fetch("reader_card_id") if @exercise.provenance["reader_card_id"]
+
         unit = @exercise.curriculum_unit
         return @exercise.code unless unit.subject == "MATH" && unit.grade_level.code == "CM1"
 

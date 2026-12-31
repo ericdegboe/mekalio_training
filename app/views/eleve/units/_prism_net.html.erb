@@ -1,0 +1,46 @@
+<% scale = 24
+   left = 74
+   top = 108
+   bottom = top + net[:height] * scale
+   width = net[:widths].sum * scale
+   base = net[:widths].first * scale
+   x = left + net[:cx] * scale
+   rise = net[:cy] * scale %>
+<svg class="pupil-net" viewBox="0 0 <%= left + width + 36 %> <%= top + bottom %>" role="img" aria-labelledby="net-desc" data-pupil-table-covered>
+  <title id="net-desc">Patron gradué en centimètres. Sur le premier rectangle, deux triangles identiques sont attachés par AB, A à gauche, l’un en haut et l’autre en bas. C est le sommet opposé à AB. Les trois rectangles alignés mesurent <%= net[:widths].join(", ") %> cm de large et <%= net[:height] %> cm de haut.</title>
+  <g fill="var(--soft)" stroke="currentColor" stroke-width="2">
+    <rect x="<%= left %>" y="<%= top %>" width="<%= width %>" height="<%= bottom - top %>" />
+    <% [top, bottom].each_with_index do |y, i| %>
+      <% dy = i.zero? ? -1 : 1 %>
+      <path d="M<%= left %> <%= y %> L<%= x %> <%= y + dy * rise %> L<%= left + base %> <%= y %>" />
+    <% end %>
+    <% (0..net[:widths].sum).each do |cm| %>
+      <path d="M<%= left + cm * scale %> <%= top %>v6 M<%= left + cm * scale %> <%= bottom %>v-6" stroke-width="1" />
+    <% end %>
+    <% (1...net[:height]).each do |cm| %>
+      <path d="M<%= left %> <%= top + cm * scale %>h6" stroke-width="1" />
+    <% end %>
+  </g>
+  <g text-anchor="middle" font-size="17" font-weight="750" fill="currentColor">
+    <% [top, bottom].each_with_index do |y, i| %>
+      <text x="<%= left - 14 %>" y="<%= y + 6 %>">A</text>
+      <text x="<%= left + base + 9 %>" y="<%= y + (i.zero? ? -9 : 22) %>">B</text>
+      <text x="<%= x %>" y="<%= y + (i.zero? ? -rise - 11 : rise + 23) %>">C</text>
+    <% end %>
+    <text x="<%= left / 2 %>" y="<%= (top + bottom) / 2 + 6 %>"><%= net[:height] %> cm</text>
+    <% net[:widths].each_with_index do |cm, index| %>
+      <% start = left + net[:widths].take(index).sum * scale
+         center = start + cm * scale / 2 %>
+      <% if index.positive? %>
+        <path d="M<%= start %> <%= top %>V<%= bottom %>" stroke="currentColor" stroke-width="2" stroke-dasharray="6 4" />
+      <% end %>
+      <text x="<%= center %>" y="<%= (top + bottom) / 2 - 5 %>"><%= index + 1 %></text>
+      <text x="<%= center %>" y="<%= (top + bottom) / 2 + 19 %>"><%= cm %> cm</text>
+    <% end %>
+  </g>
+</svg>
+<p class="pupil-base-sides" data-speak-text>
+  <% %w[AB BC CA].each_with_index do |side, i| %>
+    <span><%= side %> = <%= net[:widths][i] %> cm</span>
+  <% end %>
+</p>

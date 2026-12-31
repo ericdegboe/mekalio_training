@@ -112,6 +112,15 @@ if (!matchingScope) test("V2-1 renders all 144 public calculation cases and 48 c
       const card = collectionCard(publicView, autonomy)
       const engine = mathEngine(input, new EventTarget())
       const stage = collectionStage(card, autonomy)
+      if (card.kind === "via_ten") {
+        const phases = [0, 1, 2].map(tenStep => collectionStage(card, autonomy, { static: true, tenStep }))
+        assert.equal(new Set(phases).size, 3)
+        for (const phase of phases) {
+          assert.match(phase, /class="calc-sum"[^>]*aria-label="[^"]*= case à compléter"/)
+          assert.doesNotMatch(phase, /class="calc-help">[^<]*[+=−]|=\s*\d/)
+          assert.match(phase, /class="calc-hole">\?/)
+        }
+      }
       const sheet = mathSheet(engine, input)
       assert.equal(stage, engine.board())
       assert.equal(sheet, collectionStage(card, autonomy, { static: true }))

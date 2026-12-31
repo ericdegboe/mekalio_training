@@ -1,0 +1,36 @@
+<div class="v2 kb lab">
+  <%= render "admin/research/header", title: "Conversations" %>
+  <%= form_with url: admin_research_conversations_path, method: :get, class: "card lab-filter" do %>
+    <%= search_field_tag :q, @filters["q"], placeholder: "Exercice ou conversation", aria: { label: "Exercice ou conversation" } %>
+    <%= lab_select :run_id, "Toutes les exécutions", @runs %>
+    <%= lab_select :grade, "Classes", %w[CI CP2 CE1 CE2 CM1 CM2] %>
+    <%= lab_select :mode, "Modes", Admin::ResearchHelper::MODES %>
+    <%= lab_select :subject, "Matières", Admin::ResearchHelper::SUBJECTS %>
+    <%= lab_select :status, "États", Admin::ResearchHelper::STATES.slice("admitted", "rejected") %>
+    <%= submit_tag "Filtrer", name: nil, class: "btn btn-primary" %>
+    <%= link_to "Réinitialiser", admin_research_conversations_path %>
+  <% end %>
+  <%= render "admin/research/pages" %>
+  <% if @count.positive? %>
+    <section class="kb-sheet">
+      <table class="kb-table">
+        <thead><tr><th>Conversation</th><th>Exercice</th><th>Mode</th><th>Tours</th><th>Score</th><th>Admission</th></tr></thead>
+        <tbody>
+          <% @conversations.each do |conversation| %>
+            <tr>
+              <td><%= link_to conversation.code, admin_research_conversation_path(conversation), class: "kb-open" %><small><%= conversation.run.code %></small></td>
+              <td><%= conversation.exercise_code %><small><%= conversation.grade %> · <%= lab_label(conversation.subject) %></small></td>
+              <td><%= lab_label(conversation.mode) %></td><td><%= conversation.turn_count %></td>
+              <td><%= kb_pct(conversation.score_pct) %></td>
+              <td>
+                <%= lab_badge(conversation.status) %>
+                <% if conversation.status == "rejected" %><small><%= lab_rejection_summary(conversation.rejection_reason) %></small><% end %>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </section>
+    <%= render "admin/research/pages" if @pages > 1 %>
+  <% end %>
+</div>

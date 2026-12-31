@@ -1,0 +1,830 @@
+{
+  "schema": "meka.review-reconciliation/1",
+  "lot": "pilote-4-rc1",
+  "date": "2026-12-29",
+  "reviewer": "Gemini",
+  "author": "Astra",
+  "approval": "Éric a validé les quatre corrections et le renouvellement des quatre autorisations pilotes. Les vingt exercices voisins restent relus, sans droit SFT.",
+  "parent_manifests": {
+    "catalogue_lecture": "3acd42b1d0b8995678af7a7c7b5e1414106b7740edd098ac66cd22c65a65b563",
+    "catalogue_critique": "3e7b04b954b3bf0151c4cb96f78925e5b172238b9818c2da35eae80ab0d8a9e2"
+  },
+  "manifests": {
+    "catalogue_lecture": "b054f15e4c18f974059fad0d268751e0b6455d2a43de2e94a37dfae6f85d69b9",
+    "catalogue_critique": "390b236805072d88d34a53ed6c944df398057528908ed44dab1bafa6c79934bb"
+  },
+  "candidate_sha256": "f191de1a9d0dca14e95c53b583e3ea0e4c8da897b4411bfc7debea11590f7bf9",
+  "blind_sha256": "78084e787848d41a8dd023c335780226b77a1f5061dcc9b68adc0ae279fe2777",
+  "review_sha256": "9e1116bc06dc2b4dc24612070ada6dc4855df7f3f4ff5440967e8562f8b82604",
+  "checks_sha256": "e320da52dece97124457bfbad9715fc8fd19a8c6c42d621d1f01be3af3f8dced",
+  "exercises": {
+    "R-CE1-C07-E01": {
+      "unit": "R-CE1-C07",
+      "kind": "lot_ce1",
+      "source_before": "292b7b29f897e9434d12138ba682ae315b5050ed570070e87ebc532761ebd033",
+      "source_after": "144f8e25d171cb9dfdbeb8936d3a045c1a019c62aea6bcb290583347a55f5698",
+      "rails_before": "036114b17925bf9d27e40d88212ee6fa3bae13bee433e2638b82c777cee38973",
+      "rails_after": "1a7304e594f9e2ca19d7762ef6ad0853bc58cec39e41dfd937c9a41dcb2c4ed1",
+      "lesson_sha256": "345d1e915969d80d6d668c4db1ef5b040dcb825d0d2898a7ed9c3b7e6f7f2de4",
+      "previous_ids": [
+        "card_dedd016d59b69e31",
+        "card_43707a565b4c20b2",
+        "card_40455c651cea948b",
+        "card_9943e52ed29f7808"
+      ],
+      "answers": {
+        "card_dedd016d59b69e31": {
+          "response": "offre la moitié de son pain"
+        },
+        "card_43707a565b4c20b2": {
+          "response": "donne à boire aux poules"
+        },
+        "card_40455c651cea948b": {
+          "response": "lave les verres"
+        },
+        "card_9943e52ed29f7808": {
+          "response": "court chaque matin"
+        }
+      }
+    },
+    "R-CE1-C07-E02": {
+      "unit": "R-CE1-C07",
+      "kind": "fati",
+      "source_before": "e88af6739ab0d669c1076d8e783fa372907d93db62afa37cdf92fb3ba114b7d0",
+      "source_after": "9036b7fbf69378cb187dd33027d7e2c170e90441333d11dc0143ad4a47ffa425",
+      "rails_before": "bdc00f006e03d983aee9f676985dfdd12e3c124e8ed9e12d0b38586a63507877",
+      "rails_after": "c120659e4d6079c0799b0a62c51e55317522ff575a8fdf35afe74446fd5164ec",
+      "lesson_sha256": "345d1e915969d80d6d668c4db1ef5b040dcb825d0d2898a7ed9c3b7e6f7f2de4",
+      "previous_ids": [
+        "card_a4ebca6d6ef1d762",
+        "card_f78ff8b57d1c5e28",
+        "card_0c93bea76b7553a3",
+        "card_940072063655ad37"
+      ],
+      "answers": {
+        "card_a4ebca6d6ef1d762": {
+          "response": "Fati aide les plus petits"
+        },
+        "card_f78ff8b57d1c5e28": {
+          "response": "Mariama joue de la musique"
+        },
+        "card_0c93bea76b7553a3": {
+          "response": "Aminata veille sur les animaux"
+        },
+        "card_940072063655ad37": {
+          "response": "Adjo encourage son équipe"
+        }
+      }
+    },
+    "R-CE1-C07-E03": {
+      "unit": "R-CE1-C07",
+      "kind": "lot_ce1",
+      "source_before": "0d7d8839dfe49bd5ba5e201e8132e85a10932abc05239a996c5aeaf81820b81e",
+      "source_after": "dcb3e4d7a1a7e285d4f122e3688cec909274c0022a3cd245dc00dcdada5b5762",
+      "rails_before": "c3baa0287ef87617358b1c11a77bf2d2b5c639810a7c98efefc46431b520ba83",
+      "rails_after": "be18810d3b863d1f1015b285bed6b71983c9cccbacdbb9749b3a1f3a1832a6e4",
+      "lesson_sha256": "345d1e915969d80d6d668c4db1ef5b040dcb825d0d2898a7ed9c3b7e6f7f2de4",
+      "previous_ids": [
+        "card_4fc875d58b90a066",
+        "card_34c2805b459b0bea",
+        "card_48376fab90aacd48",
+        "card_c66d5806bd77ed1c"
+      ],
+      "answers": {
+        "card_4fc875d58b90a066": {
+          "response": "additionne les nombres du jeu"
+        },
+        "card_34c2805b459b0bea": {
+          "response": "trace un portrait"
+        },
+        "card_48376fab90aacd48": {
+          "response": "tape sur le tambour"
+        },
+        "card_c66d5806bd77ed1c": {
+          "response": "arrose les semis"
+        }
+      }
+    },
+    "R-CE1-C07-E04": {
+      "unit": "R-CE1-C07",
+      "kind": "lot_ce1",
+      "source_before": "3a3f651f5a6dfb91dfae6738b0e4a735f8692af8f9d5bd353ecc6d55df5900f8",
+      "source_after": "77da34487f6d6afb9f1478d341177c1ca440382211d00d61c861b6b77a43965c",
+      "rails_before": "571fb05bb6e8f1cab3e87585c8ddd27eef87be858d86df085ccade022e3f1d8e",
+      "rails_after": "559f2c83aa779f68b4b940ea02ebdb97bffeb655bc414c030fc967f8181fdd7f",
+      "lesson_sha256": "345d1e915969d80d6d668c4db1ef5b040dcb825d0d2898a7ed9c3b7e6f7f2de4",
+      "previous_ids": [
+        "card_781224d8135eb918",
+        "card_97b8daad11b0057a",
+        "card_b86e1b4b79a3ccfc",
+        "card_69e49ae41a29064f"
+      ],
+      "answers": {
+        "card_781224d8135eb918": {
+          "response": "ferme bien son cartable"
+        },
+        "card_97b8daad11b0057a": {
+          "response": "balaie la cour"
+        },
+        "card_b86e1b4b79a3ccfc": {
+          "response": "dessine un arbre à la pause"
+        },
+        "card_69e49ae41a29064f": {
+          "response": "emprunte un autre livre"
+        }
+      }
+    },
+    "R-CE1-C07-E05": {
+      "unit": "R-CE1-C07",
+      "kind": "lot_ce1",
+      "source_before": "a50010f9c382bd23affc179082234174914899747cee9c42276fda772ec9f4c4",
+      "source_after": "ee780454ef7ba989d8d3ed986db01d21431f7021d99a4a3fb1fde9bb9148253b",
+      "rails_before": "cab6c4162f1023b90876496cd294614767d1262d54611a686280d6b5da08cbf9",
+      "rails_after": "0030c560b2756ecbbd3812f1b38964afb464bc964b54f66b157400db9aa79ddb",
+      "lesson_sha256": "345d1e915969d80d6d668c4db1ef5b040dcb825d0d2898a7ed9c3b7e6f7f2de4",
+      "previous_ids": [
+        "card_43da7cdb1403dcb1",
+        "card_8b8e3cc9da448256",
+        "card_1bff1a9ea70903d4",
+        "card_b47090cd559a061f"
+      ],
+      "answers": {
+        "card_43da7cdb1403dcb1": {
+          "response": [
+            "donne une mangue à son voisin",
+            "offre la moitié de son pain"
+          ]
+        },
+        "card_8b8e3cc9da448256": {
+          "response": [
+            "donne à boire aux poules",
+            "soigne le chat blessé"
+          ]
+        },
+        "card_1bff1a9ea70903d4": {
+          "response": [
+            "balaie la cour",
+            "lave les verres"
+          ]
+        },
+        "card_b47090cd559a061f": {
+          "response": [
+            "court chaque matin",
+            "joue au ballon tous les soirs"
+          ]
+        }
+      }
+    },
+    "R-CE1-C07-E06": {
+      "unit": "R-CE1-C07",
+      "kind": "lot_ce1",
+      "source_before": "399c90c915faddd79cdf047209f7c0e5304cc06c008e82bead9974b21096a338",
+      "source_after": "a3d19d66b7caaceeaa46d07c22726367111da6064701aeec28118bea98ba9270",
+      "rails_before": "fb275ed02cc7ea1427d87db03ad3bbf7de8c4e0388381b6d7102506660fa0941",
+      "rails_after": "18cbd0efd7daa7baa5659494ef8841363fc1a906a2606c770be4eb8577753528",
+      "lesson_sha256": "345d1e915969d80d6d668c4db1ef5b040dcb825d0d2898a7ed9c3b7e6f7f2de4",
+      "previous_ids": [
+        "card_58d46397cbb3460a",
+        "card_b029e050736a87c1",
+        "card_852633b65d97ee01",
+        "card_f9d01e6ab583be61"
+      ],
+      "answers": {
+        "card_58d46397cbb3460a": {
+          "first": "porte le sac du petit garçon",
+          "second": "aide la petite fille à lire"
+        },
+        "card_b029e050736a87c1": {
+          "first": "tape sur le tambour",
+          "second": "joue de la flûte"
+        },
+        "card_852633b65d97ee01": {
+          "first": "donne à boire aux poules",
+          "second": "soigne le chat blessé"
+        },
+        "card_f9d01e6ab583be61": {
+          "first": "applaudit ses amis sur le terrain",
+          "second": "chante pour soutenir les joueurs"
+        }
+      }
+    },
+    "CE2-CT-ENOUGHA": {
+      "unit": "CT-CE2-A02",
+      "kind": "cahier",
+      "source_before": "d3a18bbc56b545a1336996752b3d1ec1e63025beea9bfdaaa807b3304dc5870d",
+      "source_after": "4914944f35a397ef5176c4f944d865d05e4d7ea33639846202bfa2d1a37b9ad7",
+      "rails_before": "a3e4ddcc1485c65c5af814f4e5936069111b244bce7e4bed2f901f56dfec1be6",
+      "rails_after": "96edcefbf47f0973dcb4616a1c36c2d83b7f8c6735dd94f56790dff13d215e3c",
+      "lesson_sha256": "3342f29001119d0dfbbcd37f1f376bd50976750fa5e279e19c41895e4babfbbf",
+      "previous_ids": [
+        "V-0A1E8531E2ED",
+        "V-60C259DF51B4",
+        "V-E6FABA277579",
+        "V-5CA099C8A8E1"
+      ],
+      "answers": {
+        "V-02BB6C5F67F4": {
+          "solvable": "Oui, un seul nom reste possible",
+          "candidates": "Awa"
+        },
+        "V-D2692B6FE7D1": {
+          "solvable": "Non, il manque un détail",
+          "candidates": "Awa ou Moussa"
+        },
+        "V-8892E1975567": {
+          "solvable": "Non, il manque un détail",
+          "candidates": "Fatou ou Moussa"
+        },
+        "V-2483B98C3C51": {
+          "solvable": "Oui, un seul nom reste possible",
+          "candidates": "Fatou"
+        }
+      }
+    },
+    "CE2-CT-ENOUGHB": {
+      "unit": "CT-CE2-A02",
+      "kind": "cahier",
+      "source_before": "0ecc43e9efc79fc8f6d5c5b50bbe96838e091f148886b2f9f9f0312c614d277a",
+      "source_after": "e54556c016669879ee561a1f0f2ca110822011f1139768a32ef0eedca22a1dd9",
+      "rails_before": "5c1a64a51fad6ef995df0b5095fa3523fe590ae6831e9811f970e97e16407a6f",
+      "rails_after": "33ed1b0e8725588e9b152f9240ecba057755d32b9cd2fbf947100bbfa16a4e03",
+      "lesson_sha256": "3342f29001119d0dfbbcd37f1f376bd50976750fa5e279e19c41895e4babfbbf",
+      "previous_ids": [
+        "V-D054EDF94047",
+        "V-01E21B85BA5F",
+        "V-2985E6D734F4",
+        "V-22E23BB35A88"
+      ],
+      "answers": {
+        "V-51BF9627ADC6": {
+          "solvable": "Non, il manque un détail",
+          "candidates": "Issa ou Safi"
+        },
+        "V-0B20080E98B3": {
+          "solvable": "Oui, un seul nom reste possible",
+          "candidates": "Issa"
+        },
+        "V-E17462807588": {
+          "solvable": "Oui, un seul nom reste possible",
+          "candidates": "Fatou"
+        },
+        "V-B5AADE5D5480": {
+          "solvable": "Non, il manque un détail",
+          "candidates": "Fatou ou Safi"
+        }
+      }
+    },
+    "CE2-CT-ENOUGHC": {
+      "unit": "CT-CE2-A02",
+      "kind": "cahier",
+      "source_before": "83c778582399e3ff1b647f0d3f9329b0e23437383b8ae7697b17be15c9889378",
+      "source_after": "92fa19d135dae1d0b75e6eb2ae597d86803993b54b091ee8d81cc04f33bd7ef5",
+      "rails_before": "c96613dfd6b4ce1d856884685545cd5d4a3169297f3fd9bd7fbc48ef3324cb1b",
+      "rails_after": "d4ea924eee404c379b611b0776ab0b332d6e6764c2a32445e90973e893a99129",
+      "lesson_sha256": "3342f29001119d0dfbbcd37f1f376bd50976750fa5e279e19c41895e4babfbbf",
+      "previous_ids": [
+        "V-110C1D4A3147",
+        "V-9BF472763274",
+        "V-59A9B6790A47",
+        "V-84619404624C"
+      ],
+      "answers": {
+        "V-918C96A08BAF": {
+          "solvable": "Non, il manque un détail",
+          "candidates": "Safi ou Yao"
+        },
+        "V-8A8301296C9D": {
+          "solvable": "Oui, un seul nom reste possible",
+          "candidates": "Yao"
+        },
+        "V-32FCFBAEE4D1": {
+          "solvable": "Oui, un seul nom reste possible",
+          "candidates": "Adama"
+        },
+        "V-1B5C1A3E71DF": {
+          "solvable": "Non, il manque un détail",
+          "candidates": "Adama ou Safi"
+        }
+      }
+    },
+    "CE2-CT-ENOUGHD": {
+      "unit": "CT-CE2-A02",
+      "kind": "cahier",
+      "source_before": "800775add35cbe236d53db43583334be0376f918f5d2f9c1410f383a4c7a06d4",
+      "source_after": "635d88aa181032d9f06606893e6c3cabd847a693b0dc6bb882067db1084e0f6d",
+      "rails_before": "5d8b0635ece8e8fb7cdd1c67bb1ad34552b987d3e419d84eae492f7a918a6951",
+      "rails_after": "5a08caa638e75dd54d90e73c6fe09017923a521d047f4de4f16574d9e6c5179e",
+      "lesson_sha256": "3342f29001119d0dfbbcd37f1f376bd50976750fa5e279e19c41895e4babfbbf",
+      "previous_ids": [
+        "V-AF20EA0763B9",
+        "V-4B1DC6EF3E72",
+        "V-B92CFDF3F6C7",
+        "V-1DA85FA3932C"
+      ],
+      "answers": {
+        "V-AD3FA51EFB4D": {
+          "solvable": "Oui, un seul nom reste possible",
+          "candidates": "Mariam"
+        },
+        "V-CB157CD4F5C3": {
+          "solvable": "Non, il manque un détail",
+          "candidates": "Mariam ou Yaro"
+        },
+        "V-0135BEF24073": {
+          "solvable": "Non, il manque un détail",
+          "candidates": "Adama ou Yaro"
+        },
+        "V-24473B4BDAA5": {
+          "solvable": "Oui, un seul nom reste possible",
+          "candidates": "Adama"
+        }
+      }
+    },
+    "CE2-CT-ENOUGHE": {
+      "unit": "CT-CE2-A02",
+      "kind": "cahier",
+      "source_before": "c7584c9c0f75ad476c6816cadab5ba403ea64ff26570d16f7641eacabd498de7",
+      "source_after": "c2296e936cc3f644810915a4a430bfbb8047930f683a02990c997950638d73b1",
+      "rails_before": "c602bc4a95c994df8485ec140ab12c933eb1dce8bb4b04c0b2288dae986a05c7",
+      "rails_after": "fb276ef002423048bb5df60ed46a9e9da11099340f14e353cd7d1d4536967a58",
+      "lesson_sha256": "3342f29001119d0dfbbcd37f1f376bd50976750fa5e279e19c41895e4babfbbf",
+      "previous_ids": [
+        "V-05826868CFB4",
+        "V-56543B0EDBA7",
+        "V-CC4E2454C1B0",
+        "V-C77AECE75F75"
+      ],
+      "answers": {
+        "V-5F2FC75649B3": {
+          "solvable": "Non, il manque un détail",
+          "candidates": "Fanta ou Koffi"
+        },
+        "V-48C490795801": {
+          "solvable": "Oui, un seul nom reste possible",
+          "candidates": "Koffi"
+        },
+        "V-2A23BE8EB50A": {
+          "solvable": "Oui, un seul nom reste possible",
+          "candidates": "Mariam"
+        },
+        "V-4BDC07DADD11": {
+          "solvable": "Non, il manque un détail",
+          "candidates": "Fanta ou Mariam"
+        }
+      }
+    },
+    "CE2-CT-ENOUGHF": {
+      "unit": "CT-CE2-A02",
+      "kind": "cahier",
+      "source_before": "a78db48926b3c9bbb44df64e959ea6ec9ab5b3339e2f5220a5e28c4705f95cf5",
+      "source_after": "0d2bfa65e6e237c10737b3f392c045df45f326b5bef1c407561e3eed14938580",
+      "rails_before": "ddf17b0be3d51653545bdbc6734291e7f723ef3afa0eb207606cf566928ed73c",
+      "rails_after": "4ea8b06e78d863aed38bb90f58ee7b2ac05a8e281cf773a965ce90f3bd90c9f1",
+      "lesson_sha256": "3342f29001119d0dfbbcd37f1f376bd50976750fa5e279e19c41895e4babfbbf",
+      "previous_ids": [
+        "V-0976F988A931",
+        "V-2497EB363ED1",
+        "V-67F13173A1B2",
+        "V-015240D1CC69"
+      ],
+      "answers": {
+        "V-F0C3F500882F": {
+          "solvable": "Oui, un seul nom reste possible",
+          "candidates": "Sali"
+        },
+        "V-63739974C9DA": {
+          "solvable": "Non, il manque un détail",
+          "candidates": "Fanta ou Sali"
+        },
+        "V-4CA4A298CA47": {
+          "solvable": "Non, il manque un détail",
+          "candidates": "Binta ou Fanta"
+        },
+        "V-02AB4801EF85": {
+          "solvable": "Oui, un seul nom reste possible",
+          "candidates": "Binta"
+        }
+      }
+    },
+    "CE2-CT-FACTORA": {
+      "unit": "CT-CE2-I02",
+      "kind": "bateau",
+      "source_before": "75ea5d0a96e6f384656986489d539e4f66d1d5b0d1ccf99fa697d8d863f60575",
+      "source_after": "c5241a3f1b83d241315e8b2eaae9c804d0eadd01cb102b4acdfe4e007ea2fdfe",
+      "rails_before": "e52f9c2461e1ab76b27254119a97dff9fb8039d8a01c91de8f8dbdd1d019e9ec",
+      "rails_after": "99b5da31d0a78f81a81dd81b2e17fc6db0e40adbbdc86066c798734a84050efd",
+      "lesson_sha256": "156bdf1e305bc46fd9614d615da4ae1760dc4ffcd3b8db3858a1f07bca08deda",
+      "previous_ids": [
+        "V-17FB335A571A",
+        "V-7D6F75FA878D",
+        "V-4D4F5D776681",
+        "V-E36F821F073C"
+      ],
+      "answers": {
+        "V-2021CD668F98": {
+          "experiment": "Comparaison A",
+          "stable": "La charge",
+          "output": "Le temps du trajet"
+        },
+        "V-A527B42B56BB": {
+          "experiment": "Comparaison A",
+          "stable": "La voile",
+          "output": "La distance en une minute"
+        },
+        "V-EF9FFD3C39B2": {
+          "experiment": "Comparaison B",
+          "stable": "La charge",
+          "output": "La distance en une minute"
+        },
+        "V-561BE89FB9ED": {
+          "experiment": "Comparaison B",
+          "stable": "La voile",
+          "output": "Le temps du trajet"
+        }
+      }
+    },
+    "CE2-CT-FACTORB": {
+      "unit": "CT-CE2-I02",
+      "kind": "bateau",
+      "source_before": "c2e9ab4ead2cff89f55adc36e59303655a5913b13126aa5161f9d84cd2d65b64",
+      "source_after": "ee9399b52752154d3d70cb07aeaac0217b905833d63cea4c8154fa9b33abbbb9",
+      "rails_before": "c1759cdab35348cc27c7363d93dc23a9c85f0bd52d3d6832ff351f2d61c66f31",
+      "rails_after": "d1058a7dad78cb4fb3f2e356f9612dcadb52b9aa436ac0446b50ab6c53c72188",
+      "lesson_sha256": "156bdf1e305bc46fd9614d615da4ae1760dc4ffcd3b8db3858a1f07bca08deda",
+      "previous_ids": [
+        "V-88A5E695EF10",
+        "V-C79CD72579A5",
+        "V-E1271F9F39D9",
+        "V-37275A5E8743"
+      ],
+      "answers": {
+        "V-61B9F9F1B65C": {
+          "experiment": "Comparaison B",
+          "stable": "La pente",
+          "output": "La durée du trajet"
+        },
+        "V-450039C87CEE": {
+          "experiment": "Comparaison A",
+          "stable": "La bille",
+          "output": "La durée du trajet"
+        },
+        "V-6C4295D2A637": {
+          "experiment": "Comparaison B",
+          "stable": "La bille",
+          "output": "La distance en deux secondes"
+        },
+        "V-D2C84D76DF2F": {
+          "experiment": "Comparaison A",
+          "stable": "La pente",
+          "output": "La distance en deux secondes"
+        }
+      }
+    },
+    "CE2-CT-FACTORC": {
+      "unit": "CT-CE2-I02",
+      "kind": "bateau",
+      "source_before": "be4d703e7cbe4af58cf8eb99dae651d996f1d34f732ceb0dcb2d93e924af1b91",
+      "source_after": "12eb5a85d1bff3e987b2e29f13c98d79eaf017c6f56a68d5b9f6ff14c2ca658a",
+      "rails_before": "a5278a7d1186afaa5c340863466f66c6713d6ac909086192cd0ae6c31d26c11f",
+      "rails_after": "60fc1e4d174a81999ae18aff633efaa6d376ff9695378bf716a593506f285c74",
+      "lesson_sha256": "156bdf1e305bc46fd9614d615da4ae1760dc4ffcd3b8db3858a1f07bca08deda",
+      "previous_ids": [
+        "V-6790E4908462",
+        "V-4BCEFD2F7D1C",
+        "V-F4ED91123356",
+        "V-8110CF4BD575"
+      ],
+      "answers": {
+        "V-E8A051284D91": {
+          "experiment": "Comparaison A",
+          "stable": "La queue",
+          "output": "La hauteur du vol"
+        },
+        "V-7A4314CA9FAD": {
+          "experiment": "Comparaison B",
+          "stable": "La queue",
+          "output": "La durée du vol"
+        },
+        "V-A9FB3D5AB0CA": {
+          "experiment": "Comparaison A",
+          "stable": "La ficelle",
+          "output": "La durée du vol"
+        },
+        "V-3671DCD72632": {
+          "experiment": "Comparaison B",
+          "stable": "La ficelle",
+          "output": "La hauteur du vol"
+        }
+      }
+    },
+    "CE2-CT-FACTORD": {
+      "unit": "CT-CE2-I02",
+      "kind": "bateau",
+      "source_before": "9d4f1357f194aba5fafc72a34e7745273acc658b2712e4d994de56bc40681bd7",
+      "source_after": "99ff2ac7808f911a2c56d0161430c3068c32c20f2525d139e333fc4cbae18548",
+      "rails_before": "0becdafa0cd38e22073bde14762aaabe54db98aa3566e7601e73c1568689c554",
+      "rails_after": "8d2119e0f4f4ae800d8bc4755c2b81cc9aeea6c6f8e15a4f220e51d90d108bb3",
+      "lesson_sha256": "156bdf1e305bc46fd9614d615da4ae1760dc4ffcd3b8db3858a1f07bca08deda",
+      "previous_ids": [
+        "V-CFC285845B49",
+        "V-1428E7E8A743",
+        "V-4A3B5AF38EA0",
+        "V-C378EC5D75DF"
+      ],
+      "answers": {
+        "V-DF2F3630279E": {
+          "experiment": "Comparaison B",
+          "stable": "La pale",
+          "output": "La durée du mouvement"
+        },
+        "V-C856CE0D9718": {
+          "experiment": "Comparaison B",
+          "stable": "La tige",
+          "output": "Le nombre de tours en une minute"
+        },
+        "V-F5F8F71CE3F7": {
+          "experiment": "Comparaison A",
+          "stable": "La pale",
+          "output": "Le nombre de tours en une minute"
+        },
+        "V-9DBC31E75524": {
+          "experiment": "Comparaison A",
+          "stable": "La tige",
+          "output": "La durée du mouvement"
+        }
+      }
+    },
+    "CE2-CT-FACTORE": {
+      "unit": "CT-CE2-I02",
+      "kind": "bateau",
+      "source_before": "48ec795b49e00c7fb77991c5774dd1d49e6d6a87581208dd97c20679f1fbb5ba",
+      "source_after": "810ec6ca36c38e9c4192e293315f53aabc38488a364ec973aa3395c3451b8dc2",
+      "rails_before": "ee2cd5ca114d09ee5fb77076791731d8d817c2fb74990c597302966bd0ef0911",
+      "rails_after": "0632a2bfb495bf75dbe9902012bd54b502075937064c03f0445239e722fa5236",
+      "lesson_sha256": "156bdf1e305bc46fd9614d615da4ae1760dc4ffcd3b8db3858a1f07bca08deda",
+      "previous_ids": [
+        "V-475CD44D0371",
+        "V-3AAC3E914869",
+        "V-418E19260469",
+        "V-321F9FF593FB"
+      ],
+      "answers": {
+        "V-067E384BFD16": {
+          "experiment": "Comparaison A",
+          "stable": "La piste",
+          "output": "La distance en une minute"
+        },
+        "V-0D02A633A170": {
+          "experiment": "Comparaison B",
+          "stable": "La roue",
+          "output": "La distance en une minute"
+        },
+        "V-26FBF20F5729": {
+          "experiment": "Comparaison A",
+          "stable": "La roue",
+          "output": "Le temps du trajet"
+        },
+        "V-E5C8DAB2CF26": {
+          "experiment": "Comparaison B",
+          "stable": "La piste",
+          "output": "Le temps du trajet"
+        }
+      }
+    },
+    "CE2-CT-FACTORF": {
+      "unit": "CT-CE2-I02",
+      "kind": "bateau",
+      "source_before": "16790f912953fc0a7f98a9f9d845b6b8024d6414d3230414dac51670f951f64c",
+      "source_after": "a68bcb537db9b5cd595d1e589374034978f920171891bdf4a4a72d350b0ae2e9",
+      "rails_before": "d5c758da36f3b4eaa614a26333a1bd6b16b559baac26f7663a85e8ae69f09ee7",
+      "rails_after": "9f1ed61d97f0c2fd2b221503966eb0149ee8709780d94785e0292b47d9c6c440",
+      "lesson_sha256": "156bdf1e305bc46fd9614d615da4ae1760dc4ffcd3b8db3858a1f07bca08deda",
+      "previous_ids": [
+        "V-F1951A3766D1",
+        "V-7172F3C0E0F3",
+        "V-F16A9EB2A9E8",
+        "V-7B05802251E0"
+      ],
+      "answers": {
+        "V-742017A7D74F": {
+          "experiment": "Comparaison B",
+          "stable": "La balle",
+          "output": "Le nombre de rebonds"
+        },
+        "V-1303235628C5": {
+          "experiment": "Comparaison B",
+          "stable": "La surface",
+          "output": "La hauteur du rebond"
+        },
+        "V-9D47153144AB": {
+          "experiment": "Comparaison A",
+          "stable": "La balle",
+          "output": "La hauteur du rebond"
+        },
+        "V-11B8F8FDA0CF": {
+          "experiment": "Comparaison A",
+          "stable": "La surface",
+          "output": "Le nombre de rebonds"
+        }
+      }
+    },
+    "CM1-CT-REASONA": {
+      "unit": "CT-CM1-L01",
+      "kind": "raisonnement",
+      "source_before": "d3122d3ddccc496874a3003910ba9b1c0ce9d42518bdc614048a8a6b96cd72cc",
+      "source_after": "d3122d3ddccc496874a3003910ba9b1c0ce9d42518bdc614048a8a6b96cd72cc",
+      "rails_before": "3a6e5296fd61f802b4da87796fd011124ce0f2ba02c4d0de7db630b76eab7333",
+      "rails_after": "3a6e5296fd61f802b4da87796fd011124ce0f2ba02c4d0de7db630b76eab7333",
+      "lesson_sha256": "83627f443c25829eba7619af2c4ef3d83a40c53f2d1c7957eb18fdaa2c23ba8d",
+      "previous_ids": [
+        "V-E1829572E337",
+        "V-042C0F9BC986",
+        "V-C47DB70FBB9D",
+        "V-88FA9C58CBB2"
+      ],
+      "answers": {
+        "V-E1829572E337": {
+          "broken_step": "Étape 1",
+          "problem": "La couleur annoncée contredit le fait"
+        },
+        "V-042C0F9BC986": {
+          "broken_step": "Étape 2",
+          "problem": "La règle ne parle pas de la couleur de l’étape 1"
+        },
+        "V-C47DB70FBB9D": {
+          "broken_step": "Étape 2",
+          "problem": "La règle ne parle pas de la couleur de l’étape 1"
+        },
+        "V-88FA9C58CBB2": {
+          "broken_step": "Étape 1",
+          "problem": "La couleur annoncée contredit le fait"
+        }
+      }
+    },
+    "CM1-CT-REASONB": {
+      "unit": "CT-CM1-L01",
+      "kind": "raisonnement",
+      "source_before": "48c7dff740b10408d83e32f335dad32303a0c964ee688ef56219f2b7a10bdcee",
+      "source_after": "48c7dff740b10408d83e32f335dad32303a0c964ee688ef56219f2b7a10bdcee",
+      "rails_before": "aca7ba63deff3f2ab0d4c13b5cfaf34a1b30fb5523a7863ec3e7781804333de6",
+      "rails_after": "aca7ba63deff3f2ab0d4c13b5cfaf34a1b30fb5523a7863ec3e7781804333de6",
+      "lesson_sha256": "83627f443c25829eba7619af2c4ef3d83a40c53f2d1c7957eb18fdaa2c23ba8d",
+      "previous_ids": [
+        "V-79671CD0981B",
+        "V-697003CC1802",
+        "V-9ED6147E3A97",
+        "V-FA3A6BA8A13B"
+      ],
+      "answers": {
+        "V-79671CD0981B": {
+          "broken_step": "Étape 2",
+          "problem": "La règle ne parle pas de la couleur de l’étape 1"
+        },
+        "V-697003CC1802": {
+          "broken_step": "Étape 1",
+          "problem": "La couleur annoncée contredit le fait"
+        },
+        "V-9ED6147E3A97": {
+          "broken_step": "Étape 1",
+          "problem": "La couleur annoncée contredit le fait"
+        },
+        "V-FA3A6BA8A13B": {
+          "broken_step": "Étape 2",
+          "problem": "La règle ne parle pas de la couleur de l’étape 1"
+        }
+      }
+    },
+    "CM1-CT-REASONC": {
+      "unit": "CT-CM1-L01",
+      "kind": "raisonnement",
+      "source_before": "3cae72554498d8672e60768a9e467d192193773b262a0e48c9f0889c3663cda2",
+      "source_after": "3cae72554498d8672e60768a9e467d192193773b262a0e48c9f0889c3663cda2",
+      "rails_before": "fe3fc2186cc08bb399e40b8d0fc206d094fb59512bfd47c4197d72a409c817a3",
+      "rails_after": "fe3fc2186cc08bb399e40b8d0fc206d094fb59512bfd47c4197d72a409c817a3",
+      "lesson_sha256": "83627f443c25829eba7619af2c4ef3d83a40c53f2d1c7957eb18fdaa2c23ba8d",
+      "previous_ids": [
+        "V-32E08813322E",
+        "V-F87015EC7838",
+        "V-FF92D3951C16",
+        "V-0A14AA0B6011"
+      ],
+      "answers": {
+        "V-32E08813322E": {
+          "broken_step": "Étape 2",
+          "problem": "La règle ne parle pas de la couleur de l’étape 1"
+        },
+        "V-F87015EC7838": {
+          "broken_step": "Étape 1",
+          "problem": "La couleur annoncée contredit le fait"
+        },
+        "V-FF92D3951C16": {
+          "broken_step": "Étape 1",
+          "problem": "La couleur annoncée contredit le fait"
+        },
+        "V-0A14AA0B6011": {
+          "broken_step": "Étape 2",
+          "problem": "La règle ne parle pas de la couleur de l’étape 1"
+        }
+      }
+    },
+    "CM1-CT-REASOND": {
+      "unit": "CT-CM1-L01",
+      "kind": "raisonnement",
+      "source_before": "e68c305b41112158539731c2d9b17295bd173ed049ebeb33cd0f33e1abae5619",
+      "source_after": "e68c305b41112158539731c2d9b17295bd173ed049ebeb33cd0f33e1abae5619",
+      "rails_before": "2a9a7dc38b4b7c919c6f973b52ebc9c011936917542a023c57e3da2293673431",
+      "rails_after": "2a9a7dc38b4b7c919c6f973b52ebc9c011936917542a023c57e3da2293673431",
+      "lesson_sha256": "83627f443c25829eba7619af2c4ef3d83a40c53f2d1c7957eb18fdaa2c23ba8d",
+      "previous_ids": [
+        "V-DBF3E2EA93C7",
+        "V-10D727DC2ABA",
+        "V-61B0CEF8E287",
+        "V-83C54C796BC7"
+      ],
+      "answers": {
+        "V-DBF3E2EA93C7": {
+          "broken_step": "Étape 1",
+          "problem": "La couleur annoncée contredit le fait"
+        },
+        "V-10D727DC2ABA": {
+          "broken_step": "Étape 2",
+          "problem": "La règle ne parle pas de la couleur de l’étape 1"
+        },
+        "V-61B0CEF8E287": {
+          "broken_step": "Étape 2",
+          "problem": "La règle ne parle pas de la couleur de l’étape 1"
+        },
+        "V-83C54C796BC7": {
+          "broken_step": "Étape 1",
+          "problem": "La couleur annoncée contredit le fait"
+        }
+      }
+    },
+    "CM1-CT-REASONE": {
+      "unit": "CT-CM1-L01",
+      "kind": "raisonnement",
+      "source_before": "b0016d317f4064ed765a1c7a279cd6a7ebe56c90c603ad475f94b46d70c3e32d",
+      "source_after": "b0016d317f4064ed765a1c7a279cd6a7ebe56c90c603ad475f94b46d70c3e32d",
+      "rails_before": "586ff5993a86635b0445d760b2fe9b5a06fcaf4bdf3dbda8724b60a8b92f39c4",
+      "rails_after": "586ff5993a86635b0445d760b2fe9b5a06fcaf4bdf3dbda8724b60a8b92f39c4",
+      "lesson_sha256": "83627f443c25829eba7619af2c4ef3d83a40c53f2d1c7957eb18fdaa2c23ba8d",
+      "previous_ids": [
+        "V-8BC9A09B7DB1",
+        "V-705C3FAD7A12",
+        "V-E7F80B0A09C5",
+        "V-1A9700CFD5B6"
+      ],
+      "answers": {
+        "V-8BC9A09B7DB1": {
+          "broken_step": "Étape 2",
+          "problem": "La règle ne parle pas de la couleur de l’étape 1"
+        },
+        "V-705C3FAD7A12": {
+          "broken_step": "Étape 1",
+          "problem": "La couleur annoncée contredit le fait"
+        },
+        "V-E7F80B0A09C5": {
+          "broken_step": "Étape 1",
+          "problem": "La couleur annoncée contredit le fait"
+        },
+        "V-1A9700CFD5B6": {
+          "broken_step": "Étape 2",
+          "problem": "La règle ne parle pas de la couleur de l’étape 1"
+        }
+      }
+    },
+    "CM1-CT-REASONF": {
+      "unit": "CT-CM1-L01",
+      "kind": "raisonnement",
+      "source_before": "326df413dbbf7f47720dca84571aeb4d4c88a9fa8892c98c33e8f6bfe1518ad6",
+      "source_after": "326df413dbbf7f47720dca84571aeb4d4c88a9fa8892c98c33e8f6bfe1518ad6",
+      "rails_before": "fd61db9ff301e8a6f935f2d3b0f30cca29a029f6c54aeb03b53e61ac82f1a74b",
+      "rails_after": "fd61db9ff301e8a6f935f2d3b0f30cca29a029f6c54aeb03b53e61ac82f1a74b",
+      "lesson_sha256": "83627f443c25829eba7619af2c4ef3d83a40c53f2d1c7957eb18fdaa2c23ba8d",
+      "previous_ids": [
+        "V-FC4F5148E0F0",
+        "V-EC97CA72BBC5",
+        "V-33A41B14DD01",
+        "V-9C0590806B91"
+      ],
+      "answers": {
+        "V-FC4F5148E0F0": {
+          "broken_step": "Étape 1",
+          "problem": "La couleur annoncée contredit le fait"
+        },
+        "V-EC97CA72BBC5": {
+          "broken_step": "Étape 2",
+          "problem": "La règle ne parle pas de la couleur de l’étape 1"
+        },
+        "V-33A41B14DD01": {
+          "broken_step": "Étape 2",
+          "problem": "La règle ne parle pas de la couleur de l’étape 1"
+        },
+        "V-9C0590806B91": {
+          "broken_step": "Étape 1",
+          "problem": "La couleur annoncée contredit le fait"
+        }
+      }
+    }
+  }
+}

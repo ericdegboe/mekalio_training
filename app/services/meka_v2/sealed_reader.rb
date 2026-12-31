@@ -104,17 +104,35 @@ module MekaV2
     end
 
     def reading_svg(exercise)
-      return unless exercise.version_number == 1 && exercise.template_engine == "read_material"
+      return unless exercise.template_engine == "read_material" &&
+        exercise.version_number == Sources.sealed_version(exercise.provenance["lot"], exercise.curriculum_unit&.code)
 
       blind_id = exercise.provenance["blind_id"]
       return unless blind_id&.match?(/\Acard_[a-f0-9]+\z/) && exercise.curriculum_unit &&
         !exercise.curriculum_unit.code.include?("-CI-")
 
       folder = Sources.catalogue("READ")
+      if exercise.curriculum_unit.code == "R-CP2-T03"
+        # public_NN follows the sealed blind-card order, not exercise/seed
+        # order. Do not use a nearby board when a revision has changed.
+        cards = Sources.json(Sources.units("READ", "CP2").join("R-CP2-T03/public.json")).fetch("cards")
+        index = cards.index { |card| card["blind_id"] == blind_id }
+        return unless index && cards[index]["support"] == exercise.payload.dig("source", "support", "text")
+
+        return comic_svg("public", index)
+      end
       lot = exercise.provenance.fetch("lot").delete_prefix("2C-").tr(".-", "_").downcase
       files = Sources.members(folder).keys.grep(%r{\Ashared/[^/]+/previews/#{Regexp.escape(blind_id)}\.svg\z})
       name = files.find { |path| path.start_with?("shared/#{lot}/") } || files.first
       folder.join(name) if name
+    end
+
+    def comic_svg(series, index)
+      return unless %w[public guided].include?(series) && index.is_a?(Integer) && index >= 0
+
+      folder = Sources.catalogue("READ")
+      name = format("shared/cp2_6/boards/%s_%02d.svg", series, index + 1)
+      folder.join(name) if Sources.members(folder).key?(name)
     end
   end
 end

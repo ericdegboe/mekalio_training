@@ -1,0 +1,18 @@
+<section class="aide-demo" data-aide-demo aria-label="Démonstration pas à pas">
+  <div aria-live="polite" aria-atomic="true">
+    <% steps.each_with_index do |sentence, index| %>
+      <section class="aide-frame" data-aide-frame>
+        <p class="aide-counter">Étape <%= index + 1 %> sur <%= steps.size %></p>
+        <div class="aide-illustration">
+          <%= render "eleve/units/adaptive/#{@support.kind}", support: @support, frame: index + 1, caption: sentence %>
+        </div>
+        <%= spoken_block sentence, automatic: automatic && index.zero? %>
+      </section>
+    <% end %>
+  </div>
+  <div class="aide-player" hidden>
+    <button type="button" class="pupil-secondary" data-aide-prev><%= lucide_icon("arrow-left") %>Précédent</button>
+    <div class="aide-dots" aria-hidden="true"><% steps.size.times do %><i></i><% end %></div>
+    <button type="button" class="pupil-primary" data-aide-next><span>Suite</span><%= lucide_icon("arrow-right") %></button>
+  </div>
+</section>

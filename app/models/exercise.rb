@@ -36,6 +36,42 @@ class Exercise < ApplicationRecord
     @recording_review = false
   end
 
+  # A separate explicit suspension never grants a right, changes content,
+  # or signs a decision. It records the reason before the edition advances.
+  def suspend_catalogue_training!(entry, transition, actor, pin)
+    unless self.class.connection.transaction_open? && persisted? && !has_changes_to_save? &&
+        training_allowed? && actor.persisted? && actor.can_write_admin? && pin.present?
+      raise ArgumentError, "Suspension SFT interdite"
+    end
+    MekaV2::CatalogueReview.verify!(self, entry, before_edition: transition)
+    @recording_review = true
+    self.training_allowed = false
+    self.review_levels = review_levels.merge("sft_suspension" => {
+      "actor_id" => actor.id, "at" => Time.current.iso8601(6), "revision" => revision,
+      "edition" => transition.edition, "confirmation_sha256" => pin
+    })
+    save!
+  ensure
+    @recording_review = false
+  end
+
+  # Only CatalogueSync passes a transition pinned in the repository. A new
+  # edition of an unchanged payload (e.g. a voice fix) retains its decision.
+  def save_sealed_edition!(attrs, transition)
+    history = MekaV2::CatalogueEditions.for_unit(curriculum_unit.code)
+    unless self.class.connection.transaction_open? && history.include?(transition) &&
+        persisted? && !has_changes_to_save? && attrs[:code] == code &&
+        transition.version == version_number + 1 && attrs[:version_number] == transition.version &&
+        (attrs.keys.map(&:to_s) - MekaV2::CatalogueReview::CONTENT - %w[version_number]).empty?
+      raise ArgumentError, "Transition non autorisée"
+    end
+    @retaining_revision = attrs.fetch(:revision) == revision && attrs.fetch(:payload) == payload &&
+      !MekaV2::CatalogueEditions.variants_changed?(transition, code)
+    update!(attrs)
+  ensure
+    @retaining_revision = false
+  end
+
   private
 
   def catalogue_record?
@@ -48,7 +84,7 @@ class Exercise < ApplicationRecord
 
   def invalidate_catalogue_review
     return unless persisted? && content_changed?
-    return if restoring_draft_media?
+    return if @retaining_revision || restoring_draft_media?
     self.status = "draft"
     self.training_allowed = self.publication_allowed = false
     self.review_levels = self.class.column_defaults.fetch("review_levels").deep_dup

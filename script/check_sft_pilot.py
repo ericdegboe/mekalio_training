@@ -7,8 +7,8 @@ from pathlib import Path
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-from sft_v2.contract import canonical_digest, load_excluded_units_55, sanitize_exercise_record, sanitize_graph
-from sft_v2.export_pilot import is_text_usable_reading
+from sft_v2.contract import canonical_digest, compute_rails_projection_sha256, load_excluded_units_55, sanitize_exercise_record, sanitize_graph
+from sft_v2.export_pilot import expected_referenced_unit_codes, is_text_usable_reading
 from sft_v2.verify_sft_clean import load_konibench_6grams, verify_export_bundle, six_word_ngrams
 
 
@@ -33,14 +33,20 @@ def check(data):
         rows.append(row)
     graph = sanitize_graph(data["relations"], data["bridges"], excluded)
     preview = {"simulation_only": True, "graph": graph, "exercises": rows}
+    codes = expected_referenced_unit_codes(preview)
+    titles = {code: data["unit_titles"][code] for code in sorted(codes)}
+    preview["authorized_unit_titles"] = titles
     result = verify_export_bundle(preview, excluded_units=excluded, kb_6grams=grams, require_authorized=False)
+    if not result["passed"]:
+        raise ValueError(result["errors"][0])
     blocks = [b["block_key"] for row in rows for b in row["purge_provenance"]["purged_blocks"]]
     units = {row["unit_code"] for row in rows for block in row["purge_provenance"]["purged_blocks"]
              if block["block_key"] == "review"}
-    if (not result["passed"] or count != 270 or len(rows) != 60 or len(units) != 8
+    if (count != 270 or len(rows) != 60 or len(units) != 8
             or Counter(blocks) != {"review": 21, "memory_recall": 2}):
         raise ValueError("Contrôle de la sélection refusé")
-    return {"projection_sha256": canonical_digest(preview), "konibench_cards": count,
+    return {"projection_sha256": compute_rails_projection_sha256(preview), "konibench_cards": count,
+            "unit_titles_sha256": canonical_digest(titles),
             "purged_blocks": Counter(blocks), "purged_units": len(units), "graph": graph["stats"],
             "six_word_hits": result["konibench_6word_hits"]}
 

@@ -1,0 +1,10 @@
+<nav class="v2-header" aria-label="Pagination">
+  <span><%= @count %> résultat<%= "s" if @count > 1 %></span>
+  <% if @pages > 1 %>
+    <div class="kb-pages">
+      <% if @page > 1 %><%= link_to "Précédente", url_for(@filters.merge(page: @page - 1, only_path: true)) %><% end %>
+      Page <%= @page %> sur <%= @pages %>
+      <% if @page < @pages %><%= link_to "Suivante", url_for(@filters.merge(page: @page + 1, only_path: true)) %><% end %>
+    </div>
+  <% end %>
+</nav>

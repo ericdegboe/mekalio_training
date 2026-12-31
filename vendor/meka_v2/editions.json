@@ -1,0 +1,473 @@
+{
+  "initial": {
+    "catalogue_critique": "390b236805072d88d34a53ed6c944df398057528908ed44dab1bafa6c79934bb",
+    "catalogue_lecture": "b054f15e4c18f974059fad0d268751e0b6455d2a43de2e94a37dfae6f85d69b9",
+    "catalogue_maths": "71809afb813cd0e7a6dedda8eeab540e88c2b97bea66e1afc8fad12258d027d3",
+    "catalogue_maths_ce2": "fe9eb7d8ad1fe438d3f6387aa3b2d6c1b5cfd9bcdaf9fb0f1b66d4336ab1cd00",
+    "catalogue_maths_cm1": "d5639528199edaca05fc2b6dc42b05f14d693b760fad1aad44ae36fd57650dd4",
+    "catalogue_maths_cm2": "6091c824ad6e672cfccb134ab77a93c257ad34dff310eabb6821a82ea867d585"
+  },
+  "schema": "meka.catalogue-editions/1",
+  "waves": [
+    {
+      "catalogues": {
+        "catalogue_lecture": {
+          "sha256": "907c505bd0abae83c4631d3470dd56bc72c3bcc8e6d3790c7ef03a98f26e311d",
+          "units": [
+            "R-CM1-T07"
+          ]
+        },
+        "catalogue_maths_cm1": {
+          "sha256": "f867634be6ec4a0f6312afdcbe6567f95538cc1fdeb8eceb36a5915b55da3693",
+          "units": [
+            "M-CM1-C01",
+            "M-CM1-G08",
+            "M-CM1-M08",
+            "M-CM1-P02",
+            "M-CM1-P05"
+          ]
+        },
+        "catalogue_maths_cm2": {
+          "sha256": "334a3ee764e329d943be9d0139db7b640e99078b408ecff33a051fbca8c14407",
+          "units": [
+            "M-CM2-G11"
+          ]
+        }
+      },
+      "edition": "coeur_609_a"
+    },
+    {
+      "catalogues": {
+        "catalogue_critique": {
+          "objectives": {
+            "CT-CI-L02": {
+              "after": "Reconnaître le début d’une histoire en deux images et dire ce qui change.",
+              "before": "Replacer deux moments dans l’ordre à partir d’un indice de changement donné."
+            },
+            "CT-CP2-C02": {
+              "after": "Repérer le dessin qui respecte les deux conditions et reconnaître la condition non respectée par un autre dessin.",
+              "before": "Repérer les éléments qui satisfont simultanément deux critères énoncés et indiquer ce qui manque aux autres."
+            }
+          },
+          "sha256": "6be06ed433d8e14f86e26935b581ade23ea6e503dec93e8d37e49c112ad6667b",
+          "units": [
+            "CT-CE1-A02",
+            "CT-CE1-A03",
+            "CT-CE1-I01",
+            "CT-CE1-L01",
+            "CT-CE1-O01",
+            "CT-CE2-C01",
+            "CT-CI-L02",
+            "CT-CM1-A03",
+            "CT-CM1-C02",
+            "CT-CM1-I01",
+            "CT-CM1-I02",
+            "CT-CM1-O03",
+            "CT-CM2-A02",
+            "CT-CM2-A05",
+            "CT-CM2-O02",
+            "CT-CP2-A03",
+            "CT-CP2-C02",
+            "CT-CP2-O02"
+          ]
+        },
+        "catalogue_maths": {
+          "objectives": {
+            "M-CE1-M08": {
+              "after": "Échanger des pièces et des billets, payer une somme et vérifier la monnaie rendue.",
+              "before": "Échanger pièces et billets jusqu’à mille francs CFA et trouver la monnaie à rendre en contrôlant le montant remis."
+            },
+            "M-CE1-N03": {
+              "after": "Composer et décomposer les nombres à quatre chiffres. À dix mille, repérer un nouveau rang dans la classe des milliers.",
+              "before": "Composer et décomposer des nombres à quatre chiffres et identifier le changement de classe à dix mille."
+            },
+            "M-CI-G03": {
+              "after": "Décrire où se trouve un objet en prenant une personne ou un autre objet comme repère.",
+              "before": "Situer un objet par rapport à une personne ou à un repère explicite en utilisant les axes de l’espace."
+            }
+          },
+          "order": {
+            "M-CI-G03": {
+              "after": [
+                "M-CI-G03-RELATIVEFIXED1",
+                "M-CI-G03-RELATIVEFIXED2",
+                "M-CI-G03-RELATIVEDEPTH1",
+                "M-CI-G03-RELATIVEDEPTH2",
+                "M-CI-G03-RELATIVESIDE1",
+                "M-CI-G03-RELATIVESIDE2"
+              ],
+              "before": [
+                "M-CI-G03-RELATIVESIDE1",
+                "M-CI-G03-RELATIVESIDE2",
+                "M-CI-G03-RELATIVEDEPTH1",
+                "M-CI-G03-RELATIVEDEPTH2",
+                "M-CI-G03-RELATIVEFIXED1",
+                "M-CI-G03-RELATIVEFIXED2"
+              ]
+            },
+            "M-CI-N09": {
+              "after": [
+                "M-CI-N09-PAIRS",
+                "M-CI-N09-IMPAIRS",
+                "M-CI-N09-TRACE",
+                "M-CI-N09-TRAVERS",
+                "M-CI-N09-CHEMIN",
+                "M-CI-N09-FLECHE"
+              ],
+              "before": [
+                "M-CI-N09-PAIRS",
+                "M-CI-N09-IMPAIRS",
+                "M-CI-N09-TRACE",
+                "M-CI-N09-TRAVERS",
+                "M-CI-N09-FLECHE",
+                "M-CI-N09-CHEMIN"
+              ]
+            }
+          },
+          "sha256": "801fa8c3b3b34b894a4b7820e0df21f1e49cc5fa9a4a7a2a68f91e913d4c7c90",
+          "units": [
+            "M-CE1-C02",
+            "M-CE1-M08",
+            "M-CE1-N03",
+            "M-CI-C04",
+            "M-CI-G03",
+            "M-CI-M02",
+            "M-CI-N09"
+          ]
+        },
+        "catalogue_maths_ce2": {
+          "objectives": {
+            "M-CE2-C10": {
+              "after": "Estimer un résultat en arrondissant les nombres, puis vérifier si l’écart avec l’annonce respecte la limite donnée.",
+              "before": "Produire une estimation par nombres voisins puis juger si un résultat annoncé est plausible."
+            }
+          },
+          "sha256": "137332e376feb7627b45c741bcb44db7f93a1e45d99df5ceb1ca464a5a690cd4",
+          "units": [
+            "M-CE2-C10",
+            "M-CE2-G01",
+            "M-CE2-G04",
+            "M-CE2-M09"
+          ]
+        },
+        "catalogue_maths_cm1": {
+          "objectives": {
+            "M-CM1-C10": {
+              "after": "Additionner ou soustraire des fractions de même dénominateur, puis simplifier le résultat si possible.",
+              "before": "Calculer une somme ou une différence de fractions de même dénominateur en préservant la taille de la part."
+            }
+          },
+          "sha256": "f77d9785c169f0cc4755d679d6d8361316d888f9019a1b13c1dbe91db97dc1c1",
+          "units": [
+            "M-CM1-C10",
+            "M-CM1-G03",
+            "M-CM1-P01"
+          ]
+        },
+        "catalogue_maths_cm2": {
+          "sha256": "ce0440032855077663814252e5928586fa644a27a681cfbb7c87f45292d0491b",
+          "units": [
+            "M-CM2-G01",
+            "M-CM2-G07",
+            "M-CM2-G15",
+            "M-CM2-G16",
+            "M-CM2-G17",
+            "M-CM2-N02"
+          ]
+        }
+      },
+      "edition": "coeur_609_b"
+    },
+    {
+      "catalogues": {
+        "catalogue_lecture": {
+          "sha256": "0bc518aa94620dac046f34778a7a4b9f117903dcdf0ceddfe698888975c18ff9",
+          "units": [
+            "R-CE1-C02",
+            "R-CE1-C03",
+            "R-CE1-D03",
+            "R-CE1-T01",
+            "R-CE2-C02",
+            "R-CE2-C03",
+            "R-CE2-C05",
+            "R-CE2-F01",
+            "R-CE2-F02",
+            "R-CE2-F04",
+            "R-CE2-L01",
+            "R-CE2-L03",
+            "R-CE2-L05",
+            "R-CI-D02",
+            "R-CI-D11",
+            "R-CI-F02",
+            "R-CI-L03",
+            "R-CM1-C06",
+            "R-CM1-F01",
+            "R-CM1-F02",
+            "R-CM1-F03",
+            "R-CM1-L02",
+            "R-CM1-L03",
+            "R-CM1-L04",
+            "R-CM1-T03",
+            "R-CM2-C11",
+            "R-CM2-L01",
+            "R-CM2-L04",
+            "R-CM2-T04",
+            "R-CP2-D07",
+            "R-CP2-D08",
+            "R-CP2-D09",
+            "R-CP2-D14",
+            "R-CP2-D15",
+            "R-CP2-D17"
+          ]
+        }
+      },
+      "edition": "coeur_609_c"
+    },
+    {
+      "catalogues": {
+        "catalogue_critique": {
+          "sha256": "1e5ac85eaf3d26d369b9d7701f052c65de9a552bb3e2921b3ee7b17370b54658",
+          "units": [
+            "CT-CE1-A01",
+            "CT-CE1-C01",
+            "CT-CE1-I02",
+            "CT-CE1-L03",
+            "CT-CE1-O02",
+            "CT-CE1-O03",
+            "CT-CE2-A04",
+            "CT-CE2-I01",
+            "CT-CE2-I02",
+            "CT-CE2-I03",
+            "CT-CE2-L03",
+            "CT-CE2-L04",
+            "CT-CE2-O02",
+            "CT-CI-A02",
+            "CT-CI-C01",
+            "CT-CI-C02",
+            "CT-CI-L01",
+            "CT-CI-O01",
+            "CT-CI-O02",
+            "CT-CI-O03",
+            "CT-CM1-A01",
+            "CT-CM1-A02",
+            "CT-CM1-A04",
+            "CT-CM1-I03",
+            "CT-CM1-O01",
+            "CT-CM2-C01",
+            "CT-CM2-C02",
+            "CT-CM2-I02",
+            "CT-CM2-I03",
+            "CT-CM2-L01",
+            "CT-CM2-O01",
+            "CT-CP2-A01",
+            "CT-CP2-A02",
+            "CT-CP2-C01",
+            "CT-CP2-I01",
+            "CT-CP2-I02",
+            "CT-CP2-L01",
+            "CT-CP2-L02",
+            "CT-CP2-O01"
+          ]
+        },
+        "catalogue_lecture": {
+          "sha256": "cc39fe61ee0bb3ade14444d6dd6febe004afb340b1b9f4b2355b4005f9fe7dcf",
+          "units": [
+            "R-CE1-C04",
+            "R-CE1-C05",
+            "R-CE1-C07",
+            "R-CE1-D01",
+            "R-CE1-D04",
+            "R-CE1-F01",
+            "R-CE1-F02",
+            "R-CE1-L02",
+            "R-CE1-L03",
+            "R-CE1-L04",
+            "R-CE1-L05",
+            "R-CE1-T02",
+            "R-CE1-T03",
+            "R-CE2-C01",
+            "R-CE2-D03",
+            "R-CE2-F03",
+            "R-CE2-L02",
+            "R-CE2-L04",
+            "R-CE2-L06",
+            "R-CI-C03",
+            "R-CI-C04",
+            "R-CI-C05",
+            "R-CI-C07",
+            "R-CI-D04",
+            "R-CI-D05",
+            "R-CI-D06",
+            "R-CI-D07",
+            "R-CI-D09",
+            "R-CI-D10",
+            "R-CI-D12",
+            "R-CI-F03",
+            "R-CI-L01",
+            "R-CI-L02",
+            "R-CI-L04",
+            "R-CI-P01",
+            "R-CI-P02",
+            "R-CI-P03",
+            "R-CI-P04",
+            "R-CI-P05",
+            "R-CI-P06",
+            "R-CI-P07",
+            "R-CI-P08",
+            "R-CI-P09",
+            "R-CI-P10",
+            "R-CI-T02",
+            "R-CI-T05",
+            "R-CM1-C02",
+            "R-CM1-C05",
+            "R-CM1-C10",
+            "R-CM1-L06",
+            "R-CM1-T02",
+            "R-CM2-C02",
+            "R-CM2-C04",
+            "R-CM2-C05",
+            "R-CM2-C06",
+            "R-CM2-C08",
+            "R-CM2-F02",
+            "R-CM2-F03",
+            "R-CM2-T06",
+            "R-CM2-T09",
+            "R-CP2-C04",
+            "R-CP2-C05",
+            "R-CP2-D03",
+            "R-CP2-D06",
+            "R-CP2-D10",
+            "R-CP2-D11",
+            "R-CP2-D12",
+            "R-CP2-D16",
+            "R-CP2-F01",
+            "R-CP2-L03",
+            "R-CP2-T01"
+          ]
+        },
+        "catalogue_maths": {
+          "sha256": "94c276cf3a416a8599afc4afdabd6f275e95f515311b582f3c0ad894331cf76d",
+          "units": [
+            "M-CE1-C01",
+            "M-CE1-C05",
+            "M-CE1-G03",
+            "M-CE1-G06",
+            "M-CE1-M01",
+            "M-CE1-M03",
+            "M-CE1-M06",
+            "M-CE1-N02",
+            "M-CE1-P02",
+            "M-CE1-P04",
+            "M-CE1-P05",
+            "M-CE1-P06",
+            "M-CI-C01",
+            "M-CI-C02",
+            "M-CI-C05",
+            "M-CI-C06",
+            "M-CI-G02",
+            "M-CI-G04",
+            "M-CI-G07",
+            "M-CI-G08",
+            "M-CI-M01",
+            "M-CI-M03",
+            "M-CI-M05",
+            "M-CI-N01",
+            "M-CI-N02",
+            "M-CI-N04",
+            "M-CI-N06",
+            "M-CI-P01",
+            "M-CI-P02",
+            "M-CI-P03",
+            "M-CI-P04",
+            "M-CP2-C01",
+            "M-CP2-C02",
+            "M-CP2-C06",
+            "M-CP2-C08",
+            "M-CP2-G03",
+            "M-CP2-G06",
+            "M-CP2-M03",
+            "M-CP2-M04",
+            "M-CP2-M07",
+            "M-CP2-N04",
+            "M-CP2-P02"
+          ]
+        },
+        "catalogue_maths_ce2": {
+          "sha256": "94cca392af57bb1bbd9ad93232bd796930fbf25720cbfe2e2e6c979eaf1e61e6",
+          "units": [
+            "M-CE2-C01",
+            "M-CE2-C05",
+            "M-CE2-C07",
+            "M-CE2-G02",
+            "M-CE2-G06",
+            "M-CE2-G07",
+            "M-CE2-G09",
+            "M-CE2-M05",
+            "M-CE2-M08",
+            "M-CE2-N05",
+            "M-CE2-N09",
+            "M-CE2-P01",
+            "M-CE2-P03",
+            "M-CE2-P09"
+          ]
+        },
+        "catalogue_maths_cm1": {
+          "sha256": "628017a10c44aa1a2e526b640ac8609f1701a1b209f5f5d16309ba96429d5f62",
+          "units": [
+            "M-CM1-C11",
+            "M-CM1-G02",
+            "M-CM1-G05",
+            "M-CM1-G06",
+            "M-CM1-G07",
+            "M-CM1-G11",
+            "M-CM1-M01",
+            "M-CM1-M02",
+            "M-CM1-M03",
+            "M-CM1-M04",
+            "M-CM1-M09",
+            "M-CM1-N01",
+            "M-CM1-N02",
+            "M-CM1-N04",
+            "M-CM1-N07",
+            "M-CM1-N08",
+            "M-CM1-N09",
+            "M-CM1-N12",
+            "M-CM1-P04"
+          ]
+        },
+        "catalogue_maths_cm2": {
+          "sha256": "ee32434cc99bf71a8674ffe20262aa4161eb74b0e0fc6147876fed913529039e",
+          "units": [
+            "M-CM2-C02",
+            "M-CM2-C04",
+            "M-CM2-C05",
+            "M-CM2-C06",
+            "M-CM2-C07",
+            "M-CM2-C08",
+            "M-CM2-G03",
+            "M-CM2-G04",
+            "M-CM2-G05",
+            "M-CM2-G08",
+            "M-CM2-G09",
+            "M-CM2-G13",
+            "M-CM2-G14",
+            "M-CM2-M06",
+            "M-CM2-M10",
+            "M-CM2-M11",
+            "M-CM2-M13",
+            "M-CM2-M14",
+            "M-CM2-M15",
+            "M-CM2-M16",
+            "M-CM2-N03",
+            "M-CM2-N05",
+            "M-CM2-N06",
+            "M-CM2-P04",
+            "M-CM2-P07",
+            "M-CM2-P13"
+          ]
+        }
+      },
+      "edition": "coeur_609_d"
+    }
+  ]
+}

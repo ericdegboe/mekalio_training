@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_12_28_000004) do
+ActiveRecord::Schema[8.0].define(version: 2026_12_31_000000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -96,6 +96,26 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_28_000004) do
     t.check_constraint "action::text = 'coach'::text AND strategy IS NOT NULL OR action::text = 'quarantine_source'::text AND strategy IS NULL"
     t.check_constraint "action::text = ANY (ARRAY['coach'::character varying, 'quarantine_source'::character varying]::text[])"
     t.check_constraint "origin::text = ANY (ARRAY['observed'::character varying, 'documented'::character varying, 'distractor'::character varying, 'inferred'::character varying, 'synthetic'::character varying, 'source_error'::character varying]::text[])"
+  end
+
+  create_table "exercise_complexity_ratings", force: :cascade do |t|
+    t.bigint "exercise_id", null: false
+    t.integer "exercise_version", null: false
+    t.string "exercise_revision", limit: 64, null: false
+    t.string "catalogue_revision", limit: 64, null: false
+    t.string "public_task_sha256", limit: 64, null: false
+    t.string "rubric_version", null: false
+    t.string "s_level", null: false
+    t.string "decision", null: false
+    t.string "rubric_sha256", limit: 64, null: false
+    t.string "source_sha256", limit: 64, null: false
+    t.text "justification", null: false
+    t.jsonb "references_used", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["exercise_id", "exercise_revision", "exercise_version", "rubric_version"], name: "idx_exercise_complexity_revision", unique: true
+    t.check_constraint "exercise_version > 0 AND length(TRIM(BOTH FROM justification)) > 0"
+    t.check_constraint "s_level::text = ANY (ARRAY['S1'::character varying, 'S2'::character varying, 'S3'::character varying]::text[])"
   end
 
   create_table "exercises", force: :cascade do |t|
@@ -681,6 +701,129 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_28_000004) do
     t.index ["study_id", "turn_index"], name: "index_pupil_turns_on_study_id_and_turn_index", unique: true
   end
 
+  create_table "research_hypotheses", force: :cascade do |t|
+    t.string "code", null: false
+    t.string "title", null: false
+    t.text "hypothesis", null: false
+    t.text "baseline", null: false
+    t.text "success_criteria", null: false
+    t.text "rationale"
+    t.text "findings"
+    t.text "limitations"
+    t.text "decision"
+    t.text "next_question"
+    t.bigint "budget_micro_usd"
+    t.decimal "colab_budget", precision: 10, scale: 4
+    t.string "status", default: "draft", null: false
+    t.string "verdict"
+    t.boolean "retrospective", default: false, null: false
+    t.datetime "locked_at"
+    t.bigint "created_by_id"
+    t.integer "lock_version", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["code"], name: "index_research_hypotheses_on_code", unique: true
+    t.index ["created_by_id"], name: "index_research_hypotheses_on_created_by_id"
+    t.check_constraint "(status::text = 'completed'::text) = (verdict IS NOT NULL) AND (verdict::text = ANY (ARRAY['supported'::character varying, 'contradicted'::character varying, 'inconclusive'::character varying]::text[]))"
+    t.check_constraint "(status::text = ANY (ARRAY['draft'::character varying, 'running'::character varying, 'completed'::character varying]::text[])) AND (status::text = 'draft'::text) = (locked_at IS NULL)"
+    t.check_constraint "budget_micro_usd >= 0 AND colab_budget >= 0::numeric"
+  end
+
+  create_table "research_runs", force: :cascade do |t|
+    t.bigint "hypothesis_id", null: false
+    t.bigint "dataset_id"
+    t.bigint "source_model_run_id"
+    t.bigint "konibench_run_id"
+    t.string "code", null: false
+    t.string "title", null: false
+    t.string "kind", null: false
+    t.string "status", null: false
+    t.string "manifest_path", null: false
+    t.string "manifest_sha256", null: false
+    t.string "adapter_sha256"
+    t.bigint "cost_micro_usd"
+    t.decimal "colab_units", precision: 10, scale: 4
+    t.jsonb "config", default: {}, null: false
+    t.jsonb "results", default: {}, null: false
+    t.datetime "started_at"
+    t.datetime "finished_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["code"], name: "index_research_runs_on_code", unique: true
+    t.index ["dataset_id"], name: "index_research_runs_on_dataset_id"
+    t.index ["hypothesis_id"], name: "index_research_runs_on_hypothesis_id"
+    t.index ["konibench_run_id"], name: "index_research_runs_on_konibench_run_id"
+    t.index ["source_model_run_id"], name: "index_research_runs_on_source_model_run_id"
+    t.check_constraint "cost_micro_usd >= 0 AND colab_units >= 0::numeric"
+    t.check_constraint "kind::text <> 'training'::text OR dataset_id IS NOT NULL AND (status::text <> 'completed'::text OR adapter_sha256 IS NOT NULL)"
+    t.check_constraint "kind::text = ANY (ARRAY['distillation'::character varying, 'training'::character varying, 'evaluation'::character varying, 'diagnostic'::character varying]::text[])"
+    t.check_constraint "status::text = ANY (ARRAY['running'::character varying, 'completed'::character varying, 'interrupted'::character varying, 'failed'::character varying]::text[])"
+  end
+
+  create_table "sft_conversations", force: :cascade do |t|
+    t.bigint "run_id", null: false
+    t.bigint "exercise_id"
+    t.string "code", null: false
+    t.string "exercise_code", null: false
+    t.string "exercise_revision", null: false
+    t.string "grade", null: false
+    t.string "subject", null: false
+    t.string "mode", null: false
+    t.string "status", null: false
+    t.string "content_sha256", null: false
+    t.string "private_teacher_context_sha256"
+    t.integer "turn_count", null: false
+    t.jsonb "messages", default: [], null: false
+    t.jsonb "trace", default: {}, null: false
+    t.decimal "score_pct", precision: 8, scale: 5
+    t.text "rejection_reason"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["exercise_code", "exercise_revision"], name: "index_sft_conversations_on_exercise_code_and_exercise_revision"
+    t.index ["exercise_id"], name: "index_sft_conversations_on_exercise_id"
+    t.index ["run_id", "code"], name: "index_sft_conversations_on_run_id_and_code", unique: true
+    t.index ["run_id"], name: "index_sft_conversations_on_run_id"
+    t.check_constraint "(mode::text = ANY (ARRAY['app'::character varying, 'app_memory'::character varying, 'chat'::character varying]::text[])) AND (status::text = ANY (ARRAY['admitted'::character varying, 'rejected'::character varying]::text[]))"
+    t.check_constraint "turn_count >= 0 AND score_pct >= 0::numeric AND score_pct <= 100::numeric"
+  end
+
+  create_table "sft_dataset_items", force: :cascade do |t|
+    t.bigint "dataset_id", null: false
+    t.bigint "conversation_id", null: false
+    t.string "code", null: false
+    t.string "split", null: false
+    t.string "item_kind", null: false
+    t.string "format", null: false
+    t.string "content_sha256", null: false
+    t.string "trajectory", null: false
+    t.jsonb "message_override"
+    t.integer "turn_count", null: false
+    t.integer "token_count", null: false
+    t.integer "assistant_token_count", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["conversation_id"], name: "index_sft_dataset_items_on_conversation_id"
+    t.index ["dataset_id", "code"], name: "index_sft_dataset_items_on_dataset_id_and_code", unique: true
+    t.index ["dataset_id"], name: "index_sft_dataset_items_on_dataset_id"
+    t.check_constraint "(split::text = ANY (ARRAY['train'::character varying, 'validation'::character varying]::text[])) AND (item_kind::text = ANY (ARRAY['voice'::character varying, 'decision'::character varying]::text[]))"
+    t.check_constraint "turn_count > 0 AND assistant_token_count > 0 AND token_count >= assistant_token_count"
+  end
+
+  create_table "sft_datasets", force: :cascade do |t|
+    t.string "code", null: false
+    t.string "name", null: false
+    t.string "manifest_path", null: false
+    t.string "manifest_sha256", null: false
+    t.string "status", default: "draft", null: false
+    t.datetime "frozen_at"
+    t.jsonb "coverage_summary", default: {}, null: false
+    t.jsonb "source_manifest", default: {}, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["code"], name: "index_sft_datasets_on_code", unique: true
+    t.check_constraint "(status::text = ANY (ARRAY['draft'::character varying, 'frozen'::character varying]::text[])) AND (status::text = 'frozen'::text) = (frozen_at IS NOT NULL)"
+  end
+
   create_table "unit_relations", force: :cascade do |t|
     t.bigint "curriculum_tree_id", null: false
     t.bigint "source_unit_id", null: false
@@ -738,6 +881,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_28_000004) do
   add_foreign_key "curriculum_units", "curriculum_trees"
   add_foreign_key "curriculum_units", "grade_levels"
   add_foreign_key "error_families", "curriculum_units"
+  add_foreign_key "exercise_complexity_ratings", "exercises"
   add_foreign_key "exercises", "curriculum_units"
   add_foreign_key "exercises", "lessons"
   add_foreign_key "exercises", "lineage_groups", column: ["lineage_group_id", "role"], primary_key: ["id", "role"]
@@ -774,6 +918,15 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_28_000004) do
   add_foreign_key "pupil_studies", "pupil_profiles", column: "profile_id"
   add_foreign_key "pupil_turns", "exercises"
   add_foreign_key "pupil_turns", "pupil_studies", column: "study_id"
+  add_foreign_key "research_hypotheses", "users", column: "created_by_id"
+  add_foreign_key "research_runs", "konibench_runs"
+  add_foreign_key "research_runs", "research_hypotheses", column: "hypothesis_id"
+  add_foreign_key "research_runs", "research_runs", column: "source_model_run_id"
+  add_foreign_key "research_runs", "sft_datasets", column: "dataset_id"
+  add_foreign_key "sft_conversations", "exercises"
+  add_foreign_key "sft_conversations", "research_runs", column: "run_id"
+  add_foreign_key "sft_dataset_items", "sft_conversations", column: "conversation_id"
+  add_foreign_key "sft_dataset_items", "sft_datasets", column: "dataset_id"
   add_foreign_key "unit_relations", "curriculum_trees"
   add_foreign_key "unit_relations", "curriculum_units", column: "source_unit_id"
   add_foreign_key "unit_relations", "curriculum_units", column: "target_unit_id"

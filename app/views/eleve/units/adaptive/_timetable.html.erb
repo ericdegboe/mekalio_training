@@ -1,0 +1,40 @@
+<% frame = local_assigns[:frame] %>
+<% table = support.task.support %>
+<% columns = table.fetch("columns") %>
+<% rows = support.rows %>
+<% if !frame && support.view == :days %>
+  <div class="aide-notes" role="group" aria-label="<%= table.fetch("title") %>">
+    <% columns.drop(1).each.with_index(1) do |day, n| %>
+      <section class="<%= class_names("aide-note-card", "is-marked": support.step == n) %>">
+        <strong><%= day.capitalize %></strong>
+        <% rows.each do |row| %><p><span><%= row.first.capitalize %></span><b><%= row.fetch(n) %></b></p><% end %>
+      </section>
+    <% end %>
+  </div>
+<% else %>
+  <% if frame %>
+    <% row, col = support.workshop_target %>
+    <% y, x = row + 1, frame > 1 ? col : 0 %>
+  <% else %>
+    <% y, x = support.view == :cross ? support.cursor : [support.step, 0] %>
+  <% end %>
+  <div class="pupil-table aide-data" tabindex="0" role="region" aria-label="<%= table.fetch("title") %>">
+    <table>
+      <caption><%= table.fetch("title") %></caption>
+      <thead>
+        <tr><% columns.each_with_index do |label, c| %><th scope="col" class="<%= class_names("is-column": x == c && c > 0) %>"><%= label %></th><% end %></tr>
+      </thead>
+      <tbody>
+        <% rows.each.with_index(1) do |values, r| %>
+          <tr class="<%= class_names("is-marked": y == r) %>">
+            <th scope="row"><%= values.first %></th>
+            <% values.drop(1).each.with_index(1) do |value, c| %>
+              <td class="<%= class_names("is-column": x == c, "is-match": y == r && x == c && frame != 2) %>"><%= value %></td>
+            <% end %>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+  <% if frame == 3 %><strong class="aide-result"><%= rows.fetch(row).fetch(col) %></strong><% end %>
+<% end %>

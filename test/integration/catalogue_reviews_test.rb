@@ -1,14 +1,17 @@
 require "test_helper"
+require_relative "../support/reviewed_catalogue"
 require "tmpdir"
 
 class CatalogueReviewsTest < ActionDispatch::IntegrationTest
+  include ReviewedCatalogue
+
   def admin
     @admin ||= User.create!(name: "Validation", email: "catalogue@example.test", password: "catalogue-local-test")
   end
 
   test "sealed proofs cover each reference and trace the corrected cards and unchanged neighbors" do
-    evidence = MekaV2::ReviewEvidence.new
-    assert_equal 3294, evidence.entries.size
+    evidence = MekaV2::ReviewEvidence.new.previous_entries
+    assert_equal 3294, evidence.size
     cases = JSON.parse(MekaV2::Sources.ce2_reader("blind_review_ce2.json")).fetch("cases")
     assert_equal 336, cases.size
     assert_equal 336, cases.pluck("code").uniq.size
@@ -18,25 +21,26 @@ class CatalogueReviewsTest < ActionDispatch::IntegrationTest
     end
     assert_equal 84, refs.uniq.size
     assert_empty refs - cases.pluck("code")
-    assert_equal({ "correction" => 15, "unchanged" => 34 },
-      evidence.entries.values.filter_map { |e| e.reconciliation&.fetch("kind") }.tally)
-    assert evidence.entries.values.all?(&:passed?)
-    corrected = evidence.entries.fetch("CE2-CT-AFTERD").receipt
+    assert_equal({ "correction" => 9, "unchanged" => 34, "duration_fix" => 2, "batch_refresh" => 4,
+      "fati" => 1, "lot_ce1" => 5, "cahier" => 6, "bateau" => 6, "raisonnement" => 6 },
+      evidence.values.filter_map { |e| e.reconciliation&.fetch("kind") }.tally)
+    assert evidence.values.all?(&:passed?)
+    corrected = evidence.fetch("CE2-CT-AFTERD").receipt
     assert_equal ["cross_check", "Astra"], corrected.values_at("mode", "reviewer")
     assert_equal "Gemini", corrected.dig("reconciliation", "author_self_check")
     assert_equal 4, corrected.fetch("blind_ids").size
-    assert_raises(MekaV2::ReviewEvidence::Invalid) { evidence.entries.fetch("CE2-CT-AFTERD").with(mode: "self_check").receipt }
-    assert_nil evidence.entries.fetch("R-CE1-C01-E01").receipt["variants_sha256"]
-    assert_match MekaV2::ReviewEvidence::SHA, evidence.entries.fetch("R-CM2-C07-E06").receipt["variants_sha256"]
-    assert_equal({ "reference" => 3126, "blind" => 151, "arbitration" => 2, "cross_check" => 15 }, evidence.entries.values.map(&:mode).tally)
-    assert_equal 3798, evidence.entries.values.flat_map(&:blind_ids).uniq.size
-    assert_equal 65, evidence.entries.values.filter_map { |e| e.origin&.fetch("file") }.uniq.size
+    assert_raises(MekaV2::ReviewEvidence::Invalid) { evidence.fetch("CE2-CT-AFTERD").with(mode: "self_check").receipt }
+    assert_nil evidence.fetch("R-CE1-C01-E01").receipt["variants_sha256"]
+    assert_match MekaV2::ReviewEvidence::SHA, evidence.fetch("R-CM2-C07-E06").receipt["variants_sha256"]
+    assert_equal({ "reference" => 3102, "blind" => 151, "arbitration" => 2, "cross_check" => 39 }, evidence.values.map(&:mode).tally)
+    assert_equal 3870, evidence.values.flat_map(&:blind_ids).uniq.size
+    assert_equal 65, evidence.values.filter_map { |e| e.origin&.fetch("file") }.uniq.size
     assert_equal 55, MekaV2::TrainingPolicy.exclusions.size
     assert_includes MekaV2::TrainingPolicy.exclusions, "R-CP2-F04"
     assert_includes MekaV2::TrainingPolicy.exclusions, "CT-CE2-L03"
-    assert_equal "pending", evidence.entries.fetch("R-CE1-C01-E01").levels["pedagogy_and_language"]
-    assert_equal "needs_review", evidence.entries.fetch("R-CM2-C07-E06").reconciliation.fetch("previous_verdict")
-    assert_equal "passed", evidence.entries.fetch("R-CI-L02-E05").verdict
+    assert_equal "pending", evidence.fetch("R-CE1-C01-E01").levels["pedagogy_and_language"]
+    assert_equal "needs_review", evidence.fetch("R-CM2-C07-E06").reconciliation.fetch("previous_verdict")
+    assert_equal "passed", evidence.fetch("R-CI-L02-E05").verdict
     Dir.mktmpdir do |dir|
       history = Pathname(dir)
       history.join("gemini_references_v1.json").write("{}")
@@ -48,7 +52,42 @@ class CatalogueReviewsTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "CE2-5.2 binds the six revisions and rejects wrong units even with correct numeric fields" do
+    dir = MekaV2::CatalogueEditions.for_unit("M-CE2-M05").first.folder
+    documents = %w[v2_batch variants review blind].map { |name| MekaV2::Sources.json(dir.join("#{name}.json")) }
+    with_reviewed_catalogue { check_duration_receipts(*documents) }
+  end
+
+  def check_duration_receipts(batch, variants, review, blind)
+    proofs = MekaV2::ReviewEvidence.new
+    items = proofs.entries.values.select { |e| e.unit == "M-CE2-M05" }
+    assert_equal 6, items.size
+    assert_equal 24, items.flat_map(&:blind_ids).uniq.size
+    assert_equal 56, items.sum { |e| e.answers.values.sum(&:size) }
+    items.each do |entry|
+      assert_equal ["CE2-5.2", "Astra"], entry.receipt.values_at("lot", "reviewer")
+      assert entry.matches?(entry.unit, entry.source, entry.revision, 2)
+      refute entry.matches?(entry.unit, entry.source, entry.revision, 3)
+      refute entry.matches?(entry.unit, entry.reconciliation["source_before"], entry.reconciliation["rails_before"], 1)
+    end
+    records = MekaV2::Document.compile(batch)
+    { "ECART1" => ["12 min", "12 h"], "SECONDES1" => ["2 min 22 s", "2 h 22 min"] }.each do |suffix, (actual, wrong)|
+      entry = proofs.entries.fetch("M-CE2-M05-#{suffix}")
+      payload = records.fetch(entry.code)
+      assert_equal "La durée est de #{actual}.", payload.dig("correction", "answer")
+      proofs.verify_cards!(entry, payload, variants, review, blind)
+      payload["correction"]["answer"] = "La durée est de #{wrong}."
+      assert_raises(MekaV2::ReviewEvidence::Invalid) { proofs.verify_cards!(entry, payload, variants, review, blind) }
+    end
+  end
+
   test "preview, atomic consolidation, idempotent reimport and invalidation on a real edit" do
+    with_reviewed_catalogue { check_signed_catalogue }
+  end
+
+  private
+
+  def check_signed_catalogue
     admin
     importer = MekaV2::Importer.new
     importer.run!
@@ -60,7 +99,7 @@ class CatalogueReviewsTest < ActionDispatch::IntegrationTest
     assert_select ".review-total strong", text: "3 294"
     assert_select ".review-issues article", 0
     assert_select "#reserves", /Aucune réserve/
-    assert_select ".review-columns details", /Contre-vérification après correction · 15/
+    assert_select ".review-columns details", /Contre-vérification après correction · 39/
     assert_select ".review-columns p", /sonde mémoire réserve 108 exercices.*écarte 2 autres/
     assert_select ".review-columns p", /60 \/ 60 révisions/
     assert_select ".catalogue-validations form", 0
@@ -118,6 +157,11 @@ class CatalogueReviewsTest < ActionDispatch::IntegrationTest
     assert_response :not_found
     assert_equal ["draft"], Lesson.distinct.pluck(:status)
     assert_equal ["draft"], CurriculumUnit.distinct.pluck(:status)
+    duration = Exercise.find_by!(code: "M-CE2-M05-SECONDES1")
+    assert_equal [2, 2, "CE2-5.2"], [duration.version_number, duration.lesson.version_number, duration.provenance["lot"]]
+    get admin_record_path("exercises", duration, validation: 1)
+    assert_response :success
+    assert_select "#validation", /Les unités du corrigé ont été rectifiées/
     assert_equal 3294, Exercise.where("review_levels->>'structure' = 'passed' AND review_levels->>'ruby_v2' = 'passed'").count
     held = Exercise.find_by!(code: "R-CM2-C07-E06")
     get admin_record_path("exercises", held, validation: 1)
@@ -192,8 +236,6 @@ class CatalogueReviewsTest < ActionDispatch::IntegrationTest
     archived.update_column(:status, "approved")
     assert_raises(MekaV2::ReviewEvidence::Invalid) { MekaV2::PrimaryCatalogue.verify! }
   end
-
-  private
 
   def snapshot
     Exercise.order(:id).pluck(:code, :version_number, :revision, :status, :training_allowed, :publication_allowed, :review_levels, :updated_at)

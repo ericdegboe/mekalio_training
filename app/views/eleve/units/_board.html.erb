@@ -1,5 +1,5 @@
 <% if (listening = @task.listening) %>
-  <% if listening.prompts.any? %>
+  <% if !@task.phoneme_layout && listening.prompts.any? %>
     <div class="pupil-stimuli" role="group" aria-label="À écouter">
       <% listening.prompts.each do |slot, label| %>
         <%= pupil_stimulus(slot, label) %>
@@ -26,7 +26,7 @@
   <% end %>
 <% end %>
 <% if drawings.any? %>
-  <div class="<%= class_names("pupil-board", "pupil-scenes": drawings.size > 1 || @board["single_object"]) %>">
+  <div class="<%= class_names("pupil-board", "pupil-comic": @board["comic"], "pupil-scenes": (drawings.size > 1 && !@board["comic"]) || @board["single_object"]) %>">
     <% drawings.each_with_index do |drawing, index| %>
       <% alt = @board.dig("reading_alts", index) || @board.dig("visual_data", index, "label") %>
       <% alt = coverage.description if fallback && index.zero? %>
@@ -43,6 +43,12 @@
 <% end %>
 <% if @board.fetch("moves").compact.any? %>
   <%= render "gestures", board: @board, unit: @unit, study: @study %>
+  <% if @gesture_notice %><p class="pupil-notice" role="status"><%= @gesture_notice %></p><% end %>
+<% end %>
+<% if (tool = @task.local_tool) %>
+  <%= tag.section class: "pupil-tool", aria: { label: tool[:title] }, data: { local_tool: tool }, hidden: true do %>
+    <h3><%= tool[:title] %></h3>
+  <% end %>
 <% end %>
 <% if support %>
   <% if support["type"] == "texte_partage" && !@task.letter_models && !@board["includes_reading_text"] && support["text"].presence && support["text"] !~ /\AÉcoute\.?\z/ %>
@@ -53,9 +59,30 @@
       <% end %>
       <%= spoken_block support["text"], audible: !@task.silent_text?, display: display %>
     </section>
+  <% elsif support["type"] == "livraison" %>
+    <section class="pupil-delivery" aria-label="La livraison">
+      <% parcel = "#{support.fetch("object").capitalize} #{support.fetch("colour")}" %>
+      <% if @board["parcel"] %>
+        <%= image_tag @board["parcel"], alt: parcel %>
+      <% else %>
+        <span class="pupil-swatch" data-colour="<%= support.fetch("colour") %>" role="img" aria-label="<%= parcel %>">
+          <%= support.fetch("object").capitalize %>
+        </span>
+      <% end %>
+      <div>
+        <p><strong><%= support.fetch("speaker") %></strong> dit « <%= support.fetch("quote") %>. »</p>
+        <p><%= support.fetch("rule") %>.</p>
+      </div>
+    </section>
   <% elsif support["type"] == "tableau" %>
     <% table = render "support_table", support: support %>
     <%= tag.div table, data: { pupil_table: true, pupil_fallback: (true if fallback) } %>
     <% if fallback %><noscript><%= table %></noscript><% end %>
   <% end %>
+<% end %>
+<% if @board["document"] %>
+  <%= render "reading_document", document: @board.fetch("document") %>
+<% end %>
+<% if @board["reading_figure"] %>
+  <%= render "reading_figure", figure: @board.fetch("reading_figure"), description: @board.fetch("reading_alts").first %>
 <% end %>

@@ -30,10 +30,15 @@ class MekaV2CalculationTest < ActiveSupport::TestCase
     assert_equal ids, identities
     assert_equal protected_rows, fingerprints(CurriculumUnit, UnitRelation, LineageGroup, VariableBank, LexicalEntry)
     assert_equal [6, 18, 36], [Lesson, ErrorFamily, Exercise].map(&:count)
-    assert_equal [1], Lesson.distinct.pluck(:version_number)
-    assert_equal [1], Exercise.distinct.pluck(:version_number)
+    CALCULATION_CODES.each do |code|
+      unit = CurriculumUnit.find_by!(code:)
+      version = MekaV2::CatalogueEditions.for_unit(code).any? ? 2 : 1
+      assert_equal version, unit.lessons.sole.version_number, code
+      assert_equal [version], unit.exercises.distinct.pluck(:version_number), code
+    end
     assert_equal [4], ErrorFamily.all.map { |e| e.strategy.dig("demonstration", "after_errors") }.uniq
-    assert_equal [SOURCES.stamp("MATH", "M-CI-C01")], ImportBatch.order(:id).pluck(:manifest_sha256).uniq
+    assert_equal CALCULATION_CODES.to_h { |code| [code, SOURCES.stamp("MATH", code)] },
+      ImportBatch.all.to_h { |batch| [batch.bundle_name.split("/").last, batch.manifest_sha256] }
     assert_equal 176, Exercise.all.sum { |e| e.probes.size }
     group = Exercise.includes(:lesson, :curriculum_unit).order(:code).to_a
     MekaV2::Resolver.call(group)
@@ -57,13 +62,15 @@ class MekaV2CalculationTest < ActiveSupport::TestCase
   test "only the current release is valid even when a previous receipt had identical counts" do
     assert Rails.env.test?
     import_calculation
-    receipts = ImportBatch.where(manifest_sha256: SOURCES.stamp("MATH", "M-CI-C01")).order(:id).to_a
+    receipts = ImportBatch.order(:id).to_a
+    last_stamp = SOURCES.stamp("MATH", receipts.last.bundle_name.split("/").last)
+    assert_equal last_stamp, receipts.last.manifest_sha256
     assert_equal 6, receipts.size
     receipts.last.update!(manifest_sha256: "f" * 64)
     snapshot = fingerprints(Exercise, Lesson, ImportBatch, ErrorFamily, LineageGroup)
     assert_raises(RuntimeError) { import_calculation }
     assert_equal snapshot, fingerprints(Exercise, Lesson, ImportBatch, ErrorFamily, LineageGroup)
-    receipts.last.update!(manifest_sha256: SOURCES.stamp("MATH", "M-CI-C01"))
+    receipts.last.update!(manifest_sha256: last_stamp)
     receipts.last.update!(autonomy_sha256: "0" * 64)
     snapshot = fingerprints(Exercise, Lesson, ImportBatch, ErrorFamily, LineageGroup)
     assert_match(/Empreinte/, assert_raises(RuntimeError) { import_calculation }.message)

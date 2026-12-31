@@ -7,9 +7,9 @@ module MekaV2
   module TrainingPolicy
     module_function
 
-    PROPOSAL = Rails.root.join("config/meka/sft_pilot_v1.json")
-    PROPOSAL_SHA256 = "3a742990750a3d44f13d3d0ef75f80c9a87667a2ba8b345ff7d4307a2f9c49c4"
-    MANIFEST_SHA256 = nil # Pin the issued file here only after written approval.
+    PROPOSAL = Rails.root.join("config/meka/sft_pilot_v3.json")
+    PROPOSAL_SHA256 = "5b37c32632f30832dfc3fb79cde54ea1132546abde3ed2253759aa591610f782"
+    MANIFEST_SHA256 = "24602063d0a9265d8cebd17c6e3bc8cb117dff7c3c9a27443d3b4d0ee6c766a1"
     MAP = Rails.root.parent.join("docs/konibench_v2_carte_270.json")
     MANIFEST = Rails.root.join("config/meka/sft_release.json")
 

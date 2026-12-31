@@ -1,0 +1,28 @@
+<div class="v2 kb lab">
+  <%= render "admin/research/header", title: @conversation.code %>
+  <section class="card">
+    <div class="v2-header">
+      <div class="lab-meta"><%= lab_badge(@conversation.status) %><%= lab_label(@conversation.mode) %> · <%= @conversation.turn_count %> tour<%= "s" if @conversation.turn_count > 1 %> · <%= kb_pct(@conversation.score_pct) %></div>
+      <%= link_to @conversation.run.title, admin_research_run_path(@conversation.run) %>
+    </div>
+    <h2><%= @conversation.exercise_code %> · <%= @conversation.grade %> · <%= lab_label(@conversation.subject) %></h2>
+    <% if @conversation.status == "rejected" %>
+      <p class="lab-alert"><%= lab_rejection_summary(@conversation.rejection_reason) %></p>
+      <% if @conversation.rejection_reason.present? %>
+        <details class="lab-data"><summary>Motif de rejet original</summary><pre><%= @conversation.rejection_reason %></pre></details>
+      <% end %>
+    <% end %>
+    <%= render "admin/research/revision", conversation: @conversation %>
+    <% if @items.any? %>
+      <h3>Exemples retenus</h3>
+      <% @items.each do |item| %>
+        <p><%= link_to "#{item.dataset.name} · #{lab_label(item.split)} · #{lab_label(item.item_kind)} · #{item.code}", admin_research_dataset_item_path(item.dataset, item) %></p>
+      <% end %>
+    <% else %>
+      <p>Aucun dataset enregistré n’inclut cette conversation.</p>
+    <% end %>
+  </section>
+  <%= render "admin/research/messages", messages: @conversation.messages %>
+  <%= render "admin/research/data", title: "Historique et contrôles de qualité", data: @conversation.trace %>
+  <%= render "admin/research/data", title: "Empreintes", data: @conversation.attributes.slice("exercise_revision", "private_teacher_context_sha256", "content_sha256") %>
+</div>

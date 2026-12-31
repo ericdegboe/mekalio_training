@@ -192,6 +192,39 @@ module MekaV2
     end
 
     def materialize(unit, folder, lot)
+      data = project(unit, folder, lot)
+      unit.update!(data.unit) if data.unit.any?
+      lesson = unit.lessons.create!(data.lesson)
+      data.errors.each { |row| unit.error_families.create!(row) }
+      group = LineageGroup.create!(data.group)
+      data.exercises.each do |attrs|
+        lesson.exercises.create!(attrs.merge(curriculum_unit: unit, lineage_group: group))
+      end
+      ImportBatch.create!(data.batch.merge(imported_at: Time.current, imported_by: @admin))
+    end
+
+    def linked_banks(unit, lot)
+      @banks.fetch(unit.subject).select do |bank|
+        case unit.subject
+        when "MATH" then true
+        when "CT" then true
+        when "READ"
+          prefix = lot.delete_prefix("2C-").tr(".-", "_").downcase
+          bank.constraints["source"].start_with?("shared/#{prefix}/") || bank.code == "READ-LEXICON"
+        end
+      end
+    end
+
+    public
+
+    Projection = Data.define(:unit, :lesson, :errors, :group, :exercises, :batch)
+
+    # Compile once for both a fresh import and a versioned update. Does not save
+    # records, build associations or infer approval from any catalogue file.
+    def project(unit, folder, lot, version: Sources.sealed_version(lot, unit.code),
+                stamp: Sources.stamp(unit.subject, unit.code))
+      @banks ||= {}
+      @banks[unit.subject] ||= VariableBank.where(subject: unit.subject).order(:code).to_a
       subject, tree, code = unit.subject, unit.curriculum_tree, unit.code
       pedagogy, autonomy, batch, templates, variants, review = %w[pedagogy autonomy v2_batch templates variants review].map do |name|
         Sources.json(folder.join("#{name}.json"))
@@ -202,17 +235,21 @@ module MekaV2
         [batch, autonomy].all? { |d| d["training_allowed"] == false && d["publication_allowed"] == false }
       course_path = folder.join("course.json")
       course = Sources.json(course_path) if unit.grade_level.code != "CI" && subject != "READ"
+      attributes = {}
+      if (objective = CatalogueEditions.objective(code, version))
+        attributes[:objective] = objective
+      end
       if subject == "READ"
         policy = autonomy.slice("mode", "screen_scope", "oral_validation", "oral_mastery_from_selection",
           "screen_success_counts_towards_oral_mastery", "screen_validates_oral_target", "automated_credit",
           "requires_local_review", "skip_available", "recommended_gate", "human_observation")
-        unit.update!(channel_policy: unit.channel_policy.merge(policy))
+        attributes[:channel_policy] = unit.channel_policy.merge(policy)
       elsif review["optional"] || review["skippable"]
-        unit.update!(optional: true)
+        attributes[:optional] = true
       end
-      lesson = import_lesson(unit, pedagogy, autonomy, course)
-      group = LineageGroup.create!(code: batch.fetch("lineage_group_id"), kind: "original_family",
-        role: "LEARNING", source_refs: pedagogy.fetch("provenance"))
+      lesson, errors = lesson_attributes(pedagogy, autonomy, course, version)
+      group = { code: batch.fetch("lineage_group_id"), kind: "original_family",
+        role: "LEARNING", source_refs: pedagogy.fetch("provenance") }
       banks = linked_banks(unit, lot)
       inputs = Sources.json(folder.join("reference_inputs.json")) unless subject == "READ"
       # Quantity pairs are projected from the exact finite template domain.
@@ -224,7 +261,8 @@ module MekaV2
       links = pedagogy.fetch("exercises").index_by { |e| e.fetch("exercise_id") }
       seeds = (variants["models"] || variants.fetch("variants")).index_by { |v| v["reference_id"] }
       raise "Références incohérentes" unless records.keys.sort == links.keys.sort && records.size == 6
-      templates.fetch("templates").each_with_index do |model, index|
+      sequence = CatalogueEditions.published_order(code, version, templates.fetch("templates"))
+      exercises = templates.fetch("templates").each_with_index.map do |model, index|
         key = model.fetch("reference_id")
         link = links.fetch(key)
         original = seeds.fetch(key)
@@ -256,6 +294,7 @@ module MekaV2
           end
         end
         provenance = link.slice("provenance_id", "error_family_ids", "revision").merge("lot" => lot, "approved" => false, "media_available" => false)
+        provenance["catalogue_position"] = index + 1 if sequence
         if unit.grade_level.code != "CI"
           case subject
           when "MATH" then provenance["sealed_reader_route"] = "#{code}/tasks/#{index + 1}/1"
@@ -263,39 +302,30 @@ module MekaV2
           when "READ" then provenance["blind_id"] = ref.fetch("blind_id")
           end
         end
-        lesson.exercises.create!(curriculum_unit: unit, lineage_group: group, code: key, role: "LEARNING",
+        { code: key, role: "LEARNING", version_number: version,
           pair_code: pair, template_code: key, template_engine: ENGINES.fetch(subject), template_defaults: defaults,
           template_payload: model.merge("schema" => templates.fetch("schema")), payload: payload,
           revision: Meka::Exercise.digest(payload), channels: link.fetch("channels"), probes: probes,
           tags: ([subject, batch["grade"], lot, unit.domain, model["family"]] + payload.dig("interaction","fields").pluck("type")).uniq,
           overrides: pedagogy["overrides"].select { |o| o["exercise_id"] == key }, vision_sheet: sheets.presence,
           speech_specs: scripts,
-          provenance: provenance)
+          provenance: provenance }
       end
-      raise "Modèles incomplets" unless lesson.exercises.count == records.size
-      ImportBatch.create!(bundle_name: "#{subject}/#{lot}/#{code}", subject: subject, role: "LEARNING", tree_sha256: tree.tree_sha256,
-        registry_sha256: tree.registry_sha256, manifest_sha256: Sources.stamp(subject, code), imported_at: Time.current, imported_by: @admin,
+      raise "Modèles incomplets" unless exercises.pluck(:code).sort == records.keys.sort
+      receipt = { bundle_name: "#{subject}/#{lot}/#{code}", subject: subject, role: "LEARNING", tree_sha256: tree.tree_sha256,
+        registry_sha256: tree.registry_sha256, manifest_sha256: stamp,
         variable_bank_sha256: Meka::Exercise.digest(banks.map(&:content_sha256)),
-        counts: { units: 1, lessons: 1, error_families: unit.error_families.count, lineage_groups: 1,
+        counts: { units: 1, lessons: 1, error_families: errors.size, lineage_groups: 1,
           exercises: records.size, templates: templates["templates"].size, banks: banks.size,
-          speech_specs: lesson.exercises.sum { |e| e.speech_specs.size } },
+          speech_specs: exercises.sum { |e| e.fetch(:speech_specs).size } },
         pedagogy_sha256: Sources.sha(folder.join("pedagogy.json")), autonomy_sha256: Sources.sha(folder.join("autonomy.json")),
-        template_batch_sha256: Sources.sha(folder.join("templates.json")), v2_batch_sha256: Sources.sha(folder.join("v2_batch.json")))
+        template_batch_sha256: Sources.sha(folder.join("templates.json")), v2_batch_sha256: Sources.sha(folder.join("v2_batch.json")) }
+      Projection.new(attributes, lesson, errors, group, exercises, receipt)
     end
 
-    def linked_banks(unit, lot)
-      @banks.fetch(unit.subject).select do |bank|
-        case unit.subject
-        when "MATH" then true
-        when "CT" then true
-        when "READ"
-          prefix = lot.delete_prefix("2C-").tr(".-", "_").downcase
-          bank.constraints["source"].start_with?("shared/#{prefix}/") || bank.code == "READ-LEXICON"
-        end
-      end
-    end
+    private
 
-    def import_lesson(unit, pedagogy, autonomy, native_course)
+    def lesson_attributes(pedagogy, autonomy, native_course, version)
       course = pedagogy.fetch("lessons").sole
       method = course.fetch("classroom_method")
       scripts = autonomy["scripts"] || autonomy.fetch("speech_passages")
@@ -304,20 +334,20 @@ module MekaV2
       scripts = scripts.select { |s| s["roles"].nil? || s["roles"].intersect?(roles) }
       contract = autonomy.merge(LOCKS)
       contract["native_course"] = native_course if native_course
-      lesson = unit.lessons.create!(code: course.fetch("id"), classroom_method: method.fetch("moves").join("\n"),
+      lesson = { code: course.fetch("id"), version_number: version, classroom_method: method.fetch("moves").join("\n"),
         representations: course.fetch("singapore"), progressive_steps: course.fetch("kumon"),
         worked_examples: course.fetch("worked_examples"), common_difficulties: course.fetch("common_difficulties"),
         notebook_photo: course["notebook_photo"], autonomy_contract: contract,
         speech_scripts: scripts.map { |s| s.merge("media_available" => false) },
         provenance: { sources: pedagogy["provenance"], method: method, unit: pedagogy.fetch("units").sole },
-        content_sha256: Meka::Exercise.digest([course, autonomy]))
+        content_sha256: Meka::Exercise.digest([course, autonomy]) }
       strategies = pedagogy.fetch("strategies").group_by { |s| s["error_family_id"] }
-      pedagogy.fetch("error_families").each do |family|
+      errors = pedagogy.fetch("error_families").map do |family|
         id = family.fetch("id")
-        unit.error_families.create!(family.slice("origin", "action", "pattern", "applies_when", "evidence_sha256")
-          .merge(code: id, strategy: strategies[id]&.sole, provenance: family.except("pattern")))
+        family.slice("origin", "action", "pattern", "applies_when", "evidence_sha256")
+          .merge(code: id, strategy: strategies[id]&.sole, provenance: family.except("pattern"))
       end
-      lesson
+      [lesson, errors]
     end
 
     def speech(autonomy, payload)

@@ -1,0 +1,1222 @@
+{
+  "revisions": [
+    {
+      "code": "R-CE1-C07-E01",
+      "avant": "036114b17925bf9d27e40d88212ee6fa3bae13bee433e2638b82c777cee38973",
+      "candidat": "1a7304e594f9e2ca19d7762ef6ad0853bc58cec39e41dfd937c9a41dcb2c4ed1",
+      "lecon": "345d1e915969d80d6d668c4db1ef5b040dcb825d0d2898a7ed9c3b7e6f7f2de4"
+    },
+    {
+      "code": "R-CE1-C07-E02",
+      "avant": "bdc00f006e03d983aee9f676985dfdd12e3c124e8ed9e12d0b38586a63507877",
+      "candidat": "c120659e4d6079c0799b0a62c51e55317522ff575a8fdf35afe74446fd5164ec",
+      "lecon": "345d1e915969d80d6d668c4db1ef5b040dcb825d0d2898a7ed9c3b7e6f7f2de4"
+    },
+    {
+      "code": "R-CE1-C07-E03",
+      "avant": "c3baa0287ef87617358b1c11a77bf2d2b5c639810a7c98efefc46431b520ba83",
+      "candidat": "be18810d3b863d1f1015b285bed6b71983c9cccbacdbb9749b3a1f3a1832a6e4",
+      "lecon": "345d1e915969d80d6d668c4db1ef5b040dcb825d0d2898a7ed9c3b7e6f7f2de4"
+    },
+    {
+      "code": "R-CE1-C07-E04",
+      "avant": "571fb05bb6e8f1cab3e87585c8ddd27eef87be858d86df085ccade022e3f1d8e",
+      "candidat": "559f2c83aa779f68b4b940ea02ebdb97bffeb655bc414c030fc967f8181fdd7f",
+      "lecon": "345d1e915969d80d6d668c4db1ef5b040dcb825d0d2898a7ed9c3b7e6f7f2de4"
+    },
+    {
+      "code": "R-CE1-C07-E05",
+      "avant": "cab6c4162f1023b90876496cd294614767d1262d54611a686280d6b5da08cbf9",
+      "candidat": "0030c560b2756ecbbd3812f1b38964afb464bc964b54f66b157400db9aa79ddb",
+      "lecon": "345d1e915969d80d6d668c4db1ef5b040dcb825d0d2898a7ed9c3b7e6f7f2de4"
+    },
+    {
+      "code": "R-CE1-C07-E06",
+      "avant": "fb275ed02cc7ea1427d87db03ad3bbf7de8c4e0388381b6d7102506660fa0941",
+      "candidat": "18cbd0efd7daa7baa5659494ef8841363fc1a906a2606c770be4eb8577753528",
+      "lecon": "345d1e915969d80d6d668c4db1ef5b040dcb825d0d2898a7ed9c3b7e6f7f2de4"
+    },
+    {
+      "code": "CE2-CT-ENOUGHA",
+      "avant": "a3e4ddcc1485c65c5af814f4e5936069111b244bce7e4bed2f901f56dfec1be6",
+      "candidat": "96edcefbf47f0973dcb4616a1c36c2d83b7f8c6735dd94f56790dff13d215e3c",
+      "lecon": "3342f29001119d0dfbbcd37f1f376bd50976750fa5e279e19c41895e4babfbbf"
+    },
+    {
+      "code": "CE2-CT-ENOUGHB",
+      "avant": "5c1a64a51fad6ef995df0b5095fa3523fe590ae6831e9811f970e97e16407a6f",
+      "candidat": "33ed1b0e8725588e9b152f9240ecba057755d32b9cd2fbf947100bbfa16a4e03",
+      "lecon": "3342f29001119d0dfbbcd37f1f376bd50976750fa5e279e19c41895e4babfbbf"
+    },
+    {
+      "code": "CE2-CT-ENOUGHC",
+      "avant": "c96613dfd6b4ce1d856884685545cd5d4a3169297f3fd9bd7fbc48ef3324cb1b",
+      "candidat": "d4ea924eee404c379b611b0776ab0b332d6e6764c2a32445e90973e893a99129",
+      "lecon": "3342f29001119d0dfbbcd37f1f376bd50976750fa5e279e19c41895e4babfbbf"
+    },
+    {
+      "code": "CE2-CT-ENOUGHD",
+      "avant": "5d8b0635ece8e8fb7cdd1c67bb1ad34552b987d3e419d84eae492f7a918a6951",
+      "candidat": "5a08caa638e75dd54d90e73c6fe09017923a521d047f4de4f16574d9e6c5179e",
+      "lecon": "3342f29001119d0dfbbcd37f1f376bd50976750fa5e279e19c41895e4babfbbf"
+    },
+    {
+      "code": "CE2-CT-ENOUGHE",
+      "avant": "c602bc4a95c994df8485ec140ab12c933eb1dce8bb4b04c0b2288dae986a05c7",
+      "candidat": "fb276ef002423048bb5df60ed46a9e9da11099340f14e353cd7d1d4536967a58",
+      "lecon": "3342f29001119d0dfbbcd37f1f376bd50976750fa5e279e19c41895e4babfbbf"
+    },
+    {
+      "code": "CE2-CT-ENOUGHF",
+      "avant": "ddf17b0be3d51653545bdbc6734291e7f723ef3afa0eb207606cf566928ed73c",
+      "candidat": "4ea8b06e78d863aed38bb90f58ee7b2ac05a8e281cf773a965ce90f3bd90c9f1",
+      "lecon": "3342f29001119d0dfbbcd37f1f376bd50976750fa5e279e19c41895e4babfbbf"
+    },
+    {
+      "code": "CE2-CT-FACTORA",
+      "avant": "e52f9c2461e1ab76b27254119a97dff9fb8039d8a01c91de8f8dbdd1d019e9ec",
+      "candidat": "99b5da31d0a78f81a81dd81b2e17fc6db0e40adbbdc86066c798734a84050efd",
+      "lecon": "156bdf1e305bc46fd9614d615da4ae1760dc4ffcd3b8db3858a1f07bca08deda"
+    },
+    {
+      "code": "CE2-CT-FACTORB",
+      "avant": "c1759cdab35348cc27c7363d93dc23a9c85f0bd52d3d6832ff351f2d61c66f31",
+      "candidat": "d1058a7dad78cb4fb3f2e356f9612dcadb52b9aa436ac0446b50ab6c53c72188",
+      "lecon": "156bdf1e305bc46fd9614d615da4ae1760dc4ffcd3b8db3858a1f07bca08deda"
+    },
+    {
+      "code": "CE2-CT-FACTORC",
+      "avant": "a5278a7d1186afaa5c340863466f66c6713d6ac909086192cd0ae6c31d26c11f",
+      "candidat": "60fc1e4d174a81999ae18aff633efaa6d376ff9695378bf716a593506f285c74",
+      "lecon": "156bdf1e305bc46fd9614d615da4ae1760dc4ffcd3b8db3858a1f07bca08deda"
+    },
+    {
+      "code": "CE2-CT-FACTORD",
+      "avant": "0becdafa0cd38e22073bde14762aaabe54db98aa3566e7601e73c1568689c554",
+      "candidat": "8d2119e0f4f4ae800d8bc4755c2b81cc9aeea6c6f8e15a4f220e51d90d108bb3",
+      "lecon": "156bdf1e305bc46fd9614d615da4ae1760dc4ffcd3b8db3858a1f07bca08deda"
+    },
+    {
+      "code": "CE2-CT-FACTORE",
+      "avant": "ee2cd5ca114d09ee5fb77076791731d8d817c2fb74990c597302966bd0ef0911",
+      "candidat": "0632a2bfb495bf75dbe9902012bd54b502075937064c03f0445239e722fa5236",
+      "lecon": "156bdf1e305bc46fd9614d615da4ae1760dc4ffcd3b8db3858a1f07bca08deda"
+    },
+    {
+      "code": "CE2-CT-FACTORF",
+      "avant": "d5c758da36f3b4eaa614a26333a1bd6b16b559baac26f7663a85e8ae69f09ee7",
+      "candidat": "9f1ed61d97f0c2fd2b221503966eb0149ee8709780d94785e0292b47d9c6c440",
+      "lecon": "156bdf1e305bc46fd9614d615da4ae1760dc4ffcd3b8db3858a1f07bca08deda"
+    },
+    {
+      "code": "CM1-CT-REASONA",
+      "avant": "3a6e5296fd61f802b4da87796fd011124ce0f2ba02c4d0de7db630b76eab7333",
+      "candidat": "3a6e5296fd61f802b4da87796fd011124ce0f2ba02c4d0de7db630b76eab7333",
+      "lecon": "83627f443c25829eba7619af2c4ef3d83a40c53f2d1c7957eb18fdaa2c23ba8d"
+    },
+    {
+      "code": "CM1-CT-REASONB",
+      "avant": "aca7ba63deff3f2ab0d4c13b5cfaf34a1b30fb5523a7863ec3e7781804333de6",
+      "candidat": "aca7ba63deff3f2ab0d4c13b5cfaf34a1b30fb5523a7863ec3e7781804333de6",
+      "lecon": "83627f443c25829eba7619af2c4ef3d83a40c53f2d1c7957eb18fdaa2c23ba8d"
+    },
+    {
+      "code": "CM1-CT-REASONC",
+      "avant": "fe3fc2186cc08bb399e40b8d0fc206d094fb59512bfd47c4197d72a409c817a3",
+      "candidat": "fe3fc2186cc08bb399e40b8d0fc206d094fb59512bfd47c4197d72a409c817a3",
+      "lecon": "83627f443c25829eba7619af2c4ef3d83a40c53f2d1c7957eb18fdaa2c23ba8d"
+    },
+    {
+      "code": "CM1-CT-REASOND",
+      "avant": "2a9a7dc38b4b7c919c6f973b52ebc9c011936917542a023c57e3da2293673431",
+      "candidat": "2a9a7dc38b4b7c919c6f973b52ebc9c011936917542a023c57e3da2293673431",
+      "lecon": "83627f443c25829eba7619af2c4ef3d83a40c53f2d1c7957eb18fdaa2c23ba8d"
+    },
+    {
+      "code": "CM1-CT-REASONE",
+      "avant": "586ff5993a86635b0445d760b2fe9b5a06fcaf4bdf3dbda8724b60a8b92f39c4",
+      "candidat": "586ff5993a86635b0445d760b2fe9b5a06fcaf4bdf3dbda8724b60a8b92f39c4",
+      "lecon": "83627f443c25829eba7619af2c4ef3d83a40c53f2d1c7957eb18fdaa2c23ba8d"
+    },
+    {
+      "code": "CM1-CT-REASONF",
+      "avant": "fd61db9ff301e8a6f935f2d3b0f30cca29a029f6c54aeb03b53e61ac82f1a74b",
+      "candidat": "fd61db9ff301e8a6f935f2d3b0f30cca29a029f6c54aeb03b53e61ac82f1a74b",
+      "lecon": "83627f443c25829eba7619af2c4ef3d83a40c53f2d1c7957eb18fdaa2c23ba8d"
+    }
+  ],
+  "controles": [
+    {
+      "code": "R-CE1-C07-E01",
+      "graine": 16,
+      "avant": "card_dedd016d59b69e31",
+      "candidat": "card_dedd016d59b69e31",
+      "public_modifie": false,
+      "reponses": {
+        "response": "offre la moitié de son pain"
+      }
+    },
+    {
+      "code": "R-CE1-C07-E01-V0051",
+      "graine": 51,
+      "avant": "card_43707a565b4c20b2",
+      "candidat": "card_43707a565b4c20b2",
+      "public_modifie": false,
+      "reponses": {
+        "response": "donne à boire aux poules"
+      }
+    },
+    {
+      "code": "R-CE1-C07-E01-V0052",
+      "graine": 52,
+      "avant": "card_40455c651cea948b",
+      "candidat": "card_40455c651cea948b",
+      "public_modifie": false,
+      "reponses": {
+        "response": "lave les verres"
+      }
+    },
+    {
+      "code": "R-CE1-C07-E01-V0039",
+      "graine": 39,
+      "avant": "card_9943e52ed29f7808",
+      "candidat": "card_9943e52ed29f7808",
+      "public_modifie": false,
+      "reponses": {
+        "response": "court chaque matin"
+      }
+    },
+    {
+      "code": "R-CE1-C07-E02",
+      "graine": 48,
+      "avant": "card_a4ebca6d6ef1d762",
+      "candidat": "card_a4ebca6d6ef1d762",
+      "public_modifie": false,
+      "reponses": {
+        "response": "Fati aide les plus petits"
+      }
+    },
+    {
+      "code": "R-CE1-C07-E02-V0035",
+      "graine": 35,
+      "avant": "card_f78ff8b57d1c5e28",
+      "candidat": "card_f78ff8b57d1c5e28",
+      "public_modifie": false,
+      "reponses": {
+        "response": "Mariama joue de la musique"
+      }
+    },
+    {
+      "code": "R-CE1-C07-E02-V0004",
+      "graine": 4,
+      "avant": "card_0c93bea76b7553a3",
+      "candidat": "card_0c93bea76b7553a3",
+      "public_modifie": false,
+      "reponses": {
+        "response": "Aminata veille sur les animaux"
+      }
+    },
+    {
+      "code": "R-CE1-C07-E02-V0055",
+      "graine": 55,
+      "avant": "card_940072063655ad37",
+      "candidat": "card_940072063655ad37",
+      "public_modifie": false,
+      "reponses": {
+        "response": "Adjo encourage son équipe"
+      }
+    },
+    {
+      "code": "R-CE1-C07-E03",
+      "graine": 16,
+      "avant": "card_4fc875d58b90a066",
+      "candidat": "card_4fc875d58b90a066",
+      "public_modifie": false,
+      "reponses": {
+        "response": "additionne les nombres du jeu"
+      }
+    },
+    {
+      "code": "R-CE1-C07-E03-V0019",
+      "graine": 19,
+      "avant": "card_34c2805b459b0bea",
+      "candidat": "card_34c2805b459b0bea",
+      "public_modifie": false,
+      "reponses": {
+        "response": "trace un portrait"
+      }
+    },
+    {
+      "code": "R-CE1-C07-E03-V0036",
+      "graine": 36,
+      "avant": "card_48376fab90aacd48",
+      "candidat": "card_48376fab90aacd48",
+      "public_modifie": false,
+      "reponses": {
+        "response": "tape sur le tambour"
+      }
+    },
+    {
+      "code": "R-CE1-C07-E03-V0007",
+      "graine": 7,
+      "avant": "card_c66d5806bd77ed1c",
+      "candidat": "card_c66d5806bd77ed1c",
+      "public_modifie": false,
+      "reponses": {
+        "response": "arrose les semis"
+      }
+    },
+    {
+      "code": "R-CE1-C07-E04",
+      "graine": 16,
+      "avant": "card_781224d8135eb918",
+      "candidat": "card_781224d8135eb918",
+      "public_modifie": false,
+      "reponses": {
+        "response": "ferme bien son cartable"
+      }
+    },
+    {
+      "code": "R-CE1-C07-E04-V0019",
+      "graine": 19,
+      "avant": "card_97b8daad11b0057a",
+      "candidat": "card_97b8daad11b0057a",
+      "public_modifie": false,
+      "reponses": {
+        "response": "balaie la cour"
+      }
+    },
+    {
+      "code": "R-CE1-C07-E04-V0036",
+      "graine": 36,
+      "avant": "card_b86e1b4b79a3ccfc",
+      "candidat": "card_b86e1b4b79a3ccfc",
+      "public_modifie": false,
+      "reponses": {
+        "response": "dessine un arbre à la pause"
+      }
+    },
+    {
+      "code": "R-CE1-C07-E04-V0039",
+      "graine": 39,
+      "avant": "card_69e49ae41a29064f",
+      "candidat": "card_69e49ae41a29064f",
+      "public_modifie": false,
+      "reponses": {
+        "response": "emprunte un autre livre"
+      }
+    },
+    {
+      "code": "R-CE1-C07-E05",
+      "graine": 32,
+      "avant": "card_43da7cdb1403dcb1",
+      "candidat": "card_43da7cdb1403dcb1",
+      "public_modifie": false,
+      "reponses": {
+        "response": [
+          "donne une mangue à son voisin",
+          "offre la moitié de son pain"
+        ]
+      }
+    },
+    {
+      "code": "R-CE1-C07-E05-V0019",
+      "graine": 19,
+      "avant": "card_8b8e3cc9da448256",
+      "candidat": "card_8b8e3cc9da448256",
+      "public_modifie": false,
+      "reponses": {
+        "response": [
+          "donne à boire aux poules",
+          "soigne le chat blessé"
+        ]
+      }
+    },
+    {
+      "code": "R-CE1-C07-E05-V0052",
+      "graine": 52,
+      "avant": "card_1bff1a9ea70903d4",
+      "candidat": "card_1bff1a9ea70903d4",
+      "public_modifie": false,
+      "reponses": {
+        "response": [
+          "balaie la cour",
+          "lave les verres"
+        ]
+      }
+    },
+    {
+      "code": "R-CE1-C07-E05-V0071",
+      "graine": 71,
+      "avant": "card_b47090cd559a061f",
+      "candidat": "card_b47090cd559a061f",
+      "public_modifie": false,
+      "reponses": {
+        "response": [
+          "court chaque matin",
+          "joue au ballon tous les soirs"
+        ]
+      }
+    },
+    {
+      "code": "R-CE1-C07-E06",
+      "graine": 112,
+      "avant": "card_58d46397cbb3460a",
+      "candidat": "card_58d46397cbb3460a",
+      "public_modifie": false,
+      "reponses": {
+        "first": "porte le sac du petit garçon",
+        "second": "aide la petite fille à lire"
+      }
+    },
+    {
+      "code": "R-CE1-C07-E06-V0195",
+      "graine": 195,
+      "avant": "card_b029e050736a87c1",
+      "candidat": "card_b029e050736a87c1",
+      "public_modifie": false,
+      "reponses": {
+        "first": "tape sur le tambour",
+        "second": "joue de la flûte"
+      }
+    },
+    {
+      "code": "R-CE1-C07-E06-V0180",
+      "graine": 180,
+      "avant": "card_852633b65d97ee01",
+      "candidat": "card_852633b65d97ee01",
+      "public_modifie": false,
+      "reponses": {
+        "first": "donne à boire aux poules",
+        "second": "soigne le chat blessé"
+      }
+    },
+    {
+      "code": "R-CE1-C07-E06-V0071",
+      "graine": 71,
+      "avant": "card_f9d01e6ab583be61",
+      "candidat": "card_f9d01e6ab583be61",
+      "public_modifie": false,
+      "reponses": {
+        "first": "applaudit ses amis sur le terrain",
+        "second": "chante pour soutenir les joueurs"
+      }
+    },
+    {
+      "code": "CE2-CT-ENOUGHA",
+      "graine": 3,
+      "avant": "V-0A1E8531E2ED",
+      "candidat": "V-02BB6C5F67F4",
+      "public_modifie": true,
+      "reponses": {
+        "solvable": "Oui, un seul nom reste possible",
+        "candidates": "Awa"
+      }
+    },
+    {
+      "code": "CE2-CT-ENOUGHA",
+      "graine": 21,
+      "avant": "V-60C259DF51B4",
+      "candidat": "V-D2692B6FE7D1",
+      "public_modifie": true,
+      "reponses": {
+        "solvable": "Non, il manque un détail",
+        "candidates": "Awa ou Moussa"
+      }
+    },
+    {
+      "code": "CE2-CT-ENOUGHA",
+      "graine": 14,
+      "avant": "V-E6FABA277579",
+      "candidat": "V-8892E1975567",
+      "public_modifie": true,
+      "reponses": {
+        "solvable": "Non, il manque un détail",
+        "candidates": "Fatou ou Moussa"
+      }
+    },
+    {
+      "code": "CE2-CT-ENOUGHA",
+      "graine": 6,
+      "avant": "V-5CA099C8A8E1",
+      "candidat": "V-2483B98C3C51",
+      "public_modifie": true,
+      "reponses": {
+        "solvable": "Oui, un seul nom reste possible",
+        "candidates": "Fatou"
+      }
+    },
+    {
+      "code": "CE2-CT-ENOUGHB",
+      "graine": 23,
+      "avant": "V-D054EDF94047",
+      "candidat": "V-51BF9627ADC6",
+      "public_modifie": true,
+      "reponses": {
+        "solvable": "Non, il manque un détail",
+        "candidates": "Issa ou Safi"
+      }
+    },
+    {
+      "code": "CE2-CT-ENOUGHB",
+      "graine": 3,
+      "avant": "V-01E21B85BA5F",
+      "candidat": "V-0B20080E98B3",
+      "public_modifie": true,
+      "reponses": {
+        "solvable": "Oui, un seul nom reste possible",
+        "candidates": "Issa"
+      }
+    },
+    {
+      "code": "CE2-CT-ENOUGHB",
+      "graine": 8,
+      "avant": "V-2985E6D734F4",
+      "candidat": "V-E17462807588",
+      "public_modifie": true,
+      "reponses": {
+        "solvable": "Oui, un seul nom reste possible",
+        "candidates": "Fatou"
+      }
+    },
+    {
+      "code": "CE2-CT-ENOUGHB",
+      "graine": 12,
+      "avant": "V-22E23BB35A88",
+      "candidat": "V-B5AADE5D5480",
+      "public_modifie": true,
+      "reponses": {
+        "solvable": "Non, il manque un détail",
+        "candidates": "Fatou ou Safi"
+      }
+    },
+    {
+      "code": "CE2-CT-ENOUGHC",
+      "graine": 12,
+      "avant": "V-110C1D4A3147",
+      "candidat": "V-918C96A08BAF",
+      "public_modifie": true,
+      "reponses": {
+        "solvable": "Non, il manque un détail",
+        "candidates": "Safi ou Yao"
+      }
+    },
+    {
+      "code": "CE2-CT-ENOUGHC",
+      "graine": 6,
+      "avant": "V-9BF472763274",
+      "candidat": "V-8A8301296C9D",
+      "public_modifie": true,
+      "reponses": {
+        "solvable": "Oui, un seul nom reste possible",
+        "candidates": "Yao"
+      }
+    },
+    {
+      "code": "CE2-CT-ENOUGHC",
+      "graine": 3,
+      "avant": "V-59A9B6790A47",
+      "candidat": "V-32FCFBAEE4D1",
+      "public_modifie": true,
+      "reponses": {
+        "solvable": "Oui, un seul nom reste possible",
+        "candidates": "Adama"
+      }
+    },
+    {
+      "code": "CE2-CT-ENOUGHC",
+      "graine": 22,
+      "avant": "V-84619404624C",
+      "candidat": "V-1B5C1A3E71DF",
+      "public_modifie": true,
+      "reponses": {
+        "solvable": "Non, il manque un détail",
+        "candidates": "Adama ou Safi"
+      }
+    },
+    {
+      "code": "CE2-CT-ENOUGHD",
+      "graine": 6,
+      "avant": "V-AF20EA0763B9",
+      "candidat": "V-AD3FA51EFB4D",
+      "public_modifie": true,
+      "reponses": {
+        "solvable": "Oui, un seul nom reste possible",
+        "candidates": "Mariam"
+      }
+    },
+    {
+      "code": "CE2-CT-ENOUGHD",
+      "graine": 13,
+      "avant": "V-4B1DC6EF3E72",
+      "candidat": "V-CB157CD4F5C3",
+      "public_modifie": true,
+      "reponses": {
+        "solvable": "Non, il manque un détail",
+        "candidates": "Mariam ou Yaro"
+      }
+    },
+    {
+      "code": "CE2-CT-ENOUGHD",
+      "graine": 21,
+      "avant": "V-B92CFDF3F6C7",
+      "candidat": "V-0135BEF24073",
+      "public_modifie": true,
+      "reponses": {
+        "solvable": "Non, il manque un détail",
+        "candidates": "Adama ou Yaro"
+      }
+    },
+    {
+      "code": "CE2-CT-ENOUGHD",
+      "graine": 5,
+      "avant": "V-1DA85FA3932C",
+      "candidat": "V-24473B4BDAA5",
+      "public_modifie": true,
+      "reponses": {
+        "solvable": "Oui, un seul nom reste possible",
+        "candidates": "Adama"
+      }
+    },
+    {
+      "code": "CE2-CT-ENOUGHE",
+      "graine": 21,
+      "avant": "V-05826868CFB4",
+      "candidat": "V-5F2FC75649B3",
+      "public_modifie": true,
+      "reponses": {
+        "solvable": "Non, il manque un détail",
+        "candidates": "Fanta ou Koffi"
+      }
+    },
+    {
+      "code": "CE2-CT-ENOUGHE",
+      "graine": 3,
+      "avant": "V-56543B0EDBA7",
+      "candidat": "V-48C490795801",
+      "public_modifie": true,
+      "reponses": {
+        "solvable": "Oui, un seul nom reste possible",
+        "candidates": "Koffi"
+      }
+    },
+    {
+      "code": "CE2-CT-ENOUGHE",
+      "graine": 8,
+      "avant": "V-CC4E2454C1B0",
+      "candidat": "V-2A23BE8EB50A",
+      "public_modifie": true,
+      "reponses": {
+        "solvable": "Oui, un seul nom reste possible",
+        "candidates": "Mariam"
+      }
+    },
+    {
+      "code": "CE2-CT-ENOUGHE",
+      "graine": 13,
+      "avant": "V-C77AECE75F75",
+      "candidat": "V-4BDC07DADD11",
+      "public_modifie": true,
+      "reponses": {
+        "solvable": "Non, il manque un détail",
+        "candidates": "Fanta ou Mariam"
+      }
+    },
+    {
+      "code": "CE2-CT-ENOUGHF",
+      "graine": 5,
+      "avant": "V-0976F988A931",
+      "candidat": "V-F0C3F500882F",
+      "public_modifie": true,
+      "reponses": {
+        "solvable": "Oui, un seul nom reste possible",
+        "candidates": "Sali"
+      }
+    },
+    {
+      "code": "CE2-CT-ENOUGHF",
+      "graine": 21,
+      "avant": "V-2497EB363ED1",
+      "candidat": "V-63739974C9DA",
+      "public_modifie": true,
+      "reponses": {
+        "solvable": "Non, il manque un détail",
+        "candidates": "Fanta ou Sali"
+      }
+    },
+    {
+      "code": "CE2-CT-ENOUGHF",
+      "graine": 14,
+      "avant": "V-67F13173A1B2",
+      "candidat": "V-4CA4A298CA47",
+      "public_modifie": true,
+      "reponses": {
+        "solvable": "Non, il manque un détail",
+        "candidates": "Binta ou Fanta"
+      }
+    },
+    {
+      "code": "CE2-CT-ENOUGHF",
+      "graine": 7,
+      "avant": "V-015240D1CC69",
+      "candidat": "V-02AB4801EF85",
+      "public_modifie": true,
+      "reponses": {
+        "solvable": "Oui, un seul nom reste possible",
+        "candidates": "Binta"
+      }
+    },
+    {
+      "code": "CE2-CT-FACTORA",
+      "graine": 13,
+      "avant": "V-17FB335A571A",
+      "candidat": "V-2021CD668F98",
+      "public_modifie": true,
+      "reponses": {
+        "experiment": "Comparaison A",
+        "stable": "La charge",
+        "output": "Le temps du trajet"
+      }
+    },
+    {
+      "code": "CE2-CT-FACTORA",
+      "graine": 4,
+      "avant": "V-7D6F75FA878D",
+      "candidat": "V-A527B42B56BB",
+      "public_modifie": true,
+      "reponses": {
+        "experiment": "Comparaison A",
+        "stable": "La voile",
+        "output": "La distance en une minute"
+      }
+    },
+    {
+      "code": "CE2-CT-FACTORA",
+      "graine": 16,
+      "avant": "V-4D4F5D776681",
+      "candidat": "V-EF9FFD3C39B2",
+      "public_modifie": true,
+      "reponses": {
+        "experiment": "Comparaison B",
+        "stable": "La charge",
+        "output": "La distance en une minute"
+      }
+    },
+    {
+      "code": "CE2-CT-FACTORA",
+      "graine": 56,
+      "avant": "V-E36F821F073C",
+      "candidat": "V-561BE89FB9ED",
+      "public_modifie": true,
+      "reponses": {
+        "experiment": "Comparaison B",
+        "stable": "La voile",
+        "output": "Le temps du trajet"
+      }
+    },
+    {
+      "code": "CE2-CT-FACTORB",
+      "graine": 60,
+      "avant": "V-88A5E695EF10",
+      "candidat": "V-61B9F9F1B65C",
+      "public_modifie": true,
+      "reponses": {
+        "experiment": "Comparaison B",
+        "stable": "La pente",
+        "output": "La durée du trajet"
+      }
+    },
+    {
+      "code": "CE2-CT-FACTORB",
+      "graine": 27,
+      "avant": "V-C79CD72579A5",
+      "candidat": "V-450039C87CEE",
+      "public_modifie": true,
+      "reponses": {
+        "experiment": "Comparaison A",
+        "stable": "La bille",
+        "output": "La durée du trajet"
+      }
+    },
+    {
+      "code": "CE2-CT-FACTORB",
+      "graine": 49,
+      "avant": "V-E1271F9F39D9",
+      "candidat": "V-6C4295D2A637",
+      "public_modifie": true,
+      "reponses": {
+        "experiment": "Comparaison B",
+        "stable": "La bille",
+        "output": "La distance en deux secondes"
+      }
+    },
+    {
+      "code": "CE2-CT-FACTORB",
+      "graine": 61,
+      "avant": "V-37275A5E8743",
+      "candidat": "V-D2C84D76DF2F",
+      "public_modifie": true,
+      "reponses": {
+        "experiment": "Comparaison A",
+        "stable": "La pente",
+        "output": "La distance en deux secondes"
+      }
+    },
+    {
+      "code": "CE2-CT-FACTORC",
+      "graine": 51,
+      "avant": "V-6790E4908462",
+      "candidat": "V-E8A051284D91",
+      "public_modifie": true,
+      "reponses": {
+        "experiment": "Comparaison A",
+        "stable": "La queue",
+        "output": "La hauteur du vol"
+      }
+    },
+    {
+      "code": "CE2-CT-FACTORC",
+      "graine": 8,
+      "avant": "V-4BCEFD2F7D1C",
+      "candidat": "V-7A4314CA9FAD",
+      "public_modifie": true,
+      "reponses": {
+        "experiment": "Comparaison B",
+        "stable": "La queue",
+        "output": "La durée du vol"
+      }
+    },
+    {
+      "code": "CE2-CT-FACTORC",
+      "graine": 33,
+      "avant": "V-F4ED91123356",
+      "candidat": "V-A9FB3D5AB0CA",
+      "public_modifie": true,
+      "reponses": {
+        "experiment": "Comparaison A",
+        "stable": "La ficelle",
+        "output": "La durée du vol"
+      }
+    },
+    {
+      "code": "CE2-CT-FACTORC",
+      "graine": 39,
+      "avant": "V-8110CF4BD575",
+      "candidat": "V-3671DCD72632",
+      "public_modifie": true,
+      "reponses": {
+        "experiment": "Comparaison B",
+        "stable": "La ficelle",
+        "output": "La hauteur du vol"
+      }
+    },
+    {
+      "code": "CE2-CT-FACTORD",
+      "graine": 58,
+      "avant": "V-CFC285845B49",
+      "candidat": "V-DF2F3630279E",
+      "public_modifie": true,
+      "reponses": {
+        "experiment": "Comparaison B",
+        "stable": "La pale",
+        "output": "La durée du mouvement"
+      }
+    },
+    {
+      "code": "CE2-CT-FACTORD",
+      "graine": 0,
+      "avant": "V-1428E7E8A743",
+      "candidat": "V-C856CE0D9718",
+      "public_modifie": true,
+      "reponses": {
+        "experiment": "Comparaison B",
+        "stable": "La tige",
+        "output": "Le nombre de tours en une minute"
+      }
+    },
+    {
+      "code": "CE2-CT-FACTORD",
+      "graine": 2,
+      "avant": "V-4A3B5AF38EA0",
+      "candidat": "V-F5F8F71CE3F7",
+      "public_modifie": true,
+      "reponses": {
+        "experiment": "Comparaison A",
+        "stable": "La pale",
+        "output": "Le nombre de tours en une minute"
+      }
+    },
+    {
+      "code": "CE2-CT-FACTORD",
+      "graine": 57,
+      "avant": "V-C378EC5D75DF",
+      "candidat": "V-9DBC31E75524",
+      "public_modifie": true,
+      "reponses": {
+        "experiment": "Comparaison A",
+        "stable": "La tige",
+        "output": "La durée du mouvement"
+      }
+    },
+    {
+      "code": "CE2-CT-FACTORE",
+      "graine": 40,
+      "avant": "V-475CD44D0371",
+      "candidat": "V-067E384BFD16",
+      "public_modifie": true,
+      "reponses": {
+        "experiment": "Comparaison A",
+        "stable": "La piste",
+        "output": "La distance en une minute"
+      }
+    },
+    {
+      "code": "CE2-CT-FACTORE",
+      "graine": 13,
+      "avant": "V-3AAC3E914869",
+      "candidat": "V-0D02A633A170",
+      "public_modifie": true,
+      "reponses": {
+        "experiment": "Comparaison B",
+        "stable": "La roue",
+        "output": "La distance en une minute"
+      }
+    },
+    {
+      "code": "CE2-CT-FACTORE",
+      "graine": 21,
+      "avant": "V-418E19260469",
+      "candidat": "V-26FBF20F5729",
+      "public_modifie": true,
+      "reponses": {
+        "experiment": "Comparaison A",
+        "stable": "La roue",
+        "output": "Le temps du trajet"
+      }
+    },
+    {
+      "code": "CE2-CT-FACTORE",
+      "graine": 23,
+      "avant": "V-321F9FF593FB",
+      "candidat": "V-E5C8DAB2CF26",
+      "public_modifie": true,
+      "reponses": {
+        "experiment": "Comparaison B",
+        "stable": "La piste",
+        "output": "Le temps du trajet"
+      }
+    },
+    {
+      "code": "CE2-CT-FACTORF",
+      "graine": 1,
+      "avant": "V-F1951A3766D1",
+      "candidat": "V-742017A7D74F",
+      "public_modifie": true,
+      "reponses": {
+        "experiment": "Comparaison B",
+        "stable": "La balle",
+        "output": "Le nombre de rebonds"
+      }
+    },
+    {
+      "code": "CE2-CT-FACTORF",
+      "graine": 24,
+      "avant": "V-7172F3C0E0F3",
+      "candidat": "V-1303235628C5",
+      "public_modifie": true,
+      "reponses": {
+        "experiment": "Comparaison B",
+        "stable": "La surface",
+        "output": "La hauteur du rebond"
+      }
+    },
+    {
+      "code": "CE2-CT-FACTORF",
+      "graine": 30,
+      "avant": "V-F16A9EB2A9E8",
+      "candidat": "V-9D47153144AB",
+      "public_modifie": true,
+      "reponses": {
+        "experiment": "Comparaison A",
+        "stable": "La balle",
+        "output": "La hauteur du rebond"
+      }
+    },
+    {
+      "code": "CE2-CT-FACTORF",
+      "graine": 46,
+      "avant": "V-7B05802251E0",
+      "candidat": "V-11B8F8FDA0CF",
+      "public_modifie": true,
+      "reponses": {
+        "experiment": "Comparaison A",
+        "stable": "La surface",
+        "output": "Le nombre de rebonds"
+      }
+    },
+    {
+      "code": "CM1-CT-REASONA",
+      "graine": 2,
+      "avant": "V-E1829572E337",
+      "candidat": "V-E1829572E337",
+      "public_modifie": false,
+      "reponses": {
+        "broken_step": "Étape 1",
+        "problem": "La couleur annoncée contredit le fait"
+      }
+    },
+    {
+      "code": "CM1-CT-REASONA",
+      "graine": 15,
+      "avant": "V-042C0F9BC986",
+      "candidat": "V-042C0F9BC986",
+      "public_modifie": false,
+      "reponses": {
+        "broken_step": "Étape 2",
+        "problem": "La règle ne parle pas de la couleur de l’étape 1"
+      }
+    },
+    {
+      "code": "CM1-CT-REASONA",
+      "graine": 8,
+      "avant": "V-C47DB70FBB9D",
+      "candidat": "V-C47DB70FBB9D",
+      "public_modifie": false,
+      "reponses": {
+        "broken_step": "Étape 2",
+        "problem": "La règle ne parle pas de la couleur de l’étape 1"
+      }
+    },
+    {
+      "code": "CM1-CT-REASONA",
+      "graine": 5,
+      "avant": "V-88FA9C58CBB2",
+      "candidat": "V-88FA9C58CBB2",
+      "public_modifie": false,
+      "reponses": {
+        "broken_step": "Étape 1",
+        "problem": "La couleur annoncée contredit le fait"
+      }
+    },
+    {
+      "code": "CM1-CT-REASONB",
+      "graine": 14,
+      "avant": "V-79671CD0981B",
+      "candidat": "V-79671CD0981B",
+      "public_modifie": false,
+      "reponses": {
+        "broken_step": "Étape 2",
+        "problem": "La règle ne parle pas de la couleur de l’étape 1"
+      }
+    },
+    {
+      "code": "CM1-CT-REASONB",
+      "graine": 3,
+      "avant": "V-697003CC1802",
+      "candidat": "V-697003CC1802",
+      "public_modifie": false,
+      "reponses": {
+        "broken_step": "Étape 1",
+        "problem": "La couleur annoncée contredit le fait"
+      }
+    },
+    {
+      "code": "CM1-CT-REASONB",
+      "graine": 4,
+      "avant": "V-9ED6147E3A97",
+      "candidat": "V-9ED6147E3A97",
+      "public_modifie": false,
+      "reponses": {
+        "broken_step": "Étape 1",
+        "problem": "La couleur annoncée contredit le fait"
+      }
+    },
+    {
+      "code": "CM1-CT-REASONB",
+      "graine": 9,
+      "avant": "V-FA3A6BA8A13B",
+      "candidat": "V-FA3A6BA8A13B",
+      "public_modifie": false,
+      "reponses": {
+        "broken_step": "Étape 2",
+        "problem": "La règle ne parle pas de la couleur de l’étape 1"
+      }
+    },
+    {
+      "code": "CM1-CT-REASONC",
+      "graine": 8,
+      "avant": "V-32E08813322E",
+      "candidat": "V-32E08813322E",
+      "public_modifie": false,
+      "reponses": {
+        "broken_step": "Étape 2",
+        "problem": "La règle ne parle pas de la couleur de l’étape 1"
+      }
+    },
+    {
+      "code": "CM1-CT-REASONC",
+      "graine": 5,
+      "avant": "V-F87015EC7838",
+      "candidat": "V-F87015EC7838",
+      "public_modifie": false,
+      "reponses": {
+        "broken_step": "Étape 1",
+        "problem": "La couleur annoncée contredit le fait"
+      }
+    },
+    {
+      "code": "CM1-CT-REASONC",
+      "graine": 2,
+      "avant": "V-FF92D3951C16",
+      "candidat": "V-FF92D3951C16",
+      "public_modifie": false,
+      "reponses": {
+        "broken_step": "Étape 1",
+        "problem": "La couleur annoncée contredit le fait"
+      }
+    },
+    {
+      "code": "CM1-CT-REASONC",
+      "graine": 15,
+      "avant": "V-0A14AA0B6011",
+      "candidat": "V-0A14AA0B6011",
+      "public_modifie": false,
+      "reponses": {
+        "broken_step": "Étape 2",
+        "problem": "La règle ne parle pas de la couleur de l’étape 1"
+      }
+    },
+    {
+      "code": "CM1-CT-REASOND",
+      "graine": 4,
+      "avant": "V-DBF3E2EA93C7",
+      "candidat": "V-DBF3E2EA93C7",
+      "public_modifie": false,
+      "reponses": {
+        "broken_step": "Étape 1",
+        "problem": "La couleur annoncée contredit le fait"
+      }
+    },
+    {
+      "code": "CM1-CT-REASOND",
+      "graine": 9,
+      "avant": "V-10D727DC2ABA",
+      "candidat": "V-10D727DC2ABA",
+      "public_modifie": false,
+      "reponses": {
+        "broken_step": "Étape 2",
+        "problem": "La règle ne parle pas de la couleur de l’étape 1"
+      }
+    },
+    {
+      "code": "CM1-CT-REASOND",
+      "graine": 14,
+      "avant": "V-61B0CEF8E287",
+      "candidat": "V-61B0CEF8E287",
+      "public_modifie": false,
+      "reponses": {
+        "broken_step": "Étape 2",
+        "problem": "La règle ne parle pas de la couleur de l’étape 1"
+      }
+    },
+    {
+      "code": "CM1-CT-REASOND",
+      "graine": 3,
+      "avant": "V-83C54C796BC7",
+      "candidat": "V-83C54C796BC7",
+      "public_modifie": false,
+      "reponses": {
+        "broken_step": "Étape 1",
+        "problem": "La couleur annoncée contredit le fait"
+      }
+    },
+    {
+      "code": "CM1-CT-REASONE",
+      "graine": 14,
+      "avant": "V-8BC9A09B7DB1",
+      "candidat": "V-8BC9A09B7DB1",
+      "public_modifie": false,
+      "reponses": {
+        "broken_step": "Étape 2",
+        "problem": "La règle ne parle pas de la couleur de l’étape 1"
+      }
+    },
+    {
+      "code": "CM1-CT-REASONE",
+      "graine": 3,
+      "avant": "V-705C3FAD7A12",
+      "candidat": "V-705C3FAD7A12",
+      "public_modifie": false,
+      "reponses": {
+        "broken_step": "Étape 1",
+        "problem": "La couleur annoncée contredit le fait"
+      }
+    },
+    {
+      "code": "CM1-CT-REASONE",
+      "graine": 4,
+      "avant": "V-E7F80B0A09C5",
+      "candidat": "V-E7F80B0A09C5",
+      "public_modifie": false,
+      "reponses": {
+        "broken_step": "Étape 1",
+        "problem": "La couleur annoncée contredit le fait"
+      }
+    },
+    {
+      "code": "CM1-CT-REASONE",
+      "graine": 9,
+      "avant": "V-1A9700CFD5B6",
+      "candidat": "V-1A9700CFD5B6",
+      "public_modifie": false,
+      "reponses": {
+        "broken_step": "Étape 2",
+        "problem": "La règle ne parle pas de la couleur de l’étape 1"
+      }
+    },
+    {
+      "code": "CM1-CT-REASONF",
+      "graine": 2,
+      "avant": "V-FC4F5148E0F0",
+      "candidat": "V-FC4F5148E0F0",
+      "public_modifie": false,
+      "reponses": {
+        "broken_step": "Étape 1",
+        "problem": "La couleur annoncée contredit le fait"
+      }
+    },
+    {
+      "code": "CM1-CT-REASONF",
+      "graine": 15,
+      "avant": "V-EC97CA72BBC5",
+      "candidat": "V-EC97CA72BBC5",
+      "public_modifie": false,
+      "reponses": {
+        "broken_step": "Étape 2",
+        "problem": "La règle ne parle pas de la couleur de l’étape 1"
+      }
+    },
+    {
+      "code": "CM1-CT-REASONF",
+      "graine": 8,
+      "avant": "V-33A41B14DD01",
+      "candidat": "V-33A41B14DD01",
+      "public_modifie": false,
+      "reponses": {
+        "broken_step": "Étape 2",
+        "problem": "La règle ne parle pas de la couleur de l’étape 1"
+      }
+    },
+    {
+      "code": "CM1-CT-REASONF",
+      "graine": 5,
+      "avant": "V-9C0590806B91",
+      "candidat": "V-9C0590806B91",
+      "public_modifie": false,
+      "reponses": {
+        "broken_step": "Étape 1",
+        "problem": "La couleur annoncée contredit le fait"
+      }
+    }
+  ]
+}

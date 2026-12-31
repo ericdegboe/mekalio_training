@@ -25,22 +25,40 @@ module MekaV2
       "CT" => GRADES.zip([10, 11, 14, 14, 15, 17]).to_h.freeze
     }.freeze
     MANIFESTS = {
-      "catalogue_maths" => "71809afb813cd0e7a6dedda8eeab540e88c2b97bea66e1afc8fad12258d027d3",
-      "catalogue_maths_ce2" => "8dfd5a5e6cf307307aca73a082ee4378307fd01ce7595bcc1c3f3c6b04825983",
-      "catalogue_maths_cm1" => "d5639528199edaca05fc2b6dc42b05f14d693b760fad1aad44ae36fd57650dd4",
-      "catalogue_maths_cm2" => "6091c824ad6e672cfccb134ab77a93c257ad34dff310eabb6821a82ea867d585",
-      "catalogue_lecture" => "3acd42b1d0b8995678af7a7c7b5e1414106b7740edd098ac66cd22c65a65b563",
-      "catalogue_critique" => "3e7b04b954b3bf0151c4cb96f78925e5b172238b9818c2da35eae80ab0d8a9e2"
+      "catalogue_maths" => "94c276cf3a416a8599afc4afdabd6f275e95f515311b582f3c0ad894331cf76d",
+      "catalogue_maths_ce2" => "94cca392af57bb1bbd9ad93232bd796930fbf25720cbfe2e2e6c979eaf1e61e6",
+      "catalogue_maths_cm1" => "628017a10c44aa1a2e526b640ac8609f1701a1b209f5f5d16309ba96429d5f62",
+      "catalogue_maths_cm2" => "ee32434cc99bf71a8674ffe20262aa4161eb74b0e0fc6147876fed913529039e",
+      "catalogue_lecture" => "cc39fe61ee0bb3ade14444d6dd6febe004afb340b1b9f4b2355b4005f9fe7dcf",
+      "catalogue_critique" => "1e5ac85eaf3d26d369b9d7701f052c65de9a552bb3e2921b3ee7b17370b54658"
     }.freeze
+    MANIFEST_FILES = MANIFESTS.keys.index_with do |group|
+      [Rails.root.join("vendor/meka_v2/#{group}.sha256"), ROOT.join(group, "SHA256SUMS")].freeze
+    end.freeze
+    # A fresh import and an in-place update must expose the same sealed version.
+    # A later local edit must always advance beyond the reviewed version.
+    PILOT_UNITS = %w[R-CE1-C07 CT-CE2-A02 CT-CE2-I02 CT-CM1-L01].freeze
+    PRE_PILOT = {
+      "READ" => "3acd42b1d0b8995678af7a7c7b5e1414106b7740edd098ac66cd22c65a65b563",
+      "CT" => "3e7b04b954b3bf0151c4cb96f78925e5b172238b9818c2da35eae80ab0d8a9e2"
+    }.freeze
+    def base_version(lot, code = nil)
+      (lot == "CE2-5.2" || code == "M-CE2-M05" || PILOT_UNITS.include?(code)) ? 2 : 1
+    end
+
+    def sealed_version(lot, code = nil)
+      CatalogueEditions.for_unit(code).last&.version || base_version(lot, code)
+    end
+
     LEGACY_CI_PINS = {
       "MATH" => "b55ca521f9f8f0f23f4f909ff7e5996796586584cf7d6cda687a141e8fc7c38c",
       "READ" => "546c3f254bd36f734359f110ca6080f146f6168ac7839b196d845f16fe1e7d7c",
-      "CT" => MANIFESTS.fetch("catalogue_critique")
+      "CT" => PRE_PILOT.fetch("CT")
     }.freeze
     # Built by extract_meka_renderers.py from the two complementary signed CE2 packs.
     CE2_READER = {
-      "apercu.html" => "b29f3bf857affcfb0fb0631fc90a027ac0a83318a1a53450ce9f3f32ca54c3ef",
-      "blind_review_ce2.json" => "706932db37abaf59e7249903547bc2fe9c9c9636cb912514421ff67a9193415c"
+      "apercu.html" => "580fdfd08f60a3167dab2dc447cae0b3c38de5de5ad3f4f1dd3a4e3f84d00347",
+      "blind_review_ce2.json" => "c40e0fda339bff16dc44e74d8eb68b3dc104bfb06122e670607195285777e51e"
     }.freeze
 
     def ce2_reader(name)
@@ -99,7 +117,18 @@ module MekaV2
     def members(folder)
       group = folder.basename.to_s
       @members ||= {}
-      @members[group] ||= inventory(Rails.root.join("vendor/meka_v2/#{group}.sha256"), MANIFESTS.fetch(group)).freeze
+      @members[group] ||= begin
+        current = inventory(MANIFEST_FILES.fetch(group).first, MANIFESTS.fetch(group))
+        subject = NAMES.key(group.delete_prefix("catalogue_"))
+        if PRE_PILOT.key?(subject)
+          prior = inventory(folder.join("compatibility/pilote_4_initial/SHA256SUMS"), PRE_PILOT.fetch(subject))
+          # Old receipts remain valid only for units sealed identically in both editions.
+          changed = PILOT_UNITS | CatalogueEditions.index.keys
+          retained = ->(path, _) { path.start_with?("units/") && !changed.include?(path.split("/")[-2]) }
+          raise Unavailable, "Autre unité modifiée · #{group}" unless prior.select(&retained) == current.select(&retained)
+        end
+        current.freeze
+      end
     end
 
     def checked_bytes(folder, name, expected)
@@ -114,6 +143,11 @@ module MekaV2
       end
       data = read_match.call(folder.join(name))
       return data if data
+      # Complete editions retain the relative name under the archive root.
+      folder.join("compatibility").glob("*").each do |edition|
+        data = read_match.call(edition.join(name))
+        return data if data
+      end
       %w[compatibility waves].each do |archive|
         folder.join(archive).glob("**/#{File.basename(name)}").each do |path|
           data = read_match.call(path)
@@ -124,7 +158,14 @@ module MekaV2
     end
 
     def stamp(subject, code)
-      MANIFESTS.fetch(catalogue(subject, code.split("-")[1]).basename.to_s)
+      folder = catalogue(subject, code.split("-")[1])
+      updated = CatalogueEditions.for_unit(code).last
+      return updated.stamp if updated
+      if PRE_PILOT.key?(subject) && !PILOT_UNITS.include?(code)
+        members(folder)
+        return PRE_PILOT.fetch(subject)
+      end
+      CatalogueEditions.initial_stamp(folder.basename.to_s)
     end
 
     def unit_folders(subject, grade: nil)
@@ -149,7 +190,7 @@ module MekaV2
       folders = grade ? [catalogue(subject, grade)] : catalogues(subject)
       folders.each do |folder|
         pin = MANIFESTS.fetch(folder.basename.to_s)
-        inventory(folder.join("SHA256SUMS"), pin)
+        inventory(MANIFEST_FILES.fetch(folder.basename.to_s).last, pin)
         members(folder)
         dependency = subject == "READ" ? "shared/dependencies.json" : "dependencies.json"
         next unless members(folder).key?(dependency)

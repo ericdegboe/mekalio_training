@@ -1,0 +1,58 @@
+<% preview = local_assigns.fetch(:preview, false) %>
+<% layout.panels.each_with_index do |panel, index| %>
+  <% field = task.fields.fetch(index) %>
+  <% multiple = field["type"] == "selection_multiple" %>
+  <% name = field.fetch("id") %>
+  <% previous = submission.submitted_answer[name] if submission&.field_verdicts&.fetch(name, nil) == "juste" %>
+  <% button = lambda do |slot, label|
+       if preview
+         tag.button(type: "button", class: "pupil-speak pupil-audio", aria: { disabled: true }, data: { slot: slot }) { safe_join([lucide_icon("volume-2", size: 21), tag.span(label)]) }
+       else
+         pupil_stimulus(slot, label)
+       end
+     end %>
+  <%= tag.fieldset class: "pupil-fieldset phoneme-panel", data: { answer_count: (task.selection_count(field) if multiple) } do %>
+    <legend><%= panel[:title] || field.fetch("label") %></legend>
+    <% if panel[:cue] %>
+      <p class="phoneme-cue" tabindex="0"><%= panel[:cue] %></p>
+    <% end %>
+    <% if multiple %>
+      <p class="pupil-field-hint"><%= task.answer_hint(field) %> <output data-answer-progress hidden></output></p>
+    <% end %>
+    <% if submission && (verdict = submission.field_verdicts[name]).in?(%w[juste incorrect]) %>
+      <p class="pupil-field-result" data-verdict="<%= verdict %>"><%= verdict == "juste" ? "Juste" : "À revoir" %></p>
+    <% end %>
+    <% if panel[:buttons].any? %>
+      <div class="pupil-stimuli">
+        <% panel[:buttons].each do |slot, label| %><%= button.call(slot, label) %><% end %>
+      </div>
+    <% end %>
+    <% if panel[:cards] %>
+      <div class="phoneme-cards">
+        <% panel[:cards].each_with_index do |slots, card| %>
+          <div class="phoneme-card" role="group" aria-label="Carte <%= card + 1 %>">
+            <strong>Carte <%= card + 1 %></strong>
+            <div class="phoneme-sounds">
+              <% slots.each_with_index do |(slot, label), i| %>
+                <% if i.positive? %><span aria-hidden="true"><%= panel[:separators].fetch(i - 1) %></span><% end %>
+                <%= button.call(slot, label) %>
+              <% end %>
+            </div>
+          </div>
+        <% end %>
+      </div>
+    <% end %>
+    <div class="pupil-choices">
+      <% field.fetch("options").each_index do |i| %>
+        <div class="phoneme-answer">
+          <%= render "eleve/units/option", field: field, index: i, task: task, multiple: multiple, material: nil, vector: nil, previous: previous %>
+          <% if panel[:boxes] %>
+            <div class="phoneme-boxes" aria-label="Ordre des sons">
+              <% panel[:boxes].fetch(i).each do |n| %><span><%= n %></span><% end %>
+            </div>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+  <% end %>
+<% end %>

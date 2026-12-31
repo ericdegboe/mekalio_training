@@ -75,12 +75,13 @@ module MekaV2
           return true
         end
         return false if figures.empty?
+        return true if figures.one? && figures.first["compass"].present?
         if @exercise.curriculum_unit.subject == "CT"
           return figures.all? { |figure| figure["view"] == "scene" } || captions(figures).present?
         end
 
         return true unless duplicate(material: nil, figures: figures).nil?
-        return true if segment_lengths?(figures) || measurement_after_choice.present?
+        return true if segment_lengths?(figures)
 
         labels = figures.flat_map { |figure| figure.fetch("labels", []).map(&:last) }.map { |value| normalize(value) }
         words = [normalize(@statement), *labels]
@@ -89,15 +90,9 @@ module MekaV2
         !@explicit || table_drawn?(labels, words)
       end
 
-      # The first part asks for an estimate. The measured value belongs
-      # between the estimate and the question about its difference.
-      def measurement_after_choice
-        return unless @rows.one? && @columns.last == "Lecture après le choix"
-
-        @rows.first.last.presence
-      end
-
       def captions(figures)
+        return [figures.first["compass"]] if figures.one? && figures.first["compass"].present?
+
         # The axis numbers of a grid are not segment lengths. A scale
         # factor is not encoded by a drawing of the starting figure either.
         if figures.one? && @rows.one? && @exercise.curriculum_unit.subject == "MATH"
@@ -182,7 +177,7 @@ module MekaV2
       end
 
       def description
-        [@table["title"], *@rows.map do |row|
+        [*@table["context"], @table["title"], *@rows.map do |row|
           row.each_with_index.filter_map do |value, i|
             next if value.blank?
 

@@ -4,48 +4,33 @@
     <%= lucide_icon("play", size: 18) %>
   <% end %>
 <% end %>
-<p class="pupil-kicker pupil-course-progress"><%= pupil_grade(@unit.grade_level.code) %> · <%= pupil_exercises(@progress) %><%= " faits" if @study %></p>
-<%= render "oral", unit: @unit %>
 <article class="pupil-surface pupil-course">
+  <%= render "oral", unit: @unit %>
   <div class="pupil-course-copy"><%= spoken_block @course_text, automatic: profile.auto_read? %></div>
-  <%= image_tag eleve_artwork_path(pupil_subjects.fetch(@unit.subject).last), alt: "", class: "pupil-course-art", width: 140, height: 140 %>
-</article>
-<% if @course_preview %>
-  <%= render "eleve/shared/material", material: @course_preview %>
-<% elsif @course_board&.fetch("drawings")&.any? %>
-  <div id="planche" class="<%= class_names("pupil-board", "pupil-scenes": @course_board.fetch("drawings").size > 1) %>">
-    <% @course_board.fetch("drawings").each_with_index do |drawing, index| %>
-      <%= image_tag drawing, alt: @course_board.dig("visual_data", index, "label").to_s, class: "pupil-drawing" %>
+  <% if @course_preview %>
+    <%= render "eleve/shared/material", material: @course_preview %>
+  <% elsif @course_board&.fetch("drawings")&.any? %>
+    <div id="planche" class="<%= class_names("pupil-board", "pupil-scenes": @course_board.fetch("drawings").size > 1) %>">
+      <% @course_board.fetch("drawings").each_with_index do |drawing, index| %>
+        <%= image_tag drawing, alt: @course_board.dig("visual_data", index, "label").to_s, class: "pupil-drawing" %>
+      <% end %>
+    </div>
+    <% if @course_board["construction"].present? %>
+      <%= link_to @course_board["construction"], eleve_unit_path(@unit, exemple: params[:exemple], construction: (1 unless params[:construction] == "1"), anchor: "planche"),
+        class: "pupil-secondary" %>
     <% end %>
-  </div>
-  <% if @course_board["construction"].present? %>
-    <%= link_to @course_board["construction"], eleve_unit_path(@unit, construction: (1 unless params[:construction] == "1"), anchor: "planche"),
-      class: "pupil-secondary" %>
   <% end %>
-<% end %>
-<% if (example = @guided_example) %>
-  <article class="pupil-surface pupil-example">
-    <h2>Un exemple guidé</h2>
-    <%= spoken_group "Écouter l’exemple guidé" do %>
-      <p data-speak-text><%= pupil_text(example["problem"]) %></p>
-      <% if example.dig("board", "drawings").present? %>
-        <div class="pupil-board">
-          <% example["board"]["drawings"].each_with_index do |drawing, index| %>
-            <%= image_tag drawing, alt: example.dig("board", "visual_data", index, "label").to_s, class: "pupil-drawing" %>
-          <% end %>
-        </div>
-      <% end %>
-      <% steps = Array(example["steps"]).grep(String).map { |step| pupil_text(step) }.compact_blank %>
-      <% if steps.any? %>
-        <ol><% steps.each do |step| %><li data-speak-text><%= step %></li><% end %></ol>
-      <% end %>
-      <% if example["answer"].is_a?(String) && !steps.include?(pupil_text(example["answer"])) %>
-        <p data-speak-text><%= pupil_text(example["answer"]) %></p>
-      <% end %>
+  <%= render "guided_example", example: @guided_example if @guided_example %>
+  <footer class="pupil-actions">
+    <p class="pupil-kicker pupil-course-progress">
+      <%= image_tag eleve_artwork_path(pupil_subjects.fetch(@unit.subject).last), alt: "", class: "pupil-course-art", width: 48, height: 48 %>
+      <span>
+        <%= pupil_grade(@unit.grade_level.code) %><span class="pupil-course-separator"> · </span><span class="pupil-course-count"><%= pupil_exercises(@progress) %><%= " faits" if @study %></span>
+      </span>
+    </p>
+    <%= render "skip", unit: @unit, next_unit: @next_unit %>
+    <%= button_to start_eleve_unit_path(@unit), class: "pupil-primary" do %>
+      <%= pupil_course_action(@study) %> <%= lucide_icon("arrow-right", size: 19) %>
     <% end %>
-  </article>
-<% end %>
-<div class="pupil-actions">
-  <%= button_to pupil_course_action(@study), start_eleve_unit_path(@unit), class: "pupil-primary" %>
-  <%= render "skip", unit: @unit, next_unit: @next_unit %>
-</div>
+  </footer>
+</article>

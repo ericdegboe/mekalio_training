@@ -16,7 +16,14 @@ module MekaV2
 
       messages = StaticBaseline.new(exercise: exercise, field: field, errors: context.fetch(:numero_erreur),
         mode: mode, reasons: reasons).call
-      Meka::PupilCorrection.new(answer: "", explanation: "", steps: messages).display(demonstrated: true).fetch(:steps)
+      # A fallback for a broken quotation must never reveal the answer
+      # in a hint or a hidden listening transcript.
+      explanation = ""
+      if mode == :demonstration
+        text = exercise.payload.dig("correction", "explanation").to_s.strip
+        explanation = text if Pupil::Task.new(exercise).visible_text(text) == text
+      end
+      Meka::PupilCorrection.new(answer: "", explanation: explanation, steps: messages).display(demonstrated: true).fetch(:steps)
     end
 
     class StaticBaseline
@@ -51,7 +58,25 @@ module MekaV2
         end
       end
 
-      def hints = Array(strategy["hints"]).grep(String).reject(&:blank?)
+      def hints
+        # The initial guess is never graded. At this point the pupil has
+        # seen the measurement, so the catalogue's pre-measure cues no longer apply.
+        if @exercise.payload["unit"] == "M-CE1-M05" && @mode == :hint
+          if @field == "ecart"
+            return ["Compare la mesure et l’idée la plus proche dans la même unité.",
+              "Pour trouver l’écart, enlève la plus petite valeur de la plus grande.",
+              "Vérifie en ajoutant ton écart à la plus petite valeur. Retrouves-tu la plus grande ?"]
+          end
+          return ["Compare chaque idée à la mesure obtenue. Tu peux changer d’avis.",
+            "Regarde les unités avant de comparer les nombres.",
+            "Cherche l’écart pour chaque idée. Laquelle a le plus petit écart ?"]
+        end
+
+        lines = Array(strategy["hints"]).grep(String).reject(&:blank?)
+        return lines unless @exercise.code.start_with?("M-")
+
+        lines.map { |line| Pupil::PaperWork::HINTS.fetch(line, line) }
+      end
 
       def default_hint = "Relis la question. Repère ce que tu dois trouver."
 
@@ -69,6 +94,9 @@ module MekaV2
       def demonstration
         correction = @exercise.payload.fetch("correction")
         steps = Array(correction["steps"]).grep(String).reject(&:blank?)
+        if @exercise.curriculum_unit.code == "R-CM1-T07"
+          steps = Pupil::ReadingDocument.book_steps(steps, @exercise.payload.dig("steps", 0, "data"))
+        end
         # Some worked examples quote the audio options verbatim. In that case
         # use the lesson's strategy together with the public choice numbers.
         task = Pupil::Task.new(@exercise)
@@ -76,6 +104,17 @@ module MekaV2
         steps = [] if listening && steps.any? { |step| task.visible_text(step) != step.strip }
         steps = Array(strategy.dig("demonstration", "guidance")).grep(String) if steps.empty?
         result = correction["answer"].presence
+        if @exercise.code == "R-CE1-C02-E05" && result.is_a?(String)
+          # An unordered selection can be stored in either order. Present
+          # the same two quotations in the order of the narrated steps.
+          actions = correction.dig("controls", 0, "reference")
+          if actions.is_a?(Array) && actions.size == 2 && result == "« #{actions.join(' » et « ')} »."
+            story = steps.join(" ")
+            if actions.all? { |action| story.include?(action) }
+              result = "« #{actions.sort_by { |action| story.index(action) }.join(' » et « ')} »."
+            end
+          end
+        end
         messages = (steps + (result.is_a?(String) ? [result] : solution)).uniq
         return messages unless listening
 

@@ -1,4 +1,5 @@
 const installPupilGestures = require("./eleve_gestures.cjs")
+const installDrawingDetails = require("./eleve_drawing.cjs")
 const { chromium } = require("./local_playwright.cjs")
 const { readFileSync } = require("node:fs")
 const { join } = require("node:path")
@@ -8,8 +9,17 @@ const origin = "http://localhost"
 const render = join(__dirname, "../app/javascript/meka_renderers")
 const source = name => readFileSync(join(render, name), "utf8").replace(/^import .*\n/m, "").replace("export function", "function")
 
+// Navigation has its own timeout, but a stalled renderer can also stop
+// responding during evaluate(), image decoding or shutdown. Bound the
+// lifetime of this single-use process so Rails can display its fallback.
+const deadline = setTimeout(() => {
+  process.stderr.write("Délai de rendu de la planche dépassé")
+  process.exit(1)
+}, 20000)
+deadline.unref()
+
 async function main() {
-  const browser = await chromium.launch({ channel: "chrome", args: ["--disable-background-networking"] })
+  const browser = await chromium.launch({ channel: "chrome", timeout: 8000, args: ["--disable-background-networking"] })
   try {
     // This isolated page receives verified local sources only. It cannot reach the network.
     const page = await browser.newPage({ viewport: { width: 1120, height: 900 }, colorScheme: input.theme, bypassCSP: true })
@@ -26,6 +36,8 @@ async function main() {
       const main = [...document.querySelectorAll("main")].findLast(node => node.checkVisibility())
       if (!main || decodeURIComponent(location.hash.slice(1)) !== route) return false
       if (course) return Boolean(main.querySelector("h1, h2"))
+      const edition = route.match(/\/variants\/[1-6]\/([1-3])$/)
+      if (edition && main.querySelector("select#edition, select#version")?.selectedIndex !== Number(edition[1])) return false
       return subject === "MATH" ? main.querySelector("[data-exercise]")?.dataset.exercise === display_code
         : main.querySelector("[data-case]")?.dataset.case === route
     }, { route: input.route, subject: input.subject, display_code: input.display_code, course: input.course }, { timeout: 5000 })
@@ -44,6 +56,7 @@ async function main() {
       }).slice(0, 14)
     })
     await page.evaluate(installPupilGestures)
+    await page.evaluate(installDrawingDetails)
     if (input.course && input.constructed) {
       await page.evaluate(() => pupilConstruction()?.click())
     }
@@ -57,7 +70,7 @@ async function main() {
       await page.addScriptTag({ content: [source("svg_signature.js"), source("satin_svg.js"), "window.decoratePupil = mountSatinArtwork"].join("\n") })
       await page.evaluate(artwork => decoratePupil(pupilMain(), artwork, undefined), input.artwork)
     }
-    const result = await page.evaluate(async () => {
+    const result = await page.evaluate(async lastGesture => {
       const root = pupilMain()
       const selector = "svg.cp-figure, svg.e-drawing, svg.ci-stage, svg.ci-upper-object, svg.cm2-art, svg.cp-board, svg.m-board"
       let figures = [...root.querySelectorAll(selector)].filter(svg => svg.checkVisibility() &&
@@ -71,16 +84,32 @@ async function main() {
       }
       const imageUrls = new Set()
       const pictureSizes = new Map()
+      const available = pupilMoves(lastGesture)
+      // This reader puts the compass dimensions next to the SVG, in HTML.
+      // They change as the child chooses another base. Keep just the three
+      // public lengths, never the surrounding reader or its answer fields.
+      let compass
+      if (/^#M-CM2-G14\/(tasks|variants)\//.test(location.hash)) {
+        const facts = [...root.querySelectorAll('[data-facts="figure"] .geo-fact')]
+        const labels = ["Distance AB", "Rayon depuis A", "Rayon depuis B"]
+        const values = facts.map(node => node.querySelector("b")?.textContent)
+        if (facts.length === 3 && facts.every((node, i) => node.querySelector("span")?.textContent === labels[i] &&
+            /^\d{1,2} cm$/.test(values[i]))) compass = labels.map((label, i) => label + " " + values[i]).join(" · ")
+      }
       const drawings = figures.slice(0, 12).map(svg => {
+        const practice = /\/(tasks|variants)\//.test(location.hash)
+        if (practice) pupilDrawingDetails(svg)
         // Adjust the detached presentation only, after the original signature
         // has been matched. Retain all measuring ticks and numerical labels.
-        const instructions = location.hash.includes("/tasks/") ? svg.querySelectorAll("text") : []
+        const instructions = practice ? svg.querySelectorAll("text") : []
         for (const text of instructions) {
           const value = text.textContent
           const instruction = value
             .replace(/^Touche une graduation(?: sur cette partie agrandie)?\. /, "")
             .replace(/^Touche un intervalle pour le voir en plus grand\./, "Choisis un intervalle à agrandir.")
             .replace(/^Touche une carte pour étudier son nombre\.$/, "Choisis une carte pour étudier son nombre.")
+            .replace(/^Touche un trait pour poser ton repère\.$/, "Utilise les boutons sous la droite pour placer ton repère.")
+            .replace(/^Touche chaque case jaune pour placer un zéro\.$/, "Utilise les boutons pour placer les zéros dans les cases jaunes.")
             .replace("Touche la dernière part à colorier", "Choisis la dernière part à colorier")
             .replace(/^Coche les cases\.$/, "Repère les cases libres.")
           if (value !== instruction) text.textContent = instruction
@@ -167,7 +196,7 @@ async function main() {
 
           return [[x, y, node.textContent.trim()]]
         })
-        return { svg: new XMLSerializer().serializeToString(copy), labels, plates: svg.querySelectorAll("g[data-plate]").length,
+        return { svg: new XMLSerializer().serializeToString(copy), labels, compass, plates: svg.querySelectorAll("g[data-plate]").length,
           layout: svg.getAttribute("data-art"), view: svg.getAttribute("data-view"), label: svg.getAttribute("aria-label") }
       })
       const images = await Promise.all([...imageUrls].map(async url => {
@@ -182,12 +211,13 @@ async function main() {
         canvas.getContext("2d").drawImage(picture, 0, 0, canvas.width, canvas.height)
         return [url, { width: canvas.width, height: canvas.height, png: canvas.toDataURL("image/png") }]
       }))
-      const available = pupilMoves()
       return { drawings, images: Object.fromEntries(images),
-        moves: available.map(({ button, label }) => button.disabled ? null : label),
-        controls: available.map(({ group, short, inputs }) => ({ group, short, inputs })),
+        moves: available.map(({ button, label, unavailable }) => button.disabled || unavailable ? null : label),
+        controls: available.map(({ group, short, inputs, button, current, pressed, selected }) => ({ group, short, inputs, current, pressed, selected,
+          history: ["undo", "restart"].includes(button.dataset.act) ? button.dataset.act :
+            ({ back22: "undo", clear22: "restart", back23: "undo", clear23: "restart" })[button.dataset.action] })),
         construction: pupilConstruction()?.textContent.trim() }
-    })
+    }, observedMoves.at(-1))
     process.stdout.write(JSON.stringify({ ...result, observed_moves: observedMoves }))
   } finally {
     await browser.close()

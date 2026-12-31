@@ -1,0 +1,73 @@
+<section class="pupil-example" id="exemple" aria-labelledby="titre-exemple">
+  <div class="pupil-example-heading">
+    <h2 id="titre-exemple">Un exemple guidé</h2>
+    <% if @example_count > 1 %>
+      <nav aria-label="Exemples guidés">
+        <% 1.upto(@example_count) do |number| %>
+          <%= link_to number, eleve_unit_path(@unit, exemple: number, construction: ("1" if params[:construction] == "1"), anchor: "exemple"),
+            aria: { label: "Exemple #{number}", current: ("page" if @example_number == number) } %>
+        <% end %>
+      </nav>
+    <% end %>
+  </div>
+  <%= spoken_group "Écouter l’exemple guidé" do %>
+    <% if example["scene"].present? %><p data-speak-text><%= pupil_text(example["scene"]) %></p><% end %>
+    <% if example["rule"] %><p data-speak-text><%= example["rule"] %></p><% end %>
+    <% if example["material"] %>
+      <div data-pupil-native-board data-pupil-repeats-table>
+        <%= render "eleve/shared/material", material: example["material"] %>
+      </div>
+    <% end %>
+    <% if (reading = example["reading"]) %>
+      <%= render "reading_example", reading: reading %>
+    <% end %>
+    <% if example.dig("board", "document") %>
+      <%= render "reading_document", document: example.dig("board", "document") %>
+    <% end %>
+    <% if example.dig("board", "drawings").present? %>
+      <div class="pupil-board">
+        <% example["board"]["drawings"].each_with_index do |drawing, index| %>
+          <%= image_tag drawing, alt: example.dig("board", "reading_alts", index) || example.dig("board", "visual_data", index, "label").to_s,
+            class: "pupil-drawing", data: { pupil_repeats_table: example["fallback"] } %>
+        <% end %>
+      </div>
+    <% end %>
+    <% if example["net"] %>
+      <%= render "prism_net", net: example["net"] %>
+    <% end %>
+    <% if example["table"] %>
+      <div data-pupil-table><%= render "support_table", support: example["table"], guided: true %></div>
+    <% end %>
+    <% if reading %><%= render "example_choices", reading: reading %><% end %>
+    <% if example["tokens"] %>
+      <div class="pupil-example-tokens"><% example["tokens"].each do |token| %>
+        <span><%= token %></span>
+      <% end %></div>
+    <% end %>
+    <% if example["problem"].present? %>
+      <p class="pupil-example-question" data-speak-text><%= pupil_text(example["problem"]) %></p>
+    <% end %>
+    <% if (tool = example["tool"]) %>
+      <%= tag.section class: "pupil-tool", aria: { label: tool[:title] }, data: { local_tool: tool }, hidden: true do %>
+        <h3><%= tool[:title] %></h3>
+      <% end %>
+      <% if example["table_without_tool"] %>
+        <div data-pupil-table>
+          <p data-speak-text><%= tool[:title] %> Reproduis la droite sur papier.</p>
+          <%= render "support_table", support: example["table_without_tool"], guided: true %>
+        </div>
+      <% end %>
+    <% end %>
+    <% steps = Array(example["steps"]).grep(String).map { |step| pupil_text(step) }.compact_blank %>
+    <% if steps.any? %>
+      <ol><% steps.each do |step| %><li data-speak-text><%= step %></li><% end %></ol>
+    <% end %>
+    <% if example["answer"].is_a?(String) && example["answer"].present? && !steps.include?(pupil_text(example["answer"])) %>
+      <p class="pupil-example-answer" data-speak-text><%= pupil_text(example["answer"]) %></p>
+    <% end %>
+    <% if example["limit"] %>
+      <p data-speak-text><strong>Ce qu’on ignore encore</strong> · <%= example["limit"] %></p>
+    <% end %>
+    <% if example["takeaway"] %><p class="pupil-example-note" data-speak-text><%= example["takeaway"] %></p><% end %>
+  <% end %>
+</section>

@@ -46,7 +46,22 @@ def math(html, refs):
         if sha256(asset.encode()).hexdigest() != refs["tools/view/" + name + ".js"]:
             raise ValueError("Dessin différent du lecteur · " + name)
         return asset
-    collection = "\n".join(map(shared, ("collections","calculations","matching")))
+    # The sealed reader ends the ten-frame gesture with a worked example.
+    # Here the two answers are still being assessed. Keep the fruit and
+    # counting gestures, and reserve all computed numbers for correction.
+    calculations = shared("calculations")
+    start = calculations.index('      const note = step === 0 ? "Combien pour aller à 10 ?"')
+    end = calculations.index('      return `<div>${up ?', start)
+    reveal = 'calculationEquation(reveal || opts.tenStep===2 ?'
+    if calculations.count(reveal) != 1:
+        raise ValueError("Passage par dix non reconnu")
+    calculations = calculations[:start] + """      const note = step === 0 ? "Combien pour aller à 10 ?" :
+        step === 1 ? (up ? "Combien de cases vides as-tu remplies ?" :
+          "Combien as-tu enlevé en dehors de la boîte ?") :
+        (up ? "Compte tout, dans la boîte et à côté." : "Compte ce qui reste après avoir barré.")
+""" + calculations[end:]
+    calculations = calculations.replace(reveal, 'calculationEquation(reveal ?')
+    collection = "\n".join((shared("collections"), calculations, shared("matching")))
     return (
         collection + "\nexport { collectionStage, collectionCard, collectionAction, selectCollection, matchingSetAnswer, matchingPiece }\n"
         "const model = " + model + "\n\n"
@@ -132,6 +147,24 @@ def styles(html):
     return sheets + "export default " + json.dumps(css, ensure_ascii=False) + "\n"
 
 
+def pilot_pin():
+    # Keep the provenance of the generated primitives when a content-only
+    # edition reuses the four exact signed CI source files, byte for byte.
+    group = "catalogue_critique"
+    pin = primary_pins()[group]
+    original = "390b236805072d88d34a53ed6c944df398057528908ed44dab1bafa6c79934bb"
+    if pin == original:
+        return pin
+    archive = SOURCE / group / "compatibility"
+    matches = [f for f in archive.glob("*/SHA256SUMS") if sha256(f.read_bytes()).hexdigest() == original]
+    if len(matches) != 1:
+        raise ValueError("Manifeste initial CT absent ou ambigu")
+    before = {s[66:]: s[:64] for s in pinned(matches[0].read_bytes(), original).splitlines()}
+    current = primary_manifest(group)
+    names = [f"tools/view/ci_{wave}.{ext}" for wave in ("v2", "1b") for ext in ("js", "css")]
+    return original if all(before[k] == current[k] for k in names) else pin
+
+
 def generate():
     refs = manifest("maths_ci_v2_4", MATH_PIN)
     MATH = refs["index.html"]
@@ -141,7 +174,7 @@ def generate():
         critique = pinned(archive.read("index.html"), CT)
     yield "math", "catalogue_maths/index.html", MATH, math(maths, refs)
     yield "math_style", "catalogue_maths/index.html", MATH, styles(maths)
-    yield "thinking", "catalogue_critique/index.html", primary_pins()["catalogue_critique"] + " " + CT, thinking(critique)
+    yield "thinking", "catalogue_critique/index.html", pilot_pin() + " " + CT, thinking(critique)
     yield "thinking_style", "catalogue_critique/index.html", CT, styles(critique)
     yield "reading", "catalogue_lecture/tools/{meaning,story}_studio.cjs", READ6 + " " + READ7, reading()
 

@@ -14,7 +14,21 @@
     <% else %>
       <p>Preuve disponible, en attente de consolidation.</p>
     <% end %>
-    <% if @evidence.mode == "cross_check" %>
+    <% if @evidence.digest == MekaV2::ReviewEvidence::RC7_SHA %>
+      <p><%= { "blind_rc7" => "Les réponses à l’aveugle de la vague corrigée concordent avec la référence et ses trois variantes.",
+               "stable_four" => "Les quatre réponses de la relecture antérieure restent valides après correction.",
+               "stable_reference" => "La réponse indépendante reste valide. Les trois variantes conservent leurs corrigés antérieurs." }.fetch(@evidence.reconciliation.fetch("kind")) %></p>
+    <% elsif @evidence.digest == MekaV2::ReviewEvidence::PILOT_SHA %>
+      <p>Gemini a contre-vérifié la correction d’Astra sur cette référence et ses trois variantes.
+        <%= { "fati" => "Le corrigé relie les deux gestes de Fati.",
+              "lot_ce1" => "Seule la révision du lot a changé.",
+              "cahier" => "Le tableau identifie chaque enfant.",
+              "bateau" => "La consigne précise le but de la comparaison.",
+              "raisonnement" => "La méthode et les aides distinguent les deux étapes." }.fetch(@evidence.reconciliation.fetch("kind")) %></p>
+    <% elsif @evidence.lot == "CE2-5.2" %>
+      <p>Astra a vérifié à l’aveugle la référence et ses trois variantes.
+        <%= @evidence.reconciliation["kind"] == "duration_fix" ? "Les unités du corrigé ont été rectifiées." : "Le contenu est inchangé. La révision suit celle du lot." %></p>
+    <% elsif @evidence.mode == "cross_check" %>
       <p>Gemini a appliqué la correction puis revérifié les quatre cartes. Astra a contrôlé séparément la référence et ses trois variantes.</p>
     <% elsif @evidence.reconciliation %>
       <p>Le lot a changé d’empreinte. Astra a vérifié que la référence et ses trois variantes gardent le même contenu.</p>
@@ -43,7 +57,7 @@
         <% end %>
         <% if (trace = @evidence.reconciliation) %>
           <dt>Révision importée avant correction</dt><dd><code><%= trace["rails_before"] %></code></dd>
-          <dt>Rapprochement vérifié par Astra</dt><dd><code><%= trace["sha256"] %></code></dd>
+          <dt>Rapprochement vérifié par <%= trace.fetch("reviewer") %></dt><dd><code><%= trace.fetch("sha256", @evidence.digest) %></code></dd>
         <% end %>
         <% if @evidence.origin %>
           <dt>Réponse d’origine · <%= @evidence.origin["file"] %></dt><dd><code><%= @evidence.origin["sha256"] %></code></dd>

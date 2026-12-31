@@ -1,0 +1,15 @@
+<% tile = material.fetch("tiles").fetch(index) %>
+<% artwork = MekaV2::SatinLibrary.open.reading_ci(material.fetch("bank"), tile) %>
+<span class="reading-tile pupil-tile" data-exercise-material-target="tile"
+  data-kind="<%= tile.fetch("kind") %>" data-direction="<%= artwork&.fetch(:direction) %>">
+  <% if artwork %>
+    <% entry = artwork.fetch(:entry) %>
+    <%= image_tag eleve_artwork_path(entry.fetch("id")), class: "reading-satin", alt: "",
+      data: { presentation: entry.fetch("presentation", "cutout") } %>
+    <% if artwork[:direction].present? %>
+      <noscript><span class="pupil-static-arrow"><%= artwork[:direction] == "up" ? "↑" : "↓" %></span></noscript>
+    <% end %>
+  <% else %>
+    <%= pupil_reading_fallback(material, index) %>
+  <% end %>
+</span>

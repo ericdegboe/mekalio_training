@@ -1,0 +1,74 @@
+<%= tag.figure class: "pupil-example-figure", role: ("img" if local_assigns[:description]), aria: { label: local_assigns[:description] } do %>
+  <% case figure[:kind] %>
+  <% when :bowls %>
+    <div class="pupil-bowls">
+      <% figure[:bowls].each do |bowl| %>
+        <div>
+          <strong><%= bowl[:name] %></strong>
+          <svg viewBox="0 0 120 116" role="img" aria-label="<%= MekaV2::Pupil::ReadingFigure.bowl_label(bowl) %>">
+            <image href="<%= image_path("eleve/lecture/bol-noix-vide.png") %>" x="-2" y="-8" width="124" height="112" />
+            <% bowl[:grains].each do |x, y| %>
+              <image href="<%= image_path("eleve/lecture/graine.png") %>" x="<%= 47 + (x - 60) * 0.74 %>" y="<%= 26 + (y - 57) * 0.46 %>" width="26" height="20" />
+            <% end %>
+          </svg>
+        </div>
+      <% end %>
+    </div>
+  <% when :maps %>
+    <div class="pupil-example-panels">
+      <% figure[:maps].each do |map| %>
+        <section>
+          <strong><%= map[:top] %></strong>
+          <% if figure[:facing] %><div>↑ <%= figure[:facing] %></div><% end %>
+          <div class="pupil-landmarks"><% map[:cells].each do |name| %>
+            <span><%= name %></span>
+          <% end %></div>
+          <div><%= map[:bottom] %></div>
+        </section>
+      <% end %>
+    </div>
+  <% when :motifs %>
+    <div class="pupil-example-panels">
+      <% figure[:frames].each do |frame| %>
+        <section>
+          <strong><%= frame[:title] %></strong>
+          <div class="pupil-landmarks pupil-motifs" data-columns="<%= figure[:columns] %>">
+            <% frame[:cells].each do |cell| %>
+              <span>
+                <% if cell %>
+                  <%= image_tag "eleve/lecture/#{cell[:asset]}.png", alt: cell[:label], width: 60, height: 60 %>
+                <% else %>
+                  <span class="pupil-visually-hidden">Case vide</span>
+                <% end %>
+              </span>
+            <% end %>
+          </div>
+        </section>
+      <% end %>
+    </div>
+  <% when :itinerary %>
+    <% if figure[:title] %><strong><%= figure[:title] %></strong><% end %>
+    <svg class="pupil-itinerary" viewBox="<%= figure[:view_box] %>" role="img" aria-labelledby="itinerary-description">
+      <title id="itinerary-description"><%= figure[:nodes].map { |node| [node[:title], node[:label]].join(" · ") }.join(". ") %>. <%= figure[:arrows].pluck(:label).join(". ") %>.</title>
+      <% if figure[:tips] %>
+        <defs><marker id="end-tip" markerWidth="5" markerHeight="5" orient="auto" refX="4.5" refY="2.5">
+          <path d="M0 0 L5 2.5 L0 5Z" fill="currentColor" />
+        </marker></defs>
+      <% end %>
+      <% figure[:nodes].each do |node| %>
+        <g transform="translate(<%= node[:x] %> <%= node[:y] %>)">
+          <rect x="<%= -figure[:width] / 2 %>" y="-40" width="<%= figure[:width] %>" height="80" fill="var(--soft)" rx="8" stroke="currentColor" />
+          <text text-anchor="middle" fill="currentColor" font-size="16">
+            <tspan x="0" y="-7" font-weight="800"><%= node[:title] %></tspan>
+            <tspan x="0" y="19"><%= node[:label] %></tspan>
+          </text>
+        </g>
+      <% end %>
+      <% figure[:arrows].each do |arrow| %>
+        <path d="<%= arrow[:path] %>" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"
+          stroke-linecap="round" marker-end="<%= figure[:tips] ? 'url(#end-tip)' : 'none' %>" />
+      <% end %>
+    </svg>
+  <% end %>
+  <% if figure[:legend] %><figcaption><%= figure[:legend] %></figcaption><% end %>
+<% end %>

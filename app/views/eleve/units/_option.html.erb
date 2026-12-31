@@ -11,18 +11,9 @@
       data: native_choice %>
   <% end %>
   <% if material %>
-    <% tile = material.fetch("tiles").fetch(index) %>
-    <% artwork = MekaV2::SatinLibrary.open.reading_ci(material.fetch("bank"), tile) %>
-    <span class="reading-tile pupil-tile" data-exercise-material-target="tile"
-      data-kind="<%= tile.fetch("kind") %>" data-direction="<%= artwork&.fetch(:direction) %>">
-      <% if artwork %>
-        <% entry = artwork.fetch(:entry) %>
-        <%= image_tag eleve_artwork_path(entry.fetch("id")), class: "reading-satin", alt: "",
-          data: { presentation: entry.fetch("presentation", "cutout") } %>
-      <% end %>
-    </span>
+    <%= render "eleve/units/reading_tile", material: material, index: index %>
   <% elsif vector %>
-    <span class="pupil-tile" data-exercise-material-target="tile"></span>
+    <span class="pupil-tile" data-exercise-material-target="tile"><%= pupil_reading_fallback(vector, index) %></span>
   <% end %>
   <% if vector %>
     <span class="pupil-visually-hidden">Carte <%= index + 1 %></span>

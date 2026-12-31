@@ -1,0 +1,34 @@
+<div class="v2 kb lab">
+  <%= render "admin/research/header", title: @run.code %>
+  <section class="card">
+    <div class="lab-meta"><%= lab_badge(@run.status) %><%= lab_label(@run.kind) %></div>
+    <h2><%= @run.title %></h2>
+    <dl class="lab-facts">
+      <dt>Hypothèse</dt><dd><%= link_to "#{@run.hypothesis.code} · #{@run.hypothesis.title}", admin_research_hypothesis_path(@run.hypothesis) %></dd>
+      <dt>Coût de l’API</dt><dd><%= lab_cost(@run.cost_micro_usd) %></dd>
+      <% if @run.colab_units %><dt>Colab</dt><dd><%= lab_number(@run.colab_units) %> UC · <%= @run.config["credit_basis"].presence || "Consommation estimée" %></dd><% end %>
+      <% if @run.finished_at %><dt>Fin</dt><dd><%= @run.finished_at.strftime("%d/%m/%Y à %H h %M %Z") %></dd><% end %>
+      <% if @run.dataset %><dt>Dataset</dt><dd><%= link_to @run.dataset.name, admin_research_dataset_path(@run.dataset) %></dd><% end %>
+      <% if @run.source_model_run %><dt>Modèle source</dt><dd><%= link_to @run.source_model_run.title, admin_research_run_path(@run.source_model_run) %></dd><% end %>
+      <% if @run.konibench_run %><dt>Campagne</dt><dd><%= link_to @run.konibench_run.name, admin_konibench_run_path(@run.konibench_run) %></dd><% end %>
+      <% if @counts.any? %>
+        <dt>Conversations</dt><dd><%= link_to "Voir les #{@counts.values.sum} conversations", admin_research_conversations_path(run_id: @run.id) %></dd>
+      <% end %>
+    </dl>
+  </section>
+  <% if @run.results.present? %>
+    <section class="card">
+      <h2>Résultats</h2>
+      <dl class="lab-facts">
+        <% Admin::ResearchHelper::MEASURES.each do |key, text| %>
+          <% if @run.results.key?(key) %>
+            <dt><%= text %></dt><dd><%= @run.results[key].is_a?(Numeric) ? lab_number(@run.results[key]) : @run.results[key] %></dd>
+          <% end %>
+        <% end %>
+      </dl>
+      <%= render "admin/research/data", title: "Toutes les mesures", data: @run.results %>
+    </section>
+  <% end %>
+  <%= render "admin/research/data", title: "Configuration", data: @run.config %>
+  <%= render "admin/research/data", title: "Manifeste et empreintes", data: @run.attributes.slice("manifest_path", "manifest_sha256", "adapter_sha256").compact %>
+</div>

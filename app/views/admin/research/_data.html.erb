@@ -1,0 +1,6 @@
+<% if data.present? %>
+  <details class="v2-panel lab-data">
+    <summary><%= title %></summary>
+    <pre><%= JSON.pretty_generate(data) %></pre>
+  </details>
+<% end %>

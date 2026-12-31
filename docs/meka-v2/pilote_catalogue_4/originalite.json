@@ -1,0 +1,31 @@
+{
+  "source_reuse": "BLOCKED",
+  "consultation": "INTERNAL_REVIEW_ONLY",
+  "pages_uniques": 14,
+  "modes": [
+    "raw",
+    "layout"
+  ],
+  "unites": {
+    "R-CE1-C07": {
+      "liens": 4,
+      "sequences": 13,
+      "reprises": 0
+    },
+    "CT-CE2-A02": {
+      "liens": 3,
+      "sequences": 0,
+      "reprises": 0
+    },
+    "CT-CE2-I02": {
+      "liens": 5,
+      "sequences": 176,
+      "reprises": 0
+    },
+    "CT-CM1-L01": {
+      "liens": 3,
+      "sequences": 11,
+      "reprises": 0
+    }
+  }
+}

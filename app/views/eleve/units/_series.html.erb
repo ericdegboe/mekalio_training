@@ -1,8 +1,12 @@
 <% if progress.position %>
-  <div class="pupil-series">
-    <span>Exercice <%= progress.position %> sur <%= progress.total %><% if progress.study.analogue? %> · <span>Un nouvel essai</span><% end %></span>
-    <span class="pupil-segments" aria-hidden="true">
-      <% progress.segments.each do |state| %><span data-step="<%= state %>"></span><% end %>
-    </span>
+  <% steps = progress.segments %>
+  <% current = steps.include?(:current) %>
+  <% status = current ? "Exercice #{progress.position}" : pluralize(progress.completed, "exercice terminé", "exercices terminés") %>
+  <% label = "#{status} sur #{progress.total}" %>
+  <div class="pupil-series pupil-segments" role="progressbar" aria-label="Progression des exercices"
+    aria-valuemin="0" aria-valuemax="<%= progress.total %>" aria-valuenow="<%= progress.completed %>"
+    aria-valuetext="<%= label %>" title="<%= label %>">
+    <% steps.each do |state| %><span data-step="<%= state %>" aria-hidden="true"></span><% end %>
   </div>
+  <% if current && progress.study.analogue? %><p class="pupil-retry">Un nouvel essai</p><% end %>
 <% end %>

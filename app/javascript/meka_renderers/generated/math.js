@@ -445,13 +445,13 @@ function calculationStage(card, autonomy, opts = {}) {
       const more = up ? cardBox(["À ajouter","Encore à ajouter","À côté"][step], group(step ? rest : y)) :
         cardBox("Hors de la boîte", basket(jump,step ? jump : 0))
       const note = step === 0 ? "Combien pour aller à 10 ?" :
-        step === 1 ? (up ? `Pour remplir, on ajoute ${jump}. Ensuite, ajoute ${rest}.` :
-          `On retire ${jump} pour arriver à 10. Ensuite, retire ${rest}.`) :
-        `${x} ${sign} ${jump} = 10　·　10 ${sign} ${rest} = ${up ? 10+rest : 10-rest}`
+        step === 1 ? (up ? "Combien de cases vides as-tu remplies ?" :
+          "Combien as-tu enlevé en dehors de la boîte ?") :
+        (up ? "Compte tout, dans la boîte et à côté." : "Compte ce qui reste après avoir barré.")
       return `<div>${up ? pair(frame,more) : pair(more,frame)}<p class="calc-help">${note}</p></div>`
     }
     board = `<div class="calc-removal" data-start="${x}" data-move="${y}">${pill("Au départ",x)}${pill(up ? "Ajout" : "Retrait",y,up ? "" : "out")}</div>` + stageAt(reveal ? 2 : opts.tenStep || 0)
-    footer = calculationEquation(reveal || opts.tenStep===2 ? [x,sign,y,"=",up ? x+y : x-y] : cells)
+    footer = calculationEquation(reveal ? [x,sign,y,"=",up ? x+y : x-y] : cells)
     action = controls("ten","Vers 10")
   } else throw new Error("Geste de calcul inconnu")
   return `<div class="collection-wrap"><section class="collection-stage calc-stage" data-kind="${kind}" data-object="${item.id}">

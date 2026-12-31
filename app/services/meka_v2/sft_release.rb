@@ -11,7 +11,12 @@ module MekaV2
     QUOTAS = { "MATH/ouvert" => 3, "MATH/qcm_2" => 2, "READ" => 3, "CT/qcm_3_4" => 2 }.freeze
 
     def preview
-      ApplicationRecord.while_preventing_writes { inspect_selection(lock: false) }
+      ApplicationRecord.while_preventing_writes do
+        release = Policy.release! if Exercise.where(training_allowed: true).exists?
+        check = inspect_selection(lock: false, active: release.present?)
+        raise Invalid, "Projection SFT modifiée" if release && release.fetch("check") != check
+        check
+      end
     end
 
     def prepare!(actor:, selection_sha256:, reason:, authorization:)
@@ -59,7 +64,7 @@ module MekaV2
 
     private
 
-    def inspect_selection(lock:)
+    def inspect_selection(lock:, active: false)
       @selection = Policy.proposal
       @reserve = @selection.fetch("memory_probe")
       revisions = @selection.fetch("exercises")
@@ -73,11 +78,14 @@ module MekaV2
         selected.map(&:curriculum_unit_id).uniq.size == 78 && selected.map(&:lineage_group_id).uniq.size == 78
 
       @pilots, probes = selected.partition { |e| revisions.key?(e.code) }
-      raise Invalid, "Une autorisation existe déjà" if Exercise.where(training_allowed: true).exists?
+      authorized = Exercise.where(training_allowed: true).pluck(:code, :revision).to_h
+      raise Invalid, "Une autorisation existe déjà" if !active && authorized.any?
+      raise Invalid, "Autorisations hors sélection" if active && authorized != revisions
       selected.each do |exercise|
         unit = exercise.curriculum_unit
         expected = revisions[exercise.code] || @reserve.fetch(unit.code, {})["revision"]
-        unless exercise.status == "reviewed" && exercise.role == "LEARNING" && !exercise.publication_allowed? &&
+        expected_status = active && revisions.key?(exercise.code) ? "approved" : "reviewed"
+        unless exercise.status == expected_status && exercise.role == "LEARNING" && !exercise.publication_allowed? &&
             !unit.strict_hold? && !Policy.exclusions.include?(unit.code) &&
             !@selection.fetch("excluded_for_overlap").include?(exercise.code) && exercise.revision == expected &&
             exercise.revision == Meka::Exercise.digest(exercise.payload)
@@ -124,6 +132,7 @@ module MekaV2
           error_families: unit.error_families.sort_by(&:code).map { |f| f.attributes.slice("code", "pattern", "action", "strategy") })
       end
       data = { exercises: rows, relations: graph.relations, bridges: graph.bridges,
+        unit_titles: graph.nodes.except(*Policy.exclusions, *@reserve.keys).transform_values { |node| node.fetch(:title).strip },
         excluded_units: Policy.exclusions.to_a.sort, reserved_memory_probe_units: @reserve.keys.sort }
       out, err, status = Open3.capture3("python3", "-B", Rails.root.join("script/check_sft_pilot.py").to_s,
         stdin_data: JSON.generate(data))

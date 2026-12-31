@@ -1,0 +1,145 @@
+{
+  "schema": "meka.sft-pilot-proposal/1",
+  "version": "pilote-60-v3",
+  "spec_sha256": "acc0a20ba8cf134e95a1724070f25d549339cdc4c7e5a1daaf64857986c0d36d",
+  "exercises": {
+    "M-CI-C06-DOUBLE1": "bbc6db9d5eb7cd37842827d7b6e348b45d294f1adf4063142aa62fbcfdda0628",
+    "M-CI-P03-BASKET1": "598bb17fdeb5fed6df3bc68d9b5a3984b8578dec6714e504b6cf511ab0c58510",
+    "M-CI-N07-COLONNES": "7485b1a52e5acc584ff0681dda24f954d17d4e74d11756ef38034327ae361926",
+    "M-CI-C03-COTES1": "b3620280a7d3b6ca282334c571f6821b1a9eb31cf95cd7979f66f49450c34d1a",
+    "M-CI-P01-PICK2": "01cf3da5c8d52711c2883256953f57c7fb84db0db1e3256a55de3d39ff1598fd",
+    "R-CI-D06-E01": "280ee8e69291dbf69b2484763314ada0d7ea6f47266d2f962c08af1f3eff49a6",
+    "R-CI-D10-E01": "7b5e678d3faf859a319a5df56e614a3be9632a98f91635456843205492d01f5a",
+    "R-CI-C05-E04": "ef6c2a239464cd1ce5445241552f63477a8781ac3686eb6f4f8a7556642f70da",
+    "CI-CT-ECHO": "5f9bc8b39cb0b23ae79c0e778df7c6de32a01ab0e2be34248fe20aea0ffa4d4e",
+    "CI-CT-CLOUD": "7bad973eb25be50e14be87b51149369819e6e182378e65ea79bf3a6889ae7ccd",
+    "M-CP2-C02-SOMME1": "35ca783678a1fd9c8cb2d47331b6feffdc14388d813a17abb2b318b74a313113",
+    "M-CP2-M02-DECALAGE1": "18dd2534c125900c4a7129c4a60592968e8dc0ded445d34974ff456ddb18e453",
+    "M-CP2-P03-ORDRE2": "5d04cd9ce6a01b62ac7184186647a33b211cd57d4c8d19ef6a9314e7691609a1",
+    "M-CP2-C06-EGAUX1": "c0e36204370338af7c51fe3a805490df88533eb30038f61e32131153c537d9d8",
+    "M-CP2-P05-ORDRE1": "bec74f432cbf18191de13167703a0635464556a40a05b7e7b56e3094289599b3",
+    "R-CP2-D02-E01": "f5caa5137225f10f2e3ee3e7830908f248aa2136bdbe39baddc09e497bb020fa",
+    "R-CP2-L02-E03": "fe124f61408386fd1cd76128cb16067781b65d891b4e4dcb5e481e249ec63c1b",
+    "R-CP2-T02-E05": "312dc006f15aca2db03395f7d70814b374a03ebb5880e78808898f705b7d784f",
+    "CP2-CT-BREAK": "bcee250bf57487cfd38bda7c5b2bdc8a84a8070ae123eb45a09fd56c2ec10113",
+    "CP2-CT-CLUB": "579ae0a0d299a7a49ecb51dc3f642fe4d26753d4980ca5b44360db3ae86422ba",
+    "M-CE1-C10-RETRAIT2": "fe3737a48c053bbb059ad195e4d5bae82b4b86efb2813f549d6861123e944be8",
+    "M-CE1-M06-JOURS1": "e2c13fc5f401d1aaebaef3c03629f505b6079907e8bb69af2a6b2c5d0e65bd1f",
+    "M-CE1-P05-TICKETS1": "e8d1433b3dc70fd4554b2909acba9831dccb246a4f2485bd56f7bfa96b36044c",
+    "M-CE1-G03-FAMILLE1": "e794e1362fc6a3629f05ab11fe3e4459873dc92aabc379f6aa345638e69eecd4",
+    "M-CE1-P01-MANQUE2": "564ac761474b942e6e20e23ec7380d26ded3bbdab68167d6c7d7869d947baaaa",
+    "R-CE1-D03-E02": "f6d6ce001f76cd2462189ac461154b0c329854eb76f2686b1a65ae1d7154b07b",
+    "R-CE1-L06-E02": "23dca8158214cd4d31d7a51e1bb1d38f0ff87c190f353015c0d091720e48d55c",
+    "R-CE1-C07-E02": "c120659e4d6079c0799b0a62c51e55317522ff575a8fdf35afe74446fd5164ec",
+    "CE1-CT-OPINIONA": "77c61fcbdd73bd610f1fb4f487c951e0d5e76a179578db04cb15a0125a20e20c",
+    "CE1-CT-GROUPA": "fb7fc2f72e5f968acd2eaf65f1a550f4f0990f09eb9387379dc09f837cba1f9e",
+    "M-CE2-C08-REPARER1": "86c2d82f73ff7b72553227a615d89c35b775ee05ef216555e5910c79157cb1bf",
+    "M-CE2-M05-SECONDES1": "03ccd9b3a9219ec2da6bd48cec3d0ab7014dd0854dc184a175ad1102e3bd9703",
+    "M-CE2-P04-REUNIR1": "66effa6fd6a28baf43d52697b463059beb8879c97b4d6cae7e1cdc950a34fdc7",
+    "M-CE2-N04-ZERO1": "511f77f973ee37d7ceef94d134f15297124f4520f37ec24ff23b46625b0f4efd",
+    "M-CE2-N07-COMPARER1": "c01e333da0c8f24266a24ce15807940abb8cfd450007c684a61b189cb17ef8eb",
+    "R-CE2-C04-E02": "d4c1a5223d8d5c689bdae6a3decdab1464a0ef9c101bf771138c41a18f9f7400",
+    "R-CE2-L05-E04": "ae47fba9d76edca39eb616ba5d5b16c6382c7157625d3b7823efa844a35ec536",
+    "R-CE2-T02-E02": "62933ad9e5e80929c248f30b4c60d5e149ca5b2c49abd64e1778ab71a6e3df86",
+    "CE2-CT-ENOUGHB": "33ed1b0e8725588e9b152f9240ecba057755d32b9cd2fbf947100bbfa16a4e03",
+    "CE2-CT-FACTORA": "99b5da31d0a78f81a81dd81b2e17fc6db0e40adbbdc86066c798734a84050efd",
+    "M-CM1-C10-UNITE1": "503e7444ff3c826eb0c70cf03539037281774d8d0904509985561b36fc9c81f2",
+    "M-CM1-M05-OBL2": "63de4005efc10b38d236ba5eceb5e30bfa23a2a9e6b1a0334bfe613e3513a9a9",
+    "M-CM1-P02-MESURE2": "24133bb9e48389627a6f41386db12c8683f32881142a8bf0e575d3bee515286d",
+    "M-CM1-G03-ARC2": "8baee6b31d42f5d1b6c537fd006a2a504a90ee6ab977a939310e5019e1af9210",
+    "M-CM1-N07-ZERO1": "af096a600fb865adfdf290c623e940d56baa8cb7e1df2faea2a92587e74ec078",
+    "R-CM1-C02-E04": "3134193160277039750ca09195d5f71af08350e217a9e2780ea1e21e2afb0729",
+    "R-CM1-L06-E04": "5428c7f8362d48d95c019f5f7bcc6f409ebdf9b0ba2916a492a3a5f11147fe0d",
+    "R-CM1-T10-E05": "f597be6cb44a43de74a39711ad9beef88bfe4b34b47ff7b7b7f2e0e721e487f6",
+    "CM1-CT-FILTERA": "221bb37287de4d62c2eeca905a0b33aa0c25c0eb206a27b488a553e05b7bcd9e",
+    "CM1-CT-REASONA": "3a6e5296fd61f802b4da87796fd011124ce0f2ba02c4d0de7db630b76eab7333",
+    "M-CM2-C01-POSER1": "d95f9f154cffcc5376e4e57a757990b24023d2d7d5823bc5457b000b6c0ef849",
+    "M-CM2-N06-ECART2": "0347d1626d43fdae2ec65e6983942ef81dc498acb1ad116a5e59cec67493d04e",
+    "M-CM2-P04-REMISE1": "f57945825d8113f97d7242248576f2e0272dce696f9aa2104315b7db77850be7",
+    "M-CM2-C08-CONTROLER1": "227c9e233ed0bf647d144516871c814ae2ea76419582eabbced6f14742291e28",
+    "M-CM2-G13-CHANCES2": "868d8a16eb811af7a8a91c3c3d9ace4d55708e1b28e53d00067a2db387209205",
+    "R-CM2-C05-E03": "3e39926cc6d140255841e34537753b92e7ab8d527d299e909353a52a426a5af7",
+    "R-CM2-L05-E03": "81725bbdf4a6263d7c318406d6fcca235d3c9440644ba65ebf97e876057f56f9",
+    "R-CM2-T05-E03": "a9c8d7e420a5171c96e4320efc8fc944fecf9298bf689c4f8abfe76524de90fd",
+    "CM2-CT-ECHOA": "786eb47ce4da9be63d27fe81b8d0091ba9fe982c03b4c336697f5bccec5da830",
+    "CM2-CT-HEADLINEB": "738efb9bed30803e8eb2e46ca89b22077ac1210f0c1471d109c2b6f50d36b651"
+  },
+  "memory_probe": {
+    "M-CI-N09": {
+      "exercise_code": "M-CI-N09-IMPAIRS",
+      "revision": "943b23cd3368dc8c0859e6c1102a2786e5d3dd110212e2e660ac750669968f03"
+    },
+    "R-CI-D03": {
+      "exercise_code": "R-CI-D03-E04",
+      "revision": "aa1ba50783ac6cd666b515c17014177bb778d3cc7b66acc3fb02fdfae9705dcf"
+    },
+    "CT-CI-A02": {
+      "exercise_code": "CI-CT-EXPLAIN",
+      "revision": "e882c6a6f156f2cb50482c099d7fb26df05b8f108eb3fe0d45efddbd92803109"
+    },
+    "M-CP2-C11": {
+      "exercise_code": "M-CP2-C11-ENTREE2",
+      "revision": "d80083f2ec6c7008bfd9f29970883ce8f8ee7c7b8046cdb5fda4288138b4c500"
+    },
+    "R-CP2-D07": {
+      "exercise_code": "R-CP2-D07-E02",
+      "revision": "2499141d86209e1e6739f37ca39805804bbd5e58b2140fe99b751316bbde8b6e"
+    },
+    "CT-CP2-O02": {
+      "exercise_code": "CP2-CT-FABRICS",
+      "revision": "79d4f61d46cc58671d448057c594da4b6d82ba649e5cd309c32f557576f789e5"
+    },
+    "M-CE1-P04": {
+      "exercise_code": "M-CE1-P04-COMMANDE2",
+      "revision": "e76c09f832838a99a9cad83caac9a8eea3e88ef6abb95f3118fc8511b33facd3"
+    },
+    "R-CE1-L02": {
+      "exercise_code": "R-CE1-L02-E02",
+      "revision": "a22eef76f6f42aa0b7019542ca6262452837cc7e782e3c725da55d3b1926d119"
+    },
+    "CT-CE1-L02": {
+      "exercise_code": "CE1-CT-STORYA",
+      "revision": "94807845c89dc899686b4927560b6f3055e46154187811cdc6fd7250ebb59bc4"
+    },
+    "M-CE2-M02": {
+      "exercise_code": "M-CE2-M02-RESERVE2",
+      "revision": "74ca7537c9694a9b2dc554340d67503bd72d964530e7b8a4cf264b455036da1f"
+    },
+    "R-CE2-D02": {
+      "exercise_code": "R-CE2-D02-E02",
+      "revision": "adecbe47027304d644bf7bfa972226bee0e34147a0cdf4dd29241b59479ecab7"
+    },
+    "CT-CE2-O02": {
+      "exercise_code": "CE2-CT-MATCHA",
+      "revision": "19fb13c83c78996f79bb968bd58fec01922ef7b8c558788aa90f61b8eba12d34"
+    },
+    "M-CM1-M04": {
+      "exercise_code": "M-CM1-M04-BAN2",
+      "revision": "6e4f6a4792aa97535a1b2b98f15004e33daec5515b0ec4b274e3f4302ec4f74f"
+    },
+    "R-CM1-L01": {
+      "exercise_code": "R-CM1-L01-E02",
+      "revision": "e53aa9a43dc1259be757162ec105aaf38b6e2d1f85ec01c3c59b8b1ac75e8e4b"
+    },
+    "CT-CM1-C01": {
+      "exercise_code": "CM1-CT-NESTEDA",
+      "revision": "a80c0032fec9bd40f67f3fa6c3c428a0f9ac21f99f0beb0a01c6938d98d0446c"
+    },
+    "M-CM2-C06": {
+      "exercise_code": "M-CM2-C06-INVERSE2",
+      "revision": "38450e119820b98fab2ace1830dc081317c171a4806a7f2905f0e79946f23f43"
+    },
+    "R-CM2-T07": {
+      "exercise_code": "R-CM2-T07-E03",
+      "revision": "93e78abf02362b953bb3744216ee29cc373bc701435baf7bf88d832a5ec4f4f6"
+    },
+    "CT-CM2-L02": {
+      "exercise_code": "CM2-CT-ITINERARYA",
+      "revision": "7c613013b486b3afce27da1c5eaeb8e132193781d9fcf10c874d7dde7b9b7466"
+    }
+  },
+  "excluded_for_overlap": [
+    "M-CE1-M02-ROUTE1",
+    "M-CM2-P08-TERRAIN2"
+  ]
+}

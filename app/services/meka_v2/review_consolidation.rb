@@ -69,7 +69,15 @@ module MekaV2
       checked = @checks[unit.code] ||= begin
         dir = Sources.units(unit.subject, unit.code.split("-")[1]).join(unit.code)
         batch = @imports.fetch(unit.code)
-        checks = Sources.json(dir.join("validation.json"))
+        # A frozen phonemic unit keeps its original files. Only an indexed,
+        # manifest-verified technical supplement can describe its newer digest.
+        root = Sources.catalogue(unit.subject, unit.code.split("-")[1])
+        extra = "compatibility/technical_d/#{unit.code}.json"
+        if unit.subject == "READ" && CatalogueEditions.for_unit(unit.code).any? && Sources.members(root).key?(extra)
+          checks = Sources.json(root.join(extra))
+        else
+          checks = Sources.json(dir.join("validation.json"))
+        end
         pedagogy = Sources.json(dir.join("pedagogy.json"))
         sha = Sources.sha(dir.join("v2_batch.json"))
         unless batch.pedagogy_sha256 == Sources.sha(dir.join("pedagogy.json")) &&

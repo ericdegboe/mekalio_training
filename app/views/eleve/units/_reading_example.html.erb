@@ -1,0 +1,31 @@
+<% if (listening = reading.listening) %>
+  <% if listening.prompts.any? %>
+    <div class="pupil-stimuli" role="group" aria-label="À écouter">
+      <% listening.prompts.each do |slot, label| %>
+        <%= example_stimulus(slot, label) %>
+      <% end %>
+    </div>
+  <% end %>
+  <p class="pupil-audio-message" role="status" hidden>La lecture audio est indisponible.</p>
+<% elsif (model = reading.model) %>
+  <%= render layout: "eleve/shared/material", locals: { material: model } do %>
+    <div class="pupil-letter-model">
+      <span>Modèle</span><span class="pupil-tile" data-exercise-material-target="tile"><%= pupil_reading_fallback(model, 0) %></span>
+    </div>
+  <% end %>
+<% elsif (table = reading.table) %>
+  <%= render "support_table", support: table, guided: true %>
+<% elsif (text = reading.text) %>
+  <div class="pupil-reading">
+    <% if reading.code == "R-CM2-T09" %>
+      <% text.lines.map(&:strip).compact_blank.each do |line| %>
+        <p class="pupil-source-line"><%= line %></p>
+      <% end %>
+    <% else %>
+      <p><%= reading_text(text, reading.parameters, options: reading_case_options(reading.fields)) %></p>
+    <% end %>
+  </div>
+<% end %>
+<% if (figure = reading.figure) %>
+  <%= render "reading_figure", figure: figure %>
+<% end %>

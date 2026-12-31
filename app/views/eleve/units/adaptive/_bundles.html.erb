@@ -1,0 +1,28 @@
+<% frame = local_assigns[:frame] %>
+<% a, b = support.numbers %>
+<% stage = frame ? [frame, 2].min : support.observations.size %>
+<% tens = a / 10 + b / 10 %>
+<% units = a % 10 + b % 10 %>
+<% rows = stage.zero? ? [["Au départ", a / 10, a % 10], ["On ajoute", b / 10, b % 10]] :
+    [["Ensemble", tens + (stage == 2 ? 1 : 0), units - (stage == 2 ? 10 : 0)]] %>
+<div class="aide-bundles" role="group" aria-label="Paquets et bâtonnets">
+  <strong class="aide-summary-terms">Un paquet de dix, c’est une dizaine.</strong>
+  <div class="aide-stick-grid">
+    <span></span><b>Paquets de dix</b><b>Bâtonnets seuls</b>
+    <% rows.each do |name, packs, loose| %>
+      <strong><%= name %></strong>
+      <div class="aide-packs">
+        <% packs.times do |i| %>
+          <span class="<%= class_names("aide-pack", "is-new": stage == 2 && i == tens) %>" role="img"
+            aria-label="<%= stage == 2 && i == tens ? "Nouveau paquet de dix" : "Un paquet de dix" %>">
+            <% 10.times do %><i></i><% end %>
+          </span>
+        <% end %>
+      </div>
+      <div class="aide-loose">
+        <% loose.times do %><i role="img" aria-label="Un bâtonnet"></i><% end %>
+      </div>
+    <% end %>
+  </div>
+  <% if frame == 3 %><strong class="aide-result"><%= a + b %> bâtonnets</strong><% end %>
+</div>

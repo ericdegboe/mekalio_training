@@ -1,0 +1,19 @@
+<% if runs.empty? %>
+  <p class="lab-muted">Aucune exécution enregistrée.</p>
+<% else %>
+  <section class="kb-sheet">
+    <table class="kb-table">
+      <thead><tr><th>Exécution</th><th>Hypothèse</th><th>Type</th><th>État</th><th>API</th><th>Colab (UC)</th></tr></thead>
+      <tbody>
+        <% runs.each do |run| %>
+          <tr>
+            <td><%= link_to run.title, admin_research_run_path(run), class: "kb-open" %><small><%= run.code %></small></td>
+            <td><%= run.hypothesis.code %></td><td><%= lab_label(run.kind) %></td>
+            <td><%= lab_badge(run.status) %></td><td><%= lab_cost(run.cost_micro_usd) %></td>
+            <td><%= lab_number(run.colab_units) || "—" %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </section>
+<% end %>

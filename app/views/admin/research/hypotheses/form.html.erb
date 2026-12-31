@@ -1,0 +1,53 @@
+<% final = @hypothesis.protocol_locked? %>
+<% resource_path = @hypothesis.persisted? ? admin_research_hypothesis_path(@hypothesis) : admin_research_hypotheses_path %>
+<div class="v2 kb lab">
+  <%= render "admin/research/header", title: (@hypothesis.new_record? ? "Nouvelle hypothèse" : @hypothesis.code) %>
+  <%= form_with model: @hypothesis, url: resource_path, class: "card lab-form", data: { turbo: false } do |form| %>
+    <%= form.hidden_field :lock_version if @hypothesis.persisted? %>
+    <% if @hypothesis.errors.any? %>
+      <div class="flash-banner flash-alert" role="alert"><%= @hypothesis.errors.full_messages.to_sentence %></div>
+    <% end %>
+    <% if final %>
+      <h2>Conclure cette hypothèse</h2>
+      <p><%= @hypothesis.hypothesis %></p>
+      <p>Les critères ont été figés avant cette étape. Après enregistrement, la conclusion restera en lecture seule.</p>
+      <%= form.label :verdict, "Verdict" %>
+      <%= form.select :verdict, Admin::ResearchHelper::VERDICTS.invert, {prompt: "Choisir le verdict"}, required: true %>
+      <%= form.label :findings, "Résultats observés et enseignements" %>
+      <%= form.text_area :findings, rows: 4, required: true %>
+      <%= form.label :limitations, "Limites" %>
+      <%= form.text_area :limitations, rows: 2 %>
+      <%= form.label :decision, "Décision" %>
+      <%= form.text_area :decision, rows: 2, required: true %>
+      <%= form.label :next_question, "Prochaine question" %>
+      <%= form.text_area :next_question, rows: 2 %>
+    <% else %>
+      <h2>Protocole</h2>
+      <p>Le premier essai fige ces critères. Enregistrer ce formulaire ne lance aucun calcul.</p>
+      <% if @hypothesis.new_record? %>
+        <%= form.label :code, "Identifiant · H suivi d’au moins trois chiffres" %>
+        <%= form.text_field :code, pattern: "[Hh][0-9]{3,}", required: true %>
+      <% end %>
+      <%= form.label :title, "Titre" %>
+      <%= form.text_field :title, required: true %>
+      <%= form.label :hypothesis, "Quel changement testons-nous et quel effet prévoyons-nous ?" %>
+      <%= form.text_area :hypothesis, rows: 3, required: true %>
+      <%= form.label :rationale, "Pourquoi faire cet essai ?" %>
+      <%= form.text_area :rationale, rows: 2 %>
+      <%= form.label :baseline, "Référence de comparaison" %>
+      <%= form.text_field :baseline, required: true %>
+      <%= form.label :success_criteria, "Mesure, seuil de réussite et effets à surveiller" %>
+      <%= form.text_area :success_criteria, rows: 3, required: true %>
+      <div class="kb-pair">
+        <div><%= form.label :budget_usd, "Plafond API en dollars US" %>
+          <%= form.text_field :budget_usd, value: params.dig(:research_hypothesis, :budget_usd) || lab_number(@hypothesis.budget_micro_usd&.fdiv(1_000_000)), inputmode: "decimal" %></div>
+        <div><%= form.label :colab_budget, "Plafond Colab en unités de calcul" %>
+          <%= form.text_field :colab_budget, inputmode: "decimal" %></div>
+      </div>
+    <% end %>
+    <div class="lab-meta">
+      <%= form.submit (final ? "Enregistrer la conclusion" : "Enregistrer le protocole"), class: "btn btn-primary" %>
+      <%= link_to "Annuler", @hypothesis.persisted? ? resource_path : admin_research_root_path %>
+    </div>
+  <% end %>
+</div>

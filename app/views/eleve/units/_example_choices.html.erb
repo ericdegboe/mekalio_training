@@ -1,0 +1,34 @@
+<% if reading.instruction.present? %><p class="pupil-example-question" data-speak-text><%= reading.instruction %></p><% end %>
+<% reading.fields.each_with_index do |field, position| %>
+  <% if (question = reading.question(field)) %>
+    <p class="pupil-example-question" data-speak-text><%= question %></p>
+  <% end %>
+  <% material = reading.material(field, position) %>
+  <% next if !material && !reading.listening && reading_case_options([field]).any? && reading.text %>
+  <% entries = capture do %>
+    <div class="<%= class_names("pupil-example-choices", "pupil-listening": material&.key?("tiles")) %>">
+      <% field.fetch("options").each_with_index do |option, index| %>
+        <% slot = reading.listening&.option_slot(field, index) %>
+        <div class="pupil-example-choice">
+          <% if material&.key?("tiles") %>
+            <%= render "reading_tile", material: material, index: index %>
+          <% elsif material %>
+            <span class="pupil-tile" data-exercise-material-target="tile"><%= pupil_reading_fallback(material, index) %></span>
+          <% end %>
+          <% if slot %>
+            <%= example_stimulus(slot, "Écouter · #{option}") %>
+          <% else %>
+            <span><%= reading_option(option, field, index + 1, reading.parameters) %></span>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+  <% end %>
+  <% if material %>
+    <%= render layout: "eleve/shared/material", locals: { material: material } do %>
+      <%= entries %>
+    <% end %>
+  <% else %>
+    <%= entries %>
+  <% end %>
+<% end %>

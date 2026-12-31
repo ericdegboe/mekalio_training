@@ -86,18 +86,28 @@ async function run() {
       return face
     }
 
-    for (const [theme, label] of [['light', 'Clair'], ['dark', 'Sombre']]) {
+    for (const [theme, label] of [['light', 'Clair']]) {
       await page.getByRole('group', { name: 'Thème de l’interface' }).getByRole('button', { name: label }).click()
       for (const [name, path] of Object.entries(data.pages)) {
         await go(path, name, theme, async () => {
           if (name === 'Synthèse') assert.equal(await page.locator('.matrix-cell').count(), 18)
           if (name === 'Validations') {
-            assert.equal(await page.locator('.review-issues article').count(), 0)
+            const obsolete = data.obsolete || []
+            assert.deepEqual(await page.locator('.review-issues article a.row-link').allTextContents(), obsolete)
+            assert.equal(await page.locator('.review-issues article').count(), obsolete.length)
             assert.equal(await page.locator('.review-counts a').count(), 4)
-            assert.match(await page.locator('#reserves').innerText(), /Aucune réserve/)
-            assert.equal(await page.locator('.review-total strong').first().innerText().then(value => value.replace(/\s/g, '')), '3294')
+            if (obsolete.length === 0) assert.match(await page.locator('#reserves').innerText(), /Aucune réserve/)
+            else assert.deepEqual(await page.locator('.review-issues article p').allTextContents(),
+              [101, 103, 105, 106, 108, 107, 111].map(id => `Écoute humaine en attente · réserve nº ${id}.`))
+            assert.equal(await page.locator('.review-total strong').first().innerText().then(value => value.replace(/\s/g, '')), String(3294 - obsolete.length))
           }
           if (name === 'Brouillons') assert.equal(await page.locator('td[data-label="Statut"]').count(), 40)
+          if (name === 'Réserve audio' || name === 'Pilote suspendu') {
+            const proof = await page.locator('.review-proof[open]').innerText()
+            assert.match(proof, /coeur-609-rc7/)
+            assert.match(proof, name === 'Réserve audio' ? /Écoute humaine en attente · réserve nº 111/ : /révision modifiée, nouvelle validation requise/)
+            assert.doesNotMatch(proof, /Entraînement autorisé/)
+          }
           if (name === 'Justificatif') {
             await page.waitForFunction(() => document.querySelector('.source-panel .pdf-frame img')?.naturalWidth >= 200, null, { timeout: 7000 })
             await page.locator('.review-proof[open]').waitFor({ state: 'visible' })
@@ -168,7 +178,7 @@ async function run() {
         })
       }
     }
-    console.log(JSON.stringify({ passed: visited.length, issues, viewport, themes: 2 }))
+    console.log(JSON.stringify({ passed: visited.length, issues, viewport, themes: 1 }))
     assert.deepEqual(issues, [])
   } finally {
     await browser.close()

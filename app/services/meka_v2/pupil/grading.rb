@@ -12,7 +12,7 @@ module MekaV2
         fields.each do |field|
           id = field.fetch("id")
           if NUMERIC_TYPES.include?(field["type"]) && answer[id].is_a?(String)
-            normalised[id] = correct_unit_case(answer[id])
+            normalised[id] = AnswerUnits.normalize(payload["code"], field, correct_unit_case(answer[id]))
           end
         end
         result = MekaV2::Grading.grade(payload, normalised)

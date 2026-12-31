@@ -1,0 +1,7 @@
+Prépare H004 uniquement dans `sft_v2/`, hors ligne. Lis `experiments/hypotheses/H004/plan.json` (SHA-256 `ebce5de6329ff70b2727324c20942df184b0d2ba69938b09e4d50a844e9bf0ee`). Réutilise les fonctions existantes, avec des tests ciblés et une sortie de simulation isolée.
+
+- **A · Sol juge.** Reprends les 40 dialogues anonymisés H003, les 9 témoins H002 et les 4 pièges. Compare au résultat archivé la seule précision G2 en `high`, puis la même consigne en `medium`. Respecte la partition par exercice. Isole les caches par effort et consigne. Sépare le jugement des rejets automatiques et des arbitrages humains.
+- **B · Luna en Chat.** Réutilise les 15 premiers échanges à l’identique. Modifie seulement la distinction entre sous-étape et tentative finale, sans changer le raisonnement. Le correcteur garde la main. Vise au plus une clôture manquée sur 15 et aucune fausse clôture.
+- **C · App hybride.** Joue les 5 départs prévus sur le vrai `script/app_sft.rb`. Adapte la suite au dernier message et à l’écran actif. Préserve les acquis, sans forcer une erreur ni une bascule. Simule les deux issues de P35 et les gestes de P38.
+
+Modèles simulés uniquement, sans clé, API, Colab, entraînement ni écriture en base. H004 a un budget nul. Vérifie que le lancement réel est bloqué même si H003 était autorisé. Laisse Rails, les archives, les anciens runs, KoniBench et les catalogues intacts. Rends les résultats techniques, une estimation de coût par volet et les empreintes des fichiers modifiés. Arrête-toi pour contre-vérification.

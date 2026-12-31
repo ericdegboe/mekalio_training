@@ -13,7 +13,7 @@ module MekaV2
         # Load only the ordered IDs for the whole list, never the exercise payloads.
         ids = Exercise.where(curriculum_unit_id: units.map(&:id), role: "LEARNING")
           .where.not(status: "archived").where.not(Voice.blocked_sql)
-          .order(:id).pluck(:curriculum_unit_id, :id).group_by(&:first)
+          .order(*CurriculumUnit::PublishedOrder.columns).pluck(:curriculum_unit_id, :id).group_by(&:first)
         units.map { |unit| new(unit, studies[unit.id], ids.fetch(unit.id, []).map(&:last)) }
       end
 

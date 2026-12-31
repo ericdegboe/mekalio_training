@@ -1,0 +1,16 @@
+<% content_for :title, "#{title} · Expérimentations · MeKalio" %>
+<% content_for :topbar_breadcrumb do %>
+  <div class="breadcrumb">
+    <%= link_to "Expérimentations", admin_research_root_path %><%= admin_icon(:chevron, 13) %>
+    <span class="current"><%= title %></span>
+  </div>
+<% end %>
+<header class="kb-header">
+  <h1 class="page-title"><%= title %></h1>
+  <nav aria-label="Expérimentations" class="kb-tabs">
+    <% [["hypotheses", "Hypothèses", admin_research_root_path], ["runs", "Exécutions", admin_research_runs_path],
+        ["conversations", "Conversations", admin_research_conversations_path], ["datasets", "Datasets", admin_research_datasets_path]].each do |tab, label, path| %>
+      <%= link_to label, path, aria: { current: tab == (controller_name == "items" ? "datasets" : controller_name) ? "page" : nil } %>
+    <% end %>
+  </nav>
+</header>

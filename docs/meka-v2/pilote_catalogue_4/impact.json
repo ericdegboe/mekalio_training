@@ -1,0 +1,125 @@
+{
+  "version": "pilote-4-rc1",
+  "statut": "candidat",
+  "activation": false,
+  "acces_sft_accorde": false,
+  "sha256_sources": "f191de1a9d0dca14e95c53b583e3ea0e4c8da897b4411bfc7debea11590f7bf9",
+  "projection_avant": "4b6d1fb222ee1519e257107bb477a3c713d80e443b7282e90069909fd9e8decf",
+  "projection_simulee": "b9d7cb567030b2a0c796b844546b39ba34a64987cec1fd78335e90436c53ab17",
+  "unites_exclues": 73,
+  "banque_konibench": 270,
+  "controle_sft": {
+    "passed": true,
+    "errors": [],
+    "exercises_checked": 60,
+    "purged_blocks_attested": 23,
+    "konibench_6word_hits": 0
+  },
+  "export_origine_sha256": "3d4903cb954b03471afe48bb33bf666ea1db5405b32178afc342e9c47a2d58eb",
+  "audit_origine_sha256": "b9098a8ede0c6bb539072bcd499c4b497f7655554f23ae58c05ab6676eda8efa",
+  "pilote": {
+    "R-CE1-C07-E02": {
+      "exercice_avant": "bdc00f006e03d983aee9f676985dfdd12e3c124e8ed9e12d0b38586a63507877",
+      "exercice_candidat": "c120659e4d6079c0799b0a62c51e55317522ff575a8fdf35afe74446fd5164ec",
+      "lecon_avant": "345d1e915969d80d6d668c4db1ef5b040dcb825d0d2898a7ed9c3b7e6f7f2de4",
+      "lecon_candidate": "345d1e915969d80d6d668c4db1ef5b040dcb825d0d2898a7ed9c3b7e6f7f2de4",
+      "visible_sft": [],
+      "prive_professeur": [
+        "correction"
+      ],
+      "retenues": [
+        "SFT-P60-028",
+        "SFT-P60-228",
+        "SFT-P60-229",
+        "SFT-P60-230",
+        "SFT-P60-231",
+        "SFT-P60-232"
+      ],
+      "ecartees": [],
+      "tours_tuteur_lus": 7,
+      "dialogues_avec_ancienne_entree": []
+    },
+    "CE2-CT-ENOUGHB": {
+      "exercice_avant": "5c1a64a51fad6ef995df0b5095fa3523fe590ae6831e9811f970e97e16407a6f",
+      "exercice_candidat": "33ed1b0e8725588e9b152f9240ecba057755d32b9cd2fbf947100bbfa16a4e03",
+      "lecon_avant": "392b220b4ad14f2b43edafe8323e0384af123e076043aed509ccfee1912cf3e1",
+      "lecon_candidate": "3342f29001119d0dfbbcd37f1f376bd50976750fa5e279e19c41895e4babfbbf",
+      "visible_sft": [
+        "tableau_structure"
+      ],
+      "prive_professeur": [],
+      "retenues": [
+        "SFT-P60-039",
+        "SFT-P60-067",
+        "SFT-P60-068",
+        "SFT-P60-069",
+        "SFT-P60-274"
+      ],
+      "ecartees": [
+        "SFT-P60-275"
+      ],
+      "tours_tuteur_lus": 8,
+      "dialogues_avec_ancienne_entree": [
+        "SFT-P60-039",
+        "SFT-P60-067",
+        "SFT-P60-068",
+        "SFT-P60-069",
+        "SFT-P60-274"
+      ]
+    },
+    "CE2-CT-FACTORA": {
+      "exercice_avant": "e52f9c2461e1ab76b27254119a97dff9fb8039d8a01c91de8f8dbdd1d019e9ec",
+      "exercice_candidat": "99b5da31d0a78f81a81dd81b2e17fc6db0e40adbbdc86066c798734a84050efd",
+      "lecon_avant": "41517429656ee060aae8e0477a58ea1764784295d01efd44540027c765d18165",
+      "lecon_candidate": "156bdf1e305bc46fd9614d615da4ae1760dc4ffcd3b8db3858a1f07bca08deda",
+      "visible_sft": [
+        "enonce",
+        "tableau_structure"
+      ],
+      "prive_professeur": [
+        "correction"
+      ],
+      "retenues": [
+        "SFT-P60-040",
+        "SFT-P60-276",
+        "SFT-P60-277",
+        "SFT-P60-278",
+        "SFT-P60-279",
+        "SFT-P60-280"
+      ],
+      "ecartees": [],
+      "tours_tuteur_lus": 15,
+      "dialogues_avec_ancienne_entree": [
+        "SFT-P60-040",
+        "SFT-P60-276",
+        "SFT-P60-277",
+        "SFT-P60-278",
+        "SFT-P60-279",
+        "SFT-P60-280"
+      ]
+    },
+    "CM1-CT-REASONA": {
+      "exercice_avant": "3a6e5296fd61f802b4da87796fd011124ce0f2ba02c4d0de7db630b76eab7333",
+      "exercice_candidat": "3a6e5296fd61f802b4da87796fd011124ce0f2ba02c4d0de7db630b76eab7333",
+      "lecon_avant": "b2e4dcc891416eaba82ddf811eecedb36aa239b8116ca0ff1da1f1609d935a6e",
+      "lecon_candidate": "83627f443c25829eba7619af2c4ef3d83a40c53f2d1c7957eb18fdaa2c23ba8d",
+      "visible_sft": [],
+      "prive_professeur": [
+        "error_families",
+        "lesson"
+      ],
+      "retenues": [
+        "SFT-P60-050",
+        "SFT-P60-086",
+        "SFT-P60-087",
+        "SFT-P60-318",
+        "SFT-P60-319",
+        "SFT-P60-320"
+      ],
+      "ecartees": [],
+      "tours_tuteur_lus": 11,
+      "dialogues_avec_ancienne_entree": []
+    }
+  },
+  "jeu_etudiant_sha256": "b6ba0fb18492a7f2b9ce31e084c6577aaf5c75347f62c5a1d67600243da7aec1"
+}

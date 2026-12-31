@@ -16,7 +16,7 @@
 <% speak_label = !single && (%w[CI CP2].include?(task.exercise.curriculum_unit.grade_level.code) ||
   task.steps.none? { |step| pupil_text(step["prompt"]).squish == label.squish }) %>
 <%= tag.fieldset class: "pupil-fieldset", aria: { describedby: hint_id }, data: { answer_count: count } do %>
-  <legend class="<%= 'pupil-visually-hidden' if single %>">
+  <legend class="<%= 'pupil-visually-hidden' if single && !task.estimation %>">
     <% if speak_label %>
       <span class="pupil-subquestion" data-speak-block>
         <%= pupil_speaker("Écouter la question", size: 17) %>
@@ -38,7 +38,7 @@
       <div class="pupil-letter-model">
         <span>Modèle</span>
         <span class="pupil-tile" data-exercise-material-target="tile" role="img"
-          aria-label="<%= task.support&.dig("text").to_s.lines[index]&.strip.presence || "Lettre tracée" %>"></span>
+          aria-label="<%= task.support&.dig("text").to_s.lines[index]&.strip.presence || "Lettre tracée" %>"><%= pupil_reading_fallback(models, index) %></span>
       </div>
     <% end %>
   <% end %>
@@ -56,7 +56,8 @@
   <% elsif %w[entier decimal].include?(type) %>
     <div class="pupil-number-answer">
       <% unit = field["unit"].presence %>
-      <%= text_field_tag "answer[#{name}]", previous, aria: { label: label, describedby: [hint_id, ("answer_#{name}_unit" if unit)].compact.join(" ").presence },
+      <% value = MekaV2::Pupil::AnswerUnits.for_retry(previous, unit) %>
+      <%= text_field_tag "answer[#{name}]", value, aria: { label: label, describedby: [hint_id, ("answer_#{name}_unit" if unit)].compact.join(" ").presence },
         inputmode: type == "entier" ? "numeric" : "decimal", autocomplete: "off", maxlength: 96, required: field["required"] %>
       <% if unit %><span id="answer_<%= name %>_unit" class="pupil-answer-unit"><%= unit %></span><% end %>
     </div>
@@ -65,14 +66,14 @@
       <%= render layout: "eleve/shared/material", locals: { material: tiles || paths } do %>
         <div class="<%= class_names("pupil-choices", "pupil-vector-choices": paths.present?) %>">
           <% options.each_index do |i| %>
-            <%= render "option", field: field, index: i, task: task, multiple: multiple, material: tiles, vector: paths.present?, previous: previous %>
+            <%= render "eleve/units/option", field: field, index: i, task: task, multiple: multiple, material: tiles, vector: paths, previous: previous %>
           <% end %>
         </div>
       <% end %>
     <% else %>
       <div class="pupil-choices">
-        <% options.each_index do |i| %>
-          <%= render "option", field: field, index: i, task: task, multiple: multiple, material: nil, vector: false, previous: previous %>
+        <% task.option_indices(field).each do |i| %>
+          <%= render "eleve/units/option", field: field, index: i, task: task, multiple: multiple, material: nil, vector: false, previous: previous %>
         <% end %>
       </div>
     <% end %>

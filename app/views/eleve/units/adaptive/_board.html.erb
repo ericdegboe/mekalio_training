@@ -1,0 +1,64 @@
+<section class="aide-board" aria-label="Support de l’exercice" data-aide-board>
+  <div aria-live="polite">
+    <% if support.kind == :reasoning && support.view == :base %>
+      <div data-pupil-table><%= render "eleve/units/support_table", support: support.task.support %></div>
+    <% elsif !support.physical? || %i[split aligned].include?(support.view) %>
+      <%= render "eleve/units/adaptive/#{support.kind}", support: support %>
+    <% else %>
+      <% if support.view == :compass %>
+        <ol class="aide-steps" aria-label="Construire le triangle">
+          <% support.compass_steps.each do |text, active| %>
+            <%= tag.li text, aria: { current: ("step" if active) } %>
+          <% end %>
+        </ol>
+      <% end %>
+      <% if support.view == :compass %>
+        <div class="aide-compass">
+          <div class="aide-construction">
+            <%= image_tag support.board.fetch("drawings").first, alt: support.description %>
+          </div>
+          <div class="aide-measures">
+            <p>Compas <strong><%= support.aperture || "fermé" %></strong></p>
+            <% %w[A B].each_with_index do |point, i| %>
+              <div>
+                <b><%= point %>C · <%= support.numbers.fetch(i + 1) %> cm</b>
+                <span>Depuis <%= point %></span>
+                <strong><%= support.arcs.fetch(point, "À tracer") %></strong>
+              </div>
+            <% end %>
+          </div>
+        </div>
+      <% else %>
+        <div class="pupil-board">
+          <% support.board.fetch("drawings").each do |drawing| %>
+            <%= image_tag drawing, alt: support.description, class: "pupil-drawing" %>
+          <% end %>
+        </div>
+      <% end %>
+      <div class="pupil-visually-hidden" data-pupil-table><%= render "eleve/units/support_table", support: support.task.support %></div>
+    <% end %>
+  </div>
+  <% unless @decision %>
+    <% grouped = support.action_groups %>
+    <% if support.moves.size >= MekaV2::Pupil::ReaderBoard::MAX_MOVES %>
+      <p role="status">Pour continuer à manipuler, annule un geste ou recommence.</p>
+    <% end %>
+    <% grouped.each do |scale, actions| %>
+      <% position = @lab_path || gesture_eleve_unit_path(@unit) %>
+      <% state = @lab_path ? { trace: @lab_trace } : { turn: @study.turn_token } %>
+      <% label = scale ? "Ouverture du compas en centimètres" : "Manipuler le support" %>
+      <% if scale %><p class="aide-ruler-caption">Ouverture du compas en cm</p><% end %>
+      <div class="<%= class_names("aide-actions", "aide-ruler": scale) %>" role="group" aria-label="<%= label %>">
+        <% actions.each do |action| %>
+          <% unless action.key?("ref") %>
+            <span class="aide-opening" aria-current="true" aria-label="Ouverture actuelle de <%= action.fetch("cm") %> cm"><%= action.fetch("cm") %></span>
+            <% next %>
+          <% end %>
+          <% text = action.fetch("description") %>
+          <%= button_to (scale ? action.fetch("cm") : text), position, params: state.merge(support_action: action.fetch("ref")),
+            aria: { label: text }, class: "pupil-secondary", form: { data: { aide_action: true } } %>
+        <% end %>
+      </div>
+    <% end %>
+  <% end %>
+</section>

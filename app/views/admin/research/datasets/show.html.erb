@@ -1,0 +1,81 @@
+<div class="v2 kb lab">
+  <%= render "admin/research/header", title: @dataset.code %>
+  <section class="card">
+    <div class="v2-header"><h2><%= @dataset.name %></h2><%= lab_badge(@dataset.status) %></div>
+    <% @dataset.runs.each do |run| %>
+      <p><%= link_to "#{run.code} · #{run.title}", admin_research_run_path(run) %></p>
+    <% end %>
+    <% if @coverage["warnings"].present? %>
+      <aside class="lab-alert">
+        <h3>Points de vigilance</h3>
+        <% @coverage["warnings"].each do |warning| %><p><%= warning %></p><% end %>
+      </aside>
+    <% end %>
+    <% if @coverage["totals"].present? %>
+      <h3>Composition</h3>
+      <table class="kb-grid">
+        <thead><tr><th>Lot</th><th>Exemples</th><th>Voix</th><th>Décisions</th><th>Tours assistant</th><th>Jetons</th><th>Jetons cibles</th></tr></thead>
+        <tbody>
+          <% @coverage["totals"].each do |split, counts| %>
+            <tr><td><%= lab_label(split) %></td>
+              <% %w[items voices decisions assistant_turns tokens assistant_tokens].each do |key| %><td><%= number_with_delimiter(counts[key], delimiter: " ") %></td><% end %>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    <% end %>
+    <% if @coverage["partial_guidance"].present? %>
+      <h3>Guidages après une réussite partielle</h3>
+      <table class="kb-grid">
+        <thead><tr><th>Lot</th><th>Tours avec mémoire</th><th>Tours sans mémoire</th><th>Dialogues avec deux guidages consécutifs</th></tr></thead>
+        <tbody>
+          <% @coverage["partial_guidance"].each do |split, counts| %>
+            <tr><td><%= lab_label(split) %></td><td><%= counts["with_memory"] %></td><td><%= counts["without_memory"] %></td><td><%= counts["consecutive"] %></td></tr>
+          <% end %>
+        </tbody>
+      </table>
+    <% end %>
+    <% %w[train validation].each do |split| %>
+      <% next if @coverage[split].blank? %>
+      <details class="lab-data">
+        <summary>Couverture des dialogues · <%= lab_label(split) %></summary>
+        <table class="kb-grid">
+          <thead><tr><th>Mode</th><th>Matière</th><th>Mémoire</th><th>Tours</th><th>Trajectoire</th><th>Nombre</th></tr></thead>
+          <tbody>
+            <% @coverage[split].each do |row| %>
+              <tr><td><%= lab_label(row["mode"]) %></td><td><%= lab_label(row["subject"]) %></td><td><%= row["memory"] ? "Oui" : "Non" %></td><td><%= row["turn_count"] %></td><td><%= row["trajectory"] %></td><td><%= row["count"] %></td></tr>
+            <% end %>
+          </tbody>
+        </table>
+      </details>
+    <% end %>
+    <%= render "admin/research/data", title: "Manifeste et empreintes", data: @dataset.attributes.slice("manifest_path", "manifest_sha256", "source_manifest") %>
+  </section>
+  <h2>Exemples du dataset</h2>
+  <%= form_with url: admin_research_dataset_path(@dataset), method: :get, class: "card lab-filter" do %>
+    <%= search_field_tag :q, @filters["q"], placeholder: "Exercice ou exemple", aria: { label: "Exercice ou exemple" } %>
+    <%= lab_select :split, "Tous les lots", Admin::ResearchHelper::SPLITS %>
+    <%= lab_select :item_kind, "Tous les types", Admin::ResearchHelper::KINDS.slice("voice", "decision") %>
+    <%= lab_select :history_format, "Tous les formats", Admin::ResearchHelper::FORMATS %>
+    <%= submit_tag "Filtrer", name: nil, class: "btn btn-primary" %>
+    <%= link_to "Réinitialiser", admin_research_dataset_path(@dataset) %>
+  <% end %>
+  <%= render "admin/research/pages" %>
+  <% if @count.positive? %>
+    <section class="kb-sheet">
+      <table class="kb-table">
+        <thead><tr><th>Identifiant</th><th>Lot</th><th>Type</th><th>Trajectoire</th><th>Tours</th><th>Jetons</th></tr></thead>
+        <tbody>
+          <% @items.each do |item| %>
+            <tr>
+              <td><%= link_to item.code, admin_research_dataset_item_path(@dataset, item), class: "kb-open" %><small><%= lab_label(item.history_format) %></small></td>
+              <td><%= lab_label(item.split) %></td><td><%= lab_label(item.item_kind) %></td>
+              <td><%= item.trajectory %></td><td><%= item.turn_count %></td><td><%= item.token_count %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </section>
+    <%= render "admin/research/pages" if @pages > 1 %>
+  <% end %>
+</div>

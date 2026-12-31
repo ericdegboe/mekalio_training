@@ -35,6 +35,19 @@ module EleveHelper
       .gsub(/\\times|\\cdot/, "×").gsub(/\\div/, "÷").delete("$").gsub(/\*{1,2}|^\s*#+\s*/, "").strip
   end
 
+  def pupil_column_label(column, unit)
+    label = pupil_text(column)
+    return label if unit.blank? || label.match?(/(?<![[:alnum:]])#{Regexp.escape(unit)}(?![[:alnum:]²³])/i)
+
+    "#{label} (#{unit})"
+  end
+
+  def pupil_table_value(value, unit)
+    return pupil_text(value) unless %w[FCFA milliards millions milliers].include?(unit) && value.is_a?(Integer)
+
+    number_with_delimiter(value, delimiter: " ")
+  end
+
   def pupil_speaker(label = "Écouter", size: 21)
     tag.button(lucide_icon("volume-2", size: size), type: "button", class: "pupil-speak",
       aria: { label: label, pressed: false }, data: { speak: true })
@@ -42,10 +55,31 @@ module EleveHelper
 
   def pupil_stimulus(slot, label, compact: false)
     path = stimulus_eleve_unit_path(@unit, slot: slot, tour: @study.turn_token)
-    tag.button(type: "button", class: class_names("pupil-speak", "pupil-audio": !compact),
+    audio_control(path, label, compact: compact)
+  end
+
+  def example_stimulus(slot, label, compact: false)
+    path = example_audio_eleve_unit_path(@unit, exemple: @example_number, slot: slot, ticket: @example_ticket)
+    audio_control(path, label, compact: compact)
+  end
+
+  def audio_control(path, label, compact:)
+    control = tag.button(type: "button", class: class_names("pupil-speak", "pupil-audio": !compact),
       aria: { label: label, pressed: false }, title: (label if compact), data: { stimulus: path }) do
       safe_join([lucide_icon("volume-2", size: 21), (tag.span(label) unless compact)].compact)
     end
+    fallback = tag.noscript do
+      safe_join([tag.span(label), tag.audio(src: path, controls: true, preload: "none", aria: { label: label })])
+    end
+    safe_join([control, fallback])
+  end
+
+  def pupil_reading_fallback(material, index)
+    @pupil_fallbacks ||= {}
+    images = @pupil_fallbacks[material] ||= MekaV2::Pupil::ReadingFallback.images(material)
+    return unless images[index]
+
+    image_tag(images[index], alt: "", class: ("pupil-outline" if material.key?("paths")))
   end
 
   def pupil_gesture_groups(board)
@@ -53,6 +87,10 @@ module EleveHelper
       next if label.blank?
 
       (board.dig("controls", position) || {}).merge("label" => label, "position" => position)
+    end
+    if MekaV2::Pupil::ReaderBoard::INLINE_UNITS.include?(@unit.code)
+      actions, history = controls.partition { |control| !control["history"] }
+      controls = actions + history
     end
     controls.group_by { |control| control["group"] }.sort_by { |group, _| group ? 0 : 1 }
   end

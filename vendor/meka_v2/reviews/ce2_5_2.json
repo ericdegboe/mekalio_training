@@ -1,0 +1,171 @@
+{
+  "schema": "meka.review-reconciliation/1",
+  "lot": "CE2-5.2",
+  "reviewer": "Astra",
+  "date": "2026-12-29",
+  "parent_sha256": "8dfd5a5e6cf307307aca73a082ee4378307fd01ce7595bcc1c3f3c6b04825983",
+  "manifest_sha256": "fe9eb7d8ad1fe438d3f6387aa3b2d6c1b5cfd9bcdaf9fb0f1b66d4336ab1cd00",
+  "blind_file": "blind_review_CE2-5.2.jsonl",
+  "blind_sha256": "63e74532acc804e99a67500bc1f927cca15c114bd20918656d559f573c2407b8",
+  "answers_sha256": "8f851d023621de3aa3c31e4c9a5efa204f98966da44e3c113568b8346967fc4e",
+  "exercises": {
+    "M-CE2-M05-ECART1": {
+      "kind": "duration_fix",
+      "source_before": "9ffa28c4a65ac9557427e93cd0c1b4c992bd051e33b744f9fe9af05f41d0b50d",
+      "rails_before": "50690049846a3410f4e75492ae9988c0e78c1853ad9bd41f1ac9bd380da77b15",
+      "source_after": "4cea182886b2fb663fed9efa45d81132bf3880356ce6d72e52e0ff057b34c980",
+      "rails_after": "9d7f5f1445adaa4e594719db0310199457fc40924e1c6c5a03755647a473260d",
+      "answers": {
+        "d7a1d19e427296dcef": {
+          "minutes": 12
+        },
+        "08e31c6db460da05bc": {
+          "minutes": 15
+        },
+        "95db9c2b6fa8d890df": {
+          "minutes": 18
+        },
+        "091e25cef8667ff32f": {
+          "minutes": 21
+        }
+      }
+    },
+    "M-CE2-M05-ECART2": {
+      "kind": "batch_refresh",
+      "source_before": "f634791bc0471f022c6dc25ce3784de7dff15e957a3fa81500fd87f4b6f49db5",
+      "rails_before": "f998e734626168844f889dc71314b0244032549713d6927123201021dfa7cb31",
+      "source_after": "42863ff38e0a99198ee05d8eddb3686943e9e30b45c662565f0c64d216d8cbb8",
+      "rails_after": "a4d2872fd118a336d6c2d8a5c4236a4a3f397ca13019b65d7a01070ed2de7fe1",
+      "answers": {
+        "609e80fa127f3096da": {
+          "heures": 1,
+          "minutes": 4
+        },
+        "36d35d76a26d2bf214": {
+          "heures": 2,
+          "minutes": 7
+        },
+        "8e9e5dc2706c4d3b37": {
+          "heures": 3,
+          "minutes": 10
+        },
+        "9744d634271490f391": {
+          "heures": 1,
+          "minutes": 13
+        }
+      }
+    },
+    "M-CE2-M05-SECONDES1": {
+      "kind": "duration_fix",
+      "source_before": "37899802d3f9e524a7ba4f758f9673df0f12e8b6fee0f95bd3f3fcae66585f1f",
+      "rails_before": "ba6e3eb09d9d75f341aabf72ba13bb318201953b5a85fce2efcddb7268b845b9",
+      "source_after": "33493068ef3ebb82af3c1cdd9ebf76ac8da891cffcf6b13114a69530b746bb63",
+      "rails_after": "03ccd9b3a9219ec2da6bd48cec3d0ab7014dd0854dc184a175ad1102e3bd9703",
+      "answers": {
+        "ade23ff6151394d86e": {
+          "minutes": 2,
+          "secondes": 22
+        },
+        "db95d5b85fc898973e": {
+          "minutes": 3,
+          "secondes": 24
+        },
+        "58ad8782eae37b88e3": {
+          "minutes": 4,
+          "secondes": 26
+        },
+        "d02c9ace704974f0ff": {
+          "minutes": 5,
+          "secondes": 28
+        }
+      }
+    },
+    "M-CE2-M05-SECONDES2": {
+      "kind": "batch_refresh",
+      "source_before": "cf6bbd0dcdd427e908437102fa9268146fd2de7b86942350a9dc22edb27a96ef",
+      "rails_before": "8d314dcf3a9f6cce69ce1878c586da5ef70126cbd37bf8c0bcd60608d403faf6",
+      "source_after": "cf7d5d7f72534b00c4e2883025c4d6682c1b8418c8dd07f65d6fecca5d01d955",
+      "rails_after": "d8a894319cf46d04bd9ca3257d328abb189fcb5fcd6da33d5df5cffca638c63f",
+      "answers": {
+        "af32acd58736673a37": {
+          "heures": 1,
+          "minutes": 15,
+          "secondes": 30
+        },
+        "3f0208ed37806819e4": {
+          "heures": 2,
+          "minutes": 16,
+          "secondes": 31
+        },
+        "cd76c9d99056becece": {
+          "heures": 3,
+          "minutes": 17,
+          "secondes": 32
+        },
+        "2beec98d0aef8fd9dd": {
+          "heures": 1,
+          "minutes": 18,
+          "secondes": 33
+        }
+      }
+    },
+    "M-CE2-M05-INSTANT1": {
+      "kind": "batch_refresh",
+      "source_before": "9147bc30c3cf8cf2e8d82d7b62d8d0785f3b707ae86c3cfe94ec3806c386a2e8",
+      "rails_before": "2ef6484fd1d2c093b656f8576e52b15acfeb75212471d225c18da65137d296ad",
+      "source_after": "d04d79b2092f8e22cd013cf8b5e1c739d641b7f74768ede0737eba66b7ed0ad1",
+      "rails_after": "54d49bc866470508980659bcce9e9254fbdaad22f49589ce1521a5a6b74fe329",
+      "answers": {
+        "303c3fe45eb80ea4b0": {
+          "heures": 12,
+          "minutes": 1,
+          "secondes": 0
+        },
+        "bc1d161ae62059d02c": {
+          "heures": 16,
+          "minutes": 3,
+          "secondes": 2
+        },
+        "68ac60cc827536857a": {
+          "heures": 11,
+          "minutes": 5,
+          "secondes": 4
+        },
+        "fd590b998af58f5755": {
+          "heures": 12,
+          "minutes": 7,
+          "secondes": 6
+        }
+      }
+    },
+    "M-CE2-M05-INSTANT2": {
+      "kind": "batch_refresh",
+      "source_before": "3e9871abaa38ade361d781d0ed7302c780515b06036bf98fc95d93fb0857a116",
+      "rails_before": "a4a723658c13b4b10427d4f625217463857bbfee125b0ac927fae8b0aa05edfa",
+      "source_after": "8c2f11e08f9a0bbca8ada4d6c216b1947c490c89c73b01898b96bf4d565628aa",
+      "rails_after": "19d44d3f9bb28638a9a7cb0ad31cbff1ebb10aa1cad51741d8181e2f6538061b",
+      "answers": {
+        "fe0215a316d38a993f": {
+          "heures": 13,
+          "minutes": 38,
+          "secondes": 47
+        },
+        "3c4a89a30a42a2190b": {
+          "heures": 6,
+          "minutes": 38,
+          "secondes": 46
+        },
+        "edb9ed3925d7859e5a": {
+          "heures": 8,
+          "minutes": 38,
+          "secondes": 45
+        },
+        "965897c634bcdeff77": {
+          "heures": 13,
+          "minutes": 38,
+          "secondes": 44
+        }
+      }
+    }
+  }
+}

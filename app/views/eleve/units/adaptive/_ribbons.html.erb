@@ -1,0 +1,21 @@
+<% frame = local_assigns[:frame] %>
+<% length, a, b = support.numbers %>
+<div class="aide-ribbons" role="group" aria-label="Deux rubans alignés à gauche">
+  <% [a, b].each_with_index do |parts, i| %>
+    <% label = %w[A B].fetch(i) %>
+    <% cut = frame ? frame > i : support.cut?(label) %>
+    <div class="<%= class_names("aide-ribbon", "is-cut": cut, "is-isolated": frame == 3) %>">
+      <b><%= label %></b>
+      <div>
+        <span><%= length %> cm · <%= parts %> parts égales</span>
+        <div class="aide-band" role="img" aria-label="<%= cut ? "#{parts} parts, une seule à comparer" : "Ruban entier" %>">
+          <% (cut ? parts : 1).times do |index| %>
+            <span><% if frame && cut && index.zero? %><%= length / parts %> cm<% end %></span>
+          <% end %>
+        </div>
+        <% if frame && cut && frame < 3 %><strong><%= length %> ÷ <%= parts %> = <%= length / parts %></strong><% end %>
+      </div>
+    </div>
+  <% end %>
+  <% if frame == 3 %><strong class="aide-result"><%= length / a %> cm &gt; <%= length / b %> cm</strong><% end %>
+</div>

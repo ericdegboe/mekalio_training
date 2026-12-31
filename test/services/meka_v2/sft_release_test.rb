@@ -1,9 +1,40 @@
 require "test_helper"
+require_relative "../../support/reviewed_catalogue"
 require "tmpdir"
 
 class SftReleaseTest < ActiveSupport::TestCase
+  include ReviewedCatalogue
+
   Policy = MekaV2::TrainingPolicy
   Invalid = MekaV2::ReviewEvidence::Invalid
+
+  test "the second selection changes only the validated revision of pilot 032" do
+    previous = JSON.parse(Rails.root.join("config/meka/sft_pilot_v1.json").binread)
+    current = JSON.parse(Rails.root.join("config/meka/sft_pilot_v2.json").binread)
+    code = "M-CE2-M05-SECONDES1"
+    assert_equal [code], previous.fetch("exercises").keys.select { |key| previous["exercises"][key] != current["exercises"][key] }
+    assert_equal previous.except("version", "exercises"), current.except("version", "exercises")
+    entry = MekaV2::ReviewEvidence.new.previous_entries.fetch(code)
+    assert_equal entry.reconciliation.fetch("rails_before"), previous["exercises"].fetch(code)
+    assert_equal entry.revision, current["exercises"].fetch(code)
+  end
+
+  test "the third selection renews four pilots and preserves all other approvals" do
+    previous = JSON.parse(Rails.root.join("config/meka/sft_pilot_v2.json").binread)
+    plan = Policy.proposal
+    codes = %w[R-CE1-C07-E02 CE2-CT-ENOUGHB CE2-CT-FACTORA CM1-CT-REASONA]
+    assert_equal "pilote-60-v3", plan.fetch("version")
+    assert_equal previous.except("version", "exercises"), plan.except("version", "exercises")
+    assert_equal previous["exercises"].except(*codes), plan["exercises"].except(*codes)
+    entries = MekaV2::ReviewEvidence.new.previous_entries
+    codes.each do |code|
+      entry = entries.fetch(code)
+      assert_equal previous["exercises"].fetch(code), entry.reconciliation.fetch("rails_before")
+      assert_equal plan["exercises"].fetch(code), entry.revision
+      assert_equal "pilote-4-rc1", entry.lot
+      assert_equal code == "CM1-CT-REASONA", entry.revision == previous["exercises"].fetch(code)
+    end
+  end
 
   test "the pinned proposal sets aside 18 independent units and both overlap references" do
     plan = Policy.proposal
@@ -21,6 +52,12 @@ class SftReleaseTest < ActiveSupport::TestCase
   end
 
   test "signed batch, exact revisions, rollback, no publication and automatic invalidation" do
+    with_reviewed_catalogue { check_signed_catalogue }
+  end
+
+  private
+
+  def check_signed_catalogue
     assert Rails.env.test?
     assert_equal "meka_v2_test", ApplicationRecord.connection.current_database
     actor = User.create!(name: "Test SFT", email: "sft@example.test", password: "autorisation-test")
@@ -45,6 +82,8 @@ class SftReleaseTest < ActiveSupport::TestCase
           assert_equal({ "reviewed" => 3294 }, Exercise.group(:status).count)
           check = service.preview
           assert_equal 270, check["konibench_cards"]
+          assert_equal "b9d7cb567030b2a0c796b844546b39ba34a64987cec1fd78335e90436c53ab17", check["projection_sha256"]
+          assert_match MekaV2::ReviewEvidence::SHA, check.fetch("unit_titles_sha256")
           assert_equal 0, check["six_word_hits"]
           assert_equal 8, check["purged_units"]
           assert_equal({ "review" => 21, "memory_recall" => 2 }, check["purged_blocks"])
@@ -97,6 +136,7 @@ class SftReleaseTest < ActiveSupport::TestCase
             assert_equal({ "reviewed" => 3294 }, Exercise.group(:status).count)
             assert_equal 0, Exercise.where(training_allowed: true).count
             assert_equal check, service.activate!(actor: actor, manifest_sha256: digest)
+            assert_equal check, service.preview
             assert_equal({ "reviewed" => 3234, "approved" => 60 }, Exercise.group(:status).count)
             assert_equal plan["exercises"], Exercise.where(training_allowed: true).pluck(:code, :revision).to_h
             assert_equal 0, Exercise.where(publication_allowed: true).count
@@ -117,6 +157,7 @@ class SftReleaseTest < ActiveSupport::TestCase
             refute ex.training_allowed?
             refute ex.review_levels.key?("approved")
             assert_equal 59, Exercise.where(training_allowed: true).count
+            assert_raises(Invalid) { service.preview }
             assert_equal 3294, MekaV2::PrimaryCatalogue.verify![:exercises]
           end
         end

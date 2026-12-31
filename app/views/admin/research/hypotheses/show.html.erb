@@ -1,0 +1,66 @@
+<div class="v2 kb lab">
+  <%= render "admin/research/header", title: "Hypothèse #{@hypothesis.code}" %>
+  <section class="card">
+    <div class="v2-header">
+      <div class="lab-meta">
+        <%= lab_badge(@hypothesis.verdict || @hypothesis.status) %>
+        <% if @hypothesis.retrospective? %><span>Consignée après les essais</span><% end %>
+        <% if @hypothesis.protocol_locked? %><span><%= admin_icon(:lock, 14) %> Protocole figé</span><% end %>
+      </div>
+      <% unless @hypothesis.status == "completed" %>
+        <%= link_to (@hypothesis.protocol_locked? ? "Conclure" : "Modifier le protocole"), edit_admin_research_hypothesis_path(@hypothesis), class: "btn" %>
+      <% end %>
+    </div>
+    <h2><%= @hypothesis.title %></h2>
+    <p class="lab-lines"><%= @hypothesis.hypothesis %></p>
+    <dl class="lab-facts">
+      <% if @hypothesis.rationale.present? %><dt>Motivation</dt><dd><%= @hypothesis.rationale %></dd><% end %>
+      <dt>Référence</dt><dd><%= @hypothesis.baseline %></dd>
+      <dt>Critères de réussite</dt><dd><%= @hypothesis.success_criteria %></dd>
+      <dt>Plafonds prévus</dt><dd>API · <%= lab_cost(@hypothesis.budget_micro_usd) %>　Colab · <%= lab_number(@hypothesis.colab_budget) || "—" %> UC</dd>
+    </dl>
+    <% if @plan %>
+      <% items = @plan.fetch("items") %>
+      <% paired = @plan["simulators"].present? %>
+      <details class="lab-data" id="dialogue-plan">
+        <% if paired %>
+          <summary>Plan proposé · <%= items.size %> exercices · <%= items.sum { |item| item.fetch("dialogue_ids").size } %> dialogues prévus</summary>
+        <% else %>
+          <summary>Plan proposé · <%= items.size %> dialogues</summary>
+        <% end %>
+        <p><%= @plan["purpose"] %></p>
+        <table class="kb-grid">
+          <thead><tr><th>Exercice</th><th>Mode</th><th><%= paired ? "Lot d’origine" : "Lot" %></th><th><%= paired ? "Seuil de démonstration" : "Tours visés" %></th><th>Objectif</th></tr></thead>
+          <tbody>
+            <% items.each do |item| %>
+              <tr>
+                <td><strong><%= item["pilot_id"] %></strong><br><%= item["exercise_code"] %></td>
+                <td><%= lab_label(item["mode"]) %> · <%= item["format"] %></td>
+                <td><%= lab_label(item["split"]) %></td>
+                <% if paired %>
+                  <td><%= item["demonstration_threshold"] %> erreurs</td>
+                <% else %>
+                  <td><%= Array(item["target_phases"]).size %> · <%= Array(item["target_phases"]).last == "DEMONTRER" ? "Démonstration" : "Réussite" %></td>
+                <% end %>
+                <td><%= item["focus"] %></td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </details>
+    <% end %>
+  </section>
+  <% if @hypothesis.verdict.present? %>
+    <section class="card lab-result">
+      <h2>Ce que nous avons appris</h2>
+      <p class="lab-lines"><%= @hypothesis.findings %></p>
+      <dl class="lab-facts">
+        <% if @hypothesis.limitations.present? %><dt>Limites</dt><dd><%= @hypothesis.limitations %></dd><% end %>
+        <dt>Décision</dt><dd><%= @hypothesis.decision %></dd>
+        <% if @hypothesis.next_question.present? %><dt>Prochaine question</dt><dd><%= @hypothesis.next_question %></dd><% end %>
+      </dl>
+    </section>
+  <% end %>
+  <h2>Exécutions</h2>
+  <%= render "admin/research/runs/list", runs: @runs %>
+</div>

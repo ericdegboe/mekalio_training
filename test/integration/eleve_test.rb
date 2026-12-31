@@ -427,10 +427,10 @@ class EleveTest < ActionDispatch::IntegrationTest
   test "pupil instructions describe the available fields and keep the actual reading question" do
     child = login_child
     [
-      ["MATH", "CE1", "M-CE1-C07", "M-CE1-C07-COLONNES1", "Pose le calcul au brouillon, puis écris le résultat dans la case."],
-      ["MATH", "CE1", "M-CE1-C09", "M-CE1-C09-TOURS1", "Pose la division au brouillon. Combien y a-t-il dans chaque part et combien reste-t-il ?"],
+      ["MATH", "CE1", "M-CE1-C07", "M-CE1-C07-COLONNES1", "Pose le calcul, puis écris le résultat dans la case."],
+      ["MATH", "CE1", "M-CE1-C09", "M-CE1-C09-TOURS1", "Pose la division. Combien y a-t-il dans chaque part et combien reste-t-il ?"],
       ["MATH", "CM1", "M-CM1-N01", "M-CM1-N01-TRI1", "Choisis les lettres des cartes dans l’ordre, en commençant par le plus petit nombre."],
-      ["MATH", "CE2", "M-CE2-N01", "M-CE2-N01-ECRIRE1", "Choisis les étiquettes dans l’ordre pour écrire ce nombre en lettres."],
+      ["MATH", "CE2", "M-CE2-N01", "M-CE2-N01-ECRIRE1", "Choisis les trois étiquettes dans l’ordre pour écrire ce nombre en lettres."],
       ["READ", "CE2", "R-CE2-C01", "R-CE2-C01-E06", "Associe un titre à une précision."],
       ["READ", "CP2", "R-CP2-C02", "R-CP2-C02-E01", "Dans cette histoire, qui agit en premier ?"]
     ].each do |subject, grade, unit, code, question|
@@ -800,6 +800,10 @@ class EleveTest < ActionDispatch::IntegrationTest
     unit = CurriculumUnit.find_by!(code: "M-CI-N02")
     back = eleve_root_path(matiere: "MATH", categorie: unit.domain, classe: "CI")
     get eleve_unit_path(unit)
+    assert_select "main .pupil-surface", count: 1
+    assert_select ".pupil-course > .pupil-course-copy", count: 1
+    assert_select ".pupil-course > section#exemple", count: 1
+    assert_select ".pupil-course > footer:last-child form[action=?]", start_eleve_unit_path(unit)
     assert_select ".pupil-course-progress", "CI (5–7 ans) · 6 exercices"
     assert_select ".pupil-actions .pupil-primary", "Commencer les exercices"
     assert_select ".pupil-heading-back[href=?]", back
@@ -809,16 +813,27 @@ class EleveTest < ActionDispatch::IntegrationTest
     assert_select ".pupil-actions .pupil-primary", "Reprendre les exercices"
     get practice_eleve_unit_path(unit)
     assert_select ".pupil-heading-back[href=?]", back
-    assert_select ".pupil-series", text: "Exercice 2 sur 6"
+    assert_select ".pupil-exercise > [role=progressbar][aria-valuenow='1'][aria-valuemax='6'][aria-valuetext=?]", "Exercice 2 sur 6"
+    assert_select ".pupil-series", text: ""
+    assert_select ".pupil-retry", count: 0
     assert_select ".pupil-segments [data-step=done]", count: 1
     assert_select ".pupil-segments [data-step=current]", count: 1
     assert_select ".pupil-segments [data-step=remaining]", count: 4
     ids = MekaV2::Pupil::Programme.exercises(unit).ids
     study.update!(analogue: true, exercise_id: ids.last, analogue_for_ids: [ids[1]], seen_ids: [ids.first, ids[1], ids.last])
     get practice_eleve_unit_path(unit)
-    assert_select ".pupil-series", text: "Exercice 2 sur 6 · Un nouvel essai"
+    assert_select ".pupil-series[aria-valuenow='1'][aria-valuetext=?]", "Exercice 2 sur 6"
+    assert_select ".pupil-retry", "Un nouvel essai"
     assert_select ".pupil-segments span:nth-child(2)[data-step=current]"
+    study.update!(phase: "summary", completed_ids: [ids.first, ids[1], ids.last], analogue_for_ids: [])
+    get practice_eleve_unit_path(unit)
+    assert_select ".pupil-summary [role=progressbar][aria-valuenow='3'][aria-valuemax='6']"
+    assert_select ".pupil-segments [data-step=done]", count: 3
+    assert_select ".pupil-retry, .pupil-segments [data-step=current]", count: 0
     study.update!(analogue: false, phase: "mastered", completed_ids: ids, seen_ids: ids, analogue_for_ids: [])
+    get practice_eleve_unit_path(unit)
+    assert_select ".pupil-summary [role=progressbar][aria-valuetext=?]", "6 exercices terminés sur 6"
+    assert_select ".pupil-segments [data-step=done]", count: 6
     get eleve_unit_path(unit)
     assert_select ".pupil-actions .pupil-primary", "Revoir les exercices"
   end
@@ -838,7 +853,7 @@ class EleveTest < ActionDispatch::IntegrationTest
       get eleve_unit_path(unit)
       assert_select ".pupil-course-progress", text: /1 \/ 4 exercices faits/
       get practice_eleve_unit_path(unit)
-      assert_select ".pupil-series", "Exercice 2 sur 4"
+      assert_select ".pupil-series[aria-valuemax='4'][aria-valuenow='1'][aria-valuetext=?]", "Exercice 2 sur 4"
       assert_select ".pupil-segments span", count: 4
       assert_equal exercises.first(3).map(&:id), study.reload.completed_ids
     end
@@ -1111,10 +1126,11 @@ class EleveTest < ActionDispatch::IntegrationTest
     get eleve_unit_path(CurriculumUnit.find_by!(code: "M-CE2-G04"))
     assert_select ".pupil-example [data-speak]", count: 1
     assert_select ".pupil-example [data-speak-text]", minimum: 3
-    assert_select ".pupil-example .pupil-board img", count: 1
+    assert_select ".pupil-course .pupil-example .pupil-board img", count: 1
     get eleve_unit_path(CurriculumUnit.find_by!(code: "CT-CI-C02"))
     assert_response :success
     assert_select ".pupil-example", count: 0
+    assert_select ".pupil-course footer .pupil-primary", count: 1
   end
 
   test "the tutor adapter receives the public grid and contextual turn history" do
@@ -1156,6 +1172,84 @@ class EleveTest < ActionDispatch::IntegrationTest
     refute_includes context.keys, :correction
     assert_equal "koni_bench_test_adapter", study.turns.order(:turn_index).last.tutor_adapter
     assert_equal ["Observe les cases."], study.turns.order(:turn_index).last.tutor_messages
+  end
+
+  test "a weighing starts empty for the pupil and tutor, including the accessible text" do
+    import("MATH", "CE1", "M-CE1-M04")
+    child = login_child
+    study = open_card(child, "M-CE1-M04-BALANCE1")
+    unit = study.curriculum_unit
+    task = MekaV2::Pupil::Task.new(study.exercise)
+    assert task.weighing?
+    assert_select "img[alt*='Poids en grammes, aucun']", count: 1
+    refute_includes response.body, "100 g à l’équilibre"
+    assert_select "[data-pupil-table]", count: 0
+    projection = lambda do
+      MekaV2::Pupil::TurnContext.new(study.reload, task, theme: "light").call(
+        answer: {}, result: { status: "incorrect" }, repere: "", mode: :hint, threshold: 4).fetch(:visible_context)
+    end
+    assert_includes projection.call, "Poids en grammes, aucun"
+    refute_includes projection.call, "à l’équilibre"
+    position = css_select(".pupil-gestures form").find { |f| f.text.include?("Poser 100 g") }.at_css("input[name=position]")["value"]
+    post gesture_eleve_unit_path(unit), params: { turn: study.turn_token, position: position }
+    follow_redirect!
+    assert_select "img[alt*='Poids en grammes, 100.']", count: 1
+    assert_includes projection.call, "Poids en grammes, 100."
+    refute_includes projection.call, "100 g à l’équilibre"
+    unit.exercises.each do |ex|
+      card = MekaV2::Pupil::Task.new(ex)
+      if ex.code.include?("KILO")
+        assert_equal "tableau", card.support["type"]
+      else
+        assert_nil card.support
+      end
+    end
+  end
+
+  test "an estimate commits before measurement, even without scripts or a drawing" do
+    import("MATH", "CE1", "M-CE1-M05")
+    child = login_child
+    unit = CurriculumUnit.find_by!(code: "M-CE1-M05")
+    study = MekaV2::Pupil::StudyFlow.start(child, unit)
+    readings = ["17 cm", "7 m", "30 cL", "12 L", "130 g", "23 kg"]
+    readings.each_with_index do |reading, i|
+      exercise = study.reload.presented_exercise
+      choices = exercise.payload.dig("source", "support", "rows", 0)
+      assert_equal reading, choices.last
+      context = lambda do
+        MekaV2::Pupil::TurnContext.new(study, MekaV2::Pupil::Task.new(exercise), theme: "light")
+          .call(answer: nil, result: {}, repere: nil, mode: nil, threshold: 4).fetch(:visible_context)
+      end
+      get practice_eleve_unit_path(unit)
+      assert_response :success
+      assert_select ".pupil-exercise" do
+        assert_select "input[name='answer[idee]']", count: 2
+        assert_select "input[name='answer[ecart]']", count: 0
+        assert_select "img" do |images|
+          images.each { |image| refute_includes svg_from(image).to_xml, reading }
+        end
+      end
+      refute_includes response.body, reading
+      refute_includes context.call, reading
+      choices.take(2).each { |value| assert_includes response.body, value }
+      token = study.turn_token
+      index = i % 2
+      post answer_eleve_unit_path(unit), params: { turn: token, answer: { idee: index.to_s, ecart: "0" } }
+      assert_empty study.reload.turns.where(exercise_id: exercise.id)
+      assert_equal ["estimation:#{%w[A B][index]}"], study.observations
+      assert_includes context.call, reading
+      post answer_eleve_unit_path(unit), params: { turn: token, answer: { idee: (1 - index).to_s } }
+      follow_redirect!
+      assert_select ".pupil-measurement", text: /#{Regexp.escape(reading)}/
+      assert_select "input[name='answer[idee]']", count: 2
+      assert_select "input[name='answer[idee]'][checked]", count: 0
+      assert_select "input[name='answer[ecart]']", count: 1
+      difference = exercise.payload.dig("correction", "controls", 1, "reference")
+      post answer_eleve_unit_path(unit), params: { turn: study.reload.turn_token, answer: { idee: index.to_s, ecart: difference.to_s } }
+      assert_equal "summary", study.reload.phase
+      post advance_eleve_unit_path(unit), params: { turn: study.turn_token }
+    end
+    assert_equal "mastered", study.reload.phase
   end
 
   private

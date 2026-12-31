@@ -1,0 +1,70 @@
+<% pilots = MekaV2::Pupil::AdaptiveSupport::PILOTS %>
+<div class="aide-title">
+  <h1>Atelier des aides</h1>
+  <%= link_to @lab_path, class: "pupil-secondary" do %><%= lucide_icon("rotate-ccw", size: 16) %>Recommencer la séance<% end %>
+</div>
+<nav class="aide-tabs" aria-label="Exercices pilotes">
+  <% pilots.each do |pilot, (_, title, _)| %>
+    <%= link_to admin_support_pilot_path(pilot, theme: @theme), aria: { current: ("page" if @pilot == pilot) } do %>
+      <span><%= pilot %></span><%= title %>
+    <% end %>
+  <% end %>
+</nav>
+<div class="aide-workspace">
+  <article class="pupil-surface pupil-exercise">
+    <div class="aide-screen-label">
+      <span>Écran de l’enfant</span>
+      <span><%= @unit.grade_level.code %> · <%= { "READ" => "Lecture", "MATH" => "Maths", "CT" => "Pensée critique" }.fetch(@unit.subject) %></span>
+    </div>
+    <% if @study.phase == "demonstration" %>
+      <h2>Regardons ensemble</h2>
+      <%= render "eleve/units/adaptive/demonstration", steps: MekaV2::Pupil::VisualDemonstration.new(@support).steps, automatic: false %>
+    <% elsif @study.phase == "summary" %>
+      <h2>Ce que tu peux retenir</h2>
+      <% @guidance.each do |text| %><%= spoken_block text %><% end %>
+    <% else %>
+      <%= render "eleve/units/adaptive/exercise", automatic: false %>
+    <% end %>
+  </article>
+  <aside class="pupil-surface aide-panel" aria-label="Pilotage du tuteur" data-aide-panel>
+    <div class="aide-screen-label"><span>Côté tuteur</span>
+      <span><%= @study.errors_count %> / <%= MekaV2::Pupil::StudyFlow::THRESHOLDS.fetch(@task.answer_format) %> erreurs</span>
+    </div>
+    <% if @decision %>
+      <h2>Quel support proposer ?</h2>
+      <p class="aide-advice">Si l’enfant progresse, garde le même support. Sinon, choisis l’aide qui correspond à son obstacle.</p>
+      <%= form_with url: @lab_path, class: "aide-decisions" do %>
+        <%= hidden_field_tag :trace, @lab_trace %>
+        <%= hidden_field_tag :ref_decision, @decision.fetch("ref_decision") %>
+        <% @decision.fetch("options").each do |option| %>
+          <%= button_tag name: :choix, value: option.fetch("ref"), class: "pupil-secondary" do %>
+            <%= option.fetch("description") %><%= lucide_icon("arrow-right", size: 16) %>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% elsif @replay.response.fetch("etat") == "termine" %>
+      <h2><%= @study.phase == "summary" ? "Réussite" : "Démonstration" %></h2>
+      <p class="aide-advice">La séance est terminée. Tu peux recommencer pour essayer une autre démarche.</p>
+    <% else %>
+      <h2>À l’enfant de jouer</h2>
+      <p class="aide-advice">Réponds comme un enfant. Si une aide est utile, tu pourras choisir de garder ou de changer le support.</p>
+    <% end %>
+    <% if @submission %>
+      <h3>Dernier essai</h3>
+      <% @task.fields.each do |field| %>
+        <% id = field.fetch("id") %>
+        <p class="aide-answer"><span><%= @submission.field_verdicts[id] == "juste" ? "Juste" : "À revoir" %></span><%= Array(@submission.submitted_answer[id]).join(" · ") %></p>
+      <% end %>
+    <% end %>
+    <% unless @replay.response.fetch("etat") == "termine" %>
+      <h3>Support actuel</h3>
+      <p><%= @support.description %></p>
+      <% if @support.gestures.any? %>
+        <h3>Gestes observés</h3>
+        <ol class="aide-observations"><% @support.gestures.each do |action| %><li><%= action %></li><% end %></ol>
+      <% end %>
+    <% end %>
+    <p class="aide-note">Guidage local · Aucun profil enregistré</p>
+    <%= link_to "Voir la fiche du catalogue", admin_record_path("exercises", @task.exercise), class: "aide-note", target: "_blank", rel: "noopener" %>
+  </aside>
+</div>

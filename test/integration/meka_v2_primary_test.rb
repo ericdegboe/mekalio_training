@@ -115,7 +115,19 @@ class MekaV2PrimaryTest < ActionDispatch::IntegrationTest
     task.fields.each do |field|
       assert_equal field["label"], task.visible_text(field["label"]), exercise.code
       options = field.fetch("options")
-      assert_equal options, options.each_index.map { |index| task.option_label(field, index) }, exercise.code
+      # These two recordings name verse numbers. Only their ranks are
+      # visible, and selecting a rank must still submit the original choice.
+      ranks = case exercise.code
+      when "R-CE2-C07-E03" then ["Vers 1 et 3", "Vers 2 et 4", "Vers 3 et 4", "Vers 1 et 2"]
+      when "R-CE2-C07-E04" then ["Vers 3 et 4", "Vers 2 et 3", "Vers 1 et 4", "Vers 1 et 2"]
+      end
+      if ranks
+        assert_equal ["Choix 1", "Choix 2", "Choix 3", "Choix 4"], options
+        options.each_with_index do |choice, index|
+          assert_equal choice, task.decode(field["id"] => index.to_s).fetch(field["id"])
+        end
+      end
+      assert_equal ranks || options, options.each_index.map { |index| task.option_label(field, index) }, exercise.code
     end
     study = Pupil::Study.new(curriculum_unit: exercise.curriculum_unit, exercise: exercise)
     context = MekaV2::Pupil::TurnContext.new(study, task, theme: "light").call(

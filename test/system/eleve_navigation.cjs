@@ -30,6 +30,29 @@ async function inspect(page, name, theme) {
         const rect = node.getBoundingClientRect()
         if (rect.left < 0 || rect.right > innerWidth + 1 || node.scrollWidth > node.clientWidth + 1) issues.push(node.className)
       }
+      const course = document.querySelector(".pupil-course")
+      if (course) {
+        const footer = course.querySelector("footer.pupil-actions")
+        const button = footer.querySelector(".pupil-primary").getBoundingClientRect()
+        const row = footer.getBoundingClientRect()
+        if (document.querySelectorAll("main .pupil-surface").length !== 1 || footer !== course.lastElementChild)
+          issues.push("lesson card")
+        if (Math.abs(row.right - button.right) > 1 || (innerWidth < 760 && Math.abs(row.left - button.left) > 1))
+          issues.push("lesson action")
+      }
+      const series = document.querySelector(".pupil-series")
+      if (series) {
+        const strip = series.getBoundingClientRect()
+        const card = series.closest(".pupil-surface").getBoundingClientRect()
+        if (["top", "left", "right"].some(edge => Math.abs(strip[edge] - card[edge]) > 1)) issues.push("progress edges")
+        const steps = [...series.querySelectorAll("[data-step]")]
+        const widths = steps.map(step => step.getBoundingClientRect().width)
+        if (Math.max(...widths) - Math.min(...widths) > 1) issues.push("uneven segments")
+        if (new Set(steps.map(step => getComputedStyle(step).backgroundColor)).size !== 3) issues.push("progress colors")
+        const step = state => series.querySelector('[data-step="' + state + '"]')
+        if (step("done").offsetHeight <= step("remaining").offsetHeight) issues.push("completed step")
+        if (getComputedStyle(step("current"), "::after").content === "none") issues.push("current position")
+      }
       const grid = document.querySelector(".pupil-categories")
       return { issues, columns: grid && getComputedStyle(grid).gridTemplateColumns.split(" ").length }
     })
@@ -103,8 +126,12 @@ async function checkEarlySelection(page) {
 }
 
 async function inspectSeries(page, retry) {
-  assert.equal((await page.locator(".pupil-series").innerText()).trim(),
-    "Exercice 2 sur 6" + (retry ? " · Un nouvel essai" : ""))
+  const progress = page.getByRole("progressbar", { name: "Progression des exercices" })
+  assert.equal(await progress.getAttribute("aria-valuetext"), "Exercice 2 sur 6")
+  assert.equal(await progress.getAttribute("aria-valuenow"), "1")
+  assert.equal(await progress.getAttribute("aria-valuemax"), "6")
+  assert.doesNotMatch(await page.locator("main").innerText(), /Exercice 2 sur 6/)
+  assert.equal(await page.getByText("Un nouvel essai", { exact: true }).count(), Number(retry))
   assert.deepEqual(await page.locator(".pupil-segments span").evaluateAll(nodes => nodes.map(n => n.dataset.step)),
     ["done", "current", "remaining", "remaining", "remaining", "remaining"])
   assert.equal(await page.getByRole("button", { name: "Vérifier", exact: true }).count(), 1)
@@ -172,7 +199,7 @@ async function pathForTheme(browser, theme) {
     [[4, 34], [2, 30], [1, 10]])
   await inspect(page, "accueil", theme)
   await resume.click()
-  assert.match(await page.locator(".pupil-series").innerText(), /Exercice 4 sur 6/)
+  assert.equal(await page.getByRole("progressbar").getAttribute("aria-valuetext"), "Exercice 4 sur 6")
   await page.locator(".pupil-wordmark").click()
 
   const shown = []
@@ -221,7 +248,12 @@ async function pathForTheme(browser, theme) {
   await page.locator('[href*="categorie=numbers_and_numeration"]').click()
   await page.locator('.pupil-unit-title[href="' + input.course + '"]').click()
   await inspect(page, "cours", theme)
-  await page.getByRole("button", { name: "Reprendre les exercices" }).click()
+  // Check the intermediate width where a wrapped action used to fall back to the left.
+  await page.setViewportSize({ width: 640, height: 900 })
+  const start = page.getByRole("button", { name: "Reprendre les exercices" })
+  const footer = await page.locator(".pupil-course footer").boundingBox()
+  assert.ok(Math.abs((await start.boundingBox()).width - footer.width) < 1)
+  await start.click()
   assert.equal(new URL(page.url()).pathname, input.exercise)
   await inspectSeries(page, false)
   await inspect(page, "exercice", theme)

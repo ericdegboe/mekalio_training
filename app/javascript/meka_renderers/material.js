@@ -429,7 +429,8 @@ export async function renderMaterial(data, { canvas, tiles, atlas, choices = [],
   let form
   if (data.subject === "CT") page.innerHTML = engine.shownBoard(data.support)
   else if (data.autonomy.support_layout.illustrated_ci) {
-    page.innerHTML = engine.mathEngine(data, page).task()
+    const math = engine.mathEngine(data, page)
+    page.innerHTML = data.guided ? math.board() : math.task()
     canvas.dataset.mode = "board"
     form = canvas.closest(".pupil-exercise")?.querySelector("[data-grading-form]")
     if (form) usePupilResponseForm(page, data.view, form)

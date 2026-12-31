@@ -52,7 +52,8 @@ module MekaV2
       sources = ReviewSources.index
       units.each do |unit|
         lesson = unit.lessons.sole
-        raise unit.code unless lesson.version_number == 1 && lesson.status == "draft" &&
+        expected_version = Sources.sealed_version(nil, unit.code)
+        raise unit.code unless lesson.version_number == expected_version && lesson.status == "draft" &&
           lesson.autonomy_contract.slice(*Importer::LOCKS.keys) == Importer::LOCKS &&
           lesson.speech_scripts.all? { |script| script["media_available"] == false }
         refs = sources.pages(unit, lessons: [lesson])
@@ -60,7 +61,7 @@ module MekaV2
         pages.concat(refs.map { |page| page.values_at(:sha, :page) })
         raise unit.code unless unit.exercises.size == 6 && unit.exercises.map(&:lineage_group_id).uniq.one?
         unit.exercises.each do |ex|
-          raise ex.code unless ex.lesson_id == lesson.id && ex.version_number == 1 && ex.status == "draft" &&
+          raise ex.code unless ex.lesson_id == lesson.id && ex.version_number == expected_version && ex.status == "draft" &&
             !ex.publication_allowed && !ex.training_allowed && ex.speech_specs.present? &&
             ex.speech_specs.all? { |s| s["media_available"] == false && s["transcript_visible"] == false }
           linked.merge(ex.template_defaults.fetch("variable_bank_codes"))

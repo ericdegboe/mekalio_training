@@ -11,32 +11,54 @@
     <%= spoken_block "Tu peux continuer avec un autre exercice." %>
     <%= button_to "Continuer", advance_eleve_unit_path(@unit), params: { turn: @study.turn_token }, class: "pupil-primary" %>
   </section>
+<% elsif %w[exercise proof].include?(@study.phase) && @task.weighing? && @board["drawings"].empty? %>
+  <section class="pupil-surface pupil-summary">
+    <%= render "series", progress: @progress %>
+    <h2>La balance ne s’affiche pas.</h2>
+    <%= link_to "Réessayer", practice_eleve_unit_path(@unit), class: "pupil-secondary" %>
+  </section>
 <% elsif %w[exercise proof].include?(@study.phase) %>
   <article class="<%= class_names("pupil-surface pupil-exercise", "pupil-listening": @task.listening) %>">
     <%= render "series", progress: @progress %>
-    <%= spoken_group "Écouter l’énoncé", automatic: profile.auto_read?, css_class: "pupil-statement" do %>
-      <% @task.steps.each do |step| %>
-        <% if step["scene"].present? %><p data-speak-text><%= pupil_text(step["scene"]) %></p><% end %>
-        <% if step["prompt"].present? %><h2 data-speak-text><%= pupil_text(step["prompt"]) %></h2><% end %>
+    <% if @support %>
+      <%= render "eleve/units/adaptive/exercise", automatic: profile.auto_read? %>
+    <% else %>
+      <%= spoken_group "Écouter l’énoncé", automatic: profile.auto_read?, css_class: "pupil-statement" do %>
+        <% @task.steps_for(@board).each do |step| %>
+          <% if step["scene"].present? %><p data-speak-text><%= pupil_text(step["scene"]) %></p><% end %>
+          <% if step["prompt"].present? %><h2 data-speak-text><%= pupil_text(step["prompt"]) %></h2><% end %>
+        <% end %>
+        <% if (note = @task.drawing_note(@board)) %><p data-speak-text><%= note %></p><% end %>
+        <% if (note = @task.paper_note) %>
+          <p class="pupil-paper-note"><%= lucide_icon("pencil", size: 16) %><span data-speak-text><%= note %></span></p>
+        <% end %>
+        <% @task.reading_cues.each do |cue| %><p data-speak-text><%= pupil_text(cue) %></p><% end %>
       <% end %>
-      <% @task.reading_cues.each do |cue| %><p data-speak-text><%= pupil_text(cue) %></p><% end %>
+      <% if @board.fetch("moves").compact.any? && MekaV2::Pupil::ReaderBoard::INLINE_UNITS.include?(@unit.code) %>
+        <div data-inline-board><%= render "board" %></div>
+      <% else %>
+        <%= render "board" %>
+      <% end %>
+      <% if @guidance.any? %>
+        <aside class="pupil-guidance" aria-label="Un coup de pouce">
+          <h2><%= @study.phase == "proof" ? "Vérifie ton idée" : "Un coup de pouce" %></h2>
+          <% @guidance.each do |text| %><%= spoken_block text %><% end %>
+        </aside>
+      <% end %>
+      <%= render "response_form", unit: @unit, study: @study, task: @task, submission: @submission %>
     <% end %>
-    <%= render "board" %>
-    <% if @guidance.any? %>
-      <aside class="pupil-guidance" aria-label="Un coup de pouce">
-        <h2><%= @study.phase == "proof" ? "Vérifie ton idée" : "Un coup de pouce" %></h2>
-        <% @guidance.each do |text| %><%= spoken_block text %><% end %>
-      </aside>
-    <% end %>
-    <%= render "response_form", unit: @unit, study: @study, task: @task, submission: @submission %>
   </article>
 <% else %>
   <section class="pupil-surface pupil-summary">
-    <%= render "series", progress: @progress if @study.phase == "demonstration" %>
+    <%= render "series", progress: @progress unless @study.phase == "review" %>
     <h2><%= { "demonstration" => "Regardons ensemble", "summary" => "Ce que tu peux retenir",
       "mastered" => "Ton cahier avance", "review" => "À revoir ensemble" }.fetch(@study.phase) %></h2>
-    <% @guidance.each_with_index do |sentence, i| %>
-      <%= spoken_block sentence, automatic: profile.auto_read? && i.zero? %>
+    <% if @support && @study.phase == "demonstration" && @steps.present? %>
+      <%= render "eleve/units/adaptive/demonstration", steps: @steps, automatic: profile.auto_read? %>
+    <% else %>
+      <% @guidance.each_with_index do |sentence, i| %>
+        <%= spoken_block sentence, automatic: profile.auto_read? && i.zero? %>
+      <% end %>
     <% end %>
     <% if %w[demonstration summary].include?(@study.phase) %>
       <%= button_to (@study.phase == "demonstration" ? "Essayer sur un nouvel exercice" : "Continuer"),

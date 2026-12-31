@@ -47,18 +47,32 @@ Rails.application.routes.draw do
         post :advance, path: "continuer"
         post :gesture, path: "manipuler"
         get "ecouter/:slot", action: :stimulus, as: :stimulus, constraints: { slot: /[0-9]+/ }
+        get "exemples/:exemple/ecouter/:slot", action: :example_audio, as: :example_audio,
+          constraints: { exemple: /[1-9][0-9]*/, slot: /[0-9]+/ }
       end
     end
   end
 
   namespace :admin do
     root to: "catalogue#overview"
+    if Rails.env.local?
+      get "supports(/:id)", to: "support_pilots#show", as: :support_pilot
+      post "supports/:id", to: "support_pilots#show"
+    end
     namespace :konibench do
       resources :banks, only: :index
       resources :scenarios, only: %i[index show]
       resources :runs, only: %i[index show]
       resources :executions, only: %i[index show]
       resources :blind_reviews, only: %i[index show update]
+    end
+    namespace :research, path: "experiments" do
+      root to: "hypotheses#index"
+      resources :hypotheses, except: :destroy
+      resources :runs, :conversations, only: %i[index show]
+      resources :datasets, only: %i[index show] do
+        resources :items, only: :show
+      end
     end
     get "classes/:grade", to: "catalogue#classroom", as: :class
     get "graphe", to: "catalogue#knowledge", as: :knowledge

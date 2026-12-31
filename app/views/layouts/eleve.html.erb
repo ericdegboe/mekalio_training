@@ -4,14 +4,16 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex">
+    <link rel="icon" href="/meka-lab-icon.png" type="image/png">
     <title><%= content_for?(:title) ? yield(:title) : "Mon primaire" %> · MEKA</title>
     <%= csrf_meta_tags %>
     <%= stylesheet_link_tag "/fonts/nunito-v3.602.css", skip_pipeline: true %>
     <%= stylesheet_link_tag "eleve", "data-turbo-track": "reload" %>
+    <%= stylesheet_link_tag "adaptive_supports" if @support %>
     <%= javascript_importmap_tags "eleve" %>
   </head>
   <body class="pupil-space">
-    <a class="pupil-skip" href="#cahier">Aller au cahier</a>
+    <a class="pupil-skip" href="#contenu">Aller au contenu principal</a>
     <header class="pupil-header">
       <div class="pupil-header-inner">
         <%= link_to eleve_root_path, class: "pupil-wordmark", aria: { label: "MEKA, mon primaire" } do %>MEKA<span>.</span><% end %>
@@ -24,7 +26,7 @@
         </nav>
       </div>
     </header>
-    <main id="cahier" class="pupil-main">
+    <main id="contenu" class="pupil-main"<% if %w[M-CM1-M03 M-CM2-M04].include?(@unit&.code) %> data-pupil-area<% end %>>
       <% if flash[:alert] %>
         <% access = controller_path == "eleve/access" %>
         <p class="<%= class_names("pupil-notice", "pupil-access-error" => access) %>" role="<%= access ? "alert" : "status" %>"><%= flash[:alert] %></p>

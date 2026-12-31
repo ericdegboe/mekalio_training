@@ -33,7 +33,9 @@ class EleveVoiceTest < ActiveSupport::TestCase
       output, error, status = Open3.capture3("node", Rails.root.join("test/system/eleve_voice.cjs").to_s, stdin_data: input.to_json)
       assert status.success?, error.gsub(password, "[…]").first(3000)
       checks = JSON.parse(output)
-      assert_equal [(72 + 58) * 6, (168 + 168) * 2, (299 + 197) * 2, (6 + 12) * 2],
+      # All 72 listening exercises now have a safe retry, including the
+      # 14 non-CI references whose prescribed seed was absent.
+      assert_equal [(72 + 72) * 6, (168 + 168) * 2, (299 + 299) * 2, (6 + 12) * 2],
         checks.values_at("views", "pictures", "slots", "arrows")
     end
   end

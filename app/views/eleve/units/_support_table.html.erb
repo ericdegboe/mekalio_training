@@ -1,15 +1,28 @@
+<% Array(support["context"]).each do |line| %>
+  <% if local_assigns[:guided] %>
+    <p data-speak-text><%= pupil_text(line) %></p>
+  <% else %>
+    <%= spoken_block line %>
+  <% end %>
+<% end %>
 <div class="pupil-table" tabindex="0" role="region" aria-label="<%= pupil_text(support["title"].presence || 'Tableau du cahier') %>">
-  <table>
+  <table<% if support["crossing"] %> data-crossing<% end %>>
     <% if support["title"].present? %><caption><%= pupil_text(support["title"]) %></caption><% end %>
     <thead><tr><% support.fetch("columns", []).each_with_index do |column, index| %>
       <% unit = support["units"]&.[](index).presence %>
-      <% label = pupil_text(column) %>
-      <% label = "#{label} (#{unit})" if unit && !label.end_with?("(#{unit})") %>
-      <th scope="col"><%= label %></th>
+      <th scope="col"><%= pupil_column_label(column, unit) %></th>
     <% end %></tr></thead>
     <tbody>
       <% support.fetch("rows", []).each do |row| %>
-        <tr><% row.each do |value| %><td><%= pupil_text(value) %></td><% end %></tr>
+        <tr>
+          <% row.each_with_index do |value, index| %>
+            <% if index.zero? && support["row_headers"] %>
+              <th scope="row"><%= pupil_text(value) %></th>
+            <% else %>
+              <td><%= pupil_table_value(value, support["units"]&.[](index)) %></td>
+            <% end %>
+          <% end %>
+        </tr>
       <% end %>
     </tbody>
   </table>

@@ -34,8 +34,14 @@ module ReadingDisplayHelper
     return text unless numbered || reading_typography?(params)
     # The CI tokenizer treats the elided article as a token and preserves
     # its apostrophe. Punctuation and separators never occupy a position.
-    pattern = params["framed_token"] ? /(l’|\p{L}+)/i : /(\p{L}+)/
     lines = text.split("\n")
+    # A quoted article is the model in the two-spot task. Its public
+    # support can lack the framing hint carried by other CI models.
+    if numbered && lines.size == 2 && lines.first.strip.match?(/\A«\s*l[’']\s*»\z/i) &&
+        !params.key?("framed_token") && case_tokens(lines.last, true).size == options.size
+      params = params.merge("framed_token" => 1)
+    end
+    pattern = params["framed_token"] ? /(l[’']|\p{L}+)/i : /(\p{L}+)/
     safe_join(lines.each_with_index.map do |line, row|
       if numbered && row == lines.size - 1
         cases = reading_cases(line, params, row, options.size)
@@ -75,11 +81,17 @@ module ReadingDisplayHelper
 
   private
 
+  def case_tokens(line, split_article)
+    tokens = line.split(/[[:space:]·]+/).reject { |word| %w[« »].include?(word) }
+    return tokens unless split_article
+
+    tokens.flat_map { |word| word.split(/(?<=\Al[’'])/i) }
+  end
+
   # Only the response line is numbered. Leave the original text intact if
   # it cannot be matched one-to-one to the case buttons.
   def reading_cases(line, params, row, count)
-    tokens = line.split(/[[:space:]·]+/).reject { |word| %w[« »].include?(word) }
-    tokens = tokens.flat_map { |word| word.split(/(?<=l’)/i) } if params["framed_token"]
+    tokens = case_tokens(line, params["framed_token"])
     return unless tokens.size == count
 
     cells = tokens.each_with_index.map do |token, i|

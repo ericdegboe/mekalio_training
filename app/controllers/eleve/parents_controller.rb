@@ -8,7 +8,8 @@ module Eleve
       @unlocked = parent_unlocked?
       return unless @unlocked
 
-      @profiles = family.profiles.includes(studies: :curriculum_unit).order(:nickname)
+      @profiles = family.profiles.includes(studies: :curriculum_unit)
+        .in_order_of(:grade, MekaV2::Pupil::Navigation::GRADES.keys).order(:nickname, :id)
       @new_profile ||= family.profiles.build
     end
 

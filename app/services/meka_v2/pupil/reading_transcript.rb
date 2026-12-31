@@ -13,9 +13,9 @@ module MekaV2
       end
 
       def support(text)
-        return text unless @renderer.reading_typography?(@parameters)
-
         options = @renderer.reading_case_options(@task.fields)
+        return text unless options.any? || @renderer.reading_typography?(@parameters)
+
         project(@renderer.reading_text(text, @parameters, options: options))
       end
 

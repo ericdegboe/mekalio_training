@@ -10,6 +10,9 @@ module MekaV2
       TEXT_PATHS = [%w[stimulus_spec studio_text], %w[studio_text], %w[transcript],
         %w[text], %w[stimulus_spec transcript], %w[stimulus_spec text]].freeze
       TEXT_VALUES = TEXT_PATHS.map { |path| "(binding #> '{#{path.join(',')}}')" }.join(", ").freeze
+      # A database initialised with LC_CTYPE=C only recognises ASCII space.
+      # Match Ruby's Unicode [[:space:]] for blank clips and bare IPA alike.
+      SQL_SPACE = '[:space:]\u0085\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000'.freeze
 
       module_function
 
@@ -28,12 +31,12 @@ module MekaV2
           (exercises.curriculum_unit_id IN (SELECT id FROM curriculum_units WHERE subject = 'READ')
           AND EXISTS (
             SELECT 1 FROM jsonb_array_elements(exercises.speech_specs) AS voice(binding)
-            WHERE binding->>'stimulus_id' ~ '[^[:space:]]'
+            WHERE binding->>'stimulus_id' ~ '[^#{SQL_SPACE}]'
               AND NOT (#{permission} AND EXISTS (
                 SELECT 1 FROM (VALUES #{TEXT_VALUES}) AS candidate(value)
                 WHERE jsonb_typeof(value) = 'string'
-                  AND (value #>> '{}') ~ '[^[:space:]]'
-                  AND (value #>> '{}') !~ '^[[:space:]]*/[^/]+/[[:space:]]*$'
+                  AND (value #>> '{}') ~ '[^#{SQL_SPACE}]'
+                  AND (value #>> '{}') !~ '^[#{SQL_SPACE}]*/[^/]+/[#{SQL_SPACE}]*$'
                   AND octet_length(value #>> '{}') <= #{MAX_BYTES}
               ))
           ))
@@ -50,10 +53,12 @@ module MekaV2
         return [] if sources.empty?
 
         local = local_text_tts_enabled?
-        sources.select do |spec|
-          permitted = spec.fetch("allow_direct_tts") { definition(spec)["allow_direct_tts"] }
-          (local || permitted == true) && transcript(spec).present?
-        end
+        sources.select { |spec| playable?(spec, local: local) }
+      end
+
+      def playable?(spec, local: local_text_tts_enabled?)
+        permitted = spec.fetch("allow_direct_tts") { definition(spec)["allow_direct_tts"] }
+        (local || permitted == true) && transcript(spec).present?
       end
 
       def definition(spec)

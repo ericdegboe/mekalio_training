@@ -47,7 +47,7 @@ module MekaV2
       end
     end
 
-    def verify!(exercise, entry)
+    def verify!(exercise, entry, before_edition: nil)
       levels = exercise.review_levels
       raise ReviewEvidence::Invalid, "Justificatif illisible · #{exercise.code}" unless levels.is_a?(Hash)
       receipt = levels["receipt"]
@@ -55,10 +55,21 @@ module MekaV2
         return if levels == Exercise.column_defaults.fetch("review_levels")
         raise ReviewEvidence::Invalid, "Niveaux sans justificatif · #{exercise.code}"
       end
+      version = exercise.version_number
+      if before_edition
+        code = exercise.curriculum_unit.code
+        raise ReviewEvidence::Invalid, "Historique incompatible" unless
+          CatalogueEditions.for_unit(code).include?(before_edition) && before_edition.version == version + 1
+        # The receipt still names the exact prior source and Rails revisions.
+        version = Sources.sealed_version(exercise.provenance.fetch("lot"), code)
+      end
       expected_receipt = entry&.receipt
       valid = entry && receipt.is_a?(Hash) && receipt.slice(*expected_receipt.keys) == expected_receipt &&
-        entry.matches?(exercise.curriculum_unit.code, exercise.provenance["revision"], exercise.revision, exercise.version_number) &&
-        receipt["content_sha256"] == fingerprint(exercise) && receipt["recorded_by_id"].is_a?(Integer) &&
+        entry.matches?(exercise.curriculum_unit.code, exercise.provenance["revision"], exercise.revision, version,
+          variants_version: exercise.version_number) &&
+        (receipt["content_sha256"] == fingerprint(exercise) ||
+          CatalogueEditions.retained_fingerprint?(exercise, receipt["content_sha256"])) &&
+        receipt["recorded_by_id"].is_a?(Integer) &&
         timestamp?(receipt["recorded_at"]) &&
         entry.passed? == (exercise.status != "draft") && LABELS.key?(exercise.status) &&
         !exercise.publication_allowed && (!exercise.training_allowed || TrainingPolicy.authorized?(exercise))

@@ -15,17 +15,20 @@ PGOPTIONS='-c default_transaction_read_only=on' bin/rails meka_v2:reviews
 
 | Preuve de la révision courante | Exercices | Cartes |
 | --- | ---: | ---: |
-| Réponse de référence historique | 3 126 | 3 126 |
+| Réponse de référence historique | 3 102 | 3 102 |
 | Relecture à l’aveugle | 151 | 604 |
 | Arbitrage | 2 | 8 |
-| Contre-vérification après correction | 15 | 60 |
-| **Total** | **3 294** | **3 798** |
+| Contre-vérification après correction | 39 | 156 |
+| **Total** | **3 294** | **3 870** |
 
 Pour un import neuf, la simulation propose 3 294 passages à `reviewed`. Après consolidation, elle doit proposer zéro changement. Dans les deux cas, les 37 996 sondes doivent passer et les listes `stale` et `needs_review` rester vides. Les 549 cours et les 549 unités gardent leur statut propre.
 
 ## Origine des preuves
 
-- Le [registre historique](../vendor/meka_v2/reviews/gemini_references_v1.json) rassemble les réponses de référence de Gemini issues de 65 fichiers. Il conserve les origines, leurs SHA-256, les identifiants et les révisions. Le niveau `pedagogy_and_language` reste `pending` pour ces 3 126 réponses.
+- Le [rapprochement des quatre unités](../vendor/meka_v2/reviews/pilote_4.json) relie chaque ancienne preuve à la révision de son exercice et à l’empreinte de son cours. Les 24 références et 72 variantes totalisent 96 cartes. Six références disposaient déjà de quatre cartes chacune. Pour les 18 autres, l’intégration de trois variantes par référence ajoute 54 cartes distinctes. Seuls les quatre exercices inscrits dans l’[autorisation renouvelée](MEKA-V2-SFT-ACTIVATION.md) retrouvent leurs droits d’entraînement dans ces unités.
+
+- Le [registre historique](../vendor/meka_v2/reviews/gemini_references_v1.json) conserve 3 126 réponses de référence issues de 65 fichiers. Les 3 102 références encore justifiées par ce seul registre gardent le niveau `pedagogy_and_language` à `pending` jusqu’à approbation individuelle.
+- Le [rapprochement CE2-5.2](../vendor/meka_v2/reviews/ce2_5_2.json) relie les six anciennes révisions de `M-CE2-M05` aux nouvelles. Astra a contrôlé les 24 cartes à l’aveugle, soit 56 champs. Les six références remplacent les six preuves historiques correspondantes et les variantes ajoutent 18 cartes distinctes. Les deux corrections de durée et leurs variantes ont aussi un contrôle des unités dans le texte. Les quatre autres références changent de révision avec le lot. Toute édition locale ultérieure dépasse la version 2 couverte par ces preuves.
 - Le [lot des 168 exercices](../../docs/validation_catalogue/gemini_168_v1/RAPPORT_VALIDATION.md) couvre une référence et trois variantes par exercice. Les 15 exercices corrigés font partie de ces 168. Chaque carte compte une seule fois.
 - Pour le [correctif](../../docs/validation_catalogue/gemini_15_correctif_v1/RAPPORT_VALIDATION.md), Gemini a fourni l’auto-vérification. Le [registre de rapprochement](../vendor/meka_v2/reviews/rapprochement_15_v1.json) associe la révision Rails antérieure à la nouvelle révision source et à la révision Rails synchronisée. Le justificatif distingue l’auteur et la contre-vérification d’Astra. [ReviewEvidence](../app/services/meka_v2/review_evidence.rb) vérifie les lots, les réponses et les identifiants.
 

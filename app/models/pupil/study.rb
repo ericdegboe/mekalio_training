@@ -6,6 +6,8 @@ module Pupil
     has_many :turns, inverse_of: :study, dependent: :delete_all
 
     def last_submission
+      return if resolved_variant && phase == "exercise" && errors_count.zero?
+
       turn = turns.order(turn_index: :desc).first
       turn if turn&.submitted_answer && turn.exercise_id == exercise_id
     end

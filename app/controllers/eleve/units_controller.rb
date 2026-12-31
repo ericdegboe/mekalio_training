@@ -2,7 +2,7 @@ module Eleve
   class UnitsController < BaseController
     before_action :require_profile
     before_action :load_unit
-    before_action :load_study, except: %i[show start]
+    before_action :load_study, except: %i[show start example_audio]
 
     def show
       @study = profile.studies.find_by(curriculum_unit: @unit)
@@ -13,7 +13,14 @@ module Eleve
       @course_preview = MekaV2::VisualMaterial.course(@lesson, "visual") if @unit.grade_level.code == "CI"
       @course_preview&.merge!("courseUnit" => @unit.code) if @unit.subject == "CT"
       @course_board = MekaV2::Pupil::ReaderBoard.course(@lesson, theme: pupil_theme, constructed: params[:construction] == "1") unless @course_preview
-      @guided_example = first_guided_example
+      examples = MekaV2::Pupil::GuidedExample.new(@lesson, theme: pupil_theme)
+      @example_count = examples.count
+      @example_number = params[:exemple].to_s.to_i
+      @example_number = 1 unless (1..@example_count).cover?(@example_number)
+      @guided_example = @example_count.positive? ? examples.fetch(@example_number - 1) : first_guided_example
+      if @guided_example&.dig("reading")&.listening
+        @example_ticket = @lesson.signed_id(expires_in: 2.hours, purpose: example_purpose(@example_number))
+      end
     end
 
     def start
@@ -48,29 +55,39 @@ module Eleve
     end
 
     def gesture
+      if params[:support_action].present?
+        @study.with_lock do
+          @study.consume!(params[:turn])
+          support = MekaV2::Pupil::AdaptiveSupport.for(@task, @study, theme: pupil_theme)
+          raise MekaV2::Pupil::StudyFlow::Stale unless support
+          support.act!(params[:support_action])
+          @study.save!
+        end
+        return redirect_to practice_eleve_unit_path(@unit), status: :see_other
+      end
+
       position = Integer(params[:position].to_s, 10, exception: false)
+      inline = request.xhr? && MekaV2::Pupil::ReaderBoard::INLINE_UNITS.include?(@unit.code)
       @study.with_lock do
         raise MekaV2::Pupil::StudyFlow::Stale unless %w[exercise proof].include?(@study.phase) &&
-          position&.between?(0, 63) && @study.observations.size < 24
+          position&.between?(0, 63)
         @study.consume!(params[:turn])
-        board = MekaV2::Pupil::ReaderBoard.new(@study.presented_exercise, theme: pupil_theme, moves: @study.observations).call
-        raise MekaV2::Pupil::StudyFlow::Stale unless board.fetch("moves")[position]
-        inputs = board.dig("controls", position, "inputs") || []
-        values = params.fetch(:coordinates, [])
-        raise MekaV2::Pupil::StudyFlow::Stale unless values.is_a?(Array) && values.size == inputs.size
-
-        coordinates = inputs.each_with_index.map do |(_, maximum, minimum), i|
-          number = Integer(values[i].to_s, 10, exception: false)
-          raise MekaV2::Pupil::StudyFlow::Stale unless number&.between?(minimum || 0, maximum)
-          number
+        state = @study.observations.grep(Hash)
+        updated, result, unchanged = MekaV2::Pupil::BoardGesture.apply(@study.presented_exercise,
+          theme: pupil_theme, moves: @study.observations.grep(String), position: position, values: params.fetch(:coordinates, []))
+        if unchanged
+          @gesture_notice = "Ton tracé est déjà à cet endroit. Tu peux choisir une autre position."
+          flash[:alert] = @gesture_notice unless inline
         end
-        updated = @study.observations + [["p2", position, *coordinates].join(":")]
-        result = MekaV2::Pupil::ReaderBoard.new(@study.presented_exercise, theme: pupil_theme, moves: updated).call
-        raise MekaV2::Pupil::StudyFlow::Stale if result == MekaV2::Pupil::ReaderBoard::EMPTY
-        @study.update!(observations: updated)
+        @study.update!(observations: updated + state)
+        @board = result
+      end
+      if inline
+        prepare_coverage
+        return render partial: "board"
       end
       redirect_to practice_eleve_unit_path(@unit), status: :see_other
-    rescue MekaV2::Pupil::StudyFlow::Stale
+    rescue MekaV2::Pupil::StudyFlow::Stale, MekaV2::Pupil::AdaptiveSupport::Unavailable
       stale_turn
     end
 
@@ -80,14 +97,38 @@ module Eleve
       slot = Integer(params[:slot].to_s, 10, exception: false)
       return head :not_found if @task.audio_blocked? || !slot&.between?(0, @task.clips.size - 1)
 
-      clip = @task.clips.fetch(slot)
-      bytes = MekaV2::Pupil::Voice.synthesize(MekaV2::Pupil::Voice.transcript(clip))
-      return head :service_unavailable unless bytes
+      play_clip(@task.clips.fetch(slot))
+    end
 
-      send_data bytes, type: "audio/wav", disposition: "inline"
+    # The lesson has no exercise turn. Bind its short-lived ticket to
+    # the current pupil, visible unit, edition and particular example.
+    def example_audio
+      return head :not_found unless @unit.subject == "READ"
+
+      @lesson = @unit.lessons.order(version_number: :desc).first!
+      number = params[:exemple].to_i
+      return head :not_found unless Lesson.find_signed(params[:ticket].to_s, purpose: example_purpose(number)) == @lesson
+
+      reading = MekaV2::Pupil::ReadingExample.new(@lesson, number - 1)
+      slot = Integer(params[:slot].to_s, 10, exception: false)
+      return head :not_found unless slot&.between?(0, reading.clips.size - 1)
+
+      play_clip(reading.clips.fetch(slot))
     end
 
     private
+
+    def example_purpose(number)
+      "lecture/#{profile.id}/#{@unit.id}/#{@lesson.cache_key_with_version}/#{number}"
+    end
+
+    def play_clip(clip)
+      bytes = MekaV2::Pupil::Voice.synthesize(MekaV2::Pupil::Voice.transcript(clip))
+      return head :service_unavailable unless bytes
+
+      response.headers["Cache-Control"] = "private, no-store"
+      send_data bytes, type: "audio/wav", disposition: "inline"
+    end
 
     def programme = MekaV2::Pupil::Programme
 
@@ -99,7 +140,7 @@ module Eleve
       @study = profile.studies.includes(exercise: :lesson).find_by(curriculum_unit: @unit)
       return redirect_to eleve_unit_path(@unit), status: :see_other unless @study
 
-      @task = MekaV2::Pupil::Task.new(@study.presented_exercise)
+      @task = MekaV2::Pupil::Task.new(@study.presented_exercise, study: @study)
     end
 
     def flow = MekaV2::Pupil::StudyFlow.new(@study, theme: pupil_theme)
@@ -125,7 +166,17 @@ module Eleve
         example["answer"].is_a?(String) && example["answer"].present? && problem.present? &&
           situations.none? { |scene| problem.include?(scene) }
       end
-      return worked if worked
+      if worked
+        return worked unless @unit.subject == "READ"
+
+        index = @lesson.worked_examples.index(worked)
+        board = MekaV2::Pupil::ReaderBoard.reading_example(@lesson, index, theme: pupil_theme)
+        if @unit.code == "R-CM1-T07" && board["document"]
+          example = @lesson.autonomy_contract.fetch("lesson_cards").find { |card| card["slot"] == "example" && card["index"] == index + 1 }
+          worked = worked.merge("steps" => MekaV2::Pupil::ReadingDocument.book_steps(worked.fetch("steps"), example.fetch("data")))
+        end
+        return worked.merge("board" => board)
+      end
 
       # Native levels can share an instruction with a task while using a
       # different set of measurements. Only show them with their own board.
@@ -159,14 +210,28 @@ module Eleve
 
     def prepare
       @next_unit = programme.next_unit(@unit)
+      @support = MekaV2::Pupil::AdaptiveSupport.for(@task, @study, theme: pupil_theme)
       @board = MekaV2::Pupil::ReaderBoard::EMPTY
       if %w[exercise proof].include?(@study.phase) && !@task.audio_blocked? && @task.clips.empty?
-        @board = MekaV2::Pupil::ReaderBoard.new(@task.exercise, theme: pupil_theme, moves: @study.observations).call
-        support = @task.support
-        @coverage = @task.table_coverage(support) if support&.dig("type") == "tableau"
+        @board = @task.board(theme: pupil_theme, moves: @study.observations.grep(String))
+        @support = nil if @support&.physical? && @board.fetch("drawings").empty?
+        prepare_coverage
       end
       @submission = @study.last_submission
       @guidance = flow.guidance(@task)
+      @steps = matching_visual_steps if @support && @study.phase == "demonstration"
+    end
+
+    def matching_visual_steps
+      steps = MekaV2::Pupil::VisualDemonstration.new(@support).steps
+      steps if @guidance == steps
+    rescue MekaV2::Pupil::AdaptiveSupport::Unavailable
+      nil
+    end
+
+    def prepare_coverage
+      support = @task.support
+      @coverage = @task.table_coverage(support) if support&.dig("type") == "tableau"
     end
 
     def stale_turn

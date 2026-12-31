@@ -1,0 +1,34 @@
+<% if document["rows"] %>
+  <div class="pupil-table pupil-records" role="region" tabindex="0" aria-label="<%= document.fetch("title") %>">
+    <table>
+      <caption><%= document.fetch("title") %></caption>
+      <colgroup span="1"></colgroup>
+      <% groups = document.fetch("columns").chunk(&:first).to_a %>
+      <% groups.each do |_, cols| %><colgroup span="<%= cols.length %>"></colgroup><% end %>
+      <thead>
+        <tr>
+          <th scope="col" rowspan="2"><%= document.fetch("label") %></th>
+          <% groups.each do |product, cols| %>
+            <th scope="colgroup" colspan="<%= cols.length %>"><%= product %></th>
+          <% end %>
+        </tr>
+        <tr><% document.fetch("columns").each do |_, date| %><th scope="col"><%= date %></th><% end %></tr>
+      </thead>
+      <tbody>
+        <% document.fetch("rows").each do |label, *values| %>
+          <tr><th scope="row"><%= label %></th><% values.each do |value| %><td><%= value %></td><% end %></tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+<% else %>
+  <section class="pupil-documents" aria-label="<%= document["title"] || "Documents à consulter" %>">
+    <% if document["title"] %><h3><%= document["title"] %></h3><% end %>
+    <% document.fetch("cards").each do |heading, *lines| %>
+      <article>
+        <h4><%= heading %></h4>
+        <% lines.each do |line| %><p><%= line %></p><% end %>
+      </article>
+    <% end %>
+  </section>
+<% end %>

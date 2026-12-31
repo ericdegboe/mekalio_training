@@ -1,0 +1,15 @@
+<% frame = local_assigns[:frame] %>
+<% focus = frame ? (frame == 1 ? 0 : 1) : support.step %>
+<% rows = support.rows %>
+<% order = frame ? [[0], [0, 2], [0, 2, 1]].fetch(frame - 1) : (support.view == :fact ? [0, 2, 3, 1] : [0, 2, 1, 3]) %>
+<% stacked = !frame && support.view == :fact %>
+<div class="<%= class_names("aide-facts", "aide-stacked": stacked) %>" role="group" aria-label="Deux étapes à vérifier">
+  <% order.each do |i| %>
+    <% name, phrase = rows.fetch(i) %>
+    <% focused = frame ? (frame < 3 || i == 2) : (focus > 0 && [focus - 1, focus + 1].include?(i)) %>
+    <div class="<%= class_names("aide-fact", "is-focused": focused, "is-source": i < 2) %>">
+      <strong><%= name %></strong>
+      <p><%= phrase %></p>
+    </div>
+  <% end %>
+</div>

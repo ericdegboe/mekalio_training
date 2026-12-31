@@ -596,6 +596,19 @@ class MekaV2RenderingTest < ActionDispatch::IntegrationTest
     hash = sources.inventory(archive, sources::LEGACY_CI_PINS.fetch("MATH")).fetch("index.html")
     math = sources.checked_bytes(sources.catalogue("MATH"), "index.html", hash).force_encoding("UTF-8")
     units = JSON.parse(math.split('id="catalogue">', 2).last.split("</script>", 2).first).fetch("units")
+    # Compare revised CI boards against the republished, signed reader.
+    # All other references stay pinned to the original CI edition.
+    revised = MekaV2::CatalogueEditions.index.keys.grep(/\AM-CI-/)
+    if revised.any?
+      current = sources.read(sources.catalogue("MATH").join("index.html")).force_encoding("UTF-8")
+      entries = JSON.parse(current.split('id="catalogue">', 2).last.split("</script>", 2).first).fetch("units")
+      by_code = entries.index_by { |row| row.dig("unit", "id") }
+      assert_equal revised.sort, (revised & units.map { |row| row.dig("unit", "id") }).sort
+      units = units.map do |unit|
+        code = unit.dig("unit", "id")
+        revised.include?(code) ? by_code.fetch(code) : unit
+      end
+    end
     views = {}
     units.each do |unit|
       next unless unit.dig("unit", "grade") == "CI"

@@ -1,0 +1,19 @@
+<div class="v2 kb lab">
+  <%= render "admin/research/header", title: "Datasets" %>
+  <% if @datasets.empty? %><p>Aucun dataset enregistré.</p><% end %>
+  <% @datasets.each do |dataset| %>
+    <%= link_to admin_research_dataset_path(dataset), class: "card lab-hypothesis" do %>
+      <div class="v2-header">
+        <div class="lab-meta"><strong><%= dataset.code %></strong><%= lab_badge(dataset.status) %></div>
+        <%= admin_icon(:arrow) %>
+      </div>
+      <h2><%= dataset.name %></h2>
+      <div class="lab-meta">
+        <% dataset.coverage_summary.fetch("totals", {}).each do |split, stats| %>
+          <span><%= lab_label(split) %> · <%= stats["items"] %> exemples</span>
+        <% end %>
+        <% if dataset.coverage_summary["warnings"].present? %><span class="badge badge-amber">Couverture à vérifier</span><% end %>
+      </div>
+    <% end %>
+  <% end %>
+</div>

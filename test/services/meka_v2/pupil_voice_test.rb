@@ -39,6 +39,8 @@ class PupilVoiceTest < ActiveSupport::TestCase
       [[sound], true, true],
       [[sound.merge("transcript" => "  \t\n")], true, true],
       [[sound.merge("text" => "\u00A0\u202F")], true, true],
+      [[sound.merge("text" => "\u00A0/ba/\u202F")], true, true],
+      [[sound.merge("stimulus_id" => "\u00A0")], false, false],
       [[direct.merge("stimulus_spec" => false)], true, true],
       [[direct.merge("stimulus_spec" => false, "text" => "Le banc.")], false, false],
       [[sound.merge("text" => " /ba/ ")], true, true],

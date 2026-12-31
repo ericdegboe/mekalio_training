@@ -1,4 +1,7 @@
+import { installAdaptiveSupport } from "meka_renderers/adaptive_supports"
+import { pupilSpeech } from "meka_renderers/pupil_speech"
 import { mountMaterial } from "meka_renderers/material"
+import { mountLocalTool } from "meka_renderers/pupil_tools"
 
 const localVoice = () => {
   const voices = window.speechSynthesis?.getVoices() || []
@@ -22,6 +25,7 @@ function speak(button) {
     node => node.textContent.trim()).filter(Boolean)
   const text = lines.map((line, i) => i === lines.length - 1 || /[.!?…:;]$/.test(line) ? line : line + ".").join(" ")
   if (!text || !synthesis) return
+  if (document.querySelector("[data-aide-board], [data-aide-demo], .aide-lab") && !localVoice()) return
   stopAudio()
   if (activeSpeech === button && synthesis.speaking) {
     if (synthesis.paused) {
@@ -37,13 +41,7 @@ function speak(button) {
   synthesis.cancel()
   activeSpeech?.setAttribute("aria-pressed", "false")
   activeSpeech = button
-  const speech = text.replace(/(\d+)\s*\/\s*(\d+)/g, "$1 sur $2")
-    .replaceAll("×", " fois ").replaceAll("÷", " divisé par ")
-    .replaceAll("=", " égale ").replaceAll("+", " plus ").replaceAll("−", " moins ")
-    .replace(/\s*·\s*/g, ", ").replaceAll("★", " étoile ").replaceAll("○", " rond ")
-    .replaceAll("²", " au carré ").replaceAll("³", " au cube ")
-    .replaceAll("<", " est inférieur à ").replaceAll(">", " est supérieur à ")
-    .replace(/\s+/g, " ").trim()
+  const speech = pupilSpeech(text, { area: !!button.closest("[data-pupil-area]") })
   const utterance = new SpeechSynthesisUtterance(speech)
   utterance.lang = "fr-FR"
   utterance.rate = 0.9
@@ -76,7 +74,7 @@ async function playStimulus(button) {
     }, { once: true })
   }
   const playback = currentAudio
-  const message = button.closest(".pupil-exercise").querySelector(".pupil-audio-message")
+  const message = button.closest(".pupil-exercise, .pupil-example").querySelector(".pupil-audio-message")
   message.hidden = true
   try {
     await playback.audio.play()
@@ -181,7 +179,94 @@ function updateNativeTable(board, material) {
   new MutationObserver(refresh).observe(canvas.shadowRoot, { childList: true, subtree: true, attributes: true, attributeFilter: ["hidden"] })
 }
 
+// Follow the child's own line and column, even when either is wrong.
+// Values, not radio indices, identify the headers in a shuffled question.
+function followCrossing(table) {
+  const form = table.closest(".pupil-exercise")?.querySelector("[data-grading-form]")
+  if (!form) return
+  const choice = name => form.querySelector('input[data-field="' + name + '"]:checked')?.dataset.option
+  const headers = [...table.tHead.rows[0].cells]
+  const highlight = () => {
+    const line = choice("line")
+    const column = choice("column")
+    const x = headers.findIndex(header => header.textContent.trim() === column)
+    for (const row of table.rows) {
+      const selected = row.cells[0].textContent.trim() === line
+      for (const cell of row.cells) {
+        cell.classList.toggle("pupil-track", selected || cell.cellIndex === x)
+        cell.classList.toggle("pupil-intersection", selected && cell.cellIndex === x)
+      }
+    }
+  }
+  form.addEventListener("change", highlight)
+  highlight()
+}
+
+function syncDrawingTables(root) {
+  for (const board of root.querySelectorAll(".pupil-board")) {
+    const pictures = [...board.querySelectorAll("img[data-pupil-repeats-table]")]
+    if (!pictures.length) continue
+    Promise.all(pictures.map(picture => picture.decode())).then(
+      () => board.setAttribute("data-pupil-table-covered", ""),
+      () => board.setAttribute("data-pupil-board-failed", "")
+    )
+  }
+}
+
+// Only post the gesture. Typed answers stay in their original DOM controls,
+// never in storage, in the drawing request or in a separate draft.
+async function moveDrawing(event) {
+  const board = event.currentTarget
+  const form = event.target
+  const answer = board.closest(".pupil-exercise").querySelector("form[data-grading-form]")
+  if (!answer || !form.closest(".pupil-gestures")) return
+  event.preventDefault()
+  if (board.ariaBusy === "true") return
+
+  const submit = answer.querySelector("[type=submit]")
+  const controls = [...board.querySelectorAll("button:enabled,select:enabled")]
+  const data = new FormData(form)
+  const name = event.submitter?.getAttribute("aria-label") || event.submitter?.textContent
+  board.ariaBusy = "true"
+  submit.disabled = true
+  controls.forEach(item => { item.disabled = true })
+  try {
+    const response = await fetch(form.action, { method: "POST", body: data, mode: "same-origin",
+      headers: { "X-Requested-With": "XMLHttpRequest" } })
+    if (response.redirected) return location.assign(response.url)
+    if (!response.ok) throw new Error("gesture")
+    const updated = document.createElement("template")
+    updated.innerHTML = await response.text()
+    const token = updated.content.querySelector(".pupil-gestures input[name=turn]")
+    if (!token) throw new Error("turn")
+    answer.querySelector("input[name=turn]").value = token.value
+    board.replaceChildren(updated.content)
+    syncDrawingTables(board)
+    // A toggle can change its name (trace → erase). Return to its slot
+    // unless the pupil has already moved on to the answer while waiting.
+    if (document.activeElement === document.body) {
+      const next = [...board.querySelectorAll("button:enabled")]
+      const same = next.find(button => (button.getAttribute("aria-label") || button.textContent) === name)
+      const slot = next.find(button => button.form?.elements.namedItem("position")?.value === data.get("position"))
+      const focus = same || slot || next[0]
+      focus?.focus({ preventScroll: true })
+    }
+  } catch {
+    controls.forEach(item => { item.disabled = false })
+    const notice = board.querySelector("[role=status]") || document.createElement("p")
+    notice.setAttribute("role", "status")
+    notice.textContent = "Le dessin n’a pas pu être actualisé. Réessaie."
+    board.append(notice)
+  } finally {
+    board.ariaBusy = "false"
+    submit.disabled = false
+  }
+}
+
 function openCahier() {
+  document.querySelector("[data-inline-board]")?.addEventListener("submit", moveDrawing)
+  for (const table of document.querySelectorAll("table[data-crossing]")) followCrossing(table)
+  for (const root of document.querySelectorAll("[data-local-tool]")) mountLocalTool(root)
   for (const form of document.querySelectorAll("[data-active-grade]")) {
     // Keep the manual action if a selection changed while the module loaded.
     const pending = form.querySelector("option:checked:not([selected])")
@@ -210,14 +295,8 @@ function openCahier() {
       board?.setAttribute("data-pupil-board-failed", "")
     })
   }
-  for (const board of document.querySelectorAll(".pupil-board")) {
-    const pictures = [...board.querySelectorAll("img[data-pupil-repeats-table]")]
-    if (!pictures.length) continue
-    Promise.all(pictures.map(picture => picture.decode())).then(
-      () => board.setAttribute("data-pupil-table-covered", ""),
-      () => board.setAttribute("data-pupil-board-failed", "")
-    )
-  }
+  syncDrawingTables(document)
+  installAdaptiveSupport({ localVoice, speak })
   const automatic = document.querySelector("[data-automatic=true] [data-speak]")
   if (automatic && window.speechSynthesis) {
     const pending = new AbortController()

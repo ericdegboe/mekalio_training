@@ -1,0 +1,331 @@
+# Affichage élève seulement. Symboles contrôlés par référence et champ, sans valeurs attendues.
+# Les versions supplémentaires indiquent les graines relues dans la même banque.
+M-CE1-M01-METRE1: { decimetres: "dm", centimetres: "cm", versions: [5, 10, 15] }
+M-CE1-M01-METRE2: { decimetres: "dm", centimetres: "cm", versions: [5, 10, 15] }
+M-CE1-M01-REGLE1: { longueur: "cm", versions: [5, 10, 15] }
+M-CE1-M01-REGLE2: { longueur: "cm", versions: [5, 10, 15] }
+M-CE1-M01-TRAITS1: { longueur: "mm", versions: [5, 10, 15] }
+M-CE1-M01-TRAITS2: { longueur: "mm", versions: [5, 10, 15] }
+M-CE1-M02-BORNES1: { metres: "m", versions: [5, 10, 15] }
+M-CE1-M02-BORNES2: { metres: "m", versions: [5, 10, 15] }
+M-CE1-M02-HALTE1: { kilometres: "km", metres: "m", versions: [5, 10, 15] }
+M-CE1-M02-HALTE2: { kilometres: "km", metres: "m", versions: [5, 10, 15] }
+M-CE1-M02-ROUTE1: { metres: "m", versions: [5, 10, 15] }
+M-CE1-M02-ROUTE2: { metres: "m", versions: [5, 10, 15] }
+M-CE1-M03-DOSES1: { litres: "L", versions: [5, 10, 15] }
+M-CE1-M03-DOSES2: { litres: "L", centilitres: "cL", versions: [5, 10, 15] }
+M-CE1-M03-JUS1: { volume: "cL", versions: [5, 10, 15] }
+M-CE1-M03-JUS2: { volume: "mL", versions: [5, 10, 15] }
+M-CE1-M04-BALANCE1: { g: "g", versions: [5, 10, 15] }
+M-CE1-M04-BALANCE2: { g: "g", versions: [5, 10, 15] }
+M-CE1-M04-KILO1: { ajout: "g", versions: [5, 10, 15] }
+M-CE1-M04-KILO2: { ajout: "g", versions: [5, 10, 15] }
+M-CE1-M04-PESEE1: { g: "g", versions: [5, 10, 15] }
+M-CE1-M04-PESEE2: { kg: "kg", g: "g", versions: [5, 10, 15] }
+M-CE1-M05-BOISSON1: { ecart: "cL", versions: [11, 20, 31] }
+M-CE1-M05-BOISSON2: { ecart: "L", versions: [10, 21, 30] }
+M-CE1-M05-POIDS1: { ecart: "g", versions: [11, 20, 31] }
+M-CE1-M05-POIDS2: { ecart: "kg", versions: [10, 21, 30] }
+M-CE1-M05-TAILLE1: { ecart: "cm", versions: [11, 20, 31] }
+M-CE1-M05-TAILLE2: { ecart: "m", versions: [10, 21, 30] }
+M-CE1-M07-DEMIE1: { heure: "h", minute: "min", versions: [5, 10, 15] }
+M-CE1-M07-DEMIE2: { heure: "h", minute: "min", versions: [5, 10, 15] }
+M-CE1-M07-HEURE1: { heure: "h", minute: "min", versions: [5, 10, 15] }
+M-CE1-M07-HEURE2: { heure: "h", minute: "min", versions: [5, 10, 15] }
+M-CE1-M07-MINUTES1: { heure: "h", minute: "min", versions: [5, 10, 15] }
+M-CE1-M07-MINUTES2: { heure: "h", minute: "min", versions: [5, 10, 15] }
+M-CE1-M08-PAIEMENT1: { total: "FCFA", rendue: "FCFA", versions: [5, 10, 15] }
+M-CE1-M08-PAIEMENT2: { total: "FCFA", rendue: "FCFA", versions: [5, 10, 15] }
+M-CE1-M08-RENDU1: { rendue: "FCFA", versions: [5, 10, 15] }
+M-CE1-M08-RENDU2: { rendue: "FCFA", versions: [5, 10, 15] }
+M-CE1-M09-BORDURE1: { tour: "cm", versions: [5, 10, 15] }
+M-CE1-M09-BORDURE2: { premier: "cm", tour: "cm", versions: [5, 10, 15] }
+M-CE1-M09-CADRE1: { premier: "cm", tour: "cm", versions: [5, 10, 15] }
+M-CE1-M09-CADRE2: { premier: "cm", tour: "cm", versions: [5, 10, 15] }
+M-CE1-M09-CARRE1: { tour: "cm", versions: [5, 10, 15] }
+M-CE1-M09-CARRE2: { tour: "cm", versions: [5, 10, 15] }
+M-CE1-P04-COMMANDE1: { prix: "FCFA", versions: [9, 14, 31] }
+M-CE1-P04-COMMANDE2: { prix: "FCFA", versions: [13, 22, 35] }
+M-CE1-P04-CRAYONS1: { prix: "FCFA", versions: [50, 77, 126] }
+M-CE1-P04-CRAYONS2: { prix: "FCFA", versions: [179, 204, 167] }
+M-CE1-P04-MARCHE1: { prix: "FCFA", versions: [26, 37, 62] }
+M-CE1-P04-MARCHE2: { prix: "FCFA", versions: [27, 36, 63] }
+M-CE1-P05-BILAN1: { frais: "FCFA", prix: "FCFA", versions: [81, 142, 103] }
+M-CE1-P05-BILAN2: { frais: "FCFA", prix: "FCFA", versions: [61, 142, 87] }
+M-CE1-P05-FRAIS1: { prix: "FCFA", versions: [33, 70, 91] }
+M-CE1-P05-FRAIS2: { frais: "FCFA", prix: "FCFA", versions: [61, 114, 143] }
+M-CE1-P05-TICKETS1: { prix: "FCFA", versions: [163, 236, 279] }
+M-CE1-P05-TICKETS2: { prix: "FCFA", versions: [122, 205, 278] }
+M-CE1-P06-DESSIN1: { nombre: "cm", versions: [106, 173, 222] }
+M-CE1-P06-DESSIN2: { nombre: "cm", versions: [163, 180, 279] }
+M-CE1-P06-ECART1: { nombre: "cm", versions: [138, 197, 254] }
+M-CE1-P06-ECART2: { nombre: "cm", versions: [99, 164, 271] }
+M-CE2-C09-PARTAGER1: { moitie: "cm", quart: "cm" }
+M-CE2-C09-PARTAGER2: { moitie: "cm", quart: "cm" }
+M-CE2-C09-REUNIR1: { double: "cm", quadruple: "cm" }
+M-CE2-C09-REUNIR2: { double: "cm", quadruple: "cm" }
+M-CE2-C09-RUBANS1: { ruban: "cm", trois: "cm" }
+M-CE2-C09-RUBANS2: { ruban: "cm", quatre: "cm" }
+M-CE2-G02-PARTAGER1: { moitie: "cm" }
+M-CE2-G02-PARTAGER2: { moitie: "cm" }
+M-CE2-G07-ROULEAU1: { diametre: "cm" }
+M-CE2-G07-ROULEAU2: { rayon: "cm" }
+M-CE2-G08-CASE2: { valeur: "kg", somme: "kg" }
+M-CE2-M01-RANGS1: { mesure: "mm", versions: [3] }
+M-CE2-M01-RANGS1-V1: { mesure: "dm" }
+M-CE2-M01-RANGS1-V2: { mesure: "m" }
+M-CE2-M01-RANGS2: { mesure: "km", versions: [3] }
+M-CE2-M01-RANGS2-V1: { mesure: "m" }
+M-CE2-M01-RANGS2-V2: { mesure: "dam" }
+M-CE2-M01-TRAJET1: { premiere: "cm", total: "cm" }
+M-CE2-M01-TRAJET2: { premiere: "m", total: "m" }
+M-CE2-M02-RESERVE1: { mesure: "daL", versions: [3] }
+M-CE2-M02-RESERVE1-V1: { mesure: "hL" }
+M-CE2-M02-RESERVE1-V2: { mesure: "L" }
+M-CE2-M02-RESERVE2: { mesure: "L", versions: [1] }
+M-CE2-M02-RESERVE2-V2: { mesure: "hL" }
+M-CE2-M02-RESERVE2-V3: { mesure: "hL" }
+M-CE2-M02-REUNIR1: { premiere: "cL", total: "cL" }
+M-CE2-M02-REUNIR2: { premiere: "L", seconde: "L", total: "L" }
+M-CE2-M02-VERSER1: { mesure: "mL", versions: [] }
+M-CE2-M02-VERSER1-V1: { mesure: "dL" }
+M-CE2-M02-VERSER1-V2: { mesure: "cL" }
+M-CE2-M02-VERSER1-V3: { mesure: "cL" }
+M-CE2-M02-VERSER2: { mesure: "L", versions: [3] }
+M-CE2-M02-VERSER2-V1: { mesure: "cL" }
+M-CE2-M02-VERSER2-V2: { mesure: "mL" }
+M-CE2-M03-CHARGE1: { mesure: "kg", versions: [3] }
+M-CE2-M03-CHARGE1-V1: { mesure: "t" }
+M-CE2-M03-CHARGE1-V2: { mesure: "t" }
+M-CE2-M03-CHARGE2: { riz: "kg", mil: "kg", total: "kg" }
+M-CE2-M03-LEGER1: { mesure: "cg", versions: [] }
+M-CE2-M03-LEGER1-V1: { mesure: "dg" }
+M-CE2-M03-LEGER1-V2: { mesure: "dg" }
+M-CE2-M03-LEGER1-V3: { mesure: "mg" }
+M-CE2-M03-LEGER2: { mesure: "mg", versions: [] }
+M-CE2-M03-LEGER2-V1: { mesure: "cg" }
+M-CE2-M03-LEGER2-V2: { mesure: "g" }
+M-CE2-M03-LEGER2-V3: { mesure: "g" }
+M-CE2-M03-PESEE1: { mesure: "dag", versions: [1, 3] }
+M-CE2-M03-PESEE1-V2: { mesure: "kg" }
+M-CE2-M03-PESEE2: { mesure: "kg", versions: [3] }
+M-CE2-M03-PESEE2-V1: { mesure: "g" }
+M-CE2-M03-PESEE2-V2: { mesure: "g" }
+M-CE2-M04-CAISSE1: { grammes: "g", pesee: "g" }
+M-CE2-M04-CAISSE2: { grammes: "g", pesee: "g" }
+M-CE2-M04-PLEIN1: { pesee: "g" }
+M-CE2-M04-PLEIN2: { pesee: "g" }
+M-CE2-M04-VIDE1: { pesee: "g" }
+M-CE2-M04-VIDE2: { grammes: "g", pesee: "g" }
+M-CE2-M05-ECART1: { minutes: "min" }
+M-CE2-M05-ECART2: { heures: "h", minutes: "min" }
+M-CE2-M05-INSTANT1: { heures: "h", minutes: "min", secondes: "s" }
+M-CE2-M05-INSTANT2: { heures: "h", minutes: "min", secondes: "s" }
+M-CE2-M05-SECONDES1: { minutes: "min", secondes: "s" }
+M-CE2-M05-SECONDES2: { heures: "h", minutes: "min", secondes: "s" }
+M-CE2-M07-CARRE1: { cote: "cm" }
+M-CE2-M07-CARRE2: { tour: "m", cote: "m" }
+M-CE2-M07-RECTANGLE1: { demi: "m", cote: "m" }
+M-CE2-M07-RECTANGLE2: { largeur: "cm", demi: "cm", cote: "cm" }
+M-CE2-M07-TRIANGLE1: { connus: "cm", cote: "cm" }
+M-CE2-M07-TRIANGLE2: { connus: "m", cote: "m" }
+M-CE2-M08-GRILLE1: { aire: "cm²", versions: [3] }
+M-CE2-M08-GRILLE1-V1: { aire: "dm²" }
+M-CE2-M08-GRILLE1-V2: { aire: "dm²" }
+M-CE2-M08-GRILLE2: { aire: "m²", versions: [3] }
+M-CE2-M08-GRILLE2-V1: { aire: "dm²" }
+M-CE2-M08-GRILLE2-V2: { aire: "dm²" }
+M-CE2-M08-PAVAGE1: { aire: "cm²" }
+M-CE2-M08-PAVAGE2: { aire: "dm²" }
+M-CE2-M09-ALIGNE1: { converti: "dm", versions: [1] }
+M-CE2-M09-ALIGNE1-V2: { converti: "cm" }
+M-CE2-M09-ALIGNE1-V3: { converti: "cm" }
+M-CE2-M09-ALIGNE2: { converti: "m", versions: [3] }
+M-CE2-M09-ALIGNE2-V1: { converti: "dm" }
+M-CE2-M09-ALIGNE2-V2: { converti: "dm" }
+M-CE2-M09-DECOUPE1: { converti: "dm", versions: [3] }
+M-CE2-M09-DECOUPE1-V1: { converti: "cm" }
+M-CE2-M09-DECOUPE1-V2: { converti: "cm" }
+M-CE2-M09-DECOUPE2: { converti: "cm", versions: [1] }
+M-CE2-M09-DECOUPE2-V2: { converti: "dm" }
+M-CE2-M09-DECOUPE2-V3: { converti: "dm" }
+M-CE2-N07-COMPARER2: { longueur: "cm", versions: [11, 21, 30] }
+M-CE2-N07-TOUT1: { longueur: "cm", versions: [5, 10, 15] }
+M-CE2-P03-ECART2: { corrige: "FCFA" }
+M-CE2-P03-ESSAI2: { prevision: "FCFA" }
+M-CE2-P06-BILAN1: { ecart: "FCFA" }
+M-CE2-P06-BILAN2: { ecart: "FCFA" }
+M-CE2-P06-EQUILIBRE1: { cout: "FCFA", benefice: "FCFA", perte: "FCFA" }
+M-CE2-P06-EQUILIBRE2: { cout: "FCFA", benefice: "FCFA", perte: "FCFA" }
+M-CE2-P06-FRAIS1: { cout: "FCFA", ecart: "FCFA" }
+M-CE2-P06-FRAIS2: { cout: "FCFA", ecart: "FCFA" }
+M-CE2-P07-ACHAT1: { achat: "FCFA" }
+M-CE2-P07-ACHAT2: { frais: "FCFA", achat: "FCFA" }
+M-CE2-P07-FRAIS1: { frais: "FCFA" }
+M-CE2-P07-FRAIS2: { frais: "FCFA", transport: "FCFA" }
+M-CE2-P07-VENTE1: { cout: "FCFA", vente: "FCFA" }
+M-CE2-P07-VENTE2: { cout: "FCFA", vente: "FCFA" }
+M-CE2-P08-COMPARER1: { ecart: "FCFA" }
+M-CE2-P08-COMPARER2: { ressources: "FCFA", ecart: "FCFA" }
+M-CE2-P08-REGROUPER1: { ressources: "FCFA", ecart: "FCFA" }
+M-CE2-P08-REGROUPER2: { depenses: "FCFA", ecart: "FCFA" }
+M-CE2-P08-SALAIRE1: { ressources: "FCFA", ecart: "FCFA" }
+M-CE2-P08-SALAIRE2: { ressources: "FCFA", ecart: "FCFA" }
+M-CM1-C07-CENTIEME1: { longueur: "m" }
+M-CM1-C07-CENTIEME2: { longueur: "m" }
+M-CM1-C07-DIXIEME1: { longueur: "m" }
+M-CM1-C07-DIXIEME2: { longueur: "m" }
+M-CM1-C07-MILLIEME1: { longueur: "m" }
+M-CM1-C07-MILLIEME2: { longueur: "m" }
+M-CM1-C08-CENTIEME1: { quotient: "L" }
+M-CM1-C08-CENTIEME2: { quotient: "L" }
+M-CM1-C08-DIXIEME1: { quotient: "L" }
+M-CM1-C08-DIXIEME2: { quotient: "L" }
+M-CM1-C08-MILLIEME1: { quotient: "L" }
+M-CM1-C08-MILLIEME2: { quotient: "L" }
+M-CM1-C09-ECHELLE1: { longueur: "m" }
+M-CM1-C09-ECHELLE2: { longueur: "m" }
+M-CM1-C09-PART1: { longueur: "m" }
+M-CM1-C09-PART2: { longueur: "m" }
+M-CM1-C09-RANG1: { longueur: "m" }
+M-CM1-C09-RANG2: { longueur: "m" }
+M-CM1-G02-LIR1: { angle: "°" }
+M-CM1-G02-LIR2: { angle: "°" }
+M-CM1-G02-ORI1: { angle: "°" }
+M-CM1-G02-ORI2: { angle: "°" }
+M-CM1-G06-BTE1: { largeur: "cm", profondeur: "cm" }
+M-CM1-G06-BTE2: { largeur: "cm", profondeur: "cm" }
+M-CM1-G07-TAB2: { premiere: "mm", deuxieme: "mm", troisieme: "mm" }
+M-CM1-G09-DEM1: { angle: "°" }
+M-CM1-G09-DEM2: { angle: "°" }
+M-CM1-G09-EXT1: { angle: "°", suite: "°" }
+M-CM1-G09-EXT2: { angle: "°", suite: "°" }
+M-CM1-G09-MAN1: { angle: "°" }
+M-CM1-G09-MAN2: { angle: "°" }
+M-CM1-M01-FIL1: { mesure: "cm", versions: [1, 2] }
+M-CM1-M01-FIL1-V3: { mesure: "mm" }
+M-CM1-M01-FIL2: { mesure: "km" }
+M-CM1-M01-JUS1: { mesure: "L" }
+M-CM1-M01-JUS2: { mesure: "L" }
+M-CM1-M01-PES1: { mesure: "kg" }
+M-CM1-M01-PES2: { mesure: "t", versions: [1, 2] }
+M-CM1-M01-PES2-V3: { mesure: "g" }
+M-CM1-M02-DAL1: { mesure: "dm²" }
+M-CM1-M02-DAL2: { mesure: "m²" }
+M-CM1-M02-MOS1: { mesure: "mm²" }
+M-CM1-M02-MOS2: { mesure: "hm²" }
+M-CM1-M02-SUR1: { mesure: "cm²" }
+M-CM1-M02-SUR2: { mesure: "km²" }
+M-CM1-M03-ARE1: { mesure: "m²" }
+M-CM1-M03-ARE2: { mesure: "a" }
+M-CM1-M03-HEC1: { mesure: "m²" }
+M-CM1-M03-HEC2: { mesure: "ha" }
+M-CM1-M03-TER1: { superficie: "m²" }
+M-CM1-M03-TER2: { ha: "ha", ares: "a", ca: "ca" }
+M-CM1-M04-BAN1: { connue: "m", cote: "m" }
+M-CM1-M04-BAN2: { connue: "m", cote: "m" }
+M-CM1-M04-POT1: { cote: "m" }
+M-CM1-M04-POT2: { cote: "m" }
+M-CM1-M04-TAP1: { cote: "m" }
+M-CM1-M04-TAP2: { cote: "m" }
+M-CM1-M05-GLI1: { aire: "dm²" }
+M-CM1-M05-GLI2: { aire: "dm²" }
+M-CM1-M05-OBL1: { aire: "dm²" }
+M-CM1-M05-OBL2: { aire: "dm²" }
+M-CM1-M05-PAN1: { aire: "m²" }
+M-CM1-M05-PAN2: { aire: "m²" }
+M-CM1-M06-DUO1: { aire: "dm²" }
+M-CM1-M06-DUO2: { aire: "dm²" }
+M-CM1-M06-PLI1: { aire: "dm²" }
+M-CM1-M06-PLI2: { aire: "dm²" }
+M-CM1-M06-VOI1: { aire: "m²" }
+M-CM1-M06-VOI2: { aire: "m²" }
+M-CM1-M07-ENC1: { tour: "m", fil: "m" }
+M-CM1-M07-ENC2: { diametre: "m", tour: "m", fil: "m" }
+M-CM1-M07-ROU1: { tour: "cm" }
+M-CM1-M07-ROU2: { diametre: "cm", tour: "cm" }
+M-CM1-M07-TOU1: { tour: "cm" }
+M-CM1-M07-TOU2: { diametre: "cm", tour: "cm" }
+M-CM1-M08-CUB1: { pile: "cm³" }
+M-CM1-M08-CUB2: { pile: "dm³" }
+M-CM1-M08-MIL1: { mesure: "dm³" }
+M-CM1-M08-MIL2: { mesure: "dm³" }
+M-CM1-M10-BAC1: { eau: "dm³" }
+M-CM1-M10-BAC2: { eau: "L" }
+M-CM1-M10-CIT1: { eau: "L" }
+M-CM1-M10-CIT2: { eau: "m³" }
+M-CM1-M10-FLA1: { eau: "cm³" }
+M-CM1-M10-FLA2: { eau: "mL" }
+M-CM1-M11-CHR1: { heures: "h", minutes: "min", secondes: "s" }
+M-CM1-M11-CHR2: { heures: "h", minutes: "min", secondes: "s" }
+M-CM1-M11-PAS1: { heures: "h", minutes: "min", secondes: "s" }
+M-CM1-M11-PAS2: { heures: "h", minutes: "min", secondes: "s" }
+M-CM1-M11-REI1: { heures: "h", minutes: "min", secondes: "s" }
+M-CM1-M11-REI2: { heures: "h", minutes: "min", secondes: "s" }
+M-CM1-P01-MESURE1: { part: "kg", quantite: "kg" }
+M-CM1-P01-MESURE2: { part: "m", quantite: "m" }
+M-CM1-P01-VIRGULE1: { part: "L", quantite: "L" }
+M-CM1-P01-VIRGULE2: { part: "m", quantite: "m" }
+M-CM1-P02-MESURE1: { part: "kg", tout: "kg" }
+M-CM1-P02-MESURE2: { part: "m", tout: "m" }
+M-CM1-P02-VIRGULE1: { part: "L", tout: "L" }
+M-CM1-P02-VIRGULE2: { part: "m", tout: "m" }
+M-CM1-P03-MARCHE1: { unite: "FCFA", achat: "FCFA" }
+M-CM1-P03-MARCHE2: { unite: "FCFA", achat: "FCFA" }
+M-CM1-P03-OBJET1: { unite: "FCFA", achat: "FCFA" }
+M-CM1-P03-OBJET2: { unite: "FCFA", achat: "FCFA" }
+M-CM1-P03-TISSU1: { unite: "FCFA", achat: "FCFA" }
+M-CM1-P03-TISSU2: { unite: "FCFA", achat: "FCFA" }
+M-CM1-P04-HAUSSE1: { hausse: "FCFA", prix: "FCFA" }
+M-CM1-P04-HAUSSE2: { hausse: "FCFA", prix: "FCFA" }
+M-CM1-P04-PART1: { part: "FCFA" }
+M-CM1-P04-PART2: { part: "FCFA" }
+M-CM1-P04-REMISE1: { remise: "FCFA", prix: "FCFA" }
+M-CM1-P04-REMISE2: { remise: "FCFA", prix: "FCFA" }
+M-CM1-P05-RECETTE1: { premier: "FCFA", second: "FCFA" }
+M-CM1-P05-RECETTE2: { premier: "FCFA", second: "FCFA" }
+M-CM1-P05-RUBAN1: { premier: "m", second: "m" }
+M-CM1-P05-RUBAN2: { premier: "m", second: "m" }
+M-CM1-P06-COMPTE1: { prix_1: "FCFA", montant_2: "FCFA", total: "FCFA" }
+M-CM1-P06-COMPTE2: { prix_1: "FCFA", montant_3: "FCFA", total: "FCFA" }
+M-CM1-P06-LIGNES1: { montant_1: "FCFA", montant_2: "FCFA", total: "FCFA" }
+M-CM1-P06-LIGNES2: { montant_1: "FCFA", montant_2: "FCFA", total: "FCFA" }
+M-CM1-P06-TROU1: { prix_1: "FCFA", montant_2: "FCFA", total: "FCFA" }
+M-CM1-P06-TROU2: { montant_2: "FCFA", total: "FCFA" }
+M-CM1-P09-HEURES1: { distance: "km" }
+M-CM1-P09-HEURES2: { distance: "km" }
+M-CM1-P09-MINUTES1: { distance: "km" }
+M-CM1-P09-MINUTES2: { distance: "km" }
+M-CM1-P09-TRAJET1: { demi: "km", distance: "km" }
+M-CM1-P09-TRAJET2: { demi: "km", distance: "km" }
+M-CM2-G03-OUVERTURE1: { angle: "°" }
+M-CM2-G03-OUVERTURE2: { angle: "°" }
+M-CM2-G03-PLI1: { moitie: "°", versions: [2] }
+M-CM2-G03-PLI1-V1: { moitie: "mm" }
+M-CM2-G03-PLI1-V3: { moitie: "mm" }
+M-CM2-G04-CERCLE2: { angle: "°" }
+M-CM2-G04-REGLAGE1: { angle: "°" }
+M-CM2-G09-ENSEMBLE1: { angle: "°" }
+M-CM2-G09-SECTEURS1: { angle: "°" }
+M-CM2-G09-SECTEURS2: { tout: "°", angle: "°" }
+M-CM2-N01-BUDGET1: { ecart: "millions de FCFA" }
+M-CM2-N01-BUDGET2: { ecart: "milliers de FCFA" }
+M-CM2-N01-GROUPER2: { millions: "millions de FCFA" }
+M-CM2-N01-LIRE1: { montant: "FCFA" }
+M-CM2-N03-CENT1: { taux: "%" }
+M-CM2-N03-LIEN1: { taux: "%" }
+M-CM2-N03-LIEN2: { taux: "%" }
+M-CP2-M02-DECALAGE1: { longueur: "cm", versions: [166, 291, 225] }
+M-CP2-M02-DECALAGE2: { longueur: "cm", versions: [162, 297, 72] }
+M-CP2-M02-LIRE1: { longueur: "cm", versions: [130, 16, 87] }
+M-CP2-M02-LIRE2: { longueur: "cm", versions: [117, 122, 7] }
+M-CP2-M03-VERSER1: { litres: "L", versions: [49, 46, 31] }
+M-CP2-M03-VERSER2: { litres: "L", versions: [57, 4, 15] }
+M-CP2-M06-DEMIE1: { heures: "h", minutes: "min", versions: [2, 5, 0] }
+M-CP2-M06-DEMIE2: { heures: "h", minutes: "min", versions: [8, 4, 10] }
+M-CP2-M06-HEURE1: { heures: "h", versions: [1, 6, 4] }
+M-CP2-M06-HEURE2: { heures: "h", versions: [0, 8, 10] }
+M-CP2-M06-MINUTES1: { heures: "h", minutes: "min", versions: [25, 0, 13] }
+M-CP2-M06-MINUTES2: { heures: "h", minutes: "min", versions: [28, 92, 23] }
+M-CP2-M07-SOMME1: { somme: "FCFA", versions: [39, 188, 1] }
+M-CP2-M07-SOMME2: { somme: "FCFA", versions: [106, 155, 121] }

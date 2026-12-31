@@ -1,0 +1,31 @@
+<% frame = local_assigns[:frame] %>
+<% messages = support.rows %>
+<% if !frame && support.view == :speakers %>
+  <div class="pupil-table aide-data" tabindex="0" role="region" aria-label="Après la danse">
+    <table>
+      <thead><tr><% support.task.support.fetch("columns").each do |label| %><th scope="col"><%= label %></th><% end %></tr></thead>
+      <tbody>
+        <% messages.each_with_index do |(title, name, words), i| %>
+          <tr class="<%= class_names("is-marked": support.step == i + 1) %>">
+            <th scope="row"><%= title %></th><td><%= name %></td><td><%= words %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+<% else %>
+  <div class="aide-dialogue">
+    <% messages.each_with_index do |(title, name, words), i| %>
+      <% focus = frame ? [frame, 2].min : support.step %>
+      <div class="<%= class_names("aide-message", "is-marked": focus == i + 1) %>">
+        <span class="aide-person" aria-hidden="true"><%= name.first %></span>
+        <div>
+          <small><%= title %></small>
+          <p><b><%= name %></b> <%= frame && frame >= 2 && i == 1 ? highlight(words, "superbe") : words %></p>
+          <% if frame && frame > i %><strong><%= i.zero? ? "Événement à vérifier" : "Avis" %></strong><% end %>
+        </div>
+      </div>
+    <% end %>
+    <% if frame == 3 %><strong class="aide-result">L’avis de <%= messages.last.second %></strong><% end %>
+  </div>
+<% end %>

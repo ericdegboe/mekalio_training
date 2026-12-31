@@ -1,4 +1,7 @@
 <div class="pupil-gestures" role="group" aria-label="Manipuler la planche">
+  <% if study.observations.size >= MekaV2::Pupil::ReaderBoard::MAX_MOVES %>
+    <p role="status">Pour continuer à manipuler, annule un geste ou recommence.</p>
+  <% end %>
   <% pupil_gesture_groups(board).each do |group, controls| %>
     <%= tag.div class: class_names("pupil-gesture-row", "pupil-gesture-scale": group && controls.size >= 6,
       "pupil-gesture-wide": group && (controls.size > 7 || group.size > 6)), role: ("group" if group), aria: { label: group } do %>
@@ -10,14 +13,16 @@
             <%= hidden_field_tag :position, control["position"], id: nil %>
             <% control["inputs"].each do |name, maximum, minimum| %>
               <label><%= name %>
-                <%= select_tag "coordinates[]", options_for_select((minimum || 0)..maximum), id: nil, required: true, include_blank: "–" %>
+                <%= select_tag "coordinates[]", options_for_select((minimum || 0)..maximum, control["selected"]), id: nil,
+                  aria: { label: name }, required: true, include_blank: "–" %>
               </label>
             <% end %>
             <%= button_tag control["label"], class: "pupil-secondary", name: nil %>
           <% end %>
         <% else %>
           <%= button_to control["short"] || pupil_text(control["label"]), gesture_eleve_unit_path(unit), class: "pupil-secondary",
-            aria: ({ label: control["label"] } if control["short"]),
+            disabled: control["current"], aria: { label: (control["label"] if control["short"]), pressed: control.fetch("pressed", control["current"]) },
+            form: { data: { history: control["history"] } },
             params: { position: control["position"], turn: study.turn_token } %>
         <% end %>
       <% end %>

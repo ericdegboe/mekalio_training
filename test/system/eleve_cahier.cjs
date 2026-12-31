@@ -8,7 +8,6 @@ const movements = {
   "M-CM1-N03": "Découper en 3 parts",
   "M-CM1-N07": "Marquer la graduation à 4 pas du début",
   "M-CE2-N08": "Placer le point sur le trait 2",
-  "M-CM1-M01": "Placer la virgule après hm",
   "M-CE2-G02": "Marquer la graduation 2",
   "M-CE2-G04": "Poser l’équerre sur A",
   "M-CE2-G05": "Placer la pointe",
@@ -118,7 +117,7 @@ async function checkStatement(page, code) {
   assert.equal(await page.locator(".pupil-answer-guide [data-speak]").count(), 0, code)
   const fields = page.locator(".pupil-fieldset")
   if (await fields.count() === 1) {
-    assert.equal(await fields.locator("legend.pupil-visually-hidden").count(), 1, code)
+    assert.equal(await fields.locator("legend.pupil-visually-hidden").count(), code === "M-CE1-M05" ? 0 : 1, code)
     assert.equal(await fields.locator("[data-speak]").count(), 0, code)
     if (await fields.locator("input[type=radio]").count()) {
       assert.equal(await fields.locator(".pupil-answer-guide").count(), 0, code)
@@ -241,7 +240,9 @@ async function main() {
         const response = await page.goto(`${origin}${unit.path}`)
         assert.ok(response.ok(), unit.code)
         assert.equal(await page.locator("form[data-grading-form]").count(), 1, unit.code)
-        assert.equal(await page.getByRole("button", { name: "Vérifier", exact: true }).count(), 1, unit.code)
+        assert.equal(await page.locator(".pupil-draft, [data-scratchpad], [data-draft-clear]").count(), 0, unit.code)
+        const submit = unit.code === "M-CE1-M05" ? /^(Voir la mesure|Vérifier)$/ : "Vérifier"
+        assert.equal(await page.getByRole("button", { name: submit, exact: true }).count(), 1, unit.code)
         checked += await checkLayout(page, theme, unit.code)
         await checkStatement(page, unit.code)
 
@@ -253,6 +254,13 @@ async function main() {
         } else if (unit.code === "M-CE1-C07") {
           assert.match(await page.locator(".pupil-statement").innerText(), /12 × 2/)
           assert.equal(await page.locator(".pupil-board, [data-pupil-table]").count(), 0)
+          assert.match(await page.locator(".pupil-paper-note").innerText(), /cahier ou ton ardoise/)
+        } else if (unit.code === "M-CE1-M05") {
+          assert.equal(await page.locator("[data-pupil-table]").count(), 0)
+        } else if (unit.code === "M-CM1-M01") {
+          assert.match(await page.locator(".pupil-paper-note").innerText(), /tableau de conversion/)
+          assert.equal(await page.locator(".pupil-exercise table, [data-comma]").count(), 0)
+          assert.equal(await page.locator("[data-grading-form] input[name='answer[mesure]']").inputValue(), "")
         } else if (unit.subject !== "READ") {
           const table = page.locator("[data-pupil-table]")
           assert.equal(await table.count(), 1, unit.code)
@@ -309,8 +317,13 @@ async function main() {
         }
         if (unit.code === "M-CE1-M05") {
           const measurement = page.locator(".pupil-measurement")
-          assert.equal(await measurement.isVisible(), false)
-          await page.locator(".pupil-fieldset input[type=radio]").first().check()
+          if (!await measurement.count()) {
+            assert.doesNotMatch(await page.locator(".pupil-exercise").innerHTML(), /17 cm/)
+            await page.locator(".pupil-fieldset input[type=radio]").first().check()
+            await page.getByRole("button", { name: "Voir la mesure" }).click()
+          }
+          assert.equal(await page.locator(".pupil-fieldset input[type=radio]").count(), 2)
+          assert.equal(await page.locator(".pupil-fieldset input[type=radio]:checked").count(), 0)
           assert.ok(await measurement.isVisible())
           assert.match(await measurement.innerText(), /17 cm/)
         }

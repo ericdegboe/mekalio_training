@@ -17,7 +17,12 @@ module Meka
         steps = @correction.fetch(:steps).map { |line| learner_text(line) }.reject(&:empty?)
         # Some source sentences were split between a full stop and a closing
         # quote. Prefer the intact explanation to a dangling fragment.
-        steps = [explanation] if steps.any? { |step| !step.match?(/[[:alnum:]]/) }
+        # A sign or a row of dots is a complete CI answer. Only discard
+        # punctuation fragments, never the valid steps next to a symbol.
+        fragments = steps.reject { |step| step.match?(/[[:alnum:]●○◉<>=≤≥≠]/) }
+        if fragments.any?
+          steps = explanation.present? ? [explanation] : steps - fragments
+        end
         view[:steps] = steps.reject(&:empty?).uniq
       end
       view

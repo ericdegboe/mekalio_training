@@ -1,0 +1,19 @@
+<div class="v2 kb lab">
+  <%= render "admin/research/header", title: @item.code %>
+  <section class="card">
+    <div class="lab-meta">
+      <%= link_to @dataset.name, admin_research_dataset_path(@dataset) %>
+      <%= lab_label(@item.split) %> · <%= lab_label(@item.item_kind) %> · <%= lab_label(@item.history_format) %>
+    </div>
+    <h2><%= @item.trajectory %></h2>
+    <dl class="lab-facts">
+      <dt>Conversation source</dt><dd><%= link_to @item.conversation.code, admin_research_conversation_path(@item.conversation) %></dd>
+      <dt>Exercice</dt><dd><%= @item.conversation.exercise_code %></dd>
+      <dt>Format archivé</dt><dd><%= @item.format %></dd>
+      <dt>Jetons cibles / total</dt><dd><%= @item.assistant_token_count %> / <%= @item.token_count %></dd>
+      <dt>SHA-256</dt><dd><%= @item.content_sha256 %></dd>
+    </dl>
+    <%= render "admin/research/revision", conversation: @item.conversation %>
+  </section>
+  <%= render "admin/research/messages", messages: @item.messages, decision: @item.item_kind == "decision" %>
+</div>

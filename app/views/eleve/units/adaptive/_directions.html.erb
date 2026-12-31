@@ -1,0 +1,25 @@
+<% frame = local_assigns[:frame] %>
+<% orders = support.ordered_directions if frame %>
+<div class="aide-instructions" role="group" aria-label="Les deux consignes">
+  <% support.lines.each_with_index do |line, i| %>
+    <% selected = (frame || support.step) == i + 1 %>
+    <div class="<%= class_names("aide-reading-line", "is-marked": selected) %>">
+      <span class="aide-index"><%= i + 1 %></span>
+      <div>
+        <% if frame || support.view == :path %>
+          <%= highlight(line, /après|D’abord|puis/i, highlighter: '<mark>\1</mark>') %>
+        <% else %>
+          <%= line %>
+        <% end %>
+        <% if frame %>
+          <% if frame > i %><strong class="aide-order"><%= orders[i] %></strong><% end %>
+        <% elsif support.view == :pairs %>
+          <% alternatives = support.task.fields.first.fetch("options").select { |s| s.include?(i.zero? ? "sac" : "seau") } %>
+          <% alternatives.sort.each do |option| %><span class="aide-order"><%= option %></span><% end %>
+        <% elsif support.view == :path %>
+          <span class="aide-order">D’abord ? <%= lucide_icon("arrow-right") %> Ensuite ?</span>
+        <% end %>
+      </div>
+    </div>
+  <% end %>
+</div>

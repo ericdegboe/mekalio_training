@@ -1,0 +1,26 @@
+<div class="v2 kb lab">
+  <%= render "admin/research/header", title: "Hypothèses" %>
+  <div class="v2-header">
+    <p class="lab-muted">Du protocole aux résultats, retrouvez les observations et les décisions de chaque essai.</p>
+    <%= link_to "Nouvelle hypothèse", new_admin_research_hypothesis_path, class: "btn btn-primary" %>
+  </div>
+  <% if @hypotheses.empty? %>
+    <section class="v2-panel empty-state"><h2>Aucune hypothèse enregistrée</h2></section>
+  <% end %>
+  <% @hypotheses.each do |hypothesis| %>
+    <%= link_to admin_research_hypothesis_path(hypothesis), class: "card lab-hypothesis" do %>
+      <div class="v2-header">
+        <div class="lab-meta"><strong><%= hypothesis.code %></strong><%= lab_badge(hypothesis.verdict || hypothesis.status) %>
+          <% if hypothesis.retrospective? %><span>Rétrospective</span><% end %>
+        </div>
+        <%= admin_icon(:arrow) %>
+      </div>
+      <h2><%= hypothesis.title %></h2>
+      <p><%= hypothesis.decision.presence || hypothesis.hypothesis %></p>
+      <div class="lab-meta">
+        <span><%= hypothesis.runs.size %> exécution<%= "s" if hypothesis.runs.size > 1 %></span>
+        <% if hypothesis.protocol_locked? %><span><%= admin_icon(:lock, 14) %> Protocole figé</span><% end %>
+      </div>
+    <% end %>
+  <% end %>
+</div>

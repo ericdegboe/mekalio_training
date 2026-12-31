@@ -49,7 +49,9 @@ class MekaV2Test < ActionDispatch::IntegrationTest
     tables = db.tables - %w[schema_migrations ar_internal_metadata]
     schema = Rails.root.join("db/schema.rb").read.scan(/create_table "([^"]+)"/).flatten
     assert_equal %w[pupil_families pupil_profiles pupil_studies pupil_turns], tables.grep(/\Apupil_/).sort
-    assert_equal 20, tables.reject { |table| table.start_with?("pupil_", "konibench_") }.size
+    assert_equal %w[research_hypotheses research_runs sft_conversations sft_dataset_items sft_datasets],
+      tables.grep(/\A(research|sft)_/).sort
+    assert_equal 20, tables.reject { |table| table.start_with?("pupil_", "konibench_", "research_", "sft_") }.size
     assert_equal %w[banks criteria execution_turns executions judgment_checks judgments leaderboard_entries
                     models run_banks runs scenarios traps].map { |name| "konibench_#{name}" }, tables.grep(/\Akonibench_/).sort
     assert_equal tables.sort, schema.sort

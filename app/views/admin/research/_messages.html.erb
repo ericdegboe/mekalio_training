@@ -1,0 +1,26 @@
+<% if messages.present? %>
+  <section class="card lab-stream">
+    <% turn = 0 %>
+    <% messages.each do |message| %>
+      <% if message["role"] == "user" %>
+        <% turn += 1 %>
+        <% statement, answer, phase, options = lab_prompt(message["content"]) %>
+        <% if turn == 1 && statement.present? %><h2>Énoncé</h2><p class="lab-lines"><%= statement %></p><% end %>
+        <h3>Tour <%= turn %> <%= "· #{phase}" if phase.present? %></h3>
+        <p><strong>Élève</strong><span class="lab-lines"><%= answer %></span></p>
+        <% if local_assigns[:decision] && options.present? %>
+          <dl class="lab-facts">
+            <% options.each do |option| %>
+              <dt><%= option["ref"] %></dt><dd><%= option["description"] %></dd>
+            <% end %>
+          </dl>
+        <% end %>
+      <% elsif message["role"] == "assistant" %>
+        <p class="lab-reply"><strong><%= local_assigns[:decision] ? "Support" : "Tuteur" %></strong><span class="lab-lines"><%= message["content"] %></span></p>
+      <% end %>
+    <% end %>
+  </section>
+  <%= render "admin/research/data", title: "Messages exacts, consignes et contexte", data: messages %>
+<% else %>
+  <p>Aucun échange complet disponible pour cette tentative.</p>
+<% end %>

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <title><%= content_for(:title) || "MeKalio · Admin" %></title>
-  <% if @source_pages || @summary || controller_path.start_with?("admin/konibench/") %><meta name="turbo-cache-control" content="no-cache"><% end %>
+  <% if @source_pages || @summary || controller_path.start_with?("admin/konibench/", "admin/research/") %><meta name="turbo-cache-control" content="no-cache"><% end %>
   <%= render "layouts/admin_theme" %>
   <%= render "layouts/head_common" %>
 </head>
@@ -27,7 +27,11 @@
           <%= link_to admin_catalogue_path(kind: kind), class: nav_link_class(@kind == kind) do %><%= admin_icon(icon) %><%= label %><% end %>
         <% end %>
         <% if current_user.admin? %>
+          <% if Rails.env.local? %>
+            <%= link_to admin_support_pilot_path, class: nav_link_class(false), data: { turbo: false } do %><%= admin_icon(:book) %>Atelier des aides<% end %>
+          <% end %>
           <%= link_to admin_konibench_banks_path, class: nav_link_class(controller_path.start_with?("admin/konibench/")) do %><%= admin_icon(:lock) %>KoniBench V2<% end %>
+          <%= link_to admin_research_root_path, class: nav_link_class(controller_path.start_with?("admin/research/")) do %><%= admin_icon(:target) %>Expérimentations<% end %>
         <% else %>
           <%= link_to admin_konibench_blind_reviews_path, class: nav_link_class(controller_name == "blind_reviews"), data: { turbo: false } do %><%= admin_icon(:edit) %>Relecture à l’aveugle<% end %>
         <% end %>

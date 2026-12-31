@@ -3,6 +3,15 @@
 require "test_helper"
 
 class Meka::PupilCorrectionTest < ActiveSupport::TestCase
+  test "a comparison sign or a sound diagram is a meaningful step" do
+    ["<", "=", ">", "« ● ● ● ».", "◉ ● / ● ◉"].each do |sign|
+      source = { answer: sign, explanation: "Je compare.", steps: ["Je regarde.", sign] }
+      assert_equal source[:steps], Meka::PupilCorrection.new(source).display(demonstrated: true)[:steps]
+    end
+    source = { answer: "", explanation: "", steps: ["Je compare.", "».", "="] }
+    assert_equal ["Je compare.", "="], Meka::PupilCorrection.new(source).display(demonstrated: true)[:steps]
+  end
+
   test "directions to a marker are private in all three display fields" do
     source = { answer: "La moitié. Accepter les formulations équivalentes.",
       explanation: "Deux parts égales. Accepter toute écriture équivalente.",
