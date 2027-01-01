@@ -1,0 +1,6 @@
+<div class="math-join">
+  <% material.parts.each do |part| %>
+    <span style="flex: <%= part.value %>"><%= part.label %> cm</span>
+  <% end %>
+</div>
+<% if stage > 1 %><p class="math-whole"><%= material.total %> cm</p><% end %>

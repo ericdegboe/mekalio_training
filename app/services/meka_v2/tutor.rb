@@ -59,18 +59,8 @@ module MekaV2
       end
 
       def hints
-        # The initial guess is never graded. At this point the pupil has
-        # seen the measurement, so the catalogue's pre-measure cues no longer apply.
-        if @exercise.payload["unit"] == "M-CE1-M05" && @mode == :hint
-          if @field == "ecart"
-            return ["Compare la mesure et l’idée la plus proche dans la même unité.",
-              "Pour trouver l’écart, enlève la plus petite valeur de la plus grande.",
-              "Vérifie en ajoutant ton écart à la plus petite valeur. Retrouves-tu la plus grande ?"]
-          end
-          return ["Compare chaque idée à la mesure obtenue. Tu peux changer d’avis.",
-            "Regarde les unités avant de comparer les nombres.",
-            "Cherche l’écart pour chaque idée. Laquelle a le plus petit écart ?"]
-        end
+        estimation = Pupil::Estimation.for(@exercise.payload, nil) if @mode == :hint
+        return estimation.hints(@field) if estimation
 
         lines = Array(strategy["hints"]).grep(String).reject(&:blank?)
         return lines unless @exercise.code.start_with?("M-")
@@ -103,22 +93,27 @@ module MekaV2
         listening = task.reading? && task.clips.any?
         steps = [] if listening && steps.any? { |step| task.visible_text(step) != step.strip }
         steps = Array(strategy.dig("demonstration", "guidance")).grep(String) if steps.empty?
-        result = correction["answer"].presence
-        if @exercise.code == "R-CE1-C02-E05" && result.is_a?(String)
-          # An unordered selection can be stored in either order. Present
-          # the same two quotations in the order of the narrated steps.
-          actions = correction.dig("controls", 0, "reference")
-          if actions.is_a?(Array) && actions.size == 2 && result == "« #{actions.join(' » et « ')} »."
-            story = steps.join(" ")
-            if actions.all? { |action| story.include?(action) }
-              result = "« #{actions.sort_by { |action| story.index(action) }.join(' » et « ')} »."
-            end
-          end
-        end
+        result = narrated_answer(task, correction, steps)
         messages = (steps + (result.is_a?(String) ? [result] : solution)).uniq
         return messages unless listening
 
         messages.reject { |line| task.visible_text(line) != line.strip }
+      end
+
+      # A pair selected in either order is still presented in story order.
+      # Leave authored answers and explicitly ordered tasks untouched.
+      def narrated_answer(task, correction, steps)
+        answer = correction["answer"].presence
+        return answer unless task.fields.one? && task.fields.first["type"] == "selection_multiple"
+
+        pair = correction.dig("controls", 0, "reference")
+        return answer unless pair.is_a?(Array) && pair.size == 2 && pair.all?(String)
+        return answer unless answer == "« #{pair.join(' » et « ')} »."
+
+        story = steps.join(" ")
+        return answer unless pair.all? { |phrase| story.include?(phrase) }
+
+        "« #{pair.sort_by { |phrase| story.index(phrase) }.join(' » et « ')} »."
       end
 
       def solution

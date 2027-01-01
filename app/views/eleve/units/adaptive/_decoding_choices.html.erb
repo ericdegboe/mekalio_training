@@ -1,0 +1,40 @@
+<div class="decoding-answers">
+  <% if page.pair? && page.question_line %><p class="decoding-question"><%= pupil_text(page.question_line) %></p><% end %>
+  <% page.fields.each do |field| %>
+    <% name = field.fetch("id") %>
+    <% previous = submission&.submitted_answer&.fetch(name, nil) %>
+    <%= tag.fieldset class: "pupil-fieldset", data: { answer_count: (page.count if page.multiple?),
+      count_instruction: (page.count_instruction if page.multiple?) } do %>
+      <legend class="<%= "pupil-visually-hidden" unless page.pair? || page.question_line %>"><%= pupil_text(page.pair? ? page.field_label(field) : page.question) %></legend>
+      <% if page.multiple? %>
+        <% if page.show_count? %><p class="decoding-count"><%= page.count_instruction %></p><% end %>
+        <output class="pupil-visually-hidden" data-answer-progress hidden></output>
+      <% end %>
+      <div class="<%= class_names("pupil-choices", "reading-long-choices": page.long_choices?(field), "reading-dots": page.dot_choices?(field)) %>">
+        <% task.option_indices(field).each do |index| %>
+          <% if page.multiple? || page.numbered? || page.print_cards? %>
+            <% option = field.fetch("options").fetch(index) %>
+            <label class="pupil-option pupil-choice-card">
+              <% if page.multiple? %>
+                <%= check_box_tag "answer[#{name}][]", index, Array(previous).include?(option),
+                  id: "#{name}_option_#{index}", aria: { label: page.choice_label(option, field) } %>
+              <% else %>
+                <%= radio_button_tag "answer[#{name}]", index, previous == option, required: true,
+                  id: "#{name}_option_#{index}", aria: { label: page.choice_label(option, field) } %>
+              <% end %>
+              <% if page.numbered? %><span class="reading-index" aria-hidden="true"><%= index + 1 %></span><% end %>
+              <% if page.print_cards? %>
+                <%= render "eleve/units/adaptive/print_card", page: page, field: field, index: index %>
+              <% else %>
+                <span class="reading-choice"><%= page.tiles.fetch(index) %></span>
+              <% end %>
+            </label>
+          <% else %>
+            <%= render "eleve/units/option", field: field, index: index, task: task, multiple: false,
+              material: nil, vector: false, previous: previous %>
+          <% end %>
+        <% end %>
+      </div>
+    <% end %>
+  <% end %>
+</div>

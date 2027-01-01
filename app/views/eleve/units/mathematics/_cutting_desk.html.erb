@@ -1,0 +1,43 @@
+<% desk = marks.class %>
+<div class="ribbon-workshop">
+  <div class="ribbon-desk" style="--wholes: <%= marks.samples.size %>">
+    <% marks.samples.each_with_index do |sample, row| %>
+      <section class="ribbon-roll" data-ribbon="<%= row %>">
+        <details>
+          <summary aria-label="Partager le ruban <%= sample.name %>">
+            <b>Ruban <%= sample.name %></b>
+            <span aria-hidden="true">✂</span>
+            <% if sample.parts == 1 %><span class="ribbon-whole"></span><% end %>
+          </summary>
+          <p>Combien de parts égales ?</p>
+          <div class="ribbon-splits">
+            <% 1.upto(desk::DIVISIONS) do |count| %>
+              <%= pupil_material_action(actions[marks.index(row, :cut, count)], "ribbon-choice") { count.to_s } %>
+            <% end %>
+          </div>
+        </details>
+        <% if sample.parts > 1 %>
+          <div class="ribbon-segments" style="--pieces: <%= sample.parts %>">
+            <% sample.parts.times do |n| %>
+              <% marked = sample.ink.include?(n) %>
+              <%= pupil_material_action(actions[marks.index(row, :mark, n)], class_names("ribbon-part", "is-inked": marked), pressed: marked) do %>
+                <span aria-hidden="true"></span>
+              <% end %>
+            <% end %>
+          </div>
+        <% end %>
+      </section>
+    <% end %>
+    <% if marks.samples.any?(&:movable?) %>
+      <div class="ribbon-comparison">
+        <% marks.samples.each_with_index do |sample, row| %>
+          <% next unless sample.movable? %>
+          <%= render "eleve/units/mathematics/ribbon_sample", sample: sample, row: row, marks: marks, actions: actions %>
+        <% end %>
+      </div>
+    <% end %>
+  </div>
+  <% if (align = actions[marks.index(0, :align)]) %>
+    <%= pupil_material_action(align, "message-switch") do %><%= lucide_icon("arrow-left-right") %>Aligner les parts<% end %>
+  <% end %>
+</div>

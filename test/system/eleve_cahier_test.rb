@@ -1,11 +1,15 @@
 require "test_helper"
+require_relative "../support/reader_fixture"
+require_relative "../support/pupil_browser"
 require "capybara"
 require "open3"
 
 class EleveCahierTest < ActiveSupport::TestCase
   include Rails.application.routes.url_helpers
+  include PupilBrowser
+  include ReaderFixture
 
-  test "the pupil keeps one response, a legible layout and clean speech in both themes" do
+  test "the original reader on unbound cards — the pupil keeps one response, a legible layout and clean speech" do
     password = "Essai cahier responsive 2026"
     User.create!(name: "Validation du cahier", email: "admin-cahier-systeme@example.test", password: password, role: "admin")
     family = Pupil::Family.create!(email: "cahier-systeme@example.test", password: password, consented_at: Time.current)
@@ -42,19 +46,20 @@ class EleveCahierTest < ActiveSupport::TestCase
       MekaV2::Importer.new(subject: subject, grade: grade, lot: code).run!
       unit = CurriculumUnit.find_by!(code: code)
       exercise = unit.exercises.find_by!(code: exercise_code)
+      unbound_reader_card(exercise)
       child.studies.create!(curriculum_unit: unit, exercise: exercise, seen_ids: [exercise.id])
       unit
     end
 
     Capybara.server = :puma, { Silent: true }
     server = Capybara::Server.new(Rails.application, host: "127.0.0.1").boot
-    input = { port: server.port, email: family.email, password: password,
+    input = { port: server.port, themes: browser_themes, email: family.email, password: password,
       units: units.map do |unit|
         { path: practice_eleve_unit_path(unit), subject: unit.subject, code: unit.code,
           course: (eleve_unit_path(unit) if courses.include?(unit.code)) }
       end }
     output, error, result = Open3.capture3("node", Rails.root.join("test/system/eleve_cahier.cjs").to_s, stdin_data: input.to_json)
     assert result.success?, error.gsub(password, "[…]").first(3000)
-    assert_equal (units.size + courses.size) * 2 * 3, JSON.parse(output).fetch("checked")
+    assert_equal (units.size + courses.size) * browser_themes.size * 3, JSON.parse(output).fetch("checked")
   end
 end

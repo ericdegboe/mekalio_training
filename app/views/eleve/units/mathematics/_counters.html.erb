@@ -1,0 +1,7 @@
+<% count.times do %>
+  <% if image %>
+    <%= image_tag pupil_illustration_path(image), alt: "", width: 38, height: 38, decoding: "async", class: "math-object" %>
+  <% else %>
+    <span class="math-object counter-dot" aria-hidden="true"></span>
+  <% end %>
+<% end %>

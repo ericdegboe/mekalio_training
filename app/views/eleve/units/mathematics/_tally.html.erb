@@ -1,0 +1,12 @@
+<% series.each_with_index do |(label, amounts, sought), line| %>
+  <p><%= label %> · Je cherche <b><%= sought %></b></p>
+  <ol class="math-series">
+    <% amounts.each_with_index do |value, index| %>
+      <% show = series.many? ? line < stage : stage > 1 %>
+      <li class="<%= "worksheet-clue" if show && value == sought %>">
+        <span><%= index + 1 %></span>
+        <b><%= value %></b>
+      </li>
+    <% end %>
+  </ol>
+<% end %>

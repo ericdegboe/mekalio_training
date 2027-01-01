@@ -1,0 +1,18 @@
+<% retrying = hint.present? && !previous && notice.blank? %>
+<%= tag.details class: "tutor-bar", data: { tutor_bar: true }, hidden: hint.blank? && notice.blank?, open: retrying || notice.present? do %>
+  <summary>
+    <% if retrying %>
+      <span class="message-retry">
+        <%= lucide_icon("x", size: 15) %>
+        <span class="pupil-visually-hidden"><%= MekaV2::Pupil::NotebookPage::RETRY %></span>
+      </span>
+    <% end %>
+    <%= lucide_icon("lightbulb", size: 21) %>
+    <strong>MEKA</strong>
+    <span class="tutor-label">Coup de pouce</span>
+  </summary>
+  <div class="tutor-message" role="status" aria-atomic="true">
+    <%= tag.p pupil_text(hint), data: { tutor_hint: true }, hidden: notice.present? || hint.blank? %>
+    <%= tag.p notice, data: { tutor_notice: true }, hidden: notice.blank? %>
+  </div>
+<% end %>

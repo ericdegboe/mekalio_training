@@ -1,0 +1,13 @@
+<% label = "Déplacer la part du ruban #{sample.name}" %>
+<% options = pupil_sample_positions(marks, row, actions) %>
+<div class="ribbon-track" data-sample="<%= row %>" style="--size: <%= sample.fraction %>%; --offset: <%= sample.offset %>%">
+  <b aria-hidden="true"><%= sample.name %></b>
+  <% if options.any? %>
+    <%= pupil_position_form("ribbon-position") do %>
+      <%= tag.input type: :range, min: 0, max: sample.limit, value: sample.position, hidden: true,
+        aria: { label: label }, data: { sample_position: row, scale: marks.class::SCALE } %>
+      <%= select_tag :support_action, options_for_select(options), id: nil, aria: { label: label } %>
+      <button type="submit">Déplacer</button>
+    <% end %>
+  <% end %>
+</div>

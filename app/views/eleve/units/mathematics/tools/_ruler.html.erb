@@ -1,0 +1,9 @@
+<g class="measuring-edge" transform="scale(1 <%= direction %>)">
+  <rect width="<%= length %>" height="<%= depth %>" rx="<%= depth * 0.08 %>"/>
+  <% if divisions %>
+    <% (1...divisions).each do |i| %>
+      <% x = length * i.fdiv(divisions) %>
+      <line x1="<%= x %>" y1="0" x2="<%= x %>" y2="<%= depth * 0.55 %>"/>
+    <% end %>
+  <% end %>
+</g>

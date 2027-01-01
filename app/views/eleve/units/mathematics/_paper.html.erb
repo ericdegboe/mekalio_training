@@ -1,0 +1,7 @@
+<div class="calculation-board" data-calculation-board data-write-action="<%= action.fetch("ref") %>">
+  <div class="calculation-toolbar">
+    <h3><%= lucide_icon("pencil", size: 19) %>Brouillon</h3>
+    <%= render "eleve/units/adaptive/paper_actions" %>
+  </div>
+  <%= render "eleve/units/adaptive/calculation_paper", draft: draft %>
+</div>

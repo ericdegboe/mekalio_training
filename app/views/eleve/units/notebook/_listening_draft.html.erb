@@ -1,0 +1,21 @@
+<% actions = support.controls.map(&:first).zip(support.actions).to_h %>
+<div class="reading-workspace notebook-material listening-draft">
+  <% if marks.counters.any? %>
+    <div class="listening-rack listening-counters">
+      <% marks.counters.each do |index, _label| %>
+        <%= notebook_target(marks, actions, index) do %><span class="listening-counter"></span><% end %>
+      <% end %>
+    </div>
+  <% end %>
+  <% marks.cards.each_with_index do |row, line| %>
+    <% field = support.fields.fetch(line) %>
+    <%= pupil_listening_rack(support.task, field, row.each_index.to_a) do %>
+      <% row.each_with_index do |(index, _label), position| %>
+        <%= notebook_target(marks, actions, index) do %>
+          <%= render "eleve/units/notebook/listening_card", task: support.task, field: field, index: position %>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+  <%= render "eleve/units/adaptive/reading_tools", support: support, actions: actions %>
+</div>

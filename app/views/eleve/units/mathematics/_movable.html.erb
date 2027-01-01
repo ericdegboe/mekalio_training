@@ -1,0 +1,9 @@
+<% if !placed && marks.marked?(index) %>
+  <span class="math-origin" aria-hidden="true"></span>
+<% else %>
+  <div data-movable-counter>
+    <%= notebook_target(marks, actions, index) do %>
+      <%= render "eleve/units/mathematics/counters", image: image, count: 1 %>
+    <% end %>
+  </div>
+<% end %>

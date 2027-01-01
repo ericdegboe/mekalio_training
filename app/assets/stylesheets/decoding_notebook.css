@@ -1,0 +1,110 @@
+/* A single reading line and a separate answer area. Letters retain their case. */
+.decoding-material { min-width: 0; }
+.pupil-main .decoding-scene, .pupil-main .decoding-count {
+  font-size: var(--notebook-text-size); font-weight: 400; margin-bottom: 6px;
+}
+.decoding-line, .decoding-word {
+  display: flex; align-items: center; justify-content: center;
+  min-height: clamp(100px, 16vh, 156px); font-size: 52px; font-size: round(nearest, clamp(52px, 10vw, 72px), 2px);
+  font-weight: 800; line-height: 1.2;
+}
+.decoding-arrow {
+  position: relative; display: grid; align-items: center; justify-items: center;
+  grid-template-columns: 1em minmax(0, 1fr) 1em; text-align: center; width: min(88%, 360px);
+}
+.decoding-arrow svg {
+  width: min(82%, 134px); stroke: #10766c; fill: none; stroke-width: 4;
+  stroke-linecap: round; stroke-linejoin: round;
+}
+.decoding-pair .decoding-line { font-size: 38px; font-size: round(nearest, clamp(38px, 6vw, 54px), 2px); min-height: 1.55em; }
+.decoding-pair .decoding-arrow { width: min(72%, 280px); }
+.decoding-pair .decoding-arrow svg { width: min(77%, 104px); }
+.decoding-answers { min-width: 0; }
+.pupil-main .decoding-question, .notebook-answers .decoding-answers legend {
+  font-size: var(--notebook-text-size); font-weight: 400; line-height: 1.28;
+}
+.decoding-answers .pupil-fieldset + .pupil-fieldset { margin-top: 14px; }
+.decoding-answers .pupil-choices, .decoding-examples {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+  width: min(100%, 540px); margin-inline: auto; gap: 10px;
+}
+.decoding-answers .pupil-choice-card, .decoding-tile {
+  min-height: 62px; padding: 6px 16px; font-size: 28px; font-size: round(nearest, clamp(28px, 5vw, 34px), 2px);
+  font-weight: 800; line-height: 1.2; touch-action: manipulation;
+}
+.decoding-answers:has(.decoding-question) .pupil-choice-card { min-height: 52px; font-size: 26px; }
+@supports selector(label:has(input:checked)) {
+  .decoding-answers input[type=checkbox] {
+    position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer;
+  }
+  .decoding-answers .pupil-choice-card:has(input:checked)::after {
+    content: ""; position: absolute; top: 8px; right: 8px; width: 9px; height: 9px;
+    border-radius: 50%; background: #365f92; pointer-events: none;
+  }
+}
+.decoding-material:not([data-decoding-stage="0"]) .decoding-line {
+  flex-direction: column; min-height: 0; gap: 12px; padding-block: 8px;
+}
+.decoding-material .decoding-join { text-align: center; color: var(--adaptive-ink); font-size: 34px; font-weight: 850; margin: 0; }
+.decoding-join span { font-size: 18px; font-weight: 650; color: var(--ink); }
+.decoding-examples { margin-block: 16px; max-width: 420px; gap: 8px; }
+.decoding-tile {
+  display: grid; place-items: center; min-height: 52px; border: 1px solid var(--line);
+  border-radius: 12px; font-size: 26px; overflow-wrap: anywhere;
+}
+.decoding-focus:not(:has(u)), .decoding-material u {
+  text-decoration: underline 3px #b76814; text-underline-offset: .14em; text-decoration-skip-ink: none;
+}
+.decoding-tile.decoding-focus { border: 2px solid var(--adaptive-ink); }
+.pupil-summary:has(> .decoding-material) > h2::before {
+  content: "✓"; margin-right: 8px; color: #176c44; font-size: 18px;
+}
+.is-tracing .decoding-arrow::after {
+  content: ""; position: absolute; bottom: -.08em; left: calc(100% - .6em);
+  width: .2em; height: .2em; border-radius: 50%; background: var(--adaptive-ink);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .is-tracing .decoding-arrow::after { animation: reading-direction 1.4s ease-in-out; }
+  @keyframes reading-direction { from { left: .4em; } }
+}
+@media (max-width: 539px) {
+  .pupil-exercise .decoding-pair .decoding-line { min-height: 1.32em; }
+  .pupil-exercise .adaptive-board:has(.decoding-pair) { margin-bottom: 10px; }
+  .decoding-answers:has(.decoding-question) .pupil-choice-card { min-height: 50px; }
+}
+@media (min-width: 540px) {
+  .decoding-answers .pupil-choices { margin-block: 10px; }
+  .notebook-answers:has(.decoding-answers) .pupil-primary { justify-self: center; width: 280px; }
+}
+
+/* One printed model, with optional pencil strokes above the answer line. */
+.grapheme-model {
+  text-align: center; padding-block: 17px; font-size: 44px; font-size: round(nearest, clamp(44px, 9vw, 64px), 2px);
+  line-height: 1.25; font-weight: 800; overflow-wrap: anywhere;
+}
+.grapheme-page[data-reading-layout=pair] .grapheme-model {
+  font-size: 28px; font-size: round(nearest, clamp(28px, 5vw, 38px), 2px); padding-block: 4px;
+}
+.grapheme-page .decoding-examples { margin-block: 6px 14px; max-width: 540px; }
+.grapheme-page .decoding-tile, .pupil-exercise:has(.grapheme-page) .decoding-answers .pupil-choice-card {
+  font-size: 24px; font-size: round(nearest, clamp(24px, 4vw, 32px), 2px); padding-inline: 12px;
+}
+.grapheme-page[data-reading-layout=pair] .decoding-tile { min-height: 45px; }
+.grapheme-page[data-decoding-stage="0"] .reading-pencil .grapheme-model { padding-block: 5px; }
+.reading-pencil { max-width: 590px; margin-inline: auto; }
+.reading-pencil form { margin: 0; }
+.reading-line {
+  display: flex; align-items: center; justify-content: center; flex-wrap: wrap;
+  column-gap: clamp(4px, 1.5vw, 16px); margin: 0 auto; font-size: var(--notebook-title-size);
+}
+.reading-pencil .reading-token { font: inherit; font-weight: 700; line-height: 1.3; padding-inline: 2px; }
+.reading-comparison { display: grid; grid-template-columns: 2.55em 1fr; align-items: center; }
+.reading-comparison .reading-line { margin: 0; justify-content: space-evenly; font-size: var(--notebook-text-size); gap: 0; }
+.reading-comparison + .reading-comparison { border-top: 1px solid var(--line); }
+.reading-comparison .grapheme-model { color: #255787; }
+.reading-letters { gap: 0; font-size: 44px; font-size: round(nearest, clamp(44px, 8vw, 60px), 2px); padding-block: 14px; }
+.reading-letters .reading-token { min-height: 64px; min-width: clamp(44px, 10vw, 56px); }
+.reading-token.has-stroke { text-decoration: underline 3px #2b6497; text-underline-offset: .14em; text-decoration-skip-ink: none; }
+@media (hover: hover) {
+  .reading-pencil button:hover { background: #edf4fc; }
+}

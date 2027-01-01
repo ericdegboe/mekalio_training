@@ -6,12 +6,24 @@ module MekaV2
       OPTIONS = %w[A B].freeze
 
       def self.for(payload, study)
-        return unless payload["unit"] == "M-CE1-M05"
-
         table = payload.dig("source", "support")
-        return unless table["columns"] == ["Idée A", "Idée B", "Lecture après le choix"]
+        return unless table.is_a?(Hash) && table["columns"] == ["Idée A", "Idée B", "Lecture après le choix"]
+        return unless payload.dig("interaction", "fields")&.pluck("id") == %w[idee ecart]
 
         new(table.fetch("rows").sole, study)
+      end
+
+      # Once a measurement is public, only the comparison and difference count.
+      def hints(field)
+        if field == "ecart"
+          ["Compare la mesure et l’idée la plus proche dans la même unité.",
+            "Pour trouver l’écart, enlève la plus petite valeur de la plus grande.",
+            "Vérifie en ajoutant ton écart à la plus petite valeur. Retrouves-tu la plus grande ?"]
+        else
+          ["Compare chaque idée à la mesure obtenue. Tu peux changer d’avis.",
+            "Regarde les unités avant de comparer les nombres.",
+            "Cherche l’écart pour chaque idée. Laquelle a le plus petit écart ?"]
+        end
       end
 
       def initialize(row, study)

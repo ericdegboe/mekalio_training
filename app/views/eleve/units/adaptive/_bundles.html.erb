@@ -1,28 +1,42 @@
 <% frame = local_assigns[:frame] %>
-<% a, b = support.numbers %>
-<% stage = frame ? [frame, 2].min : support.observations.size %>
-<% tens = a / 10 + b / 10 %>
-<% units = a % 10 + b % 10 %>
-<% rows = stage.zero? ? [["Au départ", a / 10, a % 10], ["On ajoute", b / 10, b % 10]] :
-    [["Ensemble", tens + (stage == 2 ? 1 : 0), units - (stage == 2 ? 10 : 0)]] %>
-<div class="adaptive-bundles" role="group" aria-label="Paquets et bâtonnets">
-  <strong class="adaptive-summary-terms">Un paquet de dix, c’est une dizaine.</strong>
-  <div class="adaptive-stick-grid">
-    <span></span><b>Paquets de dix</b><b>Bâtonnets seuls</b>
-    <% rows.each do |name, packs, loose| %>
-      <strong><%= name %></strong>
-      <div class="adaptive-packs">
-        <% packs.times do |i| %>
-          <span class="<%= class_names("adaptive-pack", "is-new": stage == 2 && i == tens) %>" role="img"
-            aria-label="<%= stage == 2 && i == tens ? "Nouveau paquet de dix" : "Un paquet de dix" %>">
-            <% 10.times do %><i></i><% end %>
-          </span>
+<% if support.study.phase == "summary" %>
+  <p class="bundle-total"><%= support.numbers.join(" + ") %> = <%= @submission.submitted_answer.fetch("total").to_i %> <%= support.notebook_page.answer_unit %></p>
+<% elsif frame %>
+  <%= render "eleve/units/adaptive/stick_groups", support: support, frame: frame, actions: {} %>
+<% else %>
+  <% paper = support.view != :split %>
+  <% actions = @decision ? {} : support.bundle_actions %>
+  <div class="calculation-board" data-calculation-board>
+    <div class="calculation-toolbar">
+      <h3><%= lucide_icon("pencil", size: 19) %>Brouillon</h3>
+      <% unless @decision %>
+        <%= pupil_material_action(actions.fetch(paper ? :split : :base), "calculation-switch") do %>
+          <% if paper %>
+            <%= pupil_spot_art("pupil/stick-bundle.svg", 31) %>Bâtonnets
+          <% else %>
+            <span class="mini-paper" aria-hidden="true"></span>Calcul
+          <% end %>
         <% end %>
-      </div>
-      <div class="adaptive-loose">
-        <% loose.times do %><i role="img" aria-label="Un bâtonnet"></i><% end %>
-      </div>
+        <% if paper %>
+          <%= render "eleve/units/adaptive/paper_actions" %>
+        <% else %>
+          <% { undo: "undo-2", restart: "rotate-ccw" }.each do |key, icon| %>
+            <% if actions[key] %>
+              <%= pupil_material_action(actions.fetch(key), "calculation-history") do %><%= lucide_icon(icon) %><% end %>
+            <% else %>
+              <span class="calculation-placeholder" aria-hidden="true"><%= lucide_icon(icon) %></span>
+            <% end %>
+          <% end %>
+        <% end %>
+      <% end %>
+    </div>
+    <% if paper %>
+      <%= render "eleve/units/adaptive/calculation_paper", draft: support.draft, ranks: support.view == :decompose %>
+    <% else %>
+      <% instruction = support.notebook_page.instruction(support.observations.size) if actions[:group] %>
+      <%= render "eleve/units/adaptive/stick_groups", support: support, actions: actions, frame: nil %>
+      <% if instruction %><p class="stick-instruction"><%= instruction %></p><% end %>
     <% end %>
+    <%= pupil_support_switch(actions[support.view == :decompose ? :base : :decompose]) %>
   </div>
-  <% if frame == 3 %><strong class="adaptive-result"><%= a + b %> bâtonnets</strong><% end %>
-</div>
+<% end %>

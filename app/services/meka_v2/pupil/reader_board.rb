@@ -118,8 +118,9 @@ module MekaV2
             title["fill"] = "#f5f5f5" if @theme == "dark"
             strip.add_child(title)
           end
-          strip.add_child(frame.dup)
-          ReadOnlySvg.image(strip)
+          copy = strip.add_child(frame.dup)
+          ComicArtwork.new(strip).apply(copy)
+          ReadOnlySvg.image(strip, compact: true)
         end
         EMPTY.merge("drawings" => drawings, "comic" => true, "reading_alts" => labels,
           "includes_reading_text" => true)

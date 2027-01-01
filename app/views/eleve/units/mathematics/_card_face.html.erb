@@ -1,0 +1,10 @@
+<% name = card.face.to_s.downcase %>
+<% shape, color = name.split %>
+<% if %w[rond carré triangle].include?(shape) %>
+  <span class="math-shape" data-color="<%= color %>" data-shape="<%= shape %>" data-scale="<%= card.scale %>"
+    data-texture="<%= card.pattern %>" role="img" aria-label="<%= card.description %>"></span>
+<% elsif %w[lune fleur feuille].include?(name) %>
+  <%= image_tag eleve_artwork_path(name), alt: name, width: 38, height: 38 %>
+<% else %>
+  <span class="math-face"><%= name == "vide" ? "?" : card.face %></span>
+<% end %>

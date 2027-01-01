@@ -1,0 +1,652 @@
+# Families of materials, never answers, positions or exercise IDs.
+# Each unit uses one recipe unless it contains distinct template families.
+# The live edition determines quantities, density and visible alternatives.
+
+- display: axis.duration
+  pencil: paper.grid
+  concrete: { display: axis.duration, pencil: axis.jumps }
+  units: [M-CE2-M05, M-CM1-M11, M-CM2-M03]
+
+- display: axis.number
+  pencil: axis.jumps
+  units: [M-CE2-C03]
+  templates:
+    M-CP2-C12: [jump_tens, tens_goal]
+
+- display: axis.number
+  pencil: axis.mark
+  units: [M-CE1-N04, M-CE1-N06, M-CE2-N03, M-CI-N08, M-CI-N09, M-CM1-P08, M-CM2-N02, M-CM2-N06, M-CP2-N03]
+  templates:
+    M-CE2-N02: [bound]
+    M-CE2-N08: [cross, point]
+    M-CI-N05: [neighbours]
+    M-CM1-N08: [decimaux, encadrer]
+    M-CP2-N02: [interval]
+
+- display: axis.timeline
+  pencil: axis.mark
+  units: [M-CM1-M12]
+
+- display: calendar.month
+  pencil: calendar.mark
+  templates:
+    M-CE1-M06: [week, weeks]
+
+- display: calendar.month_week
+  pencil: calendar.mark
+  units: [M-CP2-M05]
+
+- display: calendar.months
+  pencil: calendar.mark
+  units: [M-CM2-M02]
+  templates:
+    M-CE1-M06: [months]
+
+- display: calendar.week
+  pencil: calendar.mark
+  units: [M-CI-M05]
+
+- display: calendar.year
+  pencil: calendar.mark
+  units: [M-CE2-M06]
+
+- display: cards.order
+  pencil: cards.order
+  units: [M-CI-N04]
+  templates:
+    M-CE1-N02: [sort_cards]
+    M-CE2-N02: [rank]
+    M-CI-N05: [number_order]
+    M-CM1-N08: [ranger]
+
+- display: cards.pattern
+  pencil: cards.pattern
+  templates:
+    M-CI-P02: [repair_copy]
+
+- display: cards.pattern
+  units: [M-CI-G07, M-CP2-G05]
+  templates:
+    M-CI-P02: [missing_icon, odd_icon]
+
+- display: cards.sequence
+  pencil: cards.sequence
+  units: [M-CI-M04]
+
+- display: cards.sort
+  pencil: cards.sort
+  units: [M-CI-G01]
+
+- display: chart.bars
+  pencil: chart.bars
+  units: [M-CE1-G07]
+
+- display: chart.construct
+  pencil: chart.construct
+  units: [M-CM1-G07]
+
+- display: chart.pictograms
+  pencil: chart.pictograms
+  units: [M-CI-G08, M-CP2-G06]
+
+- display: chart.points
+  pencil: chart.points
+  units: [M-CE2-G09]
+
+- display: chart.sectors
+  pencil: paper.grid
+  units: [M-CM2-G09]
+
+- display: chart.timeline
+  pencil: paper.grid
+  units: [M-CM2-G08]
+
+- display: direct.data
+  pencil: paper.grid
+  collection: by_size
+  concrete: { display: tokens.objects, pencil: tokens.objects }
+  units: [M-CE2-P09]
+
+- display: direct.data
+  pencil: paper.grid
+  concrete: { display: geometry.hundred, pencil: geometry.mark }
+  units: [M-CM2-P03]
+
+- display: direct.data
+  pencil: paper.grid
+  concrete: { display: place.digits, pencil: place.digits }
+  units: [M-CE2-N04, M-CE2-N05, M-CE2-N06, M-CM2-N04]
+
+- display: direct.data
+  pencil: paper.grid
+  concrete: { display: tokens.bundles, pencil: tokens.bundles }
+  units: [M-CP2-C01]
+  templates:
+    M-CP2-C02: [carry_choice, carry_sum]
+    M-CP2-C03: [open_choice, open_diff]
+
+- display: direct.data
+  pencil: paper.grid
+  units:
+    - M-CE1-C01
+    - M-CE1-C02
+    - M-CE1-C07
+    - M-CE1-C09
+    - M-CE1-P04
+    - M-CE2-C01
+    - M-CE2-C05
+    - M-CE2-C06
+    - M-CE2-C07
+    - M-CE2-C08
+    - M-CE2-M04
+    - M-CE2-P06
+    - M-CE2-P07
+    - M-CE2-P08
+    - M-CM1-C02
+    - M-CM1-C05
+    - M-CM1-C07
+    - M-CM1-C08
+    - M-CM1-C09
+    - M-CM1-N02
+    - M-CM1-N11
+    - M-CM1-P04
+    - M-CM2-C01
+    - M-CM2-C02
+    - M-CM2-C03
+    - M-CM2-N05
+    - M-CM2-P05
+    - M-CM2-P06
+    - M-CM2-P10
+    - M-CM2-P11
+  templates:
+    M-CE1-C06: [factors]
+    M-CE1-M03: [juice]
+    M-CE1-P05: [delivery, outlay]
+    M-CM2-P04: [ajouter_hausse, deduire_remise]
+
+- display: direct.data
+  concrete: { display: place.digits, pencil: place.digits }
+  templates:
+    M-CE1-N02: [hundreds_apart, tens_apart]
+    M-CE2-N02: [compare]
+    M-CP2-N02: [compare_ones, compare_tens]
+
+- display: direct.estimate
+  units: [M-CE1-M05]
+
+- display: direct.expression
+  pencil: paper.calculator
+  templates:
+    M-CM1-C01: [retour]
+
+- display: direct.expression
+  collection: dots
+  concrete: { display: tokens.groups, pencil: tokens.groups }
+  templates:
+    M-CP2-C07: [one_more]
+
+- display: direct.expression
+  concrete: { display: direct.expression, pencil: paper.grid }
+  units:
+    - M-CE1-C03
+    - M-CE1-C10
+    - M-CE2-C04
+    - M-CE2-C09
+    - M-CE2-C10
+    - M-CE2-C11
+    - M-CE2-C12
+    - M-CM1-C03
+    - M-CM1-C04
+    - M-CM2-C04
+    - M-CM2-C07
+    - M-CM2-C08
+    - M-CM2-C09
+    - M-CP2-C04
+    - M-CP2-C05
+  templates:
+    M-CM1-C01: [fourchette, neuf]
+
+- display: direct.fraction
+  pencil: paper.grid
+  concrete: { display: ribbons.whole, pencil: ribbons.cut }
+  units: [M-CM2-C05]
+  templates:
+    M-CE2-N08: [tenths]
+    M-CM1-N05: [controle]
+
+- display: direct.story
+  pencil: bars.model
+  collection: difference
+  concrete: { display: tokens.objects, pencil: tokens.objects }
+  units: [M-CP2-P03]
+
+- display: direct.story
+  pencil: bars.model
+  collection: story
+  concrete: { display: tokens.objects, pencil: tokens.objects }
+  units: [M-CP2-P02]
+
+- display: direct.story
+  pencil: bars.model
+  concrete: { display: bars.model, pencil: bars.model }
+  units: [M-CE1-P06, M-CE2-P05, M-CM1-P01, M-CM1-P02, M-CM1-P05, M-CM2-P02]
+
+- display: direct.story
+  units: [M-CI-P01]
+
+- display: direct.words
+  templates:
+    M-CI-N03: [digit_words]
+
+- display: document.problem
+  pencil: document.evidence
+  units: [M-CE1-P01, M-CE1-P03, M-CE2-P01, M-CE2-P02, M-CM1-P07, M-CM2-P12, M-CP2-P01, M-CP2-P05, M-CP2-P06]
+
+- display: geometry.circle
+  pencil: paper.grid
+  units: [M-CM1-M07, M-CM2-M07, M-CM2-M09]
+  templates:
+    M-CM2-N03: [fraction_decimale]
+
+- display: geometry.contour
+  pencil: geometry.mark
+  units: [M-CE1-M09, M-CE2-M07]
+
+- display: geometry.grid
+  pencil: geometry.mark
+  templates:
+    M-CE2-M08: [surface_border]
+
+- display: geometry.grid
+  pencil: geometry.paving
+  templates:
+    M-CE2-M08: [tiles]
+
+- display: geometry.hundred
+  pencil: geometry.mark
+  templates:
+    M-CM2-N03: [part_sur_cent]
+
+- display: geometry.lengths
+  pencil: geometry.grid
+  units: [M-CM2-G14]
+
+- display: geometry.lengths
+  pencil: geometry.mark
+  units: [M-CP2-M01, M-CP2-M02]
+  templates:
+    M-CE1-M01: [fine_ruler, ruler]
+
+- display: geometry.plane
+  pencil: geometry.grid
+  units:
+    - M-CE1-G01
+    - M-CE1-G04
+    - M-CE2-G02
+    - M-CE2-G04
+    - M-CE2-G05
+    - M-CM1-G01
+    - M-CM1-G04
+    - M-CM2-G01
+    - M-CM2-G02
+    - M-CM2-G03
+    - M-CM2-G04
+  templates:
+    M-CE1-G02: [through]
+    M-CE1-G03: [frame, kin]
+    M-CE2-G03: [angle_copy]
+    M-CM1-G03: [triangle_coin, triangle_trois]
+    M-CP2-G02: [connect]
+
+- display: geometry.plane
+  pencil: paper.grid
+  units: [M-CE2-M09, M-CM1-M04, M-CM1-M05, M-CM1-M06, M-CM2-M05, M-CM2-M06, M-CM2-M08, M-CM2-M10]
+
+- display: geometry.plane
+  concrete: { display: geometry.plane, pencil: geometry.mark }
+  templates:
+    M-CE1-G02: [match_lines, relation]
+    M-CE1-G03: [corners]
+    M-CE2-G03: [angle_class, angle_match]
+    M-CP2-G02: [line_type, straight_path]
+
+- display: geometry.protractor
+  pencil: geometry.mark
+  units: [M-CM1-G02]
+
+- display: geometry.rectangle_grid
+  pencil: geometry.mark
+  units: [M-CM1-C12]
+  templates:
+    M-CE2-M08: [area_scale]
+
+- display: geometry.schematic
+  pencil: paper.grid
+  units: [M-CM1-G09]
+
+- display: geometry.segment
+  pencil: geometry.triangle
+  templates:
+    M-CM1-G03: [triangle_reports]
+
+- display: geometry.squares
+  pencil: geometry.mark
+  concrete: { display: geometry.squares, pencil: paper.grid }
+  units: [M-CM1-C13]
+
+- display: geometry.transform
+  pencil: geometry.grid
+  units: [M-CE2-G06, M-CM1-G05, M-CM2-G05, M-CM2-G06]
+
+- display: map.plan
+  pencil: map.route
+  units: [M-CE2-G01, M-CI-G03, M-CI-G04, M-CI-G06, M-CM1-G11, M-CP2-G01, M-CP2-G04]
+
+- display: map.scale
+  pencil: paper.grid
+  units: [M-CM2-P08]
+
+- display: measure.balance
+  pencil: measure.balance
+  units: [M-CE1-M04, M-CI-M02]
+
+- display: measure.balance
+  concrete: { display: measure.balance, pencil: picture.mark }
+  units: [M-CP2-M04]
+
+- display: measure.clock
+  pencil: measure.clock
+  units: [M-CE1-M07, M-CP2-M06]
+
+- display: measure.liquid
+  pencil: measure.liquid
+  units: [M-CI-M03, M-CP2-M03]
+  templates:
+    M-CE1-M03: [cups, half_litre]
+
+- display: picture.bag
+  pencil: table.cross
+  units: [M-CM2-G13]
+
+- display: place.capacity
+  pencil: place.capacity
+  units: [M-CM1-M10]
+
+- display: place.digits
+  pencil: place.digits
+  concrete: { display: place.digits, pencil: paper.grid }
+  units: [M-CE1-C05]
+
+- display: place.digits
+  pencil: place.digits
+  concrete: { display: tokens.bundles, pencil: tokens.bundles }
+  templates:
+    M-CI-N07: [place_check]
+
+- display: place.digits
+  pencil: place.digits
+  units: [M-CE1-N03, M-CE2-N01, M-CM1-C06, M-CM1-N01, M-CM1-N07, M-CM1-N09, M-CM2-N01]
+  templates:
+    M-CE1-N01: [hundred, words]
+
+- display: place.length
+  pencil: place.length
+  units: [M-CE1-M02]
+  templates:
+    M-CE1-M01: [metric_band]
+
+- display: place.units
+  pencil: place.units
+  units: [M-CE2-M01, M-CE2-M02, M-CE2-M03, M-CM1-M01, M-CM1-M02, M-CM1-M03, M-CM2-M01, M-CM2-M04]
+  templates:
+    M-CM1-M08: [cube_rangs]
+
+- display: ribbons.given
+  pencil: ribbons.align
+  units: [M-CM1-N06]
+
+- display: ribbons.given
+  pencil: ribbons.mark
+  templates:
+    M-CE1-N05: [complete_strip]
+
+- display: ribbons.given
+  concrete: { display: ribbons.given, pencil: ribbons.mark }
+  units: [M-CP2-N05]
+  templates:
+    M-CE1-N05: [pick_strip, read_parts]
+
+- display: ribbons.length
+  pencil: ribbons.align
+  units: [M-CI-M01]
+
+- display: ribbons.model
+  pencil: paper.grid
+  concrete: { display: ribbons.model, pencil: ribbons.align }
+  units: [M-CM2-C06]
+
+- display: ribbons.pieces
+  pencil: ribbons.assemble
+  units: [M-CE2-N09, M-CM1-N12]
+  templates:
+    M-CE2-N07: [whole]
+
+- display: ribbons.reference
+  pencil: paper.grid
+  concrete: { display: ribbons.reference, pencil: ribbons.cut }
+  units: [M-CM1-C10, M-CM1-C11]
+  templates:
+    M-CM1-N05: [irreductible, reduire]
+
+- display: ribbons.whole
+  pencil: ribbons.cut
+  units: [M-CM1-N03, M-CM1-N04]
+  templates:
+    M-CE2-N07: [compare_parts, share]
+    M-CM2-N03: [comparer_parts]
+
+- display: solid.diagram
+  pencil: paper.grid
+  concrete: { display: solid.diagram, pencil: solid.mark }
+  units: [M-CM1-M09, M-CM2-M11, M-CM2-M12, M-CM2-M13, M-CM2-M15, M-CM2-M16]
+
+- display: solid.diagram
+  pencil: solid.mark
+  units: [M-CE1-G05, M-CM2-G07]
+
+- display: solid.diagram
+  units: [M-CI-G05, M-CP2-G03]
+
+- display: solid.layers
+  pencil: solid.layers
+  units: [M-CM2-M14]
+  templates:
+    M-CM1-M08: [couche_mesure, couche_simple]
+
+- display: solid.net
+  pencil: solid.mark
+  units: [M-CE2-G07, M-CM1-G06, M-CM2-G15, M-CM2-G16]
+
+- display: table.data
+  pencil: cards.order
+  units: [M-CM2-G11]
+
+- display: table.data
+  pencil: paper.grid
+  units: [M-CM1-G08, M-CM2-G10, M-CM2-G17]
+
+- display: table.data
+  pencil: table.cross
+  units: [M-CE1-G06, M-CE2-G08, M-CI-G02]
+
+- display: table.input_output
+  concrete: { display: table.input_output, pencil: paper.grid }
+  units: [M-CP2-C11]
+
+- display: table.invoice
+  pencil: paper.grid
+  units: [M-CM1-P06, M-CM2-P07]
+  templates:
+    M-CE1-P05: [two_slips]
+    M-CM2-P04: [lire_facture]
+
+- display: table.outcomes
+  pencil: paper.grid
+  units: [M-CM2-G12]
+
+- display: table.ratio
+  pencil: paper.grid
+  units: [M-CE2-P03, M-CE2-P04, M-CM1-P03, M-CM1-P09, M-CM2-P01, M-CM2-P09, M-CM2-P13]
+
+- display: tokens.bundles
+  pencil: tokens.bundles
+  units: [M-CI-N06, M-CP2-N01]
+  templates:
+    M-CI-N07: [read_tens, split_number]
+    M-CP2-C02: [carry_ones]
+    M-CP2-C03: [open_ones]
+
+- display: tokens.coins
+  pencil: tokens.coins
+  units: [M-CE1-M08, M-CP2-M07]
+
+- display: tokens.groups
+  pencil: tokens.groups
+  collection: dots
+  templates:
+    M-CP2-C07: [by_three, by_two]
+
+- display: tokens.groups
+  pencil: tokens.groups
+  collection: plates
+  units: [M-CP2-C06]
+
+- display: tokens.groups
+  pencil: tokens.groups
+  collection: rows
+  units: [M-CE1-C04, M-CE2-C02]
+
+- display: tokens.groups
+  pencil: tokens.groups
+  collection: trays
+  templates:
+    M-CE1-C06: [pairs, trays]
+
+- display: tokens.groups
+  pencil: tokens.objects
+  collection: split
+  templates:
+    M-CI-C04: [split_parts]
+
+- display: tokens.objects
+  pencil: tokens.objects
+  collection: addition
+  units: [M-CI-C01]
+
+- display: tokens.objects
+  pencil: tokens.objects
+  collection: basket_story
+  templates:
+    M-CP2-P04: [choose_model, group_total]
+
+- display: tokens.objects
+  pencil: tokens.objects
+  collection: change
+  units: [M-CI-P03]
+
+- display: tokens.objects
+  pencil: tokens.objects
+  collection: comparison
+  templates:
+    M-CI-N05: [quantity_sign]
+
+- display: tokens.objects
+  pencil: tokens.objects
+  collection: displacement
+  units: [M-CI-N02]
+
+- display: tokens.objects
+  pencil: tokens.objects
+  collection: double
+  units: [M-CI-C06]
+
+- display: tokens.objects
+  pencil: tokens.objects
+  collection: double_or_half
+  units: [M-CP2-C08]
+
+- display: tokens.objects
+  pencil: tokens.objects
+  collection: operation
+  templates:
+    M-CI-C05: [mental_less, mental_more]
+
+- display: tokens.objects
+  pencil: tokens.objects
+  collection: parallel
+  units: [M-CI-P04]
+  templates:
+    M-CI-N03: [digit_match, digit_pick]
+
+- display: tokens.objects
+  pencil: tokens.objects
+  collection: removal
+  units: [M-CI-C02]
+
+- display: tokens.objects
+  pencil: tokens.objects
+  collection: triple
+  units: [M-CE1-C08]
+
+- display: tokens.objects
+  pencil: tokens.objects
+  collection: two_sides
+  units: [M-CI-C03, M-CI-C07]
+
+- display: tokens.objects
+  pencil: tokens.pairs
+  collection: pairing
+  units: [M-CP2-N04]
+
+- display: tokens.objects
+  pencil: tokens.pairs
+  collection: parallel
+  units: [M-CI-N01, M-CI-P05]
+
+- display: tokens.objects
+  pencil: tokens.share
+  collection: basket_story
+  templates:
+    M-CP2-P04: [share_size]
+
+- display: tokens.objects
+  pencil: tokens.share
+  collection: reserve
+  units: [M-CE1-P02]
+
+- display: tokens.objects
+  pencil: tokens.share
+  collection: share
+  units: [M-CP2-C09, M-CP2-C10]
+
+- display: tokens.objects
+  pencil: tokens.share
+  collection: split
+  templates:
+    M-CI-C04: [gap_left, gap_right]
+
+- display: tokens.objects
+  pencil: tokens.ten_frame
+  collection: operation
+  templates:
+    M-CI-C05: [via_ten]
+
+- display: tokens.place_blocks
+  pencil: place.digits
+  templates:
+    M-CE1-N01: [blocks]
+
+- display: tokens.ten_frame
+  pencil: tokens.ten_frame
+  templates:
+    M-CP2-C12: [make_ten]

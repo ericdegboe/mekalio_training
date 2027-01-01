@@ -1,0 +1,42 @@
+<% if stage == 2 %>
+  <div class="reading-evidence">
+    <% if page.counters? && !page.passage.framed? %>
+      <div class="reading-line">
+        <% page.passage.text.split.each do |word| %><span class="reading-point"><%= word %></span><% end %>
+      </div>
+    <% elsif page.numbered? %>
+      <% if page.passage.lines.many? %>
+        <div class="reading-copy"><%= reading_text(page.passage.lines.first, page.passage.parameters) %></div>
+      <% end %>
+      <div class="reading-line">
+        <% page.tiles.each_with_index do |word, i| %>
+          <% selected = Array(example.answers.values.first).include?(page.fields.first["options"][i]) %>
+          <span class="<%= class_names("reading-position", "decoding-focus": selected) %>">
+            <%= word %><span class="reading-index"><%= i + 1 %></span>
+          </span>
+        <% end %>
+      </div>
+    <% else %>
+      <% example.evidence.each_with_index do |text, i| %>
+        <div class="reading-copy">
+          <% if (caption = example.caption(i)) %>
+            <strong class="reading-caption"><%= caption %></strong>
+          <% end %>
+          <%= highlight(text, example.highlights(text), highlighter: '<u>\1</u>') %>
+        </div>
+      <% end %>
+    <% end %>
+  </div>
+<% else %>
+  <% page.fields.each do |field| %>
+    <div class="reading-result">
+      <% if page.pair? %><strong class="reading-caption"><%= pupil_text(page.field_label(field)) %></strong><% end %>
+      <% if (word = example.word_for(field)) %>
+        <span class="reading-context"><%= word %></span>
+      <% end %>
+      <% example.values(field).each do |answer| %>
+        <span class="decoding-focus"><%= answer %></span>
+      <% end %>
+    </div>
+  <% end %>
+<% end %>

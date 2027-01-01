@@ -1,0 +1,14 @@
+<% position = 0 %>
+<% figure.grid.rows(group_index).each do |columns| %>
+  <div class="math-scatter <%= "is-dense" if columns.size > 7 %>" style="--places: <%= figure.grid.columns %>">
+    <% columns.each do |column| %>
+      <div style="grid-column: <%= column %>">
+        <%= notebook_target(marks, actions, index) do %>
+          <%= render "eleve/units/mathematics/counted", frame: frame, group: group, row: group_index, position: position %>
+        <% end %>
+      </div>
+      <% index += 1 %>
+      <% position += 1 %>
+    <% end %>
+  </div>
+<% end %>

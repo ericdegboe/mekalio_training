@@ -1,0 +1,18 @@
+<% page.fields.each do |field| %>
+  <% if (prompt = task.listening&.questions&.dig(field.fetch("id"))) %>
+    <div class="pupil-stimuli"><%= pupil_stimulus(*prompt) %></div>
+  <% end %>
+  <% options = field.fetch("options") %>
+  <% correct = example.answers.fetch(field.fetch("id")) %>
+  <% indexes = final ? Array(correct).map { |value| options.index(value) } : task.option_indices(field) %>
+  <%= pupil_listening_rack(task, field, indexes, final: final) do %>
+    <% indexes.each do |index| %>
+      <div class="listening-comparison">
+        <%= render "eleve/units/notebook/listening_card", task: task, field: field, index: index %>
+        <% if (slot = task.listening&.option_slot(field, index)) %>
+          <%= pupil_stimulus(slot, "Réécouter · #{task.option_label(field, index)}", compact: true) %>
+        <% end %>
+      </div>
+    <% end %>
+  <% end %>
+<% end %>

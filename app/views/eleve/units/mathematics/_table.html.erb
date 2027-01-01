@@ -1,0 +1,16 @@
+<% projection = MekaV2::Pupil::Mathematics::Tabulation.new(figure, stage, example) if example %>
+<% if (series = projection&.series) %>
+  <%= render "eleve/units/mathematics/tally", series: series, stage: stage %>
+<% else %>
+  <div class="math-table" role="region" aria-label="Tableau des données" tabindex="0">
+    <%= render "eleve/units/notebook/table", table: projection&.table || figure.table, marks: marks,
+      actions: actions, example: example, stage: stage %>
+  </div>
+
+  <% if marks&.mode == :route %>
+    <% values = figure.table.rows.flatten %>
+    <%= notebook_arrangement(marks) do |index| %>
+      <%= pupil_text(values.fetch(index)) %>
+    <% end %>
+  <% end %>
+<% end %>

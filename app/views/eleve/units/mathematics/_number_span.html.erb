@@ -1,0 +1,13 @@
+<div class="math-zoom" style="--point: <%= span.percent %>%">
+  <div class="math-zoom-line">
+    <% 0.upto(span.divisions) do |i| %>
+      <i style="left: <%= 100.0 * i / span.divisions %>%"></i>
+    <% end %>
+    <% if stage > 1 || limits %>
+      <span class="math-zoom-track"></span>
+      <span class="math-zoom-pin"></span>
+      <b class="math-zoom-number"><%= stage == 2 && !limits ? "?" : span.point %></b>
+    <% end %>
+  </div>
+  <div class="math-zoom-ends"><b><%= span.left %></b><b><%= span.right %></b></div>
+</div>

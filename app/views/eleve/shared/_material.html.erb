@@ -1,4 +1,4 @@
-<% if material["bank"] %>
+<% if material["bank"] && (@rendered_atlases ||= Set.new).add?(material["bank"]) %>
   <% bank = VariableBank.find_by(subject: "READ", kind: "visual_atlas", active: true, code: material.fetch("bank")) %>
   <% if bank&.entries&.dig("atlas", "glyphs") %>
     <script type="application/json" id="meka-atlas-<%= material.fetch("bank") %>"><%= raw json_escape(bank.entries.slice("drawing", "atlas").to_json) %></script>

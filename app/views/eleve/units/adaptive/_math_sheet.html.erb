@@ -1,0 +1,40 @@
+<% stage = support.study.phase == "summary" ? 3 : local_assigns.fetch(:frame, 0) %>
+<% page = support.notebook_page %>
+<% figure = page.figure(stage.zero? ? support.view : :base) %>
+<% example = support.worked_example if stage.positive? %>
+<% working = stage.zero? && !@decision && support.study.answering? %>
+<% marks = support.workspace if stage.zero? %>
+<% actions = working ? support.action_map : {} %>
+<div class="worksheet notebook-material math-sheet" data-worksheet-stage="<%= stage %>"
+  data-presentation="<%= figure.display %>" data-pencil="<%= figure.pencil %>">
+  <% if stage.zero? && (context = page.context_line) %>
+    <p class="worksheet-scene"><%= pupil_text(context) %></p>
+  <% end %>
+  <% if stage < 3 || support.study.phase == "demonstration" %>
+    <div class="math-material">
+      <%= render "eleve/units/mathematics/#{figure.partial}", figure: figure, stage: stage,
+        marks: marks, actions: actions, example: example %>
+    </div>
+    <% if working && marks %>
+      <%= render "eleve/units/adaptive/reading_tools", support: support, actions: actions %>
+    <% end %>
+    <% if example %>
+      <% example.operations(stage).each do |expression| %>
+        <p class="math-operation"><%= pupil_text(expression) %></p>
+      <% end %>
+    <% end %>
+  <% end %>
+  <% if stage.zero? %>
+    <% if working && figure.material.paper? %>
+      <%= render "eleve/units/mathematics/paper", draft: support.draft, action: actions.fetch(:write), figure: figure %>
+    <% end %>
+    <% if working %>
+      <%= render "eleve/units/adaptive/support_switches", support: support, actions: actions %>
+    <% end %>
+    <% if (question = page.question_line) %>
+      <p class="worksheet-question"><%= pupil_text(question) %></p>
+    <% end %>
+  <% elsif stage == 3 %>
+    <%= render "eleve/units/notebook/results", example: example %>
+  <% end %>
+</div>

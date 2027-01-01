@@ -1,0 +1,5 @@
+<% pair = frame.pair(position) %>
+<span class="<%= class_names("math-counter", "is-crossed": frame.removed?(row, position)) %>">
+  <%= render "eleve/units/mathematics/counters", image: group.image, count: 1 %>
+  <% if pair %><b><%= pair %></b><% end %>
+</span>

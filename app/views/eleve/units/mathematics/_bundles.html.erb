@@ -1,0 +1,18 @@
+<% tens, ones = marks ? [marks.tens, marks.ones] : figure.frame(stage) %>
+<% if figure.table && figure.needs_data? %>
+  <%= render "eleve/units/mathematics/givens", figure: figure, stage: stage, example: example %>
+<% end %>
+<div class="math-bundles">
+  <% if tens.positive? %>
+    <%= pupil_material_action(actions[0], class_names("math-sticks tied", "worksheet-clue": stage == 1)) do %>
+      <% tens.times do %><%= pupil_spot_art("pupil/stick-bundle.svg", 42) %><% end %>
+    <% end %>
+  <% end %>
+  <% if ones.positive? %>
+    <%= pupil_material_action(actions[1], class_names("math-sticks loose", "worksheet-clue": stage == 2)) do %>
+      <% ones.times do |i| %>
+        <span class="<%= class_names("math-stick", "to-tie": i < 10 && actions[1]) %>"></span>
+      <% end %>
+    <% end %>
+  <% end %>
+</div>

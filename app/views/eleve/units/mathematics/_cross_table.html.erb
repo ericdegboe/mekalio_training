@@ -1,0 +1,10 @@
+<%= render "eleve/units/mathematics/table", **local_assigns %>
+<div class="math-cards">
+  <% figure.cards.each_with_index do |card, i| %>
+    <%= notebook_target(marks, actions, figure.table.rows.flatten.size + i) do %>
+      <span class="math-shape <%= 'is-round' if card[4] == 'rond' %>" data-color="<%= card[5] %>" aria-hidden="true"></span>
+      <span class="<%= class_names("worksheet-clue": example&.clue?(card[1], stage)) %>"><%= card[1].capitalize %></span>
+      <span><%= card[4..5].join(" ") %></span>
+    <% end %>
+  <% end %>
+</div>

@@ -1,0 +1,36 @@
+<div class="partition-board" data-partition>
+  <div class="partition-total" aria-label="Les objets répartis et ceux qui restent">
+    <% marks.amounts.each_with_index do |amount, i| %>
+      <span data-lot="<%= i %>" style="flex-grow: <%= amount %>"></span>
+    <% end %>
+    <span class="partition-remaining" style="flex-grow: <%= marks.remaining %>"></span>
+  </div>
+  <div class="partition-lots">
+    <% marks.amounts.each_with_index do |amount, i| %>
+      <div class="partition-lot" data-lot="<%= i %>">
+        <%= pupil_material_action(actions[i * 2 + 1], "partition-move") do %>
+          <% if actions[i * 2 + 1] %><span aria-hidden="true">−</span><% end %>
+        <% end %>
+        <span>Lot <%= i + 1 %> · <b data-amount="<%= i %>"><%= amount %></b></span>
+        <%= pupil_material_action(actions[i * 2], "partition-move") do %>
+          <% if actions[i * 2] %><span aria-hidden="true">+</span><% end %>
+        <% end %>
+      </div>
+    <% end %>
+  </div>
+  <p class="partition-count">En réserve · <%= marks.remaining %></p>
+  <% unless marks.full? || actions.empty? %>
+    <% (marks.amounts.size - 1).times do |i| %>
+      <% size = marks.pair_size(i) %>
+      <% next if size.zero? %>
+      <% label = "Lots #{i + 1} et #{i + 2}" %>
+      <%= pupil_position_form("partition-adjust") do %>
+        <span><%= label %></span>
+        <%= tag.input type: :range, min: 0, max: size, value: marks.amounts.at(i),
+          aria: { label: label }, data: { pair: i }, hidden: true %>
+        <%= select_tag :support_action, pupil_boundary_options(marks, i, actions), id: nil, aria: { label: label } %>
+        <button type="submit">Déplacer</button>
+      <% end %>
+    <% end %>
+  <% end %>
+</div>

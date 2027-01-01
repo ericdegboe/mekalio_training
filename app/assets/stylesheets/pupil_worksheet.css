@@ -1,0 +1,169 @@
+/* Public material, pupil marks and worked examples share the same scale. */
+.worksheet, .worksheet * { box-sizing: border-box; }
+.worksheet { container-type: inline-size; }
+.worksheet-scene-pictures { position: relative; max-width: 48rem; margin: .75rem auto; }
+.worksheet-scene-pictures .pupil-material { margin: 0; }
+.scene-gallery, .worksheet-scene-pictures:has([data-material-status=ready]) .scene-overlay {
+  display: grid; grid-template-columns: repeat(var(--panels), minmax(0, 1fr)); text-align: center;
+}
+.worksheet-scene-pictures:has([data-material-status=ready]) .scene-overlay { position: absolute; inset: 0; }
+.worksheet-scene-pictures:has([data-material-status=ready]) .scene-description {
+  position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%);
+}
+.scene-panel > [data-reading-position], .scene-gallery :is(form, .material-target) { height: 100%; }
+.scene-gallery :is(.scene-panel, .material-target) { display: grid; grid-template-rows: 1fr auto; align-items: end; }
+.scene-gallery .scene-panel > [data-reading-position] { grid-row: 1 / -1; }
+.scene-gallery .worksheet-image { align-self: end; margin-inline: auto; max-width: 100%; }
+.scene-gallery .worksheet-image > img { max-width: 100%; }
+/* Each visible picture stays inside its own optional pencil target, even
+   when the phone wraps four comparison panels onto two rows. */
+.illustrated-strip {
+  display: grid; grid-template-columns: repeat(var(--panel-count), minmax(0, 1fr));
+  align-items: stretch; gap: .5rem; margin: .75rem auto; max-width: 48rem;
+}
+.illustrated-slot { min-width: 0; text-align: center; }
+.illustrated-slot :is([data-reading-position], form) { height: 100%; }
+.notebook-material .illustrated-slot .material-target {
+  display: block; min-width: 0; width: 100%; height: 100%; margin: 0; padding: .25rem;
+  border-radius: .75rem; color: inherit; line-height: 1.25;
+}
+.illustrated-panel {
+  display: flex; flex-direction: column; align-items: center; gap: .3rem;
+  height: 100%; color: var(--ink, #171717); font-size: var(--notebook-note-size); font-weight: 600;
+}
+.illustrated-image { display: block; width: 100%; max-width: 12.5rem; }
+.illustrated-panel .worksheet-clue { border-radius: 8px; }
+.illustrated-panel .satin-picture {
+  display: block; width: 100%; max-width: 12.5rem; height: auto; aspect-ratio: 1;
+  pointer-events: none; user-select: none;
+}
+.illustrated-caption { display: flex; align-items: center; justify-content: center; gap: .3rem; }
+.illustrated-caption img { flex: none; border-radius: 50%; object-fit: contain; }
+.illustrated-strip:is([data-layout=prediction], [data-layout=window], [data-layout=belongings]) .illustrated-caption { order: -1; }
+.illustrated-strip:is([data-layout=prediction], [data-layout=window], [data-layout=belongings]) .illustrated-image { margin-top: auto; }
+.illustrated-strip[data-layout=twin] .illustrated-slot:first-child { background: #fff6d8; border-radius: .75rem; }
+.illustrated-strip[data-layout=rhythm] { gap: 0; }
+@container (max-width: 38rem) {
+  .illustrated-strip:not([data-layout=rhythm]) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .illustrated-strip[data-layout=twin] .illustrated-slot:first-child { grid-column: 1 / -1; width: 50%; justify-self: center; }
+  .illustrated-image { max-width: 9rem; }
+  .illustrated-caption:has(img) { flex-direction: column; }
+  .illustrated-strip[data-layout=rhythm] .material-target { padding-inline: 1px; }
+}
+.worksheet-scene, .worksheet-question { font-size: var(--notebook-text-size); font-weight: 400; line-height: 1.4; }
+.worksheet .worksheet-question { margin: 14px 0 0; text-wrap: pretty; }
+.illustrated-strip + .worksheet-trail .satin-picture { display: block; width: 44px; height: 44px; }
+.illustrated-strip + .worksheet-trail li { padding: 0; }
+.worksheet-results { margin: 0; }
+.worksheet-results > div { padding-block: .7em; border-top: 1px solid var(--rule); }
+.worksheet-results dt { font-weight: 700; }
+.worksheet-results dd { margin: .25em 0 0; font-weight: 850; color: #185380; }
+.worksheet-lines { display: grid; gap: 0; }
+.worksheet-entry { padding-block: .5rem; border-bottom: 1px solid var(--rule); }
+.worksheet-entry:last-child { border-bottom: 0; }
+.worksheet-facts { min-width: 0; }
+.worksheet-image { display: flex; flex-wrap: wrap; gap: .25rem; align-items: center; justify-content: center; }
+.worksheet-image > * { width: clamp(2.25rem, 12cqi, 3.5rem); height: auto; aspect-ratio: 1; object-fit: contain; }
+.worksheet-image[data-items="1"] > * { width: min(100%, 6rem); }
+.worksheet-image[data-size=small] > * { width: 2.8rem; }
+.worksheet-image[data-size=medium] > * { width: 4rem; }
+.worksheet-symbol { display: block; border-radius: 50%; background: #326da2; }
+.worksheet-symbol[data-symbol=blank] { background: transparent; border: 2px dashed #526f85; }
+.pattern-row {
+  display: grid; grid-template-columns: repeat(var(--pattern-length), minmax(0, 1fr));
+  width: min(100%, 28rem); margin-inline: auto; padding-bottom: 6px;
+}
+.pattern-row + .pattern-row { border-top: 1px solid var(--rule); }
+.pattern-row .worksheet-cell { justify-items: center; min-height: 44px; border-radius: 8px; }
+.pattern-row .worksheet-cell:first-child { grid-column: 1 / -1; font-size: var(--notebook-note-size); }
+.pattern-row .worksheet-cell .material-target { justify-items: center; padding-inline: 0; }
+:is(.pattern-row, .pattern-rows + .worksheet-trail) :is(img, .worksheet-symbol) {
+  display: block; width: 38px; height: 38px; object-fit: contain;
+}
+.worksheet-symbol:is([data-symbol=jaune], [data-symbol=bleu], [data-symbol=rouge], [data-symbol=vert]) {
+  border-radius: .7rem; border-block-start: .7rem solid #17243b33;
+}
+.worksheet-symbol[data-symbol=jaune] { background: #f1c046; }
+.worksheet-symbol[data-symbol=vert] { background: #41946f; }
+.worksheet-symbol[data-symbol=rouge] { background: #d34941; }
+.worksheet-entry:has(.worksheet-image[data-items="1"]) {
+  display: grid; grid-template-columns: min(23%, 6rem) minmax(0, 1fr); gap: .6rem;
+}
+.worksheet-entry.with-picture .worksheet-cell:has(.worksheet-label) { grid-template-columns: 1fr; }
+.worksheet-entry.with-picture .worksheet-label { font-weight: 500; }
+.worksheet-lines[data-document=scene] .with-picture .worksheet-label { position: absolute; width: 1px; height: 1px; overflow: hidden; }
+.worksheet-lines:is([data-document=compare], [data-document=links]) .worksheet-cell + .worksheet-cell { padding-left: 1rem; }
+.worksheet-lines[data-document=links] .worksheet-cell + .worksheet-cell { border-inline-start: 1px dashed #9aaebe; }
+.worksheet-cell { min-width: 0; display: grid; align-items: center; gap: .25em; }
+.worksheet-cell:first-child { font-weight: 800; }
+.worksheet-cell .material-target { text-align: start; justify-items: start; padding-inline: .5em; }
+.worksheet-cell .material-target.is-marked { text-decoration: underline; text-underline-offset: .18em; }
+.worksheet-label { font-size: 1rem; font-weight: 650; }
+.worksheet-cell:has(.worksheet-label) { grid-template-columns: minmax(5em, 30%) minmax(0, 1fr); }
+.worksheet-pairs { padding-inline-start: 1.6rem; font-weight: 700; color: var(--pencil-ink); }
+.worksheet-lines:is([data-document=scene], [data-document=route], [data-document=sort], [data-document=pattern]) {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: .75rem;
+}
+.worksheet-lines[data-document=scene] .worksheet-entry, .worksheet-lines[data-document=sort] .worksheet-entry {
+  border-top: 2px solid var(--rule); border-bottom: 0;
+}
+.worksheet-lines[data-document=scene] .worksheet-cell:first-child { color: #185380; }
+.worksheet-lines[data-document=scene] .worksheet-cell:not(:first-child) {
+  padding-inline-start: .8rem;
+  background: radial-gradient(circle at 4px 50%, #4579a6 3px, transparent 4px);
+}
+.worksheet-lines[data-document=route] { counter-reset: location; }
+.worksheet-lines[data-document=route] .worksheet-entry {
+  padding-left: 2rem;
+  position: relative;
+}
+.worksheet-lines[data-document=route] .worksheet-entry::before {
+  counter-increment: location; content: counter(location);
+  position: absolute; inset: 1rem auto auto 0;
+  display: grid; place-items: center; width: 1.8rem; aspect-ratio: 1;
+  border-radius: 50% 50% 0; background: #f8db89; font-weight: 800;
+}
+.worksheet :is(td, th, div, span).worksheet-clue { background: #fff3ce; font-weight: 800; }
+.worksheet-parcel { width: min(100%, 14rem); display: block; margin: auto; }
+.worksheet-drawings { display: flex; flex-wrap: wrap; gap: .5rem; justify-content: center; }
+.worksheet-drawings .pupil-drawing { flex: 1 1 12rem; min-width: 0; max-width: 100%; object-fit: contain; }
+.worksheet .notebook-table { overflow-wrap: anywhere; }
+.worksheet .notebook-table caption { position: absolute; width: 1px; height: 1px; overflow: hidden; }
+.worksheet .reading-workspace { min-width: 0; }
+@container (min-width: 590px) {
+  .worksheet-lines:is([data-document=compare], [data-document=links]) .worksheet-facts {
+    display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr);
+    gap: .5rem;
+  }
+  .worksheet-lines:is([data-document=compare], [data-document=links]) .worksheet-cell {
+    display: flex; flex-direction: column; align-items: stretch; justify-content: center;
+  }
+  .worksheet-lines:is([data-document=compare], [data-document=links]) .worksheet-label {
+    margin-inline-start: .5em;
+  }
+}
+
+.worksheet-lines[data-document=sort] .worksheet-entry:has(.material-target) { display: block; }
+.worksheet-lines[data-document=sort] .material-target:has(.worksheet-image) { flex-direction: column; }
+.worksheet-trail {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: .4rem .8rem;
+  list-style: none;
+  color: var(--pencil-ink);
+  padding: .6rem 0 0;
+  border-top: 1px dashed var(--guide);
+  margin: .6rem 0;
+}
+.worksheet-trail li {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .35rem;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  font-weight: 750;
+}
+ol.worksheet-trail li + li::before { content: "→ "; }
+ul.worksheet-trail li::before { content: "• "; }

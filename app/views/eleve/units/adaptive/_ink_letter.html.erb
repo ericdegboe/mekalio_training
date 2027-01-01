@@ -1,0 +1,9 @@
+<% style = ink.fetch("style") %>
+<svg class="ink-letter" viewBox="<%= style.fetch("view_box") %>" role="img" aria-label="<%= label %>"
+     fill="none" stroke="currentColor" stroke-width="<%= style.fetch("stroke_width") %>"
+     stroke-linecap="<%= style.fetch("linecap") %>" stroke-linejoin="<%= style.fetch("linejoin") %>">
+  <% style.values_at("baseline", "lowercase_top").compact.each do |y| %>
+    <line x1="0" y1="<%= y %>" x2="100%" y2="<%= y %>" stroke="#b5cde2" stroke-width="1" />
+  <% end %>
+  <path pathLength="1" d="<%= ink.fetch("paths").fetch(index) %>" />
+</svg>

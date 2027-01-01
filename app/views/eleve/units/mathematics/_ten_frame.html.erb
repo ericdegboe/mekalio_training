@@ -1,0 +1,10 @@
+<div class="math-ten">
+  <% figure.size(stage).times do |i| %>
+    <% present = figure.present?(i, stage, marks) %>
+    <%= pupil_material_action(actions[i], class_names("math-square", "is-spare": i >= 10), pressed: present) do %>
+      <% if present %>
+        <span class="<%= class_names("math-object counter-dot", "is-gold": i >= [figure.start, 10].min) %>"></span>
+      <% end %>
+    <% end %>
+  <% end %>
+</div>

@@ -41,64 +41,66 @@ module MekaV2
       end
 
       def visible_context(board)
-        support = @task.support unless board["statement_only"]
-        material = @task.native_board
-        table = @task.table_coverage(support) if support&.fetch("type") == "tableau"
-        figures = board.fetch("visual_data")
+        return PublicScreen.new(@support).transcript if @support&.notebook_page
+
         reading = ReadingTranscript.new(@task) if @task.reading? && @task.exercise.curriculum_unit.grade_level.code == "CI"
         text = @task.steps_for(board).flat_map { |step| step.values }.compact_blank
-        text << @task.drawing_note(board)
-        text << @task.paper_note
+        text << @task.drawing_note(board) << @task.paper_note
         text.concat(@task.estimation.observations) if @task.estimation
-        if @support&.kind == :letters
-          text << @support.visible_letters.join(" → ")
-        elsif support&.fetch("type") == "texte_partage" && !board["includes_reading_text"]
-          text << (reading ? reading.support(support["text"]) : support["text"])
-        elsif support&.fetch("type") == "livraison"
-          text << "Dessin · #{support['object']} #{support['colour']}"
-          text << "#{support['speaker']} dit « #{support['quote']} »."
-          text << support["rule"]
-        elsif table
-          # Text-only tutors cannot infer positions, quantities or relations
-          # from pixels, even when the pupil has a fully legible board.
-          text << table.description
-        end
-        text << (@task.empty_bowl? ? "Un bol vide" : grid_text(material&.dig("view")))
-        text << @support.description if @support
-        figures.each do |figure|
-          text << figure["label"]
-          text << figure["compass"]
-          text.concat(figure.fetch("labels").map(&:last))
-        end
+        text.concat(material_lines(board, reading))
+        text.concat(figure_lines(board))
         text.concat(board.fetch("reading_alts", []))
         text.concat(@task.reading_cues)
         text.concat(@task.listening.prompts.map(&:last)) if @task.listening
-        @task.fields.each_with_index do |field, position|
-          text << @task.visible_text(field.fetch("label"))
-          text << "#{field['label']} · unité affichée #{field['unit']}" if field["unit"].present?
-          text << @task.listening&.questions&.dig(field.fetch("id"), 1)
-          vector = @task.vector_material(field, position)
-          text << @task.answer_hint(field) if @task.fields.one? || field["type"] == "selection_multiple"
-          @task.option_indices(field).each do |index|
-            label = vector ? "Carte #{index + 1}" : @task.option_label(field, index)
-            text << (reading && !vector ? reading.option(label, field, index) : label)
-          end
-        end
+        @task.fields.each_with_index { |field, position| text.concat(field_lines(field, position, reading)) }
         text.compact_blank.uniq.join("\n")
+      end
+
+      def material_lines(board, reading)
+        support = @task.support unless board["statement_only"]
+        return [@support.visible_letters.join(" → ")] if @support&.kind == :letters
+
+        case support&.fetch("type")
+        when "texte_partage"
+          return [] if board["includes_reading_text"]
+
+          [reading ? reading.support(support["text"]) : support["text"]]
+        when "livraison"
+          ["Dessin · #{support['object']} #{support['colour']}", "#{support['speaker']} dit « #{support['quote']} ».", support["rule"]]
+        when "tableau"
+          [@task.table_coverage(support)&.description]
+        else []
+        end
+      end
+
+      def figure_lines(board)
+        lines = [@task.empty_bowl? ? "Un bol vide" : grid_text(@task.native_board&.dig("view")), @support&.description]
+        board.fetch("visual_data").each do |figure|
+          lines.push(figure["label"], figure["compass"], *figure.fetch("labels").map(&:last))
+        end
+        lines
+      end
+
+      def field_lines(field, position, reading)
+        text = [@task.visible_text(field.fetch("label"))]
+        text << "#{field['label']} · unité affichée #{field['unit']}" if field["unit"].present?
+        text << @task.listening&.questions&.dig(field.fetch("id"), 1)
+        vector = @task.vector_material(field, position)
+        text << @task.answer_hint(field) if @task.fields.one? || field["type"] == "selection_multiple"
+        @task.option_indices(field).each do |index|
+          label = vector ? "Carte #{index + 1}" : @task.option_label(field, index)
+          text << (reading && !vector ? reading.option(label, field, index) : label)
+        end
+        text
       end
 
       def grid_text(view)
         grid = view&.fetch("support")
         return unless grid&.fetch("type") == "grille"
 
-        rows = grid.fetch("squares").group_by(&:last).sort_by(&:first)
-        rows = rows.take(1) if view["tool"] == "follow" && !@study.observations.include?("move")
-        occupied = rows.map do |row, cells|
-          columns = cells.map { |column, _| column + 1 }.sort
-          "ligne #{row + 1} · cases #{columns.join(', ')}"
-        end
-        [grid["title"], "Grille de #{grid.fetch('columns')} colonnes et #{grid.fetch('rows')} lignes",
-          occupied.empty? ? "Aucune case occupée" : occupied.join(" ; ")].compact.join(". ")
+        first_only = view["tool"] == "follow" && !@study.observations.include?("move")
+        text = Mathematics::TokenGrid.new(grid, :whole).description(first_row: first_only)
+        [grid["title"], text].compact.join(". ")
       end
 
       def tools(board)

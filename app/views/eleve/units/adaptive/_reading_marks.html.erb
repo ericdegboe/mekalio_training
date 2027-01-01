@@ -1,0 +1,22 @@
+<% marks = support.workspace %>
+<% actions = @decision ? {} : support.controls.map(&:first).zip(support.actions).to_h %>
+<div class="reading-pencil">
+  <% marks.rows.each_with_index do |row, i| %>
+    <div class="<%= class_names("reading-comparison": page.pair?) %>">
+      <% if page.pair? || page.layout == "word" %>
+        <div class="grapheme-model"><%= page.model(i) %></div>
+      <% end %>
+      <div class="<%= class_names("reading-line", "reading-letters": page.layout == "peer") %>">
+        <% row.each do |position, text| %>
+          <% marked = marks.marked?(position) %>
+          <div data-reading-position="<%= position %>">
+            <%= pupil_material_action(actions[position], class_names("reading-token", "has-stroke": marked), pressed: marked) do %>
+              <%= text %>
+            <% end %>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  <% end %>
+  <%= render "eleve/units/adaptive/reading_tools", support: support, actions: actions %>
+</div>

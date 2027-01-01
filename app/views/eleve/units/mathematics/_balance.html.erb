@@ -1,0 +1,24 @@
+<% figure.beams(marks, stage).each_with_index do |beam, i| %>
+  <span class="pupil-visually-hidden"><%= beam.description %></span>
+  <div class="math-balance" style="--tilt: <%= beam.tilt %>">
+    <% [beam.left, beam.right].each_with_index do |pan, j| %>
+      <div class="scale-pan <%= "worksheet-clue" if example && (stage == j + 1 || (stage == 3 && beam.tilt.zero?)) %>">
+        <%= notebook_target(figure.weighing? || figure.adding? ? nil : marks, actions, i * 2 + j) do %>
+          <% if pan.box %><span data-ink="<%= pan.name.downcase %>" class="math-parcel <%= "is-large" if pan.box == "gros" %>"></span><% end %>
+          <% if pan.name %><b><%= pan.name %></b><% end %>
+          <% pan.weights.tally.each do |mass, count| %>
+            <span class="math-mass"><%= "#{count} × " if count > 1 %><%= mass %> g</span>
+          <% end %>
+        <% end %>
+      </div>
+    <% end %>
+    <div aria-hidden="true" class="scale-beam"></div>
+  </div>
+<% end %>
+<% if marks.respond_to?(:placed) %>
+  <div class="math-nudges">
+    <% marks.buttons.each_with_index do |name, i| %>
+      <% if actions[i] %><%= pupil_material_action(actions[i], "math-mass") { name.delete_prefix("Poser ") } %><% end %>
+    <% end %>
+  </div>
+<% end %>

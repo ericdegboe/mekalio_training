@@ -1,0 +1,104 @@
+/* The page, pencil and answer area stay distinct, even when the same
+   words appear in the passage, the draft and the alternatives. */
+.reading-page {
+  color: var(--ink);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.reading-passage, .reading-evidence, .reading-result {
+  width: min(100%, 64ch);
+  margin: 0 auto;
+  padding-block: 6px;
+  font-size: var(--notebook-text-size);
+  font-weight: 550;
+}
+.reading-copy + .reading-copy { margin-top: .35em; }
+.reading-copy.reading-heading, .reading-caption {
+  display: block;
+  font-size: 18px;
+  font-weight: 800;
+}
+.reading-copy + .reading-heading { border-top: 1px solid var(--line); margin-top: .8em; padding-top: .6em; }
+.reading-compact, .reading-evidence, .reading-result {
+  font-size: 22px; font-size: round(nearest, clamp(22px, 3vw, 30px), 2px);
+  font-weight: 750;
+  text-align: center;
+  text-wrap: balance;
+}
+.reading-compact .reading-model {
+  font-size: 30px; font-size: round(nearest, clamp(30px, 5vw, 48px), 2px);
+  font-weight: 800;
+  padding-block: 4px;
+}
+.reading-compact .reading-copy:only-child { padding-block: clamp(12px, 3vh, 26px); }
+.reading-page .framed-word {
+  border: 2px solid currentColor;
+  border-radius: .22em;
+  padding-inline: .15em;
+  white-space: nowrap;
+}
+.reading-page .reading-clue {
+  font-size: var(--notebook-text-size);
+  line-height: 1.3;
+  text-align: start;
+  font-weight: 650;
+  margin-bottom: .25em;
+}
+.reading-copy + .reading-clue, .reading-result + .reading-result {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.reading-index { font-variant-numeric: tabular-nums; color: #235280; font-weight: 750; font-size: 16px; }
+.reading-position { display: inline-grid; justify-items: center; gap: 10px; }
+.reading-evidence .reading-line { gap: 12px; font-size: inherit; }
+.reading-result .decoding-focus { display: block; margin: .28em auto; }
+.reading-context { font-size: var(--notebook-title-size); }
+.reading-caption { margin-bottom: .25em; }
+.reading-evidence:has(.reading-caption) { text-align: start; font-size: var(--notebook-title-size); }
+.reading-page .reading-workspace { margin-top: 10px; }
+.reading-workspace .reading-line { gap: 5px; }
+.reading-workspace .reading-token {
+  width: 100%; min-height: 46px;
+  font-weight: 700;
+  padding: 5px;
+  line-height: 1.36;
+}
+.reading-row { padding-block: 5px; text-align: center; }
+.reading-row > strong { font-size: 18px; font-weight: 800; }
+.reading-row + .reading-row { border-top: 1px solid var(--line); }
+.reading-strip {
+  display: flex; flex-wrap: wrap; justify-content: center; align-items: center;
+  column-gap: .85em; min-height: 52px;
+  color: #245987; font-size: 22px; font-weight: 800;
+  border-bottom: 1px solid #91b1cd;
+}
+.reading-strip:empty { border-bottom-style: dashed; }
+[data-reading-tool=pieces] .reading-strip { gap: .05em; }
+[data-reading-tool=pieces] .reading-token { border: 1px solid #b0bed0; padding-inline: 9px; }
+[data-reading-tool=pieces] .has-stroke { border-style: dashed; color: #245987; text-decoration: none; }
+[data-reading-tool=counters] .reading-token, .reading-point {
+  display: grid; justify-items: center; text-decoration: none; gap: 4px;
+  font-size: 22px; font-size: round(nearest, clamp(22px, 3.3vw, 28px), 2px);
+}
+[data-reading-tool=counters] .reading-token::after, .reading-point::after {
+  content: ""; width: .47em; height: .47em; border-radius: 50%; background: transparent;
+}
+[data-reading-tool=counters] .has-stroke::after, .reading-point::after { background: #255787; }
+.reading-workspace button:focus-visible { outline: 3px solid var(--focus); outline-offset: 1px; }
+.reading-page .button_to { margin: 0; }
+.pupil-exercise:has(.reading-page) .decoding-answers .pupil-choice-card {
+  min-height: 52px; padding: 8px 12px;
+  font-size: 20px;
+  overflow-wrap: anywhere;
+}
+.pupil-exercise:has(.reading-page) .pupil-choices { width: min(100%, 620px); }
+.pupil-exercise:has(.reading-page) .reading-long-choices { grid-template-columns: minmax(0, 1fr); }
+.pupil-exercise:has(.reading-page) .reading-long-choices .pupil-choice-card {
+  font-size: 18px;
+  padding-inline: 17px;
+  text-align: start;
+}
+.pupil-exercise:has(.reading-page) .pupil-choice-card:has(.reading-index) { gap: 9px; }
+.decoding-answers .reading-dots .pupil-choice-card:has(input:checked)::after { content: none; }
+.pupil-exercise:has(.reading-page) .reading-dots .pupil-choice-card { font-size: 20px; white-space: nowrap; }

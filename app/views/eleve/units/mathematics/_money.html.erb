@@ -1,0 +1,17 @@
+<% if figure.show_table? %>
+  <%= render "eleve/units/mathematics/givens", figure: figure, stage: stage, example: example %>
+<% end %>
+<div class="math-objects math-coins">
+  <% figure.coins.each_with_index do |coin, index| %>
+    <% chosen = figure.given? && example ? stage > 1 : marks&.marked?(index) || example&.clue?(coin, stage) %>
+    <%= pupil_material_action(actions[index], class_names("math-coin", "is-chosen": chosen), pressed: !!chosen) do %>
+      <span><%= coin %> F</span>
+    <% end %>
+  <% end %>
+</div>
+<% if !figure.given? && marks %>
+  <div class="math-objects math-wallet">
+    <% if marks.selected.empty? %><span>Mon porte-monnaie</span><% end %>
+    <% marks.selected.each do |index| %><span class="math-coin"><%= figure.coins.fetch(index) %> F</span><% end %>
+  </div>
+<% end %>

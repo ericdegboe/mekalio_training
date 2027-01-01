@@ -36,11 +36,10 @@ module Eleve
     def answer
       values = params[:answer]
       answer = @task.decode(values.respond_to?(:to_unsafe_h) ? values.to_unsafe_h : {})
-      result = flow.submit(params[:turn], answer, repere: params[:repere].to_s,
+      result = flow.submit(params[:turn], answer, repere: params[:repere].to_s, draft: params[:draft],
         gestures: params[:gestures].to_s.first(180).split.last(12))
-      if %w[manquant a_preciser].include?(result[:status])
-        field = @task.fields.find { |item| result[:fields]&.fetch(item.fetch("id"), nil) == result[:status] }
-        flash[:alert] = result[:message] || (field && @task.answer_instruction(field)) || "Complète ta réponse, puis réessaie."
+      if %w[manquant a_preciser duplicate].include?(result[:status])
+        flash[:alert] = @task.submission_notice(result, hint_on_missing: true, fallback: "Complète ta réponse, puis réessaie.")
       end
       redirect_to practice_eleve_unit_path(@unit), status: :see_other
     rescue MekaV2::Pupil::StudyFlow::Stale
@@ -55,32 +54,17 @@ module Eleve
     end
 
     def gesture
-      if params[:support_action].present?
-        @study.with_lock do
-          @study.consume!(params[:turn])
-          support = MekaV2::Pupil::AdaptiveSupport.for(@task, @study, theme: pupil_theme)
-          raise MekaV2::Pupil::StudyFlow::Stale unless support
-          support.act!(params[:support_action])
-          @study.save!
-        end
-        return redirect_to practice_eleve_unit_path(@unit), status: :see_other
-      end
-
-      position = Integer(params[:position].to_s, 10, exception: false)
-      inline = request.xhr? && MekaV2::Pupil::ReaderBoard::INLINE_UNITS.include?(@unit.code)
+      inline = params[:support_action].blank? && inline_board?
       @study.with_lock do
-        raise MekaV2::Pupil::StudyFlow::Stale unless %w[exercise proof].include?(@study.phase) &&
-          position&.between?(0, 63)
         @study.consume!(params[:turn])
-        state = @study.observations.grep(Hash)
-        updated, result, unchanged = MekaV2::Pupil::BoardGesture.apply(@study.presented_exercise,
-          theme: pupil_theme, moves: @study.observations.grep(String), position: position, values: params.fetch(:coordinates, []))
-        if unchanged
-          @gesture_notice = "Ton tracé est déjà à cet endroit. Tu peux choisir une autre position."
-          flash[:alert] = @gesture_notice unless inline
+        support = MekaV2::Pupil::AdaptiveSupport.for(@task, @study, theme: pupil_theme)
+        if params[:support_action].present?
+          apply_support_action(support)
+        else
+          raise MekaV2::Pupil::StudyFlow::Stale if support&.notebook_page
+
+          apply_board_gesture(inline)
         end
-        @study.update!(observations: updated + state)
-        @board = result
       end
       if inline
         prepare_coverage
@@ -92,7 +76,7 @@ module Eleve
     end
 
     def stimulus
-      return head :not_found unless %w[exercise proof].include?(@study.phase) &&
+      return head :not_found unless %w[exercise proof demonstration summary].include?(@study.phase) &&
         ActiveSupport::SecurityUtils.secure_compare(@study.turn_token, params[:tour].to_s)
       slot = Integer(params[:slot].to_s, 10, exception: false)
       return head :not_found if @task.audio_blocked? || !slot&.between?(0, @task.clips.size - 1)
@@ -145,6 +129,32 @@ module Eleve
 
     def flow = MekaV2::Pupil::StudyFlow.new(@study, theme: pupil_theme)
 
+    def inline_board?
+      request.xhr? && MekaV2::Pupil::ReaderBoard::INLINE_UNITS.include?(@unit.code)
+    end
+
+    def apply_support_action(support)
+      raise MekaV2::Pupil::StudyFlow::Stale unless support
+
+      support.write_draft!(params[:draft])
+      support.act!(params[:support_action])
+      @study.save!
+    end
+
+    def apply_board_gesture(inline)
+      position = Integer(params[:position].to_s, 10, exception: false)
+      raise MekaV2::Pupil::StudyFlow::Stale unless @study.answering? && position&.between?(0, 63)
+
+      state = @study.observations.grep(Hash)
+      updated, @board, unchanged = MekaV2::Pupil::BoardGesture.apply(@study.presented_exercise,
+        theme: pupil_theme, moves: @study.observations.grep(String), position: position, values: params.fetch(:coordinates, []))
+      if unchanged
+        @gesture_notice = "Ton tracé est déjà à cet endroit. Tu peux choisir une autre position."
+        flash[:alert] = @gesture_notice unless inline
+      end
+      @study.update!(observations: updated + state)
+    end
+
     def course_text
       native = @lesson.autonomy_contract.fetch("native_course", {})
       representations = @lesson.representations
@@ -158,61 +168,14 @@ module Eleve
     end
 
     def first_guided_example
-      exercises = programme.exercises(@unit).pluck(Arel.sql("payload #> '{steps,0}'"), Arel.sql("payload #> '{source,support,rows}'"))
-      compound = ->(text) { text.to_s.downcase.gsub(/[^[:alnum:]]/, "") }
-      situations = exercises.map { |step, _| compound.call(step["scene"]) }.select { |text| text.size > 16 }
-      worked = @lesson.worked_examples.find do |example|
-        problem = compound.call(example["problem"])
-        example["answer"].is_a?(String) && example["answer"].present? && problem.present? &&
-          situations.none? { |scene| problem.include?(scene) }
-      end
-      if worked
-        return worked unless @unit.subject == "READ"
-
-        index = @lesson.worked_examples.index(worked)
-        board = MekaV2::Pupil::ReaderBoard.reading_example(@lesson, index, theme: pupil_theme)
-        if @unit.code == "R-CM1-T07" && board["document"]
-          example = @lesson.autonomy_contract.fetch("lesson_cards").find { |card| card["slot"] == "example" && card["index"] == index + 1 }
-          worked = worked.merge("steps" => MekaV2::Pupil::ReadingDocument.book_steps(worked.fetch("steps"), example.fetch("data")))
-        end
-        return worked.merge("board" => board)
-      end
-
-      # Native levels can share an instruction with a task while using a
-      # different set of measurements. Only show them with their own board.
-      native = @lesson.autonomy_contract.fetch("native_course", {})
-      problems = exercises.map { |step, _| compound.call(step.values_at("scene", "prompt").join) }
-      rows = exercises.map(&:last).compact
-      candidates = Array(native["examples"]).filter_map do |item|
-        view, demo = item.values_at("view", "demo")
-        next unless view && demo && demo["answer"].is_a?(String) && demo["answer"].present?
-
-        problem = view.values_at("scene", "prompt").compact_blank.join(" ")
-        data = view.dig("support", "rows")
-        next if problem.blank? || (data.present? && rows.include?(data))
-
-        index = Array(native["levels"]).index { |level| level["view"] == view } if data.present?
-        repeated = problems.include?(compound.call(problem))
-        next if repeated && index.nil?
-
-        [repeated, index, demo.slice("steps", "answer").merge("problem" => problem)]
-      end
-      candidates.sort_by { |repeated, _, _| repeated ? 1 : 0 }.each do |repeated, index, example|
-        if index
-          board = MekaV2::Pupil::ReaderBoard.example(@lesson, index, theme: pupil_theme)
-          next if repeated && board.fetch("drawings").empty?
-          example["board"] = board
-        end
-        return example
-      end
-      nil
+      MekaV2::Pupil::LessonExample.new(@lesson, programme.exercises(@unit), theme: pupil_theme).first
     end
 
     def prepare
       @next_unit = programme.next_unit(@unit)
       @support = MekaV2::Pupil::AdaptiveSupport.for(@task, @study, theme: pupil_theme)
       @board = MekaV2::Pupil::ReaderBoard::EMPTY
-      if %w[exercise proof].include?(@study.phase) && !@task.audio_blocked? && @task.clips.empty?
+      if !@support&.notebook_page && @study.answering? && !@task.audio_blocked? && @task.clips.empty?
         @board = @task.board(theme: pupil_theme, moves: @study.observations.grep(String))
         @support = nil if @support&.physical? && @board.fetch("drawings").empty?
         prepare_coverage

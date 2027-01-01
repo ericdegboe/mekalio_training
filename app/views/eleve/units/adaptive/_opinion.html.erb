@@ -1,31 +1,51 @@
 <% frame = local_assigns[:frame] %>
-<% messages = support.rows %>
-<% if !frame && support.view == :speakers %>
-  <div class="pupil-table adaptive-data" tabindex="0" role="region" aria-label="Après la danse">
-    <table>
+<% recap = @submission&.submitted_answer if support.study.phase == "summary" %>
+<% actions = frame || @decision ? {} : support.controls.map(&:first).zip(support.actions).to_h %>
+<% page = support.notebook_page %>
+<% if !frame && !recap && support.view == :speakers %>
+  <div class="pupil-table adaptive-data message-table">
+    <table aria-label="<%= page.title %>">
       <thead><tr><% support.task.support.fetch("columns").each do |label| %><th scope="col"><%= label %></th><% end %></tr></thead>
       <tbody>
-        <% messages.each_with_index do |(title, name, words), i| %>
-          <tr class="<%= class_names("is-marked": support.step == i + 1) %>">
-            <th scope="row"><%= title %></th><td><%= name %></td><td><%= words %></td>
+        <% support.rows.each.with_index(1) do |(title, name, words), position| %>
+          <% marked = support.step == position %>
+          <tr class="<%= class_names("is-marked": marked) %>">
+            <th scope="row"><%= title %></th>
+            <td>
+              <%= pupil_message_target(actions, position, marked, [title, name, words]) do %>
+                <%= pupil_speaker_portrait(name) %><b><%= name %></b>
+              <% end %>
+            </td>
+            <td><span class="message-words"><%= words %></span></td>
           </tr>
         <% end %>
       </tbody>
     </table>
   </div>
 <% else %>
-  <div class="adaptive-dialogue">
-    <% messages.each_with_index do |(title, name, words), i| %>
-      <% focus = frame ? [frame, 2].min : support.step %>
-      <div class="<%= class_names("adaptive-message", "is-marked": focus == i + 1) %>">
-        <span class="adaptive-person" aria-hidden="true"><%= name.first %></span>
-        <div>
-          <small><%= title %></small>
-          <p><b><%= name %></b> <%= frame && frame >= 2 && i == 1 ? highlight(words, "superbe") : words %></p>
-          <% if frame && frame > i %><strong><%= i.zero? ? "Événement à vérifier" : "Avis" %></strong><% end %>
-        </div>
+  <% report, opinion = support.opinion_messages if frame %>
+  <div class="<%= class_names("message-scene", "message-recap": recap.present?) %>">
+    <% support.rows.each.with_index(1) do |row, position| %>
+      <% title, name, words = row %>
+      <% marked = frame ? row == (frame == 1 ? report : opinion) : !recap && support.step == position %>
+      <% label = recap ? (title == recap["event"] ? "Ce qui s’est passé" : page.opinion_title(name)) : title %>
+      <div class="<%= class_names("message-line", "is-marked": marked, "show-author": frame == 3 && marked) %>">
+        <%= pupil_message_target(actions, position, marked, row) do %>
+          <span class="message-author"><%= pupil_speaker_portrait(name) %><b><%= name %></b></span>
+          <span class="message-bubble">
+            <b><%= label %></b>
+            <span class="message-words"><%= frame == 2 && marked ? highlight(words, support.opinion_cue) : words %></span>
+            <% if frame && (row == report || frame >= 2) %>
+              <strong><%= row == report ? "Événement à vérifier" : "Avis" %></strong>
+            <% end %>
+          </span>
+        <% end %>
       </div>
     <% end %>
-    <% if frame == 3 %><strong class="adaptive-result">L’avis de <%= messages.last.second %></strong><% end %>
+    <% if frame == 3 %><strong class="adaptive-result"><%= page.opinion_title(opinion.second) %></strong><% end %>
   </div>
 <% end %>
+<% if actions.any? %>
+  <p class="message-instruction"><%= page.instruction(support.view, support.step.positive?) %></p>
+<% end %>
+<%= pupil_support_switch(actions[:base] || actions[:speakers]) %>

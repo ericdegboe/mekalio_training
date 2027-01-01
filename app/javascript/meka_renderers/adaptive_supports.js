@@ -1,3 +1,11 @@
+import { handleGesture } from "meka_renderers/board_gesture"
+import { mountMathAdjustments } from "meka_renderers/math_adjustments"
+import { mountLinks } from "meka_renderers/pencil_links"
+import { mountCounterTrays } from "meka_renderers/counter_tray"
+import { mountPartitions } from "meka_renderers/partition"
+import { mountSketches } from "meka_renderers/sketch"
+import { mountNumberPad } from "meka_renderers/number_pad"
+
 // One frame and one spoken sentence at a time. With JS off the illustrated
 // explanation remains readable in order. No remote speech provider.
 function mountDemo(demo, { localVoice, speak }) {
@@ -31,62 +39,91 @@ function mountDemo(demo, { localVoice, speak }) {
   next.addEventListener("click", () => show((current + 1) % frames.length, true))
   show(0, false)
   player.hidden = false
+  demo.closest("main#contenu")?.focus({ preventScroll: true })
 }
 
-// Refresh the real board and its signed state. Preserve the pupil's draft
-// answer (including a binary proof) while the pupil manipulates the board.
-async function move(event) {
-  const form = event.target
-  if (!form.matches("form[data-adaptive-action]")) return
-  const board = form.closest("[data-adaptive-board]")
-  if (!board || typeof fetch !== "function") return
-  event.preventDefault()
-  if (board.hasAttribute("aria-busy")) return
+// Only presentation lives here. Reading an existing hint never sends an event to Rails.
+function mountTutorBar(bar) {
+  const sheet = document.querySelector(".tutor-sheet")
+  const form = sheet.querySelector("[data-grading-form]")
+  const hint = bar.querySelector("[data-tutor-hint]")
+  const notice = bar.querySelector("[data-tutor-notice]")
+  const message = bar.querySelector(".tutor-message")
+  const label = bar.querySelector(".tutor-label")
+  const hintLabel = label.textContent
+  const firstMissing = () => form.querySelector(":is(input, textarea, select):invalid")
 
-  const button = form.querySelector("button")
-  const payload = new FormData(form)
-  const offset = button.getBoundingClientRect().top
-  board.setAttribute("aria-busy", "true")
-  try {
-    const result = await fetch(form.action, { method: "POST", body: payload, mode: "same-origin" })
-    const doc = new DOMParser().parseFromString(await result.text(), "text/html")
-    const updated = doc.querySelector("[data-adaptive-board]")
-    if (!result.ok || !updated || doc.querySelector("[role=alert], .pupil-notice")) throw new Error()
-    const panel = document.querySelector("[data-adaptive-panel]")
-    for (const key of ["trace", "turn"]) {
-      const replacement = doc.querySelector("form[data-grading-form] input[name=" + key + "]")
-      if (replacement) {
-        for (const element of document.querySelectorAll("input[name=" + key + "]")) element.value = replacement.value
-      }
-    }
-    const hint = document.querySelector("[data-adaptive-hint]")
-    if (hint && doc.querySelector("[data-adaptive-hint]")) {
-      if (hint.querySelector("[aria-pressed=true]")) window.speechSynthesis?.cancel()
-      hint.replaceWith(doc.querySelector("[data-adaptive-hint]"))
-    }
-    board.replaceWith(updated)
-    if (panel) panel.replaceWith(doc.querySelector("[data-adaptive-panel]"))
-    document.dispatchEvent(new Event("adaptive:updated"))
-    const buttons = Array.from(updated.querySelectorAll("button"))
-    const target = buttons.find(b => b.ariaLabel === button.ariaLabel) ||
-      buttons.find(b => !b.closest(".adaptive-ruler")) || buttons[0]
-    if (target) {
-      target.focus({ preventScroll: true })
-      if (target.getBoundingClientRect().bottom > window.innerHeight || target.getBoundingClientRect().top < 0) {
-        window.scrollBy(0, target.getBoundingClientRect().top - offset)
-      }
-    }
-  } catch {
-    board.removeAttribute("aria-busy")
-    // Never replay a possibly consumed move automatically.
-    const notice = document.createElement("p")
-    notice.setAttribute("role", "alert")
-    notice.className = "pupil-notice"
-    notice.textContent = "Ce geste n’a pas pu être confirmé. Rouvre l’exercice avant de continuer."
-    board.querySelectorAll("button").forEach(b => b.disabled = true)
-    board.closest(".pupil-exercise").querySelectorAll("[data-grading-form] input[type=submit]").forEach(b => b.disabled = true)
-    board.prepend(notice)
+  // A taller sheet must not move the last choice away from the pupil's finger.
+  function keepPosition() {
+    if (!bar.open) return
+    const remaining = sheet.scrollHeight - sheet.clientHeight - sheet.scrollTop
+    const tail = sheet.scrollTop ? Math.max(0, message.offsetHeight - remaining) : 0
+    sheet.style.setProperty("--tutor-tail", tail + "px")
   }
+  function fold() {
+    keepPosition()
+    bar.open = false
+  }
+  function resume() {
+    if (bar.hidden) return
+    fold()
+    bar.querySelector(".message-retry")?.remove()
+    if (hint.textContent) {
+      notice.hidden = true
+      hint.hidden = false
+      label.textContent = hintLabel
+    } else if (!firstMissing()) {
+      bar.hidden = true
+    }
+  }
+  bar.querySelector("summary").addEventListener("click", keepPosition)
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape" && bar.open) fold()
+  })
+  form.addEventListener("input", resume)
+  form.addEventListener("change", resume)
+  document.addEventListener("notebook:work", resume)
+  document.addEventListener("adaptive:updated", resume)
+  form.addEventListener("invalid", event => {
+    event.preventDefault()
+    if (event.target !== firstMissing()) return
+    bar.querySelector(".message-retry")?.remove()
+    bar.hidden = false
+    bar.open = true
+    hint.hidden = true
+    notice.hidden = false
+    label.textContent = "À compléter"
+    notice.textContent = event.target.validity.valueMissing ? form.dataset.missingMessage : event.target.dataset.formatMessage
+    if (!notice.textContent) notice.textContent = event.target.validationMessage
+    event.target.focus({ preventScroll: true })
+    const target = event.target.closest("fieldset, label") || event.target
+    target.scrollIntoView({ block: "nearest" })
+  }, true)
+
+  // On a short screen, keep the answers in sight if both messages still fit.
+  if (bar.open && document.body.classList.contains("pupil-notebook")) {
+    document.fonts.ready.then(() => {
+      const board = sheet.querySelector("[data-adaptive-board]")
+      if (board && !sheet.scrollTop && sheet.scrollHeight - sheet.clientHeight <= board.getBoundingClientRect().top) {
+        sheet.scrollTop = sheet.scrollHeight
+      }
+    })
+  }
+}
+
+function watchAxisWidths() {
+  if (!window.ResizeObserver) return
+  const axes = new ResizeObserver(entries => {
+    for (const { target } of entries) {
+      target.nextElementSibling.hidden = target.scrollWidth <= target.clientWidth
+    }
+  })
+  const measureAxes = () => {
+    axes.disconnect()
+    document.querySelectorAll("[data-axis-scroll]").forEach(line => axes.observe(line))
+  }
+  measureAxes()
+  document.addEventListener("adaptive:updated", measureAxes)
 }
 
 export function installAdaptiveSupport(options) {
@@ -94,8 +131,24 @@ export function installAdaptiveSupport(options) {
   const board = document.querySelector("[data-adaptive-board]")
   if (!board && !demo && !document.querySelector(".adaptive-lab")) return
 
+  watchAxisWidths()
+
   if (board) {
-    document.addEventListener("submit", move)
+    const tutorBar = document.querySelector("[data-tutor-bar]")
+    if (tutorBar) mountTutorBar(tutorBar)
+    const pad = document.querySelector("[data-number-pad]")
+    if (pad) mountNumberPad(pad, tutorBar)
+    const mountMaterials = () => {
+      mountSketches()
+      mountPartitions()
+      const current = document.querySelector("[data-adaptive-board]")
+      mountCounterTrays(current)
+      mountLinks(current)
+      mountMathAdjustments(current)
+    }
+    mountMaterials()
+    document.addEventListener("adaptive:updated", mountMaterials)
+    document.addEventListener("submit", handleGesture)
     document.addEventListener("submit", event => {
       if (document.querySelector("[data-adaptive-board][aria-busy]")) event.preventDefault()
     })

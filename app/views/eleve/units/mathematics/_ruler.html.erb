@@ -1,0 +1,20 @@
+<div class="math-scroll" data-demonstration-tool="<%= 'ruler' if stage.positive? %>" role="region" aria-label="<%= figure.description %>" tabindex="0">
+  <% stop = figure.end_at(marks, stage) %>
+  <div class="math-ruler" style="--steps: <%= figure.count %>">
+    <div class="ruler-ink" style="left: <%= figure.position([stop, figure.start].min) %>%; width: <%= figure.position((stop - figure.start).abs) %>%">
+      <span><%= figure.item unless figure.drawing? %></span>
+    </div>
+    <% 0.upto(figure.count) do |n| %>
+      <div class="<%= class_names("ruler-stop", "is-traced": figure.highlighted?(n * figure.unit, stage)) %>" style="left: <%= figure.position(n * figure.unit) %>%">
+        <%= notebook_target(marks, actions, n) do %><b><%= n %></b><% end %>
+      </div>
+    <% end %>
+    <% if figure.fine? %>
+      <% 1.upto(figure.count * 10 - 1) do |n| %>
+        <% next if n % 10 == 0 %>
+        <i class="<%= class_names("ruler-tick", "is-mid": n % 5 == 0, "is-traced": figure.highlighted?(n, stage)) %>" style="left: <%= figure.position(n) %>%"></i>
+      <% end %>
+    <% end %>
+  </div>
+  <b class="ruler-unit">cm</b>
+</div>

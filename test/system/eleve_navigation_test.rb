@@ -1,10 +1,12 @@
 require "test_helper"
+require_relative "../support/pupil_browser"
 require "capybara"
 require "open3"
 require_relative "../support/pupil_voice_helpers"
 
 class EleveNavigationTest < ActiveSupport::TestCase
   include Rails.application.routes.url_helpers
+  include PupilBrowser
   include PupilVoiceHelpers
 
   test "the primary school path keeps grades, category art, progress and retries readable in Chrome" do
@@ -32,7 +34,7 @@ class EleveNavigationTest < ActiveSupport::TestCase
 
       Capybara.server = :puma, { Silent: true }
       server = Capybara::Server.new(Rails.application, host: "127.0.0.1").boot
-      input = { port: server.port, email: family.email, demo: demo.email, password: password,
+      input = { port: server.port, themes: browser_themes, email: family.email, demo: demo.email, password: password,
         resume: practice_eleve_unit_path(recent), course: eleve_unit_path(course),
         exercise: practice_eleve_unit_path(course), retry: practice_eleve_unit_path(retry_unit),
         artworks: MekaV2::Pupil::Navigation::ARTWORK.map do |domain, slug|
@@ -42,7 +44,7 @@ class EleveNavigationTest < ActiveSupport::TestCase
       assert status.success?, error.gsub(password, "[…]").first(3000)
       results = JSON.parse(output)
       assert_equal 16, results.fetch("illustrations")
-      assert_equal 13 * 2 * 3, results.fetch("views")
+      assert_equal 13 * browser_themes.size * 3, results.fetch("views")
       assert_empty results.fetch("errors")
     end
   end

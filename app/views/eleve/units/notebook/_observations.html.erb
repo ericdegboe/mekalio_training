@@ -1,0 +1,40 @@
+<div class="worksheet-lines" data-document="<%= mode %>">
+  <% table.rows.each_with_index do |row, line| %>
+    <% items = pictures ? pictures.items(row) : [] %>
+    <div class="<%= class_names("worksheet-entry", "with-picture": items.any?) %>">
+      <% if marks&.whole_cards? %>
+        <%= notebook_target(marks, actions, line) do %>
+          <% if items.any? %>
+            <%= render "eleve/units/notebook/reasoning_picture", items: items, scale: pictures.scale(row) %>
+          <% end %>
+          <span><%= pupil_text(row.join(" · ")) %></span>
+        <% end %>
+        <% next %>
+      <% end %>
+      <% if items.any? %>
+        <%= render "eleve/units/notebook/reasoning_picture", items: items, scale: pictures.scale(row) %>
+      <% end %>
+      <div class="worksheet-facts">
+        <% row.each_with_index do |value, column| %>
+          <% index = line * table.columns.length + column %>
+          <% focus = example&.cell_clue?(table, line, column, stage) %>
+          <%= tag.div class: class_names("worksheet-cell", "worksheet-clue": focus) do %>
+            <% if table.columns[column].present? && (column.positive? || row.one?) %>
+              <span class="worksheet-label"><%= pupil_text(table.columns[column]) %></span>
+            <% end %>
+            <%= notebook_target(marks, actions, index) do %>
+              <span><%= pupil_text(value) %></span>
+            <% end %>
+          <% end %>
+        <% end %>
+      </div>
+    </div>
+  <% end %>
+</div>
+
+<% if marks&.arrange? %>
+  <% labels = marks.whole_cards? ? table.rows.map { |row| row.join(" · ") } : table.rows.flatten %>
+  <%= notebook_arrangement(marks) do |index| %>
+    <%= pupil_text(labels.fetch(index)) %>
+  <% end %>
+<% end %>

@@ -1,0 +1,31 @@
+<% page = support.notebook_page %>
+<% stage = support.study.phase == "summary" ? 3 : local_assigns.fetch(:frame, 0) %>
+<div class="decoding-material reading-page passage-page" data-decoding-stage="<%= stage %>" data-document-layout="<%= page.layout %>">
+  <% if stage.zero? %>
+    <% if (context = page.context_line) %><p class="decoding-scene"><%= pupil_text(context) %></p><% end %>
+    <% actions = @decision ? {} : support.controls.map(&:first).zip(support.actions).to_h %>
+    <% marks = support.workspace %>
+    <% if page.show_original? || !marks || (page.layout == :steps && support.view == :sequence) %>
+      <% if page.show_original? %>
+        <div class="reading-passage source-lines" tabindex="-1"><%= reading_text(page.passage.text, page.passage.parameters, options: reading_case_options(page.fields)) %></div>
+      <% else %>
+      <div class="reading-passage passage-copy" tabindex="-1"><%= page.passage.text %></div>
+      <% end %>
+    <% end %>
+    <% if marks %>
+      <%= render "eleve/units/adaptive/passage_workspace", marks: marks, support: support, actions: actions %>
+    <% end %>
+    <%= render "eleve/units/adaptive/support_switches", support: support, actions: actions %>
+  <% else %>
+    <% example = support.worked_example %>
+    <% if stage == 1 %><p class="decoding-scene"><%= pupil_text(page.scene.presence || page.question) %></p><% end %>
+    <% if stage < 3 && page.show_original? %>
+      <div class="reading-passage source-lines"><%= reading_text(page.passage.text, page.passage.parameters, options: reading_case_options(page.fields)) %></div>
+    <% elsif stage < 3 %>
+      <div class="reading-passage passage-copy"><%= highlight(page.passage.text, example.evidence(stage), highlighter: '<u>\1</u>') %></div>
+    <% else %>
+      <p class="decoding-scene"><%= pupil_text(page.question) %></p>
+      <%= render "eleve/units/adaptive/passage_result", page: page, example: example %>
+    <% end %>
+  <% end %>
+</div>

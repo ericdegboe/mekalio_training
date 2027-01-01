@@ -1,0 +1,16 @@
+<% young = %w[CI CP1 CP2 CE1].include?(grade) %>
+<% question = young ? "Qu’est-ce qui t’aide à trouver la réponse ?" : "Où vas-tu chercher ton indice ?" %>
+<% choices = [["consigne", young ? "Les mots de la question" : "Dans ce que la consigne demande"],
+              ["support", young ? "Ce que je vois ou j’entends" : "Dans ce que je vois ou j’entends"]] %>
+<fieldset class="pupil-fieldset pupil-evidence">
+  <legend class="<%= "pupil-visually-hidden" unless pupil_notebook? %>"><%= question %></legend>
+  <%= spoken_block question unless pupil_notebook? %>
+  <div class="pupil-choices">
+    <% choices.each do |value, label| %>
+      <label class="<%= class_names("pupil-option", "pupil-choice-card": pupil_notebook?) %>">
+        <%= radio_button_tag :repere, value, selected == value, required: true %>
+        <span><%= label %></span>
+      </label>
+    <% end %>
+  </div>
+</fieldset>

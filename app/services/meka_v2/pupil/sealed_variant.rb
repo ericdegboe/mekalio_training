@@ -139,7 +139,14 @@ module MekaV2
         end
         return if Voice.bindings(@exercise).any? != scripts.any?
 
-        [{ "blind_id" => row.fetch("blind_id") }, row.fetch("parameters"), scripts]
+        link = { "blind_id" => row.fetch("blind_id") }
+        # A different set of distractors can have different teaching aids.
+        # Keep this mapping private, on the projected exercise only.
+        if ReadingLayout.kind(@exercise) && row["route"].present?
+          link["reading_route"] = row.fetch("route")
+          link["error_family_ids"] = row.fetch("route").values.flat_map(&:values).uniq
+        end
+        [link, row.fetch("parameters"), scripts]
       end
 
       def matching_card?(row, payload)

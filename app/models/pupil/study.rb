@@ -15,6 +15,9 @@ module Pupil
     before_validation :rotate_turn, on: :create
     validates :phase, inclusion: { in: %w[exercise proof demonstration summary mastered review] }
 
+    # A binary question is still open while the pupil looks for evidence.
+    def answering? = phase == "exercise" || phase == "proof"
+
     def rotate_turn
       self.turn_token = SecureRandom.urlsafe_base64(24)
     end

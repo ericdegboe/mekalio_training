@@ -1,0 +1,14 @@
+<% instruction = support.mark_instruction unless @decision %>
+<% if !@decision && (instruction.present? || actions[:undo] || actions[:reset]) %>
+  <div class="reading-pencil-tools">
+    <% if instruction.present? %>
+      <%= lucide_icon("pencil", size: 18) %>
+      <span><%= instruction %></span>
+    <% end %>
+    <% {undo: "undo-2", reset: "rotate-ccw"}.each do |name, icon| %>
+      <% if actions[name] %>
+        <%= pupil_material_action(actions[name], "reading-history") do %><%= lucide_icon(icon) %><% end %>
+      <% end %>
+    <% end %>
+  </div>
+<% end %>

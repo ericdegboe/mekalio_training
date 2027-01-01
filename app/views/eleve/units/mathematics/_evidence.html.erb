@@ -1,0 +1,10 @@
+<% if example && stage < 3 %>
+  <p class="worksheet-scene"><%= pupil_text(stage == 1 ? figure.scene : figure.question) %></p>
+<% end %>
+<div class="math-evidence">
+  <% figure.clues.each_with_index do |text, i| %>
+    <%= notebook_target(marks, actions, i) do %>
+      <span class="<%= class_names("worksheet-clue": example&.clue?(figure.rows.flatten[i], stage)) %>"><%= pupil_text(text) %></span>
+    <% end %>
+  <% end %>
+</div>

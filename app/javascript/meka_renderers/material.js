@@ -142,12 +142,49 @@ export function readingTiles(data, atlas, engine, svg) {
   return data.tiles.map(tile => svg(studio(tile, atlas)))
 }
 
-function displayReadingTile(host, drawing, signal) {
-  const picture = host.querySelector(".reading-satin")
+function displayReadingChoices(tiles, drawings, signal) {
+  // One broken image must not single out an answer by its drawing style.
+  let restored = false
   const showSource = () => {
-    delete host.dataset.direction
-    host.innerHTML = drawing
+    if (restored || signal?.aborted) return
+    restored = true
+    tiles.forEach((host, index) => {
+      delete host.dataset.direction
+      host.innerHTML = drawings[index]
+    })
   }
+  const sources = new Set()
+  tiles.forEach((host, index) => {
+    if (restored) return
+    const picture = host.querySelector(".reading-satin")
+    if (picture?.localName === "svg") {
+      watchReadingLayers(picture, sources, signal, showSource)
+    } else {
+      displayReadingImage(host, picture, drawings[index], signal, showSource)
+    }
+  })
+}
+
+function watchReadingLayers(picture, sources, signal, showSource) {
+  for (const part of picture.querySelectorAll("image")) {
+    const url = part.getAttribute("href")
+    if (!url) return showSource()
+    part.addEventListener("error", showSource, { signal, once: true })
+    // An error may predate the reader module. Check each resource once,
+    // reusing the browser's original image wherever SVG decoding is available.
+    if (sources.has(url)) continue
+    sources.add(url)
+    if (typeof part.decode === "function") {
+      part.decode().catch(showSource)
+    } else {
+      const check = new Image()
+      check.onerror = showSource
+      check.src = url
+    }
+  }
+}
+
+function displayReadingImage(host, picture, drawing, signal, showSource) {
   if (!picture || (picture.complete && !picture.naturalWidth)) {
     showSource()
     return
@@ -390,7 +427,7 @@ export async function renderMaterial(data, { canvas, tiles, atlas, choices = [],
   if (data.subject === "READ") {
     if (tiles.length !== data.tiles.length) throw new Error("Nombre de vignettes incorrect")
     const drawings = readingTiles(data, atlas, engine, assets.readingSvg)
-    tiles.forEach((host, i) => displayReadingTile(host, drawings[i], signal))
+    displayReadingChoices(tiles, drawings, signal)
     return
   }
   if (data.subject === "MATH" && data.autonomy.support_layout.illustrations) {

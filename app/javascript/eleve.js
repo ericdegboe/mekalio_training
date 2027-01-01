@@ -101,7 +101,10 @@ function updateAnswerCount(group) {
   const progress = group.querySelector("[data-answer-progress]")
   progress.value = `${selected} sur ${count}`
   progress.hidden = false
-  choices[0]?.setCustomValidity(selected === count ? "" : `Coche exactement ${count} réponses.`)
+  const help = group.dataset.countInstruction
+    ? group.dataset.countInstruction + (selected > count ? " Pour enlever un choix, touche-le encore." : "")
+    : `Coche exactement ${count} réponses.`
+  choices[0]?.setCustomValidity(selected === count ? "" : help)
 }
 
 function updateAnswerSequence(group) {
@@ -114,9 +117,14 @@ function updateAnswerSequence(group) {
   }
 }
 
+// Refresh native validity before the exercise form decides whether to
+// dismiss the tutor's missing-answer reminder.
 document.addEventListener("change", event => {
   const countGroup = event.target.closest("[data-answer-count]")
   if (countGroup) updateAnswerCount(countGroup)
+}, true)
+
+document.addEventListener("change", event => {
   const sequence = event.target.closest("[data-answer-sequence]")
   if (sequence) updateAnswerSequence(sequence)
   if (event.target.matches("[data-active-grade] select")) event.target.form.requestSubmit()
@@ -162,7 +170,7 @@ function updateNativeTable(board, material) {
     board.setAttribute("data-pupil-table-covered", "")
     return
   }
-  const reference = board.closest(".pupil-exercise").querySelector("[data-pupil-table] table")
+  const reference = board.closest(".pupil-exercise")?.querySelector("[data-pupil-table] table")
   const canvas = material.querySelector('[data-exercise-material-target="canvas"]')
   if (!reference || !canvas?.shadowRoot) return
 
@@ -263,6 +271,21 @@ async function moveDrawing(event) {
   }
 }
 
+function mountIllustrations() {
+  for (const root of document.querySelectorAll('[data-controller="exercise-material"]:not([data-material-status])')) {
+    root.dataset.materialStatus = "loading"
+    const board = root.closest("[data-pupil-native-board]")
+    mountMaterial(root, undefined, board ? () => updateNativeTable(board, root) : undefined).then(() => {
+      root.dataset.materialStatus = "ready"
+    }).catch(() => {
+      root.dataset.materialStatus = "unavailable"
+      root.hidden = true
+      board?.removeAttribute("data-pupil-table-covered")
+      board?.setAttribute("data-pupil-board-failed", "")
+    })
+  }
+}
+
 function openCahier() {
   document.querySelector("[data-inline-board]")?.addEventListener("submit", moveDrawing)
   for (const table of document.querySelectorAll("table[data-crossing]")) followCrossing(table)
@@ -283,18 +306,8 @@ function openCahier() {
     second.removeAttribute("data-pupil-repeats-table")
     plates.append(second)
   }
-  for (const root of document.querySelectorAll('[data-controller="exercise-material"]')) {
-    root.dataset.materialStatus = "loading"
-    const board = root.closest("[data-pupil-native-board]")
-    mountMaterial(root, undefined, board ? () => updateNativeTable(board, root) : undefined).then(() => {
-      root.dataset.materialStatus = "ready"
-    }).catch(() => {
-      root.dataset.materialStatus = "unavailable"
-      root.hidden = true
-      board?.removeAttribute("data-pupil-table-covered")
-      board?.setAttribute("data-pupil-board-failed", "")
-    })
-  }
+  mountIllustrations()
+  document.addEventListener("adaptive:updated", mountIllustrations)
   syncDrawingTables(document)
   installAdaptiveSupport({ localVoice, speak })
   const automatic = document.querySelector("[data-automatic=true] [data-speak]")

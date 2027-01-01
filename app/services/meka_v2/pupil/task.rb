@@ -19,19 +19,10 @@ module MekaV2
         @fields ||= begin
           original = payload.fetch("interaction").fetch("fields")
           visible = estimation ? estimation.fields(original) : original
-          visible.map do |field|
-            if payload["unit"] == "R-CP2-F03"
-              cue = reading_parameters["instruction_script_#{field['id']}"]
-              next field.merge("label" => cue) if cue.present?
-            end
-            display = AnswerUnits.display(payload["code"], field)
-            if payload["unit"] == "M-CM1-M11" && display["unit"]
-              display = display.merge("label" => display["label"].delete_suffix(" (#{display['unit']})"))
-            end
-            display
-          end
+          visible.map { |field| display_field(field) }
         end
       end
+
       def clips = @clips ||= Voice.clips(exercise)
       def local_tool = LocalTool.for(exercise, attempted: @attempted)
       def paper_note = PaperWork.for(exercise)&.note
@@ -53,23 +44,11 @@ module MekaV2
         "ouvert_maths"
       end
 
-      def steps
-        @steps ||= payload.fetch("steps").map do |step|
-          visible = step.slice("scene", "prompt").transform_values { |value| visible_text(value) }
-          next estimation.statement(visible) if estimation
-          if code.start_with?("M-CE1-C01-")
-            visible["scene"] = payload.dig("source", "support", "rows").flatten.join(" + ")
-          end
-          if code.match?(/\AM-CE1-C06-GROUPER[12]\z/)
-            product = payload.dig("source", "support", "rows", 0).join(" × ")
-            visible["scene"] = "#{product}. #{visible['scene']}"
-          end
-          visible["prompt"] = form_prompt(visible["prompt"]) if visible["prompt"].present?
-          visible["scene"] = result_heading if result_heading
-          visible.delete("scene") if reading? && visible["scene"].to_s.squish.match?(/\AÀ toi\.?\z/)
-          visible
-        end
-      end
+      def steps = @steps ||= statement.steps
+      def support = material.visible
+      def decode(values) = AnswerDecoder.new(self).decode(values)
+      def weighing? = material.weighing?
+      def letter_cases? = %w[R-CI-D04 R-CI-D05].include?(payload["unit"])
 
       # Share the same support and description between the page and tutor.
       # A missing preview must not leave a question about an invisible model.
@@ -150,7 +129,7 @@ module MekaV2
         scripts = ["instruction_script", *fields.map { |field| "instruction_script_#{field.fetch('id')}" }]
         # For pictogram cards the request itself ("Je veux…") identifies
         # the button. The other scripts only repeat the task above the cards.
-        if card_legend?
+        if material.card_legend?
           return [] unless fields.any? { |field| field["id"] == "action" }
 
           scripts = [fields.one? ? "instruction_script" : "instruction_script_action"]
@@ -192,68 +171,16 @@ module MekaV2
         end
       end
 
-      def support
-        return if estimation || LocalTool.calculator_choices(exercise)
-
-        data = payload.dig("source", "support")
-        return unless data
-        return if data["title"] == "À écouter" && listening
-        case data["type"]
-        when "texte_partage"
-          return if card_legend?
-
-          text = visible_text(data["text"])
-          if payload["unit"] == "R-CE2-T02"
-            table = ReadingFigure.workshop_table(reading_parameters)
-            lines = [table["columns"], *table["rows"]].map { |row| row.join(" · ") }
-            return table if [table["title"], *lines].join("\n") == text
-          end
-          text = text.lines.drop(1).join if result_heading
-          data.slice("type", "title").merge("text" => text)
-        when "tableau"
-          if data["columns"] == ["Total à partager", "Écart fixe", "Groupe le mieux servi", "Objets"] &&
-              exercise.curriculum_unit.code == "M-CM2-P02"
-            return data.slice("type", "title").merge("columns" => data["columns"].values_at(0, 1, 3),
-              "rows" => data["rows"].map { |row| row.values_at(0, 1, 3) })
-          end
-          if exercise.curriculum_unit.code == "M-CM2-G08" && data["columns"].first == "Valeur du pas vertical"
-            columns = data["columns"].zip(data["units"]).map { |title, unit| unit ? title : "#{title} · pas" }
-            return data.slice("type", "title", "rows", "units").merge("columns" => columns)
-          end
-          # For a weighing task these counts describe the *finished*
-          # balance. The SVG already describes its live state, even to
-          # a screen reader. Keep the weights supplied in the kilo tasks.
-          return if weighing?
-
-          # The source columns classify the evidence. The child must do
-          # that classification from the picture, quotation and rule.
-          if data["columns"] == ["Ce que je vois", "Parole entendue", "Règle connue"] &&
-              exercise.curriculum_unit.code == "CT-CM1-O01"
-            observation, quote, rule = data.fetch("rows").sole
-            object, colour = observation.delete_prefix("Le ").split(" est ", 2)
-            return { "type" => "livraison", "object" => object, "colour" => colour,
-              "speaker" => data.fetch("title").delete_prefix("Une livraison avec "), "quote" => quote, "rule" => rule }
-          end
-          table = data.slice("type", "title", "rows", "columns", "units")
-          return Evidence.arrange(exercise.curriculum_unit.code, table) if exercise.curriculum_unit.subject == "CT"
-
-          table
-        end
-      end
-
-      def weighing?
-        payload["code"].to_s.start_with?("M-CE1-M04-") &&
-          payload.dig("source", "support", "columns", 0).to_s.end_with?(" à l’équilibre")
-      end
-
       # An explicitly empty counting frame is an observation. Neither a
       # missing support nor a zero in the correction establishes emptiness.
-      def empty_bowl?
+      def counting_bowl?
         grid = payload.dig("source", "support")
-        grid&.dig("id") == "figure_bol" && grid["type"] == "grille" && grid["squares"] == [] &&
+        grid&.dig("id") == "figure_bol" && grid["type"] == "grille" &&
           exercise.template_payload&.dig("family") == "digit_match" &&
           exercise.lesson.autonomy_contract.dig("support_layout", "tools", "visit", "empty") == "zero"
       end
+
+      def empty_bowl? = counting_bowl? && payload.dig("source", "support", "squares") == []
 
       def native_board
         return if reading? || SealedReader.exercise_route(exercise) || empty_bowl?
@@ -321,7 +248,7 @@ module MekaV2
         if field["id"] == "touches" && (choices = LocalTool.calculator_choices(exercise))
           return "#{value} · #{choices.fetch(value)}"
         end
-        if %w[R-CI-D04 R-CI-D05].include?(payload["unit"]) && numbered_reading?
+        if letter_cases? && numbered_reading?
           letters = payload.dig("source", "support", "text").split(/\s*·\s*/)
           return "#{value} · #{letters.fetch(index)}" if letters.size == field["options"].size
         end
@@ -329,9 +256,8 @@ module MekaV2
           ranks = listening&.verse_ranks(field, index)
           return ranks if ranks
         end
-        if code == "M-CE2-N02-COMPARER2" && field["id"] == "carte"
-          number = payload.dig("source", "support", "rows", 0, %w[A B].index(value))
-          return "#{value} · #{number.to_s.gsub(/(?<=\d)(?=(?:\d{3})+\z)/, ' ')}"
+        if statement.math && (caption = statement.math.card_caption(field, value))
+          return caption
         end
 
         visible_text(value).presence || "Choix #{index + 1}"
@@ -348,6 +274,14 @@ module MekaV2
 
       def whole_number_fraction?(field)
         field["type"] == "fraction" && steps.any? { |step| step["prompt"].to_s.match?(/nombre entier ou en fraction/i) }
+      end
+
+      def submission_notice(result, fallback: "Complète ta réponse.", hint_on_missing: false)
+        return result[:message] if result[:message].present?
+        return fallback unless hint_on_missing || result[:status] == "a_preciser"
+
+        field = fields.find { |item| result.dig(:fields, item.fetch("id")) == result[:status] }
+        (field && answer_instruction(field)) || fallback
       end
 
       def answer_instruction(field, cards: false)
@@ -376,148 +310,18 @@ module MekaV2
         end
       end
 
-      def decode(values)
-        fields.to_h do |field|
-          raw = values[field.fetch("id")]
-          options = field.fetch("options")
-          value = if %w[ordre selection_multiple passage].include?(field["type"])
-            Array(raw).take(options.length).filter_map { |entry| option_value(field, entry) }
-          elsif field["type"] == "pliage_cube"
-            Array(raw).take(2).filter_map { |entry| number(entry) }
-          elsif options.present?
-            option_value(field, raw)
-          elsif field["type"] == "fraction"
-            fraction_value(field, raw)
-          elsif raw.is_a?(String)
-            raw.first(180)
-          end
-          [field.fetch("id"), value]
-        end
+      def data_parameters
+        @data_parameters ||= Array(payload.dig("steps", 0, "data", "parameters")).to_h { |entry| entry.values_at("id", "value") }
       end
-
-      private
-
-      def payload = exercise.payload
-      def code = exercise.code.to_s
-
-      def result_heading
-        return unless code.match?(/\AR-CM2-T09-E0[1235]\z/)
-
-        payload.dig("source", "support", "text").lines.first.strip
-      end
-
-      def form_prompt(prompt)
-        if reading?
-          if numbered_reading?
-            if %w[R-CI-D04 R-CI-D05].include?(payload["unit"])
-              return fields.first["type"] == "choix" ? "Choisis la case de la lettre qui va avec ce son." :
-                "Coche les cases des lettres qui vont avec ce son."
-            end
-            return prompt.sub(/\ATouche /, "Repère ").sub("les deux cartes qui montrent ce mot", "les deux écritures de ce mot")
-              .sub("ce mot sur deux cartes", "les deux écritures de ce mot")
-          end
-          return prompt.sub(/\ARelie /, "Associe ") if fields.many? && fields.all? { |field| field["type"] == "choix" }
-
-          return prompt
-        end
-
-        case code
-        when /\AM-CE1-C02-VERIFIER/
-          return "#{prompt} La case □ représente le résultat que tu as trouvé."
-        when "M-CE2-N01-ECRIRE1"
-          return "Choisis les trois étiquettes dans l’ordre pour écrire ce nombre en lettres."
-        when "M-CE2-N02-COMPARER2"
-          return prompt.sub("Quel nombre est le plus grand", "Quelle carte porte le plus grand nombre")
-        when /\AM-CE2-M01-SYMBOLE/
-          return prompt.delete_suffix(" Vérifie dans le tableau.")
-        when /\AM-CP2-C(?:09|10)-/
-          return "Un tour, c’est un objet dans chaque panier. #{prompt}"
-        when /\AM-CE2-N08-(POINT|TRAVERSER)/
-          return "#{prompt} Le premier trait compte pour zéro pas. Seul le nombre écrit est vérifié."
-        when /\AM-CM1-C04-ECRIRE/
-          return prompt.sub("Place les parenthèses autour du groupe A ou B", "Choisis le groupe A ou B à mettre entre parenthèses")
-        when /\AM-CM2-G01-/
-          method = code.end_with?("SOMMET2") ? "Sur papier" : "Sur le quadrillage à l’écran"
-          return "#{method}, #{prompt.sub(/\A./, &:downcase)} Seules tes réponses sont vérifiées."
-        when /\AM-CM2-G06-/
-          return "#{prompt} Place tes points sur le quadrillage avant de tracer les trajets."
-        when /\AM-CM2-G08-/
-          support = payload.dig("source", "support")
-          return "Un pas vertical vaut #{support.dig('rows', 0, 0)} #{support.dig('units', 0)}. #{prompt}"
-        end
-
-        return prompt unless fields.one?
-
-        field = fields.first
-        if field["type"] == "entier" && prompt == "Pose le calcul et trouve le résultat."
-          "Pose le calcul, puis écris le résultat dans la case."
-        elsif field["type"] == "ordre" && field["options"] == %w[A B C D]
-          prompt.sub(/\ATouche les cartes dans l’ordre,/, "Choisis les lettres des cartes dans l’ordre,")
-        elsif field["type"] == "passage"
-          prompt.sub(/\AÉcris ce nombre en lettres(?: ou choisis les trois étiquettes dans l’ordre)?\.\z/,
-            "Choisis les étiquettes dans l’ordre pour écrire ce nombre en lettres.")
-        else
-          prompt
-        end
-      end
-
-      def reading_parameters
-        @reading_parameters ||= Array(payload.dig("steps", 0, "data", "parameters")).to_h { |entry| entry.values_at("id", "value") }
-      end
+      alias reading_parameters data_parameters
 
       def numbered_reading?
         return false unless reading? && fields.one? && %w[choix selection_multiple].include?(fields.first["type"])
         return false unless payload.dig("source", "support", "type") == "texte_partage"
-        return false unless Voice.bindings(exercise).empty? || %w[R-CI-D04 R-CI-D05].include?(payload["unit"])
+        return false unless Voice.bindings(exercise).empty? || letter_cases?
 
         options = fields.first.fetch("options")
         options.any? && options.each_with_index.all? { |label, i| label == "Case #{i + 1}" }
-      end
-
-      # Keep gaps inside a word (po□) and numbered cases. Only a legend
-      # made entirely of placeholders for existing vector cards is redundant.
-      def card_legend?
-        return false unless reading? && reading_parameters["path_1_1"]
-
-        lines = payload.dig("source", "support", "text").to_s.lines
-        lines.size == fields.size && fields.each_with_index.all? do |field, index|
-          cards = vector_material(field, index)&.fetch("paths")
-          cards.present? && cards.all?(&:present?) && lines[index].strip.split(/\s*·\s*/) == Array.new(cards.size, "□")
-        end
-      end
-
-      def fraction_value(field, input)
-        if input.is_a?(String)
-          value = input.first(180)
-          return "#{value.strip}/1" if whole_number_fraction?(field) && integer_text?(value.strip)
-          return value
-        end
-        return unless input.is_a?(Hash)
-
-        numerator, denominator = input.values_at("numerator", "denominator")
-        return unless numerator.is_a?(String) && numerator.present? && denominator.is_a?(String)
-
-        numerator = numerator.strip
-        denominator = denominator.strip
-        denominator = "1" if denominator.empty? && whole_number_fraction?(field) && integer_text?(numerator)
-        return if denominator.empty?
-
-        value = "#{numerator}/#{denominator.sub(/\A0+(?=\d)/, '')}"
-        value if value.size <= 96
-      end
-
-      def integer_text?(text) = text.match?(/\A[+−-]?\d+\z/)
-
-      def number(value)
-        Integer(value, 10, exception: false) if value.is_a?(String) && value.length <= 4
-      end
-
-      def option_value(field, value)
-        options = field.fetch("options")
-        index = number(value)
-        return unless index&.between?(0, options.length - 1)
-
-        field["indexing"] == "position_zero" ? index : options[index]
       end
 
       def visible_text(value)
@@ -532,7 +336,24 @@ module MekaV2
         text.strip
       end
 
-      public :visible_text
+      private
+
+      def payload = exercise.payload
+      def material = @material ||= PublicMaterial.new(self)
+      def statement = @statement ||= TaskStatement.new(self, material)
+
+      def display_field(field)
+        if payload["unit"] == "R-CP2-F03"
+          cue = reading_parameters["instruction_script_#{field['id']}"]
+          return field.merge("label" => PrintedDirections.choice(cue)) if cue.present?
+        end
+        display = AnswerUnits.display(payload["code"], field)
+        label = PrintedDirections.choice(display["label"])
+        return display.merge("label" => label) if label != display["label"]
+        return display unless payload["unit"] == "M-CM1-M11" && display["unit"]
+
+        display.merge("label" => display["label"].delete_suffix(" (#{display['unit']})"))
+      end
     end
   end
 end

@@ -1,0 +1,13 @@
+<% interactive = sketch.targets.any? && actions.key?(0) %>
+<div class="math-sketch" <%= "data-placement" if interactive %>>
+  <% if sketch.caption %><p class="math-legend"><%= sketch.caption %></p><% end %>
+  <svg data-demonstration-tool="<%= sketch.instrument %>" viewBox="<%= sketch.viewport %>" role="img" aria-label="<%= [description, sketch.caption].compact_blank.uniq.join(" ") %>">
+    <%= pupil_sketch_shapes(sketch) %>
+  </svg>
+  <% if interactive %>
+    <%= pupil_position_form("sketch-coordinates") do %>
+      <%= select_tag :support_action, pupil_sketch_options(sketch, actions), id: nil, aria: { label: "Choisir un repère" } %>
+      <button type="submit" class="sketch-commit">Tracer</button>
+    <% end %>
+  <% end %>
+</div>

@@ -1,0 +1,32 @@
+<div class="reading-pencil reading-workspace passage-workspace" data-reading-tool="<%= marks.mode %>" <%= "data-connect" if marks.paired? %>>
+  <% if marks.mode == :cross_table %>
+    <%= render "eleve/units/adaptive/evidence_table", marks: marks, actions: actions %>
+  <% else %>
+    <% page = support.notebook_page %>
+    <% marks.rows.each_with_index do |row, line| %>
+      <div class="passage-line">
+        <% row.each_with_index do |(position, text), j| %>
+          <% selected = marks.marked?(position) %>
+          <div data-reading-position="<%= position %>">
+            <%= pupil_material_action(actions[position], class_names("reading-token", "has-stroke": selected), pressed: selected) do %>
+              <% if selected && (marks.paired? || %i[sequence timeline].include?(marks.mode)) %>
+                <span class="passage-number"><%= marks.number(position) %></span>
+              <% end %>
+              <% if marks.mode == :print %>
+                <%= render "eleve/units/adaptive/print_card", page: page, field: page.fields.fetch(line), index: j %>
+              <% else %>
+                <%= text %>
+              <% end %>
+            <% end %>
+          </div>
+        <% end %>
+      </div>
+    <% end %>
+    <% if %i[sequence timeline compare print].include?(marks.mode) && marks.selected.any? %>
+      <ol class="passage-strip" aria-label="Mon brouillon">
+        <% marks.placed.each do |piece| %><li><%= piece %></li><% end %>
+      </ol>
+    <% end %>
+  <% end %>
+  <%= render "eleve/units/adaptive/reading_tools", support: support, actions: actions %>
+</div>

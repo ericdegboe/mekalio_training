@@ -1,0 +1,51 @@
+<div class="reading-workspace notebook-material" data-reading-tool="<%= marks&.mode %>" <%= "data-connect" if marks&.paired? %>>
+  <% text_layer = page.layout == :comic && marks && !marks.illustrated? %>
+  <% case page.layout %>
+  <% when :comic %>
+    <% material.drawings.each_with_index do |drawing, i| %>
+      <% panel = focus&.panel(i) %>
+      <div class="comic-strip">
+        <%= image_tag drawing, class: "notebook-comic", alt: material.strips.fetch(i) %>
+        <% if marks&.illustrated? %>
+          <% marks.rows.slice(i * 2, 2).each_with_index do |row, side| %>
+            <div class="comic-targets" data-panel="<%= side + 1 %>">
+              <% row.each do |position, label| %>
+                <%= notebook_target(marks, actions, position) do %>
+                  <span class="pupil-visually-hidden"><%= label %></span>
+                <% end %>
+              <% end %>
+            </div>
+          <% end %>
+        <% end %>
+        <% if panel %><span class="reading-focus" data-panel="<%= panel %>" aria-hidden="true"></span><% end %>
+      </div>
+    <% end %>
+    <% if text_layer %>
+      <%= render "eleve/units/adaptive/passage_workspace", marks: marks, support: support, actions: actions %>
+    <% end %>
+  <% when :data %>
+    <%= render "eleve/units/notebook/table", table: material.table, marks: marks, actions: actions, spotlight: focus %>
+  <% when :picture_print %>
+    <% if marks || stage.positive? %>
+      <% page.fields.each_with_index do |field, row| %>
+        <div class="ink-strip">
+          <% field["options"].each_index do |index| %>
+            <%= notebook_target(marks, actions, row * field["options"].size + index, focus: focus) do %>
+              <%= render "eleve/units/adaptive/print_card", page: page, field: field, index: index %>
+            <% end %>
+          <% end %>
+        </div>
+      <% end %>
+    <% end %>
+  <% else %>
+    <%= render "eleve/units/reading_figure", figure: material.figure, marks: marks, actions: actions, focus: focus %>
+    <% if marks&.mode == :compare %>
+      <ul class="passage-strip">
+        <% material.figure[:arrows].each do |arrow| %><li><%= arrow[:label] %></li><% end %>
+      </ul>
+    <% end %>
+  <% end %>
+  <% if marks && !text_layer %>
+    <%= render "eleve/units/adaptive/reading_tools", support: support, actions: actions %>
+  <% end %>
+</div>

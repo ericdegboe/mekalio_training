@@ -1,0 +1,34 @@
+<% page = support.notebook_page %>
+<% stage = support.study.phase == "summary" ? 3 : local_assigns.fetch(:frame, 0) %>
+<div class="decoding-material reading-page print-page" data-decoding-stage="<%= stage %>">
+  <% if stage.zero? && (context = page.context_line) %><p class="decoding-scene"><%= pupil_text(context) %></p><% end %>
+  <div class="<%= class_names("reading-passage", "print-models": page.letters?, "print-lines": !page.letters?) %>" tabindex="-1">
+    <% if page.ink? %>
+      <% page.passage.lines.each_with_index do |label, index| %>
+        <%= render "eleve/units/adaptive/ink_letter", ink: page.models, index: index, label: label %>
+      <% end %>
+    <% else %>
+      <%= reading_text(page.passage.text, page.passage.parameters, options: reading_case_options(page.fields)) %>
+    <% end %>
+  </div>
+  <% if stage.zero? %>
+    <% actions = @decision ? {} : support.controls.map(&:first).zip(support.actions).to_h %>
+    <% if (marks = support.workspace) %>
+      <%= render "eleve/units/adaptive/passage_workspace", marks: marks, support: support, actions: actions %>
+    <% end %>
+    <%= render "eleve/units/adaptive/support_switches", support: support, actions: actions %>
+  <% elsif stage == 2 %>
+    <% focused = support.worked_example.pointed_cases(stage) %>
+    <% page.fields.each do |field| %>
+      <div class="decoding-examples reading-line">
+        <% field["options"].each_index do |index| %>
+          <span class="<%= class_names("decoding-tile", "decoding-focus": focused.include?(index + 1)) %>">
+            <%= render "eleve/units/adaptive/print_card", page: page, field: field, index: index %>
+          </span>
+        <% end %>
+      </div>
+    <% end %>
+  <% elsif stage == 3 %>
+    <%= render "eleve/units/adaptive/passage_result", page: page, example: support.worked_example %>
+  <% end %>
+</div>

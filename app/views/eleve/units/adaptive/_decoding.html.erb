@@ -1,0 +1,60 @@
+<% page = support.notebook_page %>
+<% recap = support.study.phase == "summary" %>
+<% stage = recap ? 3 : local_assigns.fetch(:frame, 0) %>
+<% result = recap ? @submission.submitted_answer : page.solution if stage == 3 %>
+<div class="<%= class_names("decoding-material", "decoding-pair": page.pair?) %>" data-decoding-stage="<%= stage %>">
+  <% if stage.zero? && (context = page.context_line) %><p class="decoding-scene"><%= pupil_text(context) %></p><% end %>
+  <% if page.word? %>
+    <div class="decoding-word" role="img" aria-label="<%= page.word %>">
+      <% if stage < 2 %>
+        <%= page.word %>
+      <% else %>
+        <% page.parts.each_with_index do |part, i| %>
+          <span class="<%= class_names("decoding-focus": page.part_index == i) %>"><%= part %></span>
+        <% end %>
+      <% end %>
+    </div>
+    <% if stage == 2 %>
+      <p class="decoding-join"><%= page.parts.fetch(page.part_index).chars.join(" → ") %></p>
+    <% end %>
+  <% else %>
+    <% page.arrows.each_with_index do |(left, right), i| %>
+      <% reading = !stage.zero? && stage >= i + 1 %>
+      <div class="<%= class_names("decoding-line", "is-tracing": stage == i + 1 && !recap) %>">
+        <div class="decoding-arrow" role="img" aria-label="<%= left %> puis <%= right %>">
+          <span><%= left %></span>
+          <svg aria-hidden="true" viewBox="0 0 116 32"><path d="M4 16H111M98 4l13 12-13 12"/></svg>
+          <span><%= right %></span>
+        </div>
+        <% if reading && (page.pair? || stage >= 2) %>
+          <% syllable = (left + right).downcase %>
+          <p class="decoding-join">
+            <% if stage == 3 && page.pair? && i == 1 %>
+              <% word = result.fetch("word") %>
+              <u><%= word.first(syllable.length) %></u><%= word.from(syllable.length) %>
+            <% else %>
+              <%= syllable %><% if page.multiple? %> <span>et</span> <%= syllable.upcase %><% end %>
+            <% end %>
+          </p>
+        <% end %>
+      </div>
+    <% end %>
+  <% end %>
+  <% if !page.pair? && (stage == 3 || (page.multiple? && stage.positive?)) %>
+    <% field = page.fields.first %>
+    <% chosen = Array(result&.fetch(field.fetch("id"))) %>
+    <div class="decoding-examples">
+      <% field.fetch("options").each_with_index do |value, index| %>
+        <% found = chosen.include?(value) %>
+        <span class="<%= class_names("decoding-tile", "decoding-focus": found) %>">
+          <% if found && field["id"] == "word" %>
+            <span><u><%= value.first(2) %></u><%= value.from(2) %></span>
+          <% else %>
+            <%= page.multiple? ? page.tiles.fetch(index) : value %>
+          <% end %>
+          <% if found %><span class="pupil-visually-hidden"> — réponse juste</span><% end %>
+        </span>
+      <% end %>
+    </div>
+  <% end %>
+</div>

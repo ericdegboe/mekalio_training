@@ -1,0 +1,7 @@
+<g class="arc-compass" style="--sweep: <%= sweep %>deg">
+  <% joint = radius * 0.54 %>
+  <path d="M 0 0 L <%= joint %> <%= rise %> L <%= radius %> 0" class="compass-arms"/>
+  <line x1="<%= radius %>" x2="<%= joint %>" y1="0" y2="<%= rise %>" class="pencil-arm"/>
+  <circle cx="<%= joint %>" cy="<%= rise %>" r="<%= radius * 0.055 %>" class="pawn"/>
+  <circle cx="0" cy="0" r="<%= radius * 0.026 %>" class="pin"/>
+</g>

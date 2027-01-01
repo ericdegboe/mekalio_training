@@ -1,0 +1,12 @@
+<div class="<%= class_names("reading-passage", "reading-compact": passage.compact?) %>" tabindex="-1">
+  <% passage.lines.each_with_index do |line, i| %>
+    <% if (clue = passage.row_clue(i)) %>
+      <p class="reading-clue"><%= pupil_text(clue) %></p>
+    <% end %>
+    <% parameters = i.zero? ? passage.parameters : {} %>
+    <div class="<%= class_names("reading-copy", "reading-model": line.length <= 12 && passage.compact?,
+      "reading-heading": !passage.compact? && line.length <= 20 && !line.end_with?(".", "?", "!")) %>">
+      <%= reading_text(line, parameters) %>
+    </div>
+  <% end %>
+</div>

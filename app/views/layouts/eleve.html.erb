@@ -10,28 +10,37 @@
     <%= stylesheet_link_tag "/fonts/nunito-v3.602.css", skip_pipeline: true %>
     <%= stylesheet_link_tag "eleve", "data-turbo-track": "reload" %>
     <%= stylesheet_link_tag "adaptive_supports" if @support %>
-    <%= javascript_importmap_tags "eleve" %>
+    <%= render "layouts/pupil_assets" %>
   </head>
-  <body class="pupil-space">
+  <body class="<%= class_names("pupil-space", "pupil-notebook": content_for?(:practice_bar)) %>">
+    <% if content_for?(:tutor_bar) %><div class="tutor-sheet"><% end %>
     <a class="pupil-skip" href="#contenu">Aller au contenu principal</a>
     <header class="pupil-header">
       <div class="pupil-header-inner">
         <%= link_to eleve_root_path, class: "pupil-wordmark", aria: { label: "MEKA, mon primaire" } do %>MEKA<span>.</span><% end %>
-        <nav aria-label="Navigation principale">
-          <% if family %><%= link_to "Espace parent", eleve_parent_path, class: "pupil-parent-link" %><% end %>
-          <%= button_to eleve_theme_path, params: { theme: pupil_theme == "light" ? "dark" : "light" }, class: "pupil-icon-button",
-            aria: { label: pupil_theme == "light" ? "Activer le thème sombre" : "Activer le thème clair" } do %>
-            <%= lucide_icon("lightbulb", size: 20) %>
-          <% end %>
-        </nav>
+        <% if content_for?(:practice_bar) %>
+          <%= yield :practice_bar %>
+        <% else %>
+          <nav aria-label="Navigation principale">
+            <% if family %><%= link_to "Espace parent", eleve_parent_path, class: "pupil-parent-link" %><% end %>
+            <%= button_to eleve_theme_path, params: { theme: pupil_theme == "light" ? "dark" : "light" }, class: "pupil-icon-button",
+              aria: { label: pupil_theme == "light" ? "Activer le thème sombre" : "Activer le thème clair" } do %>
+              <%= lucide_icon("lightbulb", size: 20) %>
+            <% end %>
+          </nav>
+        <% end %>
       </div>
     </header>
-    <main id="contenu" class="pupil-main"<% if %w[M-CM1-M03 M-CM2-M04].include?(@unit&.code) %> data-pupil-area<% end %>>
-      <% if flash[:alert] %>
+    <main id="contenu" class="pupil-main" tabindex="-1"<% if %w[M-CM1-M03 M-CM2-M04].include?(@unit&.code) %> data-pupil-area<% end %>>
+      <% if flash[:alert] && !content_for?(:tutor_bar) %>
         <% access = controller_path == "eleve/access" %>
         <p class="<%= class_names("pupil-notice", "pupil-access-error" => access) %>" role="<%= access ? "alert" : "status" %>"><%= flash[:alert] %></p>
       <% end %>
       <%= yield %>
     </main>
+    <% if content_for?(:tutor_bar) %>
+      </div>
+      <%= yield :tutor_bar %>
+    <% end %>
   </body>
 </html>

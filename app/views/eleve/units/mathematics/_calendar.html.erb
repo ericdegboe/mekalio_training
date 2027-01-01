@@ -1,0 +1,21 @@
+<% focus = figure.focus(example, stage) %>
+<% figure.panels(marks, stage: stage).each do |panel| %>
+  <section class="math-calendar" aria-label="<%= panel.heading %>">
+    <h3><%= panel.heading %></h3>
+    <div class="<%= class_names("math-days", "is-linear": figure.use_strip?(stage), "is-list": figure.weekly? && !figure.cycle?, "is-cycle": figure.cycle?, "is-year": figure.yearly?) %>">
+      <% if figure.cycle? %><span class="week-turn" aria-hidden="true">↻</span><% end %>
+      <% panel.columns.each_with_index do |heading, i| %>
+        <abbr title="<%= heading %>" class="<%= "is-focused" if focus&.header?(i) %>"><%= heading.first(3).capitalize %></abbr>
+      <% end %>
+      <% panel.offset.times do %><span aria-hidden="true"></span><% end %>
+      <% panel.cells.each do |cell| %>
+        <div class="<%= class_names("math-day", "is-date": cell.date && figure.endpoints.include?(cell.date), "is-focused": focus&.selected?(cell)) %>">
+          <%= notebook_target(marks, actions, cell.index) do %>
+            <b><%= cell.title %></b>
+            <% if cell.note %><span><%= cell.note %></span><% end %>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+  </section>
+<% end %>

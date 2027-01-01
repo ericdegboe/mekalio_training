@@ -78,7 +78,9 @@ class SupportPilotsTest < ActionDispatch::IntegrationTest
   end
 
   test "pupil can use a real alternative, a duplicate gesture is inert and only answers count" do
-    ex = pilot_exercise("P11")
+    pilot_admin
+    MekaV2::Importer.new(subject: "MATH", grade: "CP2", lot: UNITS.fetch("P11")).run!
+    ex = Exercise.find_by!(code: MekaV2::Pupil::AdaptiveSupport::PILOTS.fetch("P11").first)
     child = pilot_family("test", [ex])
     post eleve_connexion_path, params: { email: child.family.email, password: PASSWORD }
     post eleve_select_profile_path(child)
@@ -89,17 +91,22 @@ class SupportPilotsTest < ActionDispatch::IntegrationTest
     assert_select "[data-adaptive-action]", count: 1
     post answer_eleve_unit_path(unit), params: { turn: study.turn_token, answer: { total: "54" } }
     follow_redirect!
+    assert_select "[data-draft-line]", count: 4
+    assert_select "[data-tutor-hint]", text: /écrire ton calcul/
+    ref = css_select("input[name=support_action]").first["value"]
+    post gesture_eleve_unit_path(unit), params: { turn: study.reload.turn_token, support_action: ref }
+    follow_redirect!
     assert_select ".adaptive-pack", count: 5
     assert_select ".adaptive-loose i", count: 14
-    ref = css_select("input[name=support_action]").first["value"]
+    ref = css_select("form:has(button.stick-target) input[name=support_action]").first["value"]
     token = study.reload.turn_token
     assert_no_difference "Pupil::Turn.count" do
       2.times { post gesture_eleve_unit_path(unit), params: { turn: token, support_action: ref } }
     end
     assert_equal 1, study.reload.errors_count
     assert_equal 1, study.observations.grep(String).size
-    3.times do
-      post answer_eleve_unit_path(unit), params: { turn: study.reload.turn_token, answer: { total: "54" } }
+    %w[50 53 55].each do |number|
+      post answer_eleve_unit_path(unit), params: { turn: study.reload.turn_token, answer: { total: number } }
       follow_redirect!
       assert_response :success
     end

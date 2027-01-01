@@ -3,10 +3,14 @@ import json
 import sys
 from importlib.util import module_from_spec, spec_from_file_location
 from pathlib import Path
+from copy import deepcopy
 
 
 sys.dont_write_bytecode = True
-from meka_v2_sources import asset, primary_manifest
+from meka_v2_ci_sources import classification_models, load_math_reader, model_witness, publication
+from meka_v2_ci_editions import (Editions, apply_published_text, check_key, critical_scripts,
+                                 math_model, math_presentation, reading_scripts)
+from meka_v2_sources import primary_manifest
 
 request = json.load(sys.stdin)
 subject = request["subject"]
@@ -25,10 +29,13 @@ if subject == "READ":
     spec.loader.exec_module(frozen)
 else:
     sys.path.insert(0, str(root / "tools"))
+    if subject == "MATH":
+        load_math_reader(root)
 import local
 
 original = local.read
 banks = request["banks"]
+original_banks = all(publication(root, k) == v for k, v in banks.items() if k in primary_manifest(root.name))
 
 
 def ordered(values, source):
@@ -43,8 +50,10 @@ def ordered(values, source):
 
 def read(path):
     key = (root / path).relative_to(root).as_posix()
-    if subject == "READ" and key.startswith("units/ci/"):
-        return json.loads(asset(root, key, primary_manifest(root.name)[key]))
+    if subject == "READ" and key in primary_manifest(root.name):
+        if key in banks and banks[key] != publication(root, key):
+            return ordered(banks[key], publication(root, key))
+        return model_witness(root, key)
     doc = original(path)
     return ordered(banks[key], doc) if key in banks else doc
 
@@ -63,37 +72,37 @@ def choose(job, size, lookup, bindings):
     return seed, values
 
 
-def maths(job, folder, template, batch, pedagogy):
-    from parametric.model import Template, validate_lexicon
+def maths(job, edition, template):
+    from collections_ci import FAMILIES, reading_groups
+    from parametric.model import validate_lexicon
     from parametric.validation import inspect_instance
-    from speech import passages
-    lexicon = validate_lexicon(read(root / "lexicon.json"))
-    link = next(x for x in pedagogy["exercises"] if x["exercise_id"] == job["code"])
-    review = read(folder / "review.json")
-    model = Template(template, lexicon, batch, link, job["unit"], pedagogy, review["local_reviews"])
-    seed, values = choose(job, model.size, model.seed_for, model.bindings)
-    row = model.resolve(seed)
     import reading as metrics
+    from speech import passages
+
+    lexicon = validate_lexicon(read(root / "lexicon.json"))
+    model = math_model(edition, lexicon, job["unit"])
+    seed, values = choose(job, model.size, model.seed_for, model.bindings)
+    witness = model.resolve(seed)
+    row = math_presentation(model, template, values, witness)
     original_groups = metrics.final_groups
     try:
-        if job["unit"] == "M-CI-C01":
-            # Long two-plate stories use the pilot's sense groups for both
-            # validation and speech. Keep all language and length checks.
-            from collections_ci import reading_groups
+        if model.family in FAMILIES:
             metrics.final_groups = reading_groups
-        inspect_instance(model, row)
-        public = row["exercise"]["public"]
-        scripts = passages([("scene", public["situation"]), ("instruction", public["instruction"]),
-                            ("statement", public["situation"] + " " + public["instruction"])], "CI")
+        inspect_instance(model, witness)
+        if original_banks:
+            apply_published_text(row, edition.edition(seed))
+        body = row["exercise"]["public"]
+        scene, instruction = body["situation"], body["instruction"]
+        scripts = passages([("scene", scene), ("instruction", instruction),
+                            ("statement", scene + " " + instruction)], "CI")
     finally:
         metrics.final_groups = original_groups
     return row, seed, values, scripts
 
 
-def reading(job, folder, template, batch, pedagogy):
-    from story import size, instance, unpack
+def reading(job, edition, template):
     from audit import prepare, manuscript, training_probes
-    from runtime import autonomy
+    from story import size, instance, unpack
 
     def bindings(seed):
         case, _, form, pos = unpack(template, seed)
@@ -102,29 +111,31 @@ def reading(job, folder, template, batch, pedagogy):
     def lookup(inputs):
         return next(i for i in range(size(template)) if bindings(i) == inputs)
 
+    unit = job["unit"]
     seed, values = choose(job, size(template), lookup, bindings)
-    row = instance(job["unit"], template, seed, True)
-    lesson = manuscript(job["unit"])
-    check = prepare(template, row, lesson, True)
+    original_template = edition.template(edition.witness("templates"))
+    witness = instance(unit, original_template, seed, True)
+    lesson = manuscript(unit)
+    check = prepare(original_template, witness, lesson, True)
     probes = training_probes(check["js"]["task"])
-    contract = autonomy(job["unit"], lesson, [row])
-    binding, = contract["bindings"]
-    registry = {s["id"]: s for s in contract["scripts"]}
-    # Early CI bindings keep only stimulus references. The resolved cues carry the full specs.
-    scripts = [*row["public"]["stimuli"], registry[binding["script_id"]]]
-    scripts.extend(dict(registry[script_id], field_id=field)
-                   for field, script_id in binding["field_script_ids"].items())
-    scenes = row["public"].get("scenes")
-    if scenes != binding.get("scenes"):
-        raise ValueError("Divergence des scènes de lecture")
-    return dict(exercise=row["item"], support=row["support"], probes=probes, scenes=scenes), seed, values, scripts
+    current = instance(unit, template, seed, True)
+    check_key(witness["item"], current["item"])
+    row = dict(exercise=current["item"], support=current["support"], probes=probes)
+    face = current["public"]
+    if original_banks:
+        apply_published_text(row, edition.edition(seed))
+        card = edition.reading_card(seed)
+        if card:
+            face = card
+            row["exercise"]["public"]["data"] = deepcopy(card["data"])
+    row["scenes"] = face.get("scenes")
+    return row, seed, values, reading_scripts(edition, face, witness, lesson, row)
 
 
 ct_models = {}
 
 
-def critical(job, folder, template, batch, pedagogy):
-    from reading import speech_ledger, task_text
+def critical(job, edition, template):
     uid = job["unit"]
     if uid in ("CT-CI-A01", "CT-CI-A02", "CT-CI-C01", "CT-CI-C02", "CT-CI-O01"):
         import correctif_model as engine, correctif_checks as check
@@ -133,15 +144,19 @@ def critical(job, folder, template, batch, pedagogy):
     else:
         import ci_1b_model as engine, ci_1b_checks as check
     if uid not in ct_models:
-        models = engine.load_models(uid, original(folder/"templates.json"))
-        ct_models[uid] = {m.key: m for m in models}
-    m = ct_models[uid][job["code"]]
-    seed, values = choose(job, m.size, m.lookup, m.bindings)
-    row = m.resolve(seed)
-    check.check_row(row)
-    row["pilot_variant"] = seed != m.ref_seed
-    entries = task_text(row)
-    scripts = speech_ledger(entries, "CI", job["code"].lower().replace("-", "_"))
+        ct_models[uid] = dict(classification_models(engine, root, root / edition.path, uid))
+    model, original_model = ct_models[uid][job["code"]]
+    seed, values = choose(job, model.size, model.lookup, model.bindings)
+    witness = original_model.resolve(seed)
+    check.check_row(witness)
+    row = model.resolve(seed)
+    check_key(witness["exercise"], row["exercise"])
+    if original_model.bindings(seed) != values or witness["probes"] != row["probes"]:
+        raise ValueError("Variables ou sondes incompatibles avec la classification")
+    if original_banks:
+        apply_published_text(row, edition.edition(seed))
+    row["pilot_variant"] = seed != model.ref_seed
+    scripts = critical_scripts(edition, row)
     return row, seed, values, scripts
 
 
@@ -152,14 +167,14 @@ def resolve(job):
     folder = units / job["unit"]
     if folder.resolve().parent != units or not folder.is_dir():
         raise ValueError("Unité hors catalogue")
-    batch = read(folder / "v2_batch.json")
-    pedagogy = read(folder / "pedagogy.json")
-    source = next(t for t in read(folder / "templates.json")["templates"] if t["reference_id"] == job["code"])
+    edition = Editions(root, folder, job["code"])
+    batch = dict(edition.source("v2_batch"))
+    source = edition.template(edition.source("templates"))
     if source != job["template"]:
         raise ValueError("Modèle différent du témoin scellé")
     template = ordered(job["template"], source)
     engine = {"MATH": maths, "READ": reading, "CT": critical}[subject]
-    row, seed, inputs, scripts = engine(job, folder, template, batch, pedagogy)
+    row, seed, inputs, scripts = engine(job, edition, template)
     item = row["exercise"]
     initial = next(e for e in batch["exercises"] if e["id"] == job["code"])
     item["origin"] = initial["origin"]

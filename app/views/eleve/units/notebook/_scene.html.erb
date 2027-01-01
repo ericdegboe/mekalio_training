@@ -1,0 +1,23 @@
+<% native = page.native_scene %>
+<div class="worksheet-scene-pictures" style="--panels: <%= page.table.rows.size %>">
+  <% if native %>
+    <div data-pupil-native-board>
+      <%= render "eleve/shared/material", material: native.merge("satin" => pupil_artwork(page.task.exercise)) %>
+    </div>
+  <% end %>
+  <div class="<%= native ? "scene-overlay" : "scene-gallery" %>">
+    <% page.table.rows.each_with_index do |row, index| %>
+      <div class="scene-panel">
+        <%= notebook_target(marks, actions, index) do %>
+          <% if native %>
+            <span class="scene-description"><%= pupil_text(row.join(" · ")) %></span>
+          <% else %>
+            <%= render "eleve/units/notebook/reasoning_picture", items: page.pictures.items(row), scale: page.pictures.scale(row) %>
+            <span><%= pupil_text(row.first) %></span>
+            <span class="pupil-visually-hidden"><%= pupil_text(row.drop(1).join(" · ")) %></span>
+          <% end %>
+        <% end %>
+      </div>
+    <% end %>
+  </div>
+</div>

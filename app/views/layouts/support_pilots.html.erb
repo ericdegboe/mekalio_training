@@ -9,9 +9,10 @@
     <%= csrf_meta_tags %>
     <%= stylesheet_link_tag "/fonts/nunito-v3.602.css", skip_pipeline: true %>
     <%= stylesheet_link_tag "eleve", "adaptive_supports" %>
-    <%= javascript_importmap_tags "eleve" %>
+    <%= render "layouts/pupil_assets" %>
   </head>
   <body class="pupil-space adaptive-lab">
+    <% if content_for?(:tutor_bar) %><div class="tutor-sheet"><% end %>
     <a class="pupil-skip" href="#contenu">Aller à l’exercice</a>
     <header class="pupil-header">
       <div class="pupil-header-inner">
@@ -29,8 +30,12 @@
       </div>
     </header>
     <main id="contenu" class="pupil-main">
-      <% if flash[:alert] %><p class="pupil-notice" role="alert"><%= flash[:alert] %></p><% end %>
+      <% if flash[:alert] && !content_for?(:tutor_bar) %><p class="pupil-notice" role="alert"><%= flash[:alert] %></p><% end %>
       <%= yield %>
     </main>
+    <% if content_for?(:tutor_bar) %>
+      </div>
+      <%= yield :tutor_bar %>
+    <% end %>
   </body>
 </html>

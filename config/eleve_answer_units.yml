@@ -1,5 +1,6 @@
 # Affichage élève seulement. Symboles contrôlés par référence et champ, sans valeurs attendues.
 # Les versions supplémentaires indiquent les graines relues dans la même banque.
+# « notation » accepte aussi l’écriture décimale d’une longueur entière.
 M-CE1-M01-METRE1: { decimetres: "dm", centimetres: "cm", versions: [5, 10, 15] }
 M-CE1-M01-METRE2: { decimetres: "dm", centimetres: "cm", versions: [5, 10, 15] }
 M-CE1-M01-REGLE1: { longueur: "cm", versions: [5, 10, 15] }
@@ -265,11 +266,11 @@ M-CM1-M11-REI2: { heures: "h", minutes: "min", secondes: "s" }
 M-CM1-P01-MESURE1: { part: "kg", quantite: "kg" }
 M-CM1-P01-MESURE2: { part: "m", quantite: "m" }
 M-CM1-P01-VIRGULE1: { part: "L", quantite: "L" }
-M-CM1-P01-VIRGULE2: { part: "m", quantite: "m" }
+M-CM1-P01-VIRGULE2: { part: "m", quantite: { unit: "m", notation: decimal } }
 M-CM1-P02-MESURE1: { part: "kg", tout: "kg" }
 M-CM1-P02-MESURE2: { part: "m", tout: "m" }
 M-CM1-P02-VIRGULE1: { part: "L", tout: "L" }
-M-CM1-P02-VIRGULE2: { part: "m", tout: "m" }
+M-CM1-P02-VIRGULE2: { part: "m", tout: { unit: "m", notation: decimal } }
 M-CM1-P03-MARCHE1: { unite: "FCFA", achat: "FCFA" }
 M-CM1-P03-MARCHE2: { unite: "FCFA", achat: "FCFA" }
 M-CM1-P03-OBJET1: { unite: "FCFA", achat: "FCFA" }
@@ -285,7 +286,7 @@ M-CM1-P04-REMISE2: { remise: "FCFA", prix: "FCFA" }
 M-CM1-P05-RECETTE1: { premier: "FCFA", second: "FCFA" }
 M-CM1-P05-RECETTE2: { premier: "FCFA", second: "FCFA" }
 M-CM1-P05-RUBAN1: { premier: "m", second: "m" }
-M-CM1-P05-RUBAN2: { premier: "m", second: "m" }
+M-CM1-P05-RUBAN2: { premier: { unit: "m", notation: decimal }, second: { unit: "m", notation: decimal } }
 M-CM1-P06-COMPTE1: { prix_1: "FCFA", montant_2: "FCFA", total: "FCFA" }
 M-CM1-P06-COMPTE2: { prix_1: "FCFA", montant_3: "FCFA", total: "FCFA" }
 M-CM1-P06-LIGNES1: { montant_1: "FCFA", montant_2: "FCFA", total: "FCFA" }

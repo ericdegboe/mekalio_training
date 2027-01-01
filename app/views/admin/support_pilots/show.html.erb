@@ -21,6 +21,7 @@
       <%= render "eleve/units/adaptive/demonstration", steps: MekaV2::Pupil::VisualDemonstration.new(@support).steps, automatic: false %>
     <% elsif @study.phase == "summary" %>
       <h2>Ce que tu peux retenir</h2>
+      <%= render "eleve/units/adaptive/#{@support.kind}", support: @support if pupil_notebook? && @submission %>
       <% @guidance.each do |text| %><%= spoken_block text %><% end %>
     <% else %>
       <%= render "eleve/units/adaptive/exercise", automatic: false %>
@@ -53,7 +54,7 @@
       <h3>Dernier essai</h3>
       <% @task.fields.each do |field| %>
         <% id = field.fetch("id") %>
-        <p class="adaptive-answer"><span><%= @submission.field_verdicts[id] == "correct" ? "Juste" : "À revoir" %></span><%= Array(@submission.submitted_answer[id]).join(" · ") %></p>
+        <p class="adaptive-answer"><span><%= @submission.field_verdicts[id] == "juste" ? "Juste" : "À revoir" %></span><%= Array(@submission.submitted_answer[id]).join(" · ") %></p>
       <% end %>
     <% end %>
     <% unless @replay.response.fetch("state") == "finished" %>

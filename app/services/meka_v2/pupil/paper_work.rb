@@ -22,50 +22,74 @@ module MekaV2
           "Dans ton cahier ou sur ton ardoise, remplace la lettre par une case. Que contient-elle ?"
       }.freeze
 
+      # Used only by the older read-only board. Match unit rules and
+      # material shapes so renaming a card cannot change its instructions.
+      UNIT_GUIDES = FamilyIndex.build({
+        Guide.new(CALCULATION, :table) => %w[M-CE1-C10],
+        Guide.new(nil, :statement) => %w[M-CE2-C05],
+        Guide.new(WORK, :statement) => %w[M-CE1-C01 M-CE1-C07 M-CE1-C09 M-CE2-C04 M-CM2-C01 M-CM2-C02],
+        Guide.new(CONVERSION, :statement) => %w[M-CE2-M01 M-CE2-M02 M-CE2-M03 M-CM1-M01 M-CM1-M02 M-CM1-M03 M-CM2-M01],
+        Guide.new(CALCULATION, :statement) => %w[M-CM2-C08],
+        Guide.new(ROUNDING, :board) => %w[M-CM2-N06],
+        Guide.new(WORK, :board) => %w[M-CE2-C06 M-CE2-C07 M-CM1-C02],
+        Guide.new(CALCULATION, :board) => %w[M-CE2-C08 M-CE2-C10 M-CE2-P03 M-CM2-C03 M-CM2-C05
+          M-CM2-C07 M-CM2-C09 M-CM2-M03 M-CM2-M14 M-CM2-P04 M-CM2-P05 M-CM2-P08 M-CM2-P10]
+      }).freeze
+
       def self.for(exercise)
-        return unless exercise.code.start_with?("M-") && exercise.payload.dig("source", "support", "type") == "tableau"
+        table = exercise.payload.dig("source", "support")
+        return unless table&.dig("type") == "tableau" && exercise.curriculum_unit.subject == "MATH"
 
-        # The reference code stays the same on a new trial.
-        case exercise.code
-        when /\AM-CE1-C10-/
-          # Keep both expressions, with their original parentheses, instead
-          # of the reader's uneditable intermediate-result boxes.
-          Guide.new(CALCULATION, :table)
-        when /\AM-CE2-C01-/
-          # The statement already asks for a slate. Keep the checks A and B.
-          Guide.new(nil, exercise.code.include?("-CONTROLE") ? :table : :statement)
-        when /\AM-CE2-C05-/
-          Guide.new(nil, :statement) # The statement already positions the factors on the slate.
-        when /\AM-CM1-C05-/
-          # Keep the rounding convention from the otherwise redundant table.
-          rule = exercise.payload.dig("source", "support", "rows", 0, 3)
-          return Guide.new(WORK, :table) unless rule == "Unité la plus proche, vers le haut à partir de 5 dixièmes"
+        unit = exercise.curriculum_unit.code
+        family = exercise.template_payload&.dig("family")
+        case unit
+        when "M-CE2-C01" then Guide.new(nil, family == "inverse" ? :table : :statement)
+        when "M-CM1-C05" then rounding(table)
+        when "M-CM2-N01"
+          ordered = exercise.payload.dig("interaction", "fields").any? { |field| field["type"] == "ordre" }
+          ordered ? Guide.new(CALCULATION, :table) : Guide.new(PLACE_VALUE, :statement)
+        when "M-CE2-N03" then Guide.new(ROUNDING, :board) if %w[nearest distance].include?(family)
+        else template_guide(family, table) || UNIT_GUIDES[unit]
+        end
+      end
 
-          Guide.new("À partir de 5 dixièmes, arrondis à l’unité supérieure. #{WORK}", :statement)
-        when /\AM-(CE1-C0[179]|CE2-C04|CM2-C0[12])-/
-          Guide.new(WORK, :statement)
-        when /\AM-CE2-M01-SYMBOLE/
+      def self.rounding(table)
+        convention = table.dig("rows", 0, 3)
+        return Guide.new(WORK, :table) unless convention == "Unité la plus proche, vers le haut à partir de 5 dixièmes"
+
+        Guide.new("À partir de 5 dixièmes, arrondis à l’unité supérieure. #{WORK}", :statement)
+      end
+
+      def self.template_guide(family, table)
+        columns = table.fetch("columns")
+        case family
+        when "length_unit"
           Guide.new("Vérifie avec un tableau de conversion dans ton cahier ou sur ton ardoise.", :statement)
-        when /\AM-((CE2|CM1)-M0[123]-|CM1-M08-MIL|CM2-M01-)/
-          Guide.new(CONVERSION, :statement)
-        when "M-CM2-N01-BUDGET2"
-          Guide.new(CALCULATION, :table)
-        when /\AM-(CE2-N01-(LIRE|ECRIRE2)|CM1-N01-(LIRE|RANG)|CM1-N07-(PLACE|ZERO)|CM1-N09-(CENT|LIRE)|CM2-N01-)/
+        when "cube_rangs" then Guide.new(CONVERSION, :statement)
+        when "read_classes", "classes", "millions", "decomposer", "zeros", "numerateur", "virgule"
           Guide.new(PLACE_VALUE, :statement)
-        when /\AM-CM2-C08-/
-          Guide.new(CALCULATION, :statement)
-        when /\AM-(CE2-N02-ENCADRER|CE2-N03-(PROCHE|ECART)|CM2-N06-)/
-          Guide.new(ROUNDING, :board)
-        when /\AM-(CE2-C0[67]|CM1-C02)-/
-          Guide.new(WORK, :board)
-        when /\AM-CM2-G(02-(CROIX|PARALLELES2)|04-(CERCLE|REGLAGE)|05-(COPIE|RECOIN))/
+        when "large_words" then Guide.new(PLACE_VALUE, :statement) if columns.include?("À ajouter")
+        when "bound" then Guide.new(ROUNDING, :board)
+        else board_guide(family, columns)
+        end
+      end
+
+      def self.board_guide(family, columns)
+        case family
+        when "controler_le_milieu", "placer_les_sommets", "verifier_le_partage", "garder_un_facteur",
+             "transformer_les_details", "placer_le_sommet"
+          return if family == "placer_le_sommet" && !columns.include?("CD en carreaux")
+
           Guide.new("Fais la construction dans ton cahier.", :board)
-        when /\AM-CE2-(C08-|C10-|P03-|P04-DOUBLE|P06-EQUILIBRE2|P08-(REGROUPER1|SALAIRE))/,
-             /\AM-CM1-C01-(REPERE|NEUF)/,
-             /\AM-CM2-(C0[3579]-|G14-LIMITE|M03-|M14-|P0[458]-|P10-)/
+        when "grow_twice", "budget_pay", "fourchette", "neuf", "ecarter_le_cas_plat",
+             "deal_zero", "budget_sum"
+          return if family == "deal_zero" && !columns.first.start_with?("Nombre de ")
+          return if family == "budget_sum" && !columns.include?("Jours travaillés")
+
           Guide.new(CALCULATION, :board)
         end
       end
+      private_class_method :rounding, :template_guide, :board_guide
     end
   end
 end

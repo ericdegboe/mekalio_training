@@ -269,7 +269,7 @@ async function pathForTheme(browser, theme) {
 async function main() {
   const browser = await chromium.launch({ channel: "chrome", args: ["--disable-background-networking"] })
   try {
-    for (const theme of ["light", "dark"]) {
+    for (const theme of input.themes) {
       await checkDemo(browser, theme)
       await pathForTheme(browser, theme)
     }

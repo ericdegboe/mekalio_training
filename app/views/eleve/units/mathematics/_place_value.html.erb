@@ -1,0 +1,53 @@
+<% if figure.blocks? %>
+  <div class="math-blocks">
+    <% figure.values.zip(%w[plate rod cube]).each do |count, type| %>
+      <% count.times do %><span class="<%= type %>"></span><% end %>
+    <% end %>
+  </div>
+<% elsif figure.circled_digit %>
+  <div class="place-operation">
+    <span aria-label="<%= figure.values.first %>, chiffre des <%= figure.values.last %> entouré">
+      <% figure.values.first.to_s.chars.each_with_index do |digit, i| %>
+        <span class="<%= "is-circled" if i == figure.circled_digit %>"><%= digit %></span>
+      <% end %>
+    </span>
+    × <%= figure.values[1] %>
+  </div>
+<% elsif figure.table && (stage.positive? || figure.needs_data?) %>
+  <%= render "eleve/units/mathematics/givens", figure: figure, stage: stage, example: example %>
+<% end %>
+<% if figure.shifting? && stage == 2 %>
+  <p class="math-operation"><%= figure.values[1] %> <%= figure.values[2] %>
+    <span aria-hidden="true"><%= (figure.shift.positive? ? "← " : "→ ") * figure.shift.abs %></span>
+  </p>
+<% end %>
+<div class="math-table math-rack" role="region" aria-label="Tableau de position" tabindex="0">
+  <table>
+    <thead><tr>
+      <% figure.widths.each_with_index do |width, index| %>
+        <% rank = figure.heading(index, stage) %>
+        <th colspan="<%= width %>" scope="colgroup" class="<%= class_names("worksheet-clue": figure.focused_rank?(index, stage) || example&.clue?(rank, stage)) %>"><%= rank %></th>
+      <% end %>
+    </tr></thead>
+    <tbody><tr>
+      <% figure.slots.each_index do |i| %>
+        <td class="<%= "has-comma" if figure.entry(stage, example)&.comma == i %>">
+          <%= pupil_material_action(actions[i], "math-key", pressed: marks&.cursor == i) do %>
+            <%= marks ? marks.digits[i] : figure.written_at(i, stage, example) %>
+          <% end %>
+        </td>
+      <% end %>
+    </tr></tbody>
+  </table>
+</div>
+<% if marks && actions.any? %>
+  <div class="math-digits">
+    <% (0..9).each do |n| %>
+      <%= pupil_material_action(actions[figure.slots.size + n], "math-key") do %><%= n %><% end %>
+    <% end %>
+  </div>
+<% end %>
+<% if (interval = figure.interval) %>
+  <%= render "eleve/units/mathematics/axis", figure: interval, ticks: interval.ticks, marks: marks,
+    actions: actions, stage: stage, example: example, offset: figure.interval_offset %>
+<% end %>

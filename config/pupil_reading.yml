@@ -1,0 +1,42 @@
+# RC7 · Cahier 2.1. One layout per curriculum unit. The active version
+# supplies all material, options, strategies and demonstration data.
+letters: [R-CI-D01, R-CI-D02]
+picture_print: [R-CI-T02]
+comic: [R-CP2-T03]
+bowls: [R-CE1-T04]
+data: [R-CE2-T02, R-CM1-T03, R-CM2-T02]
+plan: [R-CE2-T03, R-CM1-C10]
+diagram: [R-CM1-T04, R-CM2-T03]
+model: [R-CM1-T05, R-CM1-T09]
+print: [R-CI-T01, R-CI-T04]
+linked_text: [R-CP2-T01, R-CE1-C03, R-CE1-T02, R-CM1-T10]
+text:
+  - [R-CI-C05, R-CI-C06, R-CI-C07]
+  - [R-CP2-C03, R-CP2-C04, R-CP2-C05, R-CP2-C06]
+  - [R-CE1-C01, R-CE1-C04, R-CE1-C05, R-CE1-C06, R-CE1-C07, R-CE1-C08, R-CE1-C10]
+  - [R-CE2-C01, R-CE2-C02, R-CE2-C03, R-CE2-C06, R-CE2-C08, R-CE2-C09]
+  - [R-CM1-C01, R-CM1-C02, R-CM1-C04, R-CM1-C05, R-CM1-C06, R-CM1-C07, R-CM1-C08]
+  - [R-CM2-C01, R-CM2-C07, R-CM2-C08, R-CM2-C09, R-CM2-C11]
+evidence:
+  - [R-CM1-L06, R-CM1-T06, R-CM2-C03, R-CM2-C04, R-CM2-C05, R-CM2-C06, R-CM2-C10]
+  - [R-CM2-L06]
+index:
+  - [R-CP2-T04, R-CE1-T01, R-CE1-T05, R-CE2-T04, R-CE2-T05, R-CM1-T02, R-CM1-T07]
+  - [R-CM2-T01, R-CM2-T04, R-CM2-T05, R-CM2-T07, R-CM2-T08, R-CM2-T09]
+letter:
+  - [R-CE2-T01, R-CM1-T01, R-CM1-T08, R-CM2-T06]
+links:
+  - [R-CI-C04, R-CP2-L01, R-CP2-L02, R-CP2-L03, R-CE1-L01, R-CE1-L02, R-CE1-L03]
+  - [R-CE1-L04, R-CE1-L05, R-CE2-L01, R-CE2-L02, R-CE2-L03, R-CE2-L04, R-CM1-L04]
+  - [R-CM1-L05, R-CM2-L03, R-CM2-L05]
+phrasing:
+  - [R-CI-F01, R-CI-F02, R-CI-F03, R-CP2-F01, R-CP2-F02, R-CP2-F03, R-CP2-F04]
+  - [R-CE1-F01, R-CE1-F02, R-CE1-F03, R-CE1-F04, R-CE2-F01, R-CE2-F02, R-CE2-F03]
+  - [R-CE2-F04, R-CM1-F01, R-CM1-F02, R-CM1-F03, R-CM2-F01, R-CM2-F02, R-CM2-F03]
+speech:
+  - [R-CE2-C04, R-CE2-C05, R-CE2-C10, R-CM2-C02]
+steps:
+  - [R-CP2-C02, R-CP2-T02, R-CE1-C02, R-CE1-T03, R-CM1-C03, R-CM2-L04]
+words:
+  - [R-CP2-L04, R-CP2-L05, R-CE1-L06, R-CE2-L05, R-CE2-L06, R-CM1-L01, R-CM1-L02]
+  - [R-CM1-L03, R-CM2-L01, R-CM2-L02]

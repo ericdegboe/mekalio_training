@@ -4,6 +4,7 @@
     <li class="pupil-unit">
       <%= link_to eleve_unit_path(unit), class: "pupil-unit-title",
         aria: { labelledby: "unit-title-#{unit.id}", describedby: "unit-class-#{unit.id} unit-status-#{unit.id}" } do %>
+        <%= pupil_unit_icon(unit) %>
         <span class="pupil-unit-copy">
           <strong id="unit-title-<%= unit.id %>"><%= unit.title %></strong>
           <span class="pupil-unit-meta" id="unit-class-<%= unit.id %>">

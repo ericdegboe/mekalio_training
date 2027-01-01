@@ -23,7 +23,7 @@ async function main() {
         if (process.env.MEKA_CAPTURE_SUPPORTS)
           await page.screenshot({ path: process.env.MEKA_CAPTURE_SUPPORTS + "/" + name + ".png", fullPage: true })
       }
-      for (const theme of ["light", "dark"]) {
+      for (const theme of input.themes) {
         if (theme === "dark") await page.getByRole("button", { name: "Activer le thème sombre" }).click()
         for (const { code, ref, path, course } of trial.units) {
           for (const url of [path, course].filter(Boolean)) {

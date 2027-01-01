@@ -2,7 +2,7 @@
   <div aria-live="polite">
     <% if support.kind == :reasoning && support.view == :base %>
       <div data-pupil-table><%= render "eleve/units/support_table", support: support.task.support %></div>
-    <% elsif !support.physical? || %i[split aligned].include?(support.view) %>
+    <% elsif support.notebook_page || !support.physical? || support.view == :aligned %>
       <%= render "eleve/units/adaptive/#{support.kind}", support: support %>
     <% else %>
       <% if support.view == :compass %>
@@ -38,14 +38,12 @@
       <div class="pupil-visually-hidden" data-pupil-table><%= render "eleve/units/support_table", support: support.task.support %></div>
     <% end %>
   </div>
-  <% unless @decision %>
+  <% unless @decision || support.notebook_page %>
     <% grouped = support.action_groups %>
     <% if support.moves.size >= MekaV2::Pupil::ReaderBoard::MAX_MOVES %>
       <p role="status">Pour continuer à manipuler, annule un geste ou recommence.</p>
     <% end %>
     <% grouped.each do |scale, actions| %>
-      <% position = @lab_path || gesture_eleve_unit_path(@unit) %>
-      <% state = @lab_path ? { trace: @lab_trace } : { turn: @study.turn_token } %>
       <% label = scale ? "Ouverture du compas en centimètres" : "Manipuler le support" %>
       <% if scale %><p class="adaptive-ruler-caption">Ouverture du compas en cm</p><% end %>
       <div class="<%= class_names("adaptive-actions", "adaptive-ruler": scale) %>" role="group" aria-label="<%= label %>">
@@ -54,9 +52,9 @@
             <span class="adaptive-opening" aria-current="true" aria-label="Ouverture actuelle de <%= action.fetch("cm") %> cm"><%= action.fetch("cm") %></span>
             <% next %>
           <% end %>
-          <% text = action.fetch("description") %>
-          <%= button_to (scale ? action.fetch("cm") : text), position, params: state.merge(support_action: action.fetch("ref")),
-            aria: { label: text }, class: "pupil-secondary", form: { data: { adaptive_action: true } } %>
+          <%= pupil_material_action(action, "pupil-secondary") do %>
+            <%= scale ? action.fetch("cm") : action.fetch("description") %>
+          <% end %>
         <% end %>
       </div>
     <% end %>

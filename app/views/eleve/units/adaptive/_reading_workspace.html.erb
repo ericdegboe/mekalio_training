@@ -1,0 +1,31 @@
+<div class="reading-pencil reading-workspace" data-reading-tool="<%= marks.mode %>">
+  <% if marks.mode != :counters %>
+    <div class="reading-strip" aria-live="polite">
+      <% marks.placed.each do |text| %><span><%= text %></span><% end %>
+    </div>
+  <% end %>
+  <% marks.rows.each_with_index do |row, i| %>
+    <div class="reading-row">
+      <% if marks.mode == :aligned_words && (clue = support.notebook_page.passage.row_clue(i)) %>
+        <p class="reading-clue"><%= pupil_text(clue) %></p>
+      <% end %>
+      <% if marks.headings[i].present? %><strong><%= marks.headings[i] %></strong><% end %>
+      <div class="reading-line">
+        <% row.each_with_index do |(position, text), j| %>
+          <% marked = marks.marked?(position) %>
+          <% framed = marks.framed?(i, j) %>
+          <div data-reading-position="<%= position %>">
+            <%= pupil_material_action(actions[position], class_names("reading-token", "has-stroke": marked), pressed: marked) do %>
+              <% if framed %>
+                <span><span class="framed-word"><%= text.delete_suffix(".") %></span><%= "." if text.end_with?(".") %></span>
+              <% else %>
+                <%= text %>
+              <% end %>
+            <% end %>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  <% end %>
+  <%= render "eleve/units/adaptive/reading_tools", support: support, actions: actions %>
+</div>

@@ -2,6 +2,10 @@
 
 # MEKA V2 · Spécification Produit & Architecture — Interface Enfant (« Cahier vivant »)
 
+> **Intégration du catalogue RC7.** [Bilan, captures et tests par famille](cahier/README.md) · [Contrôle des 549 unités](cahier/couverture.csv).
+
+> **Référence d’interaction actuelle.** La [charte Cahier 2.2](../../docs/CHARTE-INTERACTIONS-MEKA-V2.2.md#typographie) précise la hiérarchie de lecture, la typographie et le rôle de la barre de MEKA. Les [deux parcours de pensée critique](p29/README.md) et [le calcul au CP2](p11/README.md) permettent de vérifier son repli, les changements de support et la conservation des réponses.
+
 > **Statut :** Spécification validée par Éric (`v1.1` — charte `3D satinée` + `Lucide` intégrée) — prête pour implémentation en 2 étapes sur les 549 unités importées dans `meka_admin`.  
 > **Date :** 2026-12-27  
 > **Périmètre :** Interface élève responsive (**mobile, tablette, PC**), branchée sur les **549 unités scellées MEKA V2** (`CI → CM2`, Mathématiques, Lecture, Pensée critique), + charte visuelle **`3D satinée` + `Lucide` + SVG 2D pédagogique** + **Tuteur IA V2 générique** + **tiroir « Labo IA »** local pour la simulation de modèles et la collecte de traces.  

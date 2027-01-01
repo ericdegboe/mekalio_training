@@ -1,9 +1,78 @@
 module EleveHelper
   include ReadingDisplayHelper
+  include PupilActionHelper
+  include PupilSketchHelper
+  include PupilIllustrationHelper
+
   def pupil_subjects = MekaV2::Pupil::Programme::SUBJECTS
   def pupil_domain(domain) = Admin::CatalogueHelper::DOMAIN_LABELS.fetch(domain, domain.tr("_", " ").capitalize)
   def pupil_grade(code) = MekaV2::Pupil::Navigation::GRADE_CHOICES.fetch(code)
   def pupil_grade_options = MekaV2::Pupil::Navigation::GRADES.invert
+
+  def pupil_notebook?
+    @support&.notebook_page.present?
+  end
+
+  def pupil_unit_icon(unit)
+    artwork = MekaV2::Pupil::NotebookRegistry::UNIT_ARTWORK[unit.code]
+    artwork ||= "book.png" if unit.subject == "READ" && unit.channel_policy["mode"] == "decoding"
+    picture = artwork ? "pupil/#{artwork}" : eleve_artwork_path(MekaV2::Pupil::Navigation::ARTWORK.fetch(unit.domain))
+    pupil_spot_art(picture, 42)
+  end
+
+  def pupil_spot_art(path, size)
+    image_tag path, alt: "", width: size, height: size, class: "pupil-spot-art"
+  end
+
+  def pupil_speaker_portrait(name)
+    portrait = @support.notebook_page.portrait(name)
+    pupil_spot_art("pupil/#{portrait}.png", 48) if portrait
+  end
+
+  def notebook_target(marks, actions, index, focus: nil, &block)
+    return tag.span(capture(&block), class: "reading-focus") if focus&.marked?(index)
+    return capture(&block) unless marks
+
+    active = marks.marked?(index)
+    style = class_names("reading-token material-target", "is-marked": active)
+    tag.div(data: { reading_position: index }) do
+      pupil_material_action(actions[index], style, pressed: active) do
+        marker = tag.span(marks.number(index), class: "passage-number") if active && %i[route compare links pairs pattern].include?(marks.mode)
+        safe_join([marker, capture(&block)].compact)
+      end
+    end
+  end
+
+  def notebook_pattern_item(sequences, table, index)
+    line, column = index.divmod(table.columns.size)
+    row = table.rows.fetch(line)
+    return pupil_text(row.first) if column.zero?
+
+    label = pupil_text([row.first, table.columns.fetch(column), row.fetch(column)].join(" · "))
+    item = sequences.fetch(line).fetch(column - 1)
+    return image_tag(pupil_illustration_path(item), alt: label) unless item == :blank
+
+    tag.span(class: "worksheet-symbol", data: { symbol: "blank" }, role: "img", aria: { label: label })
+  end
+
+  # The child arranges copies, leaving the given order available for rereading.
+  def notebook_arrangement(marks, &block)
+    return if marks.selected.empty?
+
+    grouped = marks.mode == :sort
+    items = marks.selected.map { |index| tag.li(capture(index, &block)) }
+    tag.public_send(grouped ? :ul : :ol, safe_join(items), class: "worksheet-trail",
+      aria: { label: grouped ? "Mon groupe" : "Mon ordre" })
+  end
+
+  def pupil_underlined_text(text, group)
+    return text if group.blank?
+
+    start = text.downcase.index(group)
+    return text unless start
+
+    safe_join([text.first(start), tag.u(text[start, group.size]), text.from(start + group.size)])
+  end
 
   def pupil_category_art(domain)
     image_tag eleve_artwork_path(MekaV2::Pupil::Navigation::ARTWORK.fetch(domain)), alt: "",
@@ -74,12 +143,36 @@ module EleveHelper
     safe_join([control, fallback])
   end
 
+  # Use one style for the whole field, even when a new variant mixes
+  # existing objects and new spatial arrangements.
+  def pupil_reading_art(material, index)
+    @reading_art ||= {}
+    entries = @reading_art[material] ||= begin
+      library = MekaV2::SatinLibrary.open
+      pictures = material.fetch("tiles").map { |tile| library.reading_ci(material.fetch("bank"), tile) }
+      pictures.all? ? pictures : MekaV2::Pupil::Illustrations::Reading.new.choices(material).to_a
+    end
+    entries[index]
+  end
+
   def pupil_reading_fallback(material, index)
     @pupil_fallbacks ||= {}
     images = @pupil_fallbacks[material] ||= MekaV2::Pupil::ReadingFallback.images(material)
     return unless images[index]
 
     image_tag(images[index], alt: "", class: ("pupil-outline" if material.key?("paths")))
+  end
+
+  # A draft repeats the choices. A worked example may show only one of them.
+  # Give the reader the matching source drawings, in their actual display order.
+  def pupil_listening_rack(task, field, indexes, final: false, &block)
+    rack = tag.div(class: "listening-rack", data: { reading_result: (true if final) }, &block)
+    material = task.tiles(field)
+    return rack if indexes.empty? || !material || material.dig("tiles", indexes.first, "kind") == "audio"
+    return rack unless pupil_reading_art(material, indexes.first).is_a?(MekaV2::Pupil::Illustrations::Drawing::Frame)
+
+    visible = material.merge("tiles" => material.fetch("tiles").values_at(*indexes))
+    render(layout: "eleve/shared/material", locals: { material: visible }) { rack }
   end
 
   def pupil_gesture_groups(board)
@@ -96,6 +189,8 @@ module EleveHelper
   end
 
   def spoken_group(label, automatic: false, css_class: nil, &block)
+    return tag.div(capture(&block), class: css_class) if pupil_notebook?
+
     tag.div(class: class_names("pupil-spoken", css_class), data: { speak_block: true, automatic: automatic }) do
       safe_join([pupil_speaker(label), tag.div(capture(&block), class: "pupil-spoken-copy")])
     end
@@ -105,6 +200,9 @@ module EleveHelper
     text = pupil_text(text)
     return if text.blank?
 
+    if pupil_notebook?
+      return tag.p(display || text.gsub(/(?<=«) | (?=[?!:;»])/, "\u00a0"), class: "notebook-explanation")
+    end
     tag.div(class: "pupil-spoken", data: { speak_block: true, automatic: automatic }) do
       safe_join([(pupil_speaker if audible), tag.p(display || text, data: { speak_text: true })].compact)
     end

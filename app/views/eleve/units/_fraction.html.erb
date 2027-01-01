@@ -3,6 +3,7 @@
 <div class="pupil-fraction">
   <%= label_tag "#{id}_numerator", class: "pupil-fraction-row" do %>
     <%= text_field_tag "answer[#{id}][numerator]", numerator, id: "#{id}_numerator", inputmode: "numeric",
+      data: { number_entry: ("integer" if @support&.mathematics?) },
       pattern: '[+\-−]?[0-9]+', title: "Écris un nombre entier.", autocomplete: "off", maxlength: 95,
       required: field["required"], aria: { describedby: hint_id } %>
     <span>Numérateur</span>
@@ -10,6 +11,7 @@
   <span class="pupil-fraction-line" aria-hidden="true"></span>
   <%= label_tag "#{id}_denominator", class: "pupil-fraction-row" do %>
     <%= text_field_tag "answer[#{id}][denominator]", denominator, id: "#{id}_denominator", inputmode: "numeric",
+      data: { number_entry: ("integer" if @support&.mathematics?) },
       pattern: "[0-9]*[1-9][0-9]*", title: "Écris un nombre entier supérieur à zéro.", autocomplete: "off", maxlength: 95,
       required: field["required"] && !allow_whole_number, aria: { describedby: hint_id } %>
     <span>Dénominateur</span>

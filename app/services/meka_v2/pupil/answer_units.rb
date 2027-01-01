@@ -5,11 +5,6 @@ module MekaV2
     module AnswerUnits
       CHECKED = YAML.safe_load_file(Rails.root.join("config/eleve_answer_units.yml"), freeze: true)
       STANDARD_SEEDS = [1, 2, 3].freeze
-      DECIMAL_MEASURES = {
-        "M-CM1-P01-VIRGULE2" => %w[quantite],
-        "M-CM1-P02-VIRGULE2" => %w[tout],
-        "M-CM1-P05-RUBAN2" => %w[premier second]
-      }.freeze
 
       module_function
 
@@ -17,8 +12,13 @@ module MekaV2
         return field["unit"] if field["unit"].present?
         return unless %w[entier decimal].include?(field["type"])
 
+        format = annotation(code, field)
+        format.is_a?(Hash) ? format.fetch("unit") : format
+      end
+
+      def annotation(code, field)
         mapping = CHECKED[code]
-        if !mapping && (match = /\A(.+)-V(\d+)\z/.match(code))
+        if !mapping && (match = /\A(.+)-V(\d+)\z/.match(code.to_s))
           mapping = CHECKED[match[1]]
           return unless mapping&.fetch("versions", STANDARD_SEEDS)&.include?(match[2].to_i)
         end
@@ -26,8 +26,9 @@ module MekaV2
       end
 
       def decimal_measure?(code, field)
-        field["type"] == "entier" && DECIMAL_MEASURES[code.to_s.sub(/-V\d+\z/, "")]&.include?(field["id"]) &&
-          unit(code, field) == "m"
+        format = annotation(code, field)
+        field["type"] == "entier" && format.is_a?(Hash) && format["notation"] == "decimal" &&
+          unit(code, field) == format.fetch("unit")
       end
 
       def display(code, field)
@@ -39,6 +40,29 @@ module MekaV2
         return field unless target
 
         field.merge("unit" => target, "type" => decimal_measure?(code, field) ? "decimal" : field["type"])
+      end
+
+      # Some editions accept either a whole number or a reduced fraction.
+      # Grade the same notation on both sides even if the sealed reference
+      # is an integer. A wrong fraction is an attempt, not a format error.
+      def for_grading(payload, answer)
+        interaction = payload.fetch("interaction")
+        fields = interaction.fetch("fields")
+        fractions = fields.filter_map do |field|
+          next unless field["type"] == "entier" && answer[field["id"]].to_s.include?("/")
+
+          visible = display(payload["code"], field)
+          visible if visible["type"] == "fraction"
+        end.index_by { |field| field["id"] }
+        return payload if fractions.empty?
+
+        correction = payload.fetch("correction")
+        controls = correction.fetch("controls").map do |control|
+          fractions.key?(control["field"]) ? control.merge("reference" => "#{control.fetch('reference')}/1") : control
+        end
+        projected = fields.map { |field| fractions.fetch(field["id"], field) }
+        payload.merge("interaction" => interaction.merge("fields" => projected),
+          "correction" => correction.merge("controls" => controls))
       end
 
       # A correct field can be shown again on a partial attempt. Keep the
@@ -57,9 +81,6 @@ module MekaV2
       # Leave incompatible input intact for the original validation.
       def normalize(code, field, input)
         return input if input.length > 96
-        if code.to_s.start_with?("M-CM1-C10-") && field["id"] == "resultat" && field["type"] == "entier"
-          return input.sub(%r{\A([+−-]?\d+)/1\z}, '\1')
-        end
         return input if field["unit"].present?
 
         target = unit(code, field)

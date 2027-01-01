@@ -17,7 +17,7 @@ module MekaV2
       VOICE_KEYS = Rails.root.join("config/app_sft_voice_keys.txt").read.split.freeze
       TECHNICAL = /#{VOICE_KEYS.map { |key| Regexp.escape(key) }.join("|")}|
         [{}\[\]]|app_sft\/\d+|\A[[:space:]]*(?:keep|garder|s\d+|a\d+-[a-f0-9]+)[[:space:]]*[.!]?[[:space:]]*\z/ix
-      Submission = Data.define(:submitted_answer, :field_verdicts, :repere)
+      Submission = Data.define(:submitted_answer, :field_verdicts, :repere, :phase, :gestures)
       class Invalid < StandardError; end
 
       attr_reader :support, :screen, :submission, :response, :history, :exercise
@@ -148,32 +148,40 @@ module MekaV2
       def submit(event)
         allowed!(event, %w[type fields evidence_source gestures])
         raise StudyFlow::Stale if event.key?("gestures") && event["gestures"] != []
-        proof = event["evidence_source"]
-        if event.key?("evidence_source")
-          raise StudyFlow::Stale unless @study.phase == "proof" && PublicScreen::PROOF.key?(proof)
-        end
-        proof = "consigne" if proof == "instruction"
+        proof = submitted_evidence(event)
         answer = screen.decode(event.fetch("fields"))
-        result = @flow.assess(@task, answer, repere: proof)
+        phase = @study.phase
+        result = @flow.assess(@task, answer, repere: proof, previous: @submission)
         case result.fetch(:status)
-        when "manquant", "a_preciser", "estime"
-          message = result[:message].presence
-          if message.nil? && result[:status] == "a_preciser"
-            field = @task.fields.find { |item| result.dig(:fields, item.fetch("id")) == "a_preciser" }
-            message = @task.answer_instruction(field) if field
-          end
-          return pupil_state(message || "Complète ta réponse.")
+        when "manquant", "a_preciser", "estime", "duplicate"
+          return pupil_state(@task.submission_notice(result))
         when "juste", "incorrect", "partiel"
-          @submission = Submission.new(answer, result.fetch(:fields), proof)
+          @submission = Submission.new(answer, result.fetch(:fields), proof, phase, support.gestures)
         else
           raise Invalid, "Réponse à revoir"
         end
         @facts = TurnContext.new(@study, @task, theme: @theme, support: support).call(
           answer: answer, result: result, repere: proof, mode: @flow.guidance_mode, threshold: @flow.threshold)
+        next_turn(event, result[:supplement])
+      end
+
+      def submitted_evidence(event)
+        return unless event.key?("evidence_source")
+
+        source = event["evidence_source"]
+        raise StudyFlow::Stale unless @study.phase == "proof" && PublicScreen::PROOF.key?(source)
+
+        source == "instruction" ? "consigne" : source
+      end
+
+      def next_turn(event, supplement)
         turn = screen.tutor_turn(@facts, @request, history)
-        return { "state" => "tutor", "turn" => turn } unless turn.dig("app_context", "expected_mode") == "guide" && support.options.any?
+        speaking = { "state" => "tutor", "turn" => turn }
+        return speaking if supplement || turn.dig("app_context", "expected_mode") != "guide"
 
         options = support.options
+        return speaking if options.empty?
+
         ref = Meka::Exercise.digest([@prefix, event, turn, options])
         { "state" => "decision_support", "decision_ref" => ref, "turn" => turn, "options" => options }
       end

@@ -1,0 +1,13 @@
+<% if figure.rows.many? %>
+  <%= render "eleve/units/mathematics/table", figure: figure, example: example, stage: stage, marks: nil, actions: {} %>
+<% elsif figure.values.any? %>
+  <% focus = MekaV2::Pupil::Mathematics::GivenFocus.new(figure, example, stage) if example %>
+  <dl class="math-givens">
+    <% figure.values.each_with_index do |value, index| %>
+      <div class="<%= class_names("worksheet-clue": focus&.emphasized?(index)) %>">
+        <dt><%= pupil_text(figure.columns.fetch(index)) %></dt>
+        <dd><%= pupil_emphasis(figure.text(value, index), focus&.span(index)) %></dd>
+      </div>
+    <% end %>
+  </dl>
+<% end %>

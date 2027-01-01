@@ -169,10 +169,11 @@ class AppSftContractTest < ActiveSupport::TestCase
     assert_equal "consolidate", a.advance(submission("64")).dig("turn", "app_context", "expected_mode")
   end
 
-  test "P11 progress and a blockage at 54 produce distinct choices at the same rank" do
+  test "P11 keeps the paper on a first error and offers real reversible materials" do
     item = pilot_exercise("P11")
     plain = fresh(item)
     built = fresh(item)
+    move(built, /Bâtonnets/)
     move(built, /réunis/)
     move(built, /attache/)
     assert_equal 0, built.support.study.errors_count
@@ -189,20 +190,23 @@ class AppSftContractTest < ActiveSupport::TestCase
       assert_equal 1, d.dig("turn", "app_context", "error_number")
       rule = MekaV2::Pupil::PracticeTutor.new(a.support)
       ref = rule.choose(a.submission.submitted_answer, { fields: a.submission.field_verdicts }, nil)
-      assert_equal a == plain ? "s1" : "keep", ref
+      assert_equal "keep", ref
       next_turn = a.advance(choice(d, ref))
       assert_equal 1, next_turn.dig("turn", "app_context", "error_number")
-      assert_equal a == plain, next_turn.dig("turn", "app_context").key?("previous_support")
+      refute next_turn.dig("turn", "app_context").key?("previous_support")
       assert_equal a == built, next_turn.dig("turn", "app_context").key?("observed_actions")
     end
     built.advance(voice)
-    d = built.advance(submission("54"))
+    assert_match(/déjà essayé/, built.advance(submission("54")).fetch("alert"))
+    d = built.advance(submission("53"))
     after = built.advance(choice(d, "s1"))
     assert_empty built.support.gestures
     assert_equal 2, built.support.observations.size
-    assert_includes after.dig("turn", "app_context", "current_support"), "nouveau paquet"
+    assert_includes after.dig("turn", "app_context", "current_support"), "Feuille"
+    assert_includes after.dig("turn", "app_context", "previous_support"), "nouveau paquet"
     assert_equal 2, after.dig("turn", "turn_history", 0, "observed_actions").size
     built.advance(voice)
+    move(built, /Bâtonnets/)
     move(built, /Annuler/)
     assert_empty built.support.gestures
     move(built, /attache/)
@@ -210,7 +214,64 @@ class AppSftContractTest < ActiveSupport::TestCase
     d = built.advance(submission("54"))
     built.advance(choice(d, "keep"))
     built.advance(voice)
-    check_demo built.advance(submission("54")), 4, "64 bâtonnets"
+    check_demo built.advance(submission("55")), 4, "64 bâtonnets"
+  end
+
+  test "P11 paper is a bounded public gesture separate from the one graded field" do
+    ex = pilot_exercise("P11")
+    a = fresh(ex)
+    screen = a.response.fetch("screen")
+    assert_equal ["c1"], screen.fetch("fields").pluck("ref")
+    assert_nil screen["structured_table"]
+    action = screen.fetch("actions").find { |item| item["parameters"].any? }
+    assert_equal 4, action["parameters"].length
+    write = gesture(action).merge("values" => ["48+10=58", "58+6=63", "", ""])
+    [[], ["64"], ["x", "", "", ""], ["2" * 15, "", "", ""], [1, 2, 3, 4], {}].each do |values|
+      assert_raises(*INVALID) { fresh(ex).advance(write.merge("values" => values)) }
+    end
+    state = a.advance(write)
+    assert_includes state.dig("screen", "content"), "58+6=63"
+    assert_equal 0, a.support.study.errors_count
+    move(a, /Bâtonnets/)
+    assert_raises(*INVALID) { a.advance(write) }
+    move(a, /^Calcul$/)
+    d = a.advance(submission("63"))
+    assert_equal ["Brouillon · ligne 1 · 48+10=58", "Brouillon · ligne 2 · 58+6=63"], d.dig("turn", "app_context", "observed_actions")
+    assert_equal "incorrect", d.dig("turn", "app_context", "deterministic_verdict")
+    assert_equal "63", d.dig("turn", "student_answer")
+    a.advance(choice(d, "keep"))
+    a.advance(voice)
+    assert_match(/déjà essayé/, a.advance(submission("063")).fetch("alert"))
+    a.advance(a.support.draft_event(["48", "+16", "=", "63"]))
+    extra = a.advance(submission("63"))
+    assert_equal "tutor", extra["state"]
+    assert_equal 1, extra.dig("turn", "app_context", "error_number")
+    a.advance(voice)
+    a.advance(a.support.draft_event(["48+16=63", "", "", ""]))
+    assert_equal "tutor", a.advance(submission("63"))["state"]
+    a.advance(voice)
+    a.advance(a.support.draft_event(["48", "+16", "63", ""]))
+    assert_match(/brouillon est gardé/, a.advance(submission("63")).fetch("alert"))
+    assert_equal 1, a.support.study.errors_count
+    assert_equal "consolidate", a.advance(submission("64")).dig("turn", "app_context", "expected_mode")
+  end
+
+  test "P11 retains operations, checks a linked step and stays neutral about uncertain marks" do
+    hint = ->(lines, value) {
+      MekaV2::Pupil::CalculationDraft.new(lines + [""] * (4 - lines.size)).hint([48, 16], value)
+    }
+    assert_match(/ajouté 10.*58 \+ 6/, hint.call(["48+10=58", "58+6=63"], 63))
+    assert_match(/48 \+ 10/, hint.call(["48+10=59", "59+6=65"], 65))
+    assert_match(/nouvelle dizaine/, hint.call(["48", "+16", "---", "54"], 54))
+    assert_equal "Peux-tu vérifier 14 + 50 ?", hint.call(["6+8=14", "10+40=50", "14+50=74"], 74)
+    assert_equal "Peux-tu vérifier 8 + 6 ?", hint.call(["40+10=50", "8+6=13", "50+13=63"], 63)
+    assert_match(/Relis tes calculs/, hint.call(["40+10=50", "8+6=14", "50+4=54"], 54))
+    assert_match(/Recompte les dizaines/, hint.call(["48+16=44"], 44))
+    assert_match(/deux nombres/, hint.call(["48+16=64"], 54))
+    assert_match(/commencé/, hint.call(["48+"], 12))
+    assert_match(/zéro/, hint.call(["48/0"], 0))
+    %w[- * /].each { |sign| assert_match(/augmente ou diminue/, hint.call(["48#{sign}16"], 32)) }
+    assert_equal "L’avis d’Hélène", MekaV2::Pupil::OpinionPage.new(nil).opinion_title("Hélène")
   end
 
   test "proof is a single submission with a repere and current vote on P44" do
@@ -319,9 +380,55 @@ class AppSftContractTest < ActiveSupport::TestCase
       assert_equal "keep", rule.choose(a.submission.submitted_answer, { fields: a.submission.field_verdicts }, nil)
       a.advance(choice(d, "keep"))
       fields = a.advance(voice).dig("screen", "fields")
-      assert_equal values, fields.map.with_index { |f, i| f["feedback"] == "Juste" ? f.fetch("selection") : values[i] }
-      assert fields.any? { |f| f["feedback"] == "À revoir" && !f.key?("selection") }
+      if id == "P29"
+        assert_equal values, fields.pluck("selection")
+        assert fields.none? { |f| f.key?("feedback") }
+      else
+        assert_equal values, fields.map.with_index { |f, i| f["feedback"] == "Juste" ? f.fetch("selection") : values[i] }
+        assert fields.any? { |f| f["feedback"] == "À revoir" && !f.key?("selection") }
+      end
     end
+  end
+
+  test "P29 keeps field outcomes on the tutor side and replays changes of view and new evidence without a new error" do
+    a = fresh(pilot_exercise("P29"))
+    initial = a.response.fetch("screen")
+    labels = initial["fields"].pluck("label")
+    answer = submission("c1o1", "c2o1", "c3o1")
+    d = a.advance(answer)
+    turn = d.fetch("turn")
+    assert_equal labels, turn.dig("app_context", "allowed_answers").pluck("label")
+    assert_equal labels.zip(%w[correct incorrect incorrect]).to_h, turn.dig("app_context", "field_verdicts")
+    labels.each { |label| assert_includes turn["problem_statement"], label }
+    assert_includes turn["problem_statement"], initial.dig("structured_table", "title")
+    a.advance(choice(d, "keep"))
+    screen = a.advance(voice).fetch("screen")
+    assert_equal answer["fields"].values, screen["fields"].pluck("selection")
+    assert screen["fields"].none? { |f| f.key?("feedback") }
+    assert_equal "student", a.advance(answer)["state"]
+    assert_match(/déjà essayé/, a.response.fetch("alert"))
+    move(a, /Afi/)
+    old = a.response.dig("screen", "actions").last
+    move(a, /Voir le tableau/)
+    assert_raises(*INVALID) { a.advance(gesture(old)) }
+    assert_equal :speakers, a.support.view
+    assert_equal ["Repère · Afi"], a.support.gestures
+    move(a, /Voir les bulles/)
+    assert_equal :base, a.support.view
+    extra = a.advance(answer)
+    assert_equal "tutor", extra["state"]
+    assert_equal 1, extra.dig("turn", "app_context", "error_number")
+    assert_equal ["Repère · Afi"], extra.dig("turn", "app_context", "observed_actions")
+    assert_equal turn.dig("app_context", "field_verdicts"), extra.dig("turn", "app_context", "field_verdicts")
+    a.advance(voice)
+    assert_equal "student", a.advance(answer)["state"]
+    assert_equal 1, a.support.study.errors_count
+    d = a.advance(submission("c1o2", "c2o1", "c3o1"))
+    switched = a.advance(choice(d, "s1"))
+    assert_equal ["Repère · Afi"], switched.dig("turn", "app_context", "observed_actions")
+    assert_match(/bulle/, switched.dig("turn", "app_context", "previous_support"))
+    a.advance(voice)
+    check_demo a.advance(submission("c1o1", "c2o2", "c3o1")), 3, "Moussa"
   end
 
   test "P35 the real cuts survive alignment but old gestures are not attributed twice" do
@@ -408,19 +515,19 @@ class AppSftContractTest < ActiveSupport::TestCase
         d = a.advance(submission(*wrong))
         rule = MekaV2::Pupil::PracticeTutor.new(a.support)
         ref = rule.choose(a.submission.submitted_answer, { fields: a.submission.field_verdicts }, nil)
-        assert_equal progress, ref == "keep", id
+        assert_equal progress || id == "P29", ref == "keep", id
         t = a.advance(choice(d, ref))
-        assert_equal !progress, t.dig("turn", "app_context").key?("previous_support"), id
+        assert_equal !progress && id != "P29", t.dig("turn", "app_context").key?("previous_support"), id
         assert_equal 1, t.dig("turn", "app_context", "error_number")
         assert_nil t.dig("turn", "app_context", "visual_steps")
         assert rule.words("guide", a.submission.field_verdicts).first.present?
         a.advance(voice)
         (limit - 2).times do
-          d = a.advance(submission(*wrong))
+          d = a.advance(id == "P29" ? submission("c1o1", "c2o1", "c3o1") : submission(*wrong))
           a.advance(choice(d, "keep"))
           a.advance(voice)
         end
-        final = submission(*wrong)
+        final = id == "P29" ? submission("c1o1", "c2o2", "c3o1") : submission(*wrong)
         final["evidence_source"] = "instruction" if limit == 2
         steps = check_demo a.advance(final), limit, result
         assert_equal "finished", a.advance(voice(steps.join(" ")))["state"]

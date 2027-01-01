@@ -41,6 +41,10 @@ module Admin
     private
 
     def play
+      if (writing = @support.draft_event(params[:draft]))
+        @replay.advance(writing)
+        @events << writing
+      end
       event = if params[:support_action].present?
         { "type" => "gesture", "action" => params[:support_action], "values" => [] }
       elsif params[:choice].present?
@@ -60,7 +64,8 @@ module Admin
       return unless state["state"] == "tutor"
 
       mode = state.dig("turn", "app_context", "expected_mode")
-      words = MekaV2::Pupil::PracticeTutor.new(@support).words(mode, @replay.submission.field_verdicts)
+      words = MekaV2::Pupil::PracticeTutor.new(@support).words(mode, @replay.submission.field_verdicts,
+        answer: @replay.submission.submitted_answer)
       voice = { "type" => "tutor", "text" => words.join(" ") }
       @replay.advance(voice)
       @events << voice

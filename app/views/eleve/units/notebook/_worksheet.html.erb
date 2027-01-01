@@ -1,0 +1,24 @@
+<% page = support.notebook_page %>
+<% stage = support.study.phase == "summary" ? 3 : frame %>
+<% example = support.worked_example if stage.positive? %>
+<% view = stage.positive? ? :base : support.view %>
+<% marks = support.workspace if stage.zero? && !@decision %>
+<% actions = stage.zero? && !@decision ? support.action_map : {} %>
+<div class="worksheet notebook-material" data-worksheet-stage="<%= stage %>" data-presentation="<%= page.presentation(view) %>">
+  <% if stage == 3 %>
+    <%= render "eleve/units/notebook/results", example: example %>
+  <% else %>
+    <% if (context = page.context_line) %><p class="worksheet-scene"><%= pupil_text(context) %></p><% end %>
+    <div class="reading-workspace" <%= "data-connect" if marks&.paired? %>>
+      <%= render "eleve/units/notebook/#{material}", page: page, mode: page.presentation(view),
+        support: support, stage: stage, example: example, marks: marks, actions: actions %>
+      <% if marks && support.study.phase == "exercise" %>
+        <%= render "eleve/units/adaptive/reading_tools", support: support, actions: actions %>
+      <% end %>
+    </div>
+    <% if stage.zero? %>
+      <%= render "eleve/units/adaptive/support_switches", support: support, actions: actions %>
+    <% end %>
+    <% if (question = page.question_line) %><p class="worksheet-question"><%= pupil_text(question) %></p><% end %>
+  <% end %>
+</div>

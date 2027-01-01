@@ -1,0 +1,7 @@
+<%= stylesheet_link_tag "calculation_notebook" if @support&.draft || @support&.mathematics? %>
+<%= stylesheet_link_tag "math_notebook" if @support&.mathematics? %>
+<%= stylesheet_link_tag "decoding_notebook" if @support&.printed_reading? %>
+<%= stylesheet_link_tag "reading_passage", "reading_notebook" if @support&.interactive_page? %>
+<%= stylesheet_link_tag "notebook_material" if @support&.notebook_page %>
+<%= stylesheet_link_tag "pupil_worksheet" if @support&.worksheet? %>
+<%= javascript_importmap_tags "eleve" %>

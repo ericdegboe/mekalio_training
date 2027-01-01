@@ -1,0 +1,15 @@
+<span class="math-band">
+  <b><%= strip.name %></b>
+  <span class="math-strip-track">
+    <% if strip.graduations %>
+      <span class="strip-graduations" aria-hidden="true" style="--divisions: <%= strip.graduations %>"></span>
+    <% end %>
+    <span class="math-strip" data-ink="<%= strip.name.to_s.downcase %>" style="width: <%= strip.length * 100 %>%; margin-left: <%= aligned ? 0 : strip.offset * 100 %>%">
+      <% strip.widths.each_with_index do |width, j| %>
+        <span class="<%= class_names("math-part", "has-colour": strip.coloured.include?(j)) %>" style="flex: <%= width %>">
+          <%= strip.symbols[j + 1] %>
+        </span>
+      <% end %>
+    </span>
+  </span>
+</span>

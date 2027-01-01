@@ -26,7 +26,8 @@ class PhonemeLayoutTest < ActiveSupport::TestCase
       ENV["MEKA_LOCAL_TEXT_TTS"] = original
     end
     rows = []
-    items = locked.select { |e| MekaV2::Pupil::PhonemeLayout::CODES.include?(e.code) }.sort_by(&:code)
+    codes = %w[R-CI-P06-E06 R-CI-P07-E06 R-CI-P08-E05 R-CI-P08-E06 R-CI-P09-E05 R-CI-P09-E04 R-CI-P10-E06]
+    items = locked.select { |e| codes.include?(e.code) }.sort_by(&:code)
     assert_equal 7, items.size
     copies = EditionVariants.all(items)
     items.each do |item|

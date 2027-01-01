@@ -1,0 +1,8 @@
+<dl class="worksheet-results">
+  <% example.results.each do |label, result| %>
+    <div data-worksheet-result>
+      <dt><%= pupil_text(label) %></dt>
+      <dd><%= pupil_text(result) %></dd>
+    </div>
+  <% end %>
+</dl>

@@ -1,0 +1,9 @@
+<span class="worksheet-image" data-items="<%= items.size %>" data-size="<%= scale %>" aria-hidden="true">
+  <% items.each do |item| %>
+    <% if item.is_a?(String) || MekaV2::Pupil::Illustrations::Drawing.available?(item) %>
+      <%= image_tag pupil_illustration_path(item), alt: "", decoding: "async" %>
+    <% else %>
+      <span class="worksheet-symbol" data-symbol="<%= item %>"></span>
+    <% end %>
+  <% end %>
+</span>

@@ -1,0 +1,7 @@
+<% value = page.numbered? ? page.tiles.fetch(index) : field.fetch("options").fetch(index) %>
+<% if page.ink? %>
+  <%= render "eleve/units/adaptive/ink_letter", ink: page.cards(field), index: index, label: value %>
+<% else %>
+  <% weight = page.weight(field, index) %>
+  <%= tag.span value, class: class_names("reading-choice", "weight-bold": weight == "bold", "weight-regular": weight == "regular") %>
+<% end %>

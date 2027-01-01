@@ -1,0 +1,83 @@
+/* The paper is the workspace. A child can underline words without selecting
+   an answer, and return to the same paragraph after a support change. */
+.reading-page {
+  --pencil-ink: #235a93;
+  --writing-rule: #b9cfe5;
+}
+.reading-page .passage-copy { white-space: pre-line; line-height: 1.55; }
+.passage-workspace { width: min(100%, 62ch); max-width: 100%; margin-inline: auto; }
+.passage-workspace .passage-line {
+  display: flex; flex-wrap: wrap; align-items: baseline;
+  column-gap: .16em; font-size: var(--notebook-text-size);
+}
+.passage-line:empty { height: .65em; }
+.passage-line > [data-reading-position] { min-width: 0; max-width: 100%; }
+.passage-line .reading-token {
+  display: inline-block; width: auto; max-width: 100%; padding: 5px 1px;
+  text-align: start; line-height: 1.5; font-weight: 550;
+  overflow-wrap: anywhere; font-size: inherit;
+}
+.passage-number {
+  display: inline-grid; place-content: center;
+  width: 1.4em; height: 1.4em; border-radius: 50%; margin-inline-end: .32em;
+  background: var(--pencil-ink); color: white; font-size: 16px; font-weight: 800;
+}
+.passage-workspace:is([data-reading-tool=sequence], [data-reading-tool=timeline], [data-reading-tool=compare], [data-reading-tool=print]) .passage-line {
+  gap: 6px; margin-block: 6px;
+}
+.passage-workspace:is([data-reading-tool=sequence], [data-reading-tool=timeline], [data-reading-tool=compare], [data-reading-tool=print]) .reading-token {
+  border: 1px solid var(--writing-rule); padding-inline: .5em;
+}
+.passage-workspace[data-reading-tool=print] .passage-line { justify-content: center; }
+.passage-workspace:is([data-reading-tool=sequence], [data-reading-tool=timeline]) .has-stroke { text-decoration: none; color: var(--pencil-ink); }
+.passage-strip {
+  margin: .7em 0 0; border-top: 1px solid var(--writing-rule); padding: .5em 0 0 1.6em;
+  font-size: 18px; color: var(--pencil-ink); font-weight: 650;
+}
+[data-reading-tool=print] .passage-strip { display: flex; flex-wrap: wrap; padding-left: 0; justify-content: center; list-style: none; gap: 1em; }
+.evidence-lines { margin: .35em 0 .7em; padding-inline-start: 1.6em; font-size: 18px; }
+.evidence-grid { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 16px; }
+.evidence-grid th, .evidence-grid td { padding: 0; border-bottom: 1px solid var(--line); text-align: center; }
+.evidence-grid th:first-child { text-align: start; padding-inline-end: .2em; }
+.evidence-grid thead th:not(:first-child) { width: clamp(46px, 14vw, 88px); }
+.evidence-grid td { border-inline-start: 1px solid var(--line); }
+.evidence-grid .reading-token { color: var(--pencil-ink); }
+.evidence-grid [aria-pressed=true] { background: #edf4fc; }
+.print-page .reading-passage {
+  text-align: center; white-space: pre-line; font-size: 18px; font-size: round(nearest, clamp(18px, 4.9vw, 30px), 2px);
+  line-height: 1.75; margin-block: 6px;
+}
+.print-page .print-models { font-size: 36px; font-size: round(nearest, clamp(36px, 9vw, 52px), 2px); font-weight: 750; line-height: 1.42; word-spacing: .2em; }
+:is(.print-page, .source-lines) .reading-cases { display: inline-flex; max-width: 100%; flex-wrap: wrap; justify-content: center; gap: .6em; }
+:is(.print-page, .source-lines) .reading-case { display: inline-grid; line-height: 1.3; min-width: 1.05em; }
+:is(.print-page, .source-lines) .reading-case small { font-size: 16px; font-weight: 700; color: var(--pencil-ink); }
+.print-page .decoding-examples { gap: .25em; font-size: 18px; font-size: round(nearest, clamp(18px, 4.2vw, 24px), 2px); }
+.print-page .decoding-tile { min-width: 2.2em; padding: 3px 7px; font-size: inherit; }
+.ink-letter { display: block; width: clamp(48px, 12vw, 64px); margin-inline: auto; overflow: visible; }
+.print-models .ink-letter { width: clamp(62px, 15vw, 87px); }
+.print-models .ink-letter + .ink-letter { margin-top: 8px; }
+.print-page .reading-passage:has(.ink-letter) { white-space: normal; }
+.print-page .ink-letter { vertical-align: middle; }
+.print-page .decoding-tile .ink-letter { display: inline-block; }
+.passage-result {
+  text-align: center; font-size: var(--notebook-text-size); font-weight: 700;
+  margin: 10px auto; max-width: 49ch; line-height: 1.5;
+}
+.passage-result strong { font-size: 18px; }
+.passage-result > div { margin-block: .35em; color: var(--pencil-ink); }
+.passage-result + .passage-result { border-top: 1px solid var(--line); padding-top: 10px; }
+.passage-result .reading-index { margin-inline-end: .4em; }
+@media (prefers-reduced-motion: no-preference) {
+  .adaptive-frame .ink-letter path { animation: ink-trace 1.25s ease-out; stroke-dasharray: 1; }
+  @keyframes ink-trace { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+}
+
+.source-lines { text-align: center; line-height: 1.85; }
+.source-lines .underlined-word { text-decoration: underline; }
+[data-reading-tool=profiles] .passage-line,
+[data-reading-tool=speech] .passage-line,
+[data-document-layout=letter] .passage-line:first-child { border-bottom: 1px solid var(--line); }
+[data-reading-tool=profiles] .passage-line > :first-child .reading-token,
+[data-document-layout=index] .passage-line > :first-child .reading-token { font-weight: 800; }
+[data-reading-tool=speech] .passage-line:nth-child(odd) { padding-inline-start: 1.1em; }
+[data-document-layout=letter] .passage-line:first-child { justify-content: center; font-weight: 800; }

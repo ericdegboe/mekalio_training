@@ -1,0 +1,19 @@
+<%= render "eleve/units/mathematics/givens", figure: figure, example: example, stage: stage %>
+<% if marks %>
+  <ol class="math-time-trail">
+    <% marks.points.each do |step, time| %>
+      <li><% if step %><span>→ <%= step %></span><% end %><b><%= time %></b></li>
+    <% end %>
+  </ol>
+  <div class="math-nudges">
+    <% marks.buttons.each_with_index do |jump, i| %>
+      <% if actions[i] %><%= pupil_material_action(actions[i], "message-switch") { jump } %><% end %>
+    <% end %>
+  </div>
+<% elsif stage.positive? %>
+  <div class="math-time-scale">
+    <% figure.scale.each_cons(2) do |large, small| %>
+      <span class="<%= "worksheet-clue" if stage == 2 %>"><%= large == "j" ? 24 : 60 %> <%= small %> → 1 <%= large %></span>
+    <% end %>
+  </div>
+<% end %>

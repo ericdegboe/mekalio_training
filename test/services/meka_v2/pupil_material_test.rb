@@ -161,6 +161,12 @@ class MekaV2::PupilMaterialTest < ActiveSupport::TestCase
       source = header.end_with?(";base64") ? Base64.decode64(data) : URI::RFC2396_PARSER.unescape(data)
       svg = Nokogiri::XML(source) { |config| config.strict.nonet }
       assert_equal "http://www.w3.org/2000/svg", svg.root.namespace&.href
+      pictures = svg.xpath("//*[local-name()='image']")
+      assert_equal 4, pictures.size
+      assert pictures.all? { |picture| MekaV2::Pupil::ReadOnlySvg::PNG.match?(picture["href"]) }
+      ids = pictures.map { |picture| "##{picture['id']}" }
+      references = svg.xpath("//*[local-name()='use']").map { |node| node["href"] }
+      assert_equal ids.sort * 2, references.each_slice(4).flat_map(&:sort)
       labels = svg.xpath("//*[local-name()='text']")
       assert_equal board["drawings"].one? ? 9 : 10, labels.size
       labels.each do |word|

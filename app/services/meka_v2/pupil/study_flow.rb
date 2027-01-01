@@ -4,6 +4,7 @@ module MekaV2
       class Stale < StandardError; end
       NATIVE_GESTURES = %w[move piece dot fill-cup mark pour step trace reset-board].freeze
       THRESHOLDS = { "qcm_2" => 2, "qcm_3_4" => 3, "ouvert_maths" => 4 }.freeze
+      MAX_SUPPLEMENTS = 2
 
       def self.start(profile, unit)
         profile.with_lock do
@@ -19,57 +20,41 @@ module MekaV2
         @study, @theme, @tutor = study, theme, tutor
       end
 
-      def submit(token, answer, gestures: [], repere: nil)
+      def submit(token, answer, gestures: [], repere: nil, draft: nil)
         study.with_lock do
           task = Task.new(study.presented_exercise, study: study)
           phase = study.phase
           study.consume!(token)
+          if draft
+            support = AdaptiveSupport.for(task, study, theme: @theme)
+            raise Stale unless support
+            support.write_draft!(draft)
+          end
           repere = valid_evidence_source(repere)
           result = assess(task, answer, gestures: gestures, repere: repere)
           study.save!
-          record(task, phase, answer: answer, result: result, repere: repere) unless result[:status] == "estime"
+          unless %w[estime duplicate].include?(result[:status])
+            record(task, result[:supplement] ? "supplement" : phase, answer: answer, result: result, repere: repere)
+          end
           result
         end
       end
 
       # A submission has the same semantics for a real study and an unsaved
       # study replayed by the local adapter. Persistence belongs to submit.
-      def assess(task, answer, gestures: [], repere: nil)
-        raise Stale unless %w[exercise proof].include?(study.phase) && !task.audio_blocked?
-        if task.estimation&.pending?
-          choice = answer["idee"]
-          raise Stale unless Estimation::OPTIONS.include?(choice)
+      def assess(task, answer, gestures: [], repere: nil, previous: nil)
+        raise Stale unless study.answering? && !task.audio_blocked?
+        return estimate(answer) if task.estimation&.pending?
 
-          # An estimate is an observation. Only the comparison and gap
-          # chosen after seeing the measurement are graded.
-          study.observations = ["estimation:#{choice}"]
-          return { status: "estime" }
-        end
-        unless gestures.empty? || SealedReader.exercise_route(study.exercise) || AdaptiveSupport.for(task, study, theme: @theme)
-          study.observations = (study.observations + gestures.select { |gesture| NATIVE_GESTURES.include?(gesture) }).last(24)
-        end
-        result = if study.phase == "proof" && !valid_evidence_source(repere)
-          { status: "a_preciser", message: "Choisis d’abord où chercher ton indice." }
-        elsif (field = task.invalid_choice_count(answer))
-          { status: "a_preciser", message: "Coche exactement #{task.selection_count(field)} réponses." }
-        else
-          Grading.grade(task.exercise.payload, answer)
-        end
+        keep_native_actions(task, gestures)
+        repeated = repeated_submission(task, answer, previous)
+        return repeated if repeated
+
+        result = grade_submission(task, answer, repere)
         case result[:status]
-        when "juste"
-          study.phase = "summary"
-          study.completed_ids |= [study.exercise_id, *study.analogue_for_ids]
-          study.analogue_for_ids = []
-        when "incorrect", "partiel"
-          study.errors_count += 1
-          study.focus_field = result[:fields].key("incorrect")
-          if binary?
-            study.phase = study.errors_count == 1 ? "proof" : "demonstration"
-          elsif study.errors_count >= threshold
-            study.phase = "demonstration"
-          end
-        when "revue", "bloque"
-          study.phase = "review"
+        when "juste" then complete
+        when "incorrect", "partiel" then register_error(result[:fields])
+        when "revue", "bloque" then study.phase = "review"
         end
         result
       end
@@ -79,7 +64,8 @@ module MekaV2
           audio_blocked = study.phase == "exercise" && Task.new(study.presented_exercise).audio_blocked?
           raise Stale unless %w[demonstration summary review].include?(study.phase) || audio_blocked
           study.consume!(token)
-          unless study.phase == "summary"
+          # The final attempt already carries the demonstration or conclusion.
+          if audio_blocked || study.phase == "review"
             record(Task.new(study.presented_exercise, study: study), study.phase, answer: nil, result: {}, repere: nil)
           end
           if study.phase == "demonstration"
@@ -115,6 +101,83 @@ module MekaV2
 
       attr_reader :study
 
+      # Choosing an estimate is an observation. Only the comparison
+      # and the difference are graded once the measurement is public.
+      def estimate(answer)
+        choice = answer["idee"]
+        raise Stale unless Estimation::OPTIONS.include?(choice)
+
+        study.observations = ["estimation:#{choice}"]
+        { status: "estime" }
+      end
+
+      def keep_native_actions(task, gestures)
+        return if gestures.empty? || SealedReader.exercise_route(study.exercise)
+        return if AdaptiveSupport.for(task, study, theme: @theme)
+
+        study.observations = (study.observations + gestures.select { |gesture| NATIVE_GESTURES.include?(gesture) }).last(24)
+      end
+
+      def grade_submission(task, answer, repere)
+        if study.phase == "proof" && !valid_evidence_source(repere)
+          { status: "a_preciser", message: "Choisis d’abord où chercher ton indice." }
+        elsif (field = task.invalid_choice_count(answer))
+          { status: "a_preciser", message: "Coche exactement #{task.selection_count(field)} réponses." }
+        else
+          Grading.grade(task.exercise.payload, answer)
+        end
+      end
+
+      def complete
+        study.phase = "summary"
+        study.completed_ids |= [study.exercise_id, *study.analogue_for_ids]
+        study.analogue_for_ids = []
+      end
+
+      def register_error(fields)
+        @supplements = 0
+        study.errors_count += 1
+        study.focus_field = fields.key("incorrect")
+        if binary?
+          study.phase = study.errors_count == 1 ? "proof" : "demonstration"
+        elsif study.errors_count >= threshold
+          study.phase = "demonstration"
+        end
+      end
+
+      # A new token or view is not a new answer. A new mark is evidence
+      # for guidance, never a new grade or a reason to change the view.
+      def repeated_submission(task, answer, previous)
+        return unless study.phase == "exercise" && study.errors_count.positive?
+        support = AdaptiveSupport.for(task, study, theme: @theme)
+        return unless support&.notebook_page
+
+        previous ||= study.last_submission if study.persisted?
+        return unless previous && %w[exercise supplement].include?(previous.phase)
+        return unless support.notebook_page.same_answer?(previous.submitted_answer, answer)
+
+        if (support.gestures - Array(previous.gestures)).empty?
+          return { status: "duplicate", message: support.notebook_page.duplicate_message }
+        end
+
+        if supplement_count >= MAX_SUPPLEMENTS
+          return { status: "duplicate", message: "Ton brouillon est gardé. Change ta réponse pour réessayer." }
+        end
+        @supplements += 1
+        fields = previous.field_verdicts
+        { status: fields.value?("juste") ? "partiel" : "incorrect", fields: fields, supplement: true }
+      end
+
+      # Each HTTP request starts a new flow. Replays keep the same one.
+      def supplement_count
+        @supplements ||= study.persisted? ? recent_supplements : 0
+      end
+
+      def recent_supplements
+        phases = study.turns.order(turn_index: :desc).limit(MAX_SUPPLEMENTS).pluck(:phase)
+        phases.take_while { |phase| phase == "supplement" }.size
+      end
+
       def valid_evidence_source(value)
         value if study.phase == "proof" && %w[consigne support].include?(value)
       end
@@ -127,21 +190,7 @@ module MekaV2
         if support && @tutor.adapter_name == "static_baseline"
           return if answer.nil? || !%w[juste incorrect partiel].include?(result[:status])
 
-          original = study.observations
-          begin
-            support.board
-            guide = PracticeTutor.new(support)
-            if %i[hint proof].include?(mode) && support.options.any?
-              support.choose!(guide.choose(answer, result, study.last_submission))
-            end
-            messages = guide.words(PublicScreen::MODES.fetch(TurnContext::MODES.fetch(mode, "GUIDER")), result[:fields])
-            study.save! if study.changed?
-          rescue AdaptiveSupport::Unavailable, Stale
-            # A missing board must not cost the child a turn. Fall back to
-            # the usual guidance, without recording a fictitious change.
-            study.observations = original
-            support = nil
-          end
+          support, messages = guide_locally(support, mode, answer, result)
         end
         context = TurnContext.new(study, task, theme: @theme, support: support).call(answer: answer, result: result,
           repere: repere, mode: mode, threshold: threshold)
@@ -151,6 +200,24 @@ module MekaV2
           :verdict_deterministe, :field_verdicts, :approches_deja_essayees, :outils_disponibles, :gestures).merge(
             exercise_id: study.exercise_id, turn_index: study.turns.maximum(:turn_index).to_i + 1,
             phase: phase, repere: repere, tutor_messages: messages, tutor_adapter: @tutor.adapter_name))
+      end
+
+      def guide_locally(support, mode, answer, result)
+        original = study.observations
+        support.board
+        guide = PracticeTutor.new(support)
+        if !result[:supplement] && %i[hint proof].include?(mode) && support.options.any?
+          support.choose!(guide.choose(answer, result, study.last_submission))
+        end
+        messages = guide.words(PublicScreen::MODES.fetch(TurnContext::MODES.fetch(mode, "GUIDER")),
+          result[:fields], answer: answer, reasons: result.fetch(:reasons, {}))
+        study.save! if study.changed?
+        [support, messages]
+      rescue AdaptiveSupport::Unavailable, Stale
+        # A missing board must not cost the child a turn. Return to the last
+        # usable view without recording a fictitious change.
+        study.observations = original
+        [nil, nil]
       end
 
       def begin_analogue

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192">
+  <defs>
+    <linearGradient id="water" x1="0" y1="0" x2="1" y2="0.03"><stop offset="0" stop-color="#1674a2"/><stop offset="0.125" stop-color="#42abd3"/><stop offset="0.25" stop-color="#90def1"/><stop offset="0.375" stop-color="#39baf2"/><stop offset="0.5" stop-color="#239fdf"/><stop offset="0.625" stop-color="#0879b1"/><stop offset="0.75" stop-color="#1c9fd0"/><stop offset="0.875" stop-color="#8bdef1"/><stop offset="1" stop-color="#2186b8"/></linearGradient>
+    <radialGradient id="liquid" cx="0.35" cy="0.23" r="0.8"><stop offset="0" stop-color="#e6fbfc"/><stop offset="0.5" stop-color="#91daef"/><stop offset="1" stop-color="#359bc5"/></radialGradient>
+    <linearGradient id="bottom" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3c8ca8"/><stop offset="0.5" stop-color="#12618a"/><stop offset="1" stop-color="#a9e7f3"/></linearGradient>
+  </defs>
+  <path d="M68 59H124V170Q124 177 96 177T68 170Z" fill="url(#water)" opacity=".82"/>
+  <ellipse cx="96" cy="59" rx="28" ry="5.3" fill="url(#liquid)" stroke="#438c9f" stroke-width="1"/>
+  <g stroke="#fff" stroke-linecap="round" fill="none">
+    <path d="M73 58Q82 54 100 55M114 65V158" opacity=".77" stroke-width="2"/>
+    <path d="M76 66V147" opacity=".66" stroke-width="4.3"/>
+    <path d="M70 147C80 151 108 153 121 147M70 155C80 159 108 161 121 155M70 163C80 167 108 169 121 163" opacity=".5" stroke-width="1.8"/>
+  </g>
+  <ellipse cx="96" cy="172" rx="26" ry="5.2" fill="url(#bottom)" opacity=".55"/>
+</svg>

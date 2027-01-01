@@ -1,4 +1,6 @@
 require "test_helper"
+require_relative "../support/reader_fixture"
+require_relative "../support/pupil_browser"
 require "capybara"
 require "open3"
 require_relative "../support/pupil_voice_helpers"
@@ -6,8 +8,10 @@ require_relative "../support/pupil_voice_helpers"
 class EleveInstrumentsTest < ActiveSupport::TestCase
   include Rails.application.routes.url_helpers
   include PupilVoiceHelpers
+  include PupilBrowser
+  include ReaderFixture
 
-  test "the child's own manipulations, first estimate and drawing fallback in Chrome" do
+  test "the original reader on unbound cards — the child's own manipulations, first estimate and drawing fallback in Chrome" do
     password = "Essai sur papier quadrillé"
     User.create!(name: "Instruments", email: "papier@example.test", password: password, role: "admin")
     refs = %w[M-CE1-M05-TAILLE1 M-CM1-C01-RETOUR1 M-CE2-M05-SECONDES1 M-CE2-N08-VIRGULE1
@@ -25,11 +29,12 @@ class EleveInstrumentsTest < ActiveSupport::TestCase
       subject = { "M" => "MATH", "R" => "READ", "CT" => "CT" }.fetch(prefix)
       MekaV2::Importer.new(subject: subject, grade: grade, lot: unit).run!
     end
-    trials = %w[light dark nojs].map do |mode|
+    trials = (browser_themes + ["nojs"]).map do |mode|
       family = Pupil::Family.create!(email: "papier-#{mode}@example.test", password: password, consented_at: Time.current)
       child = family.profiles.create!(nickname: "Maya", grade: "CI", auto_read: false)
       paths = samples.to_h do |unit, ref|
         card = Exercise.find_by!(code: ref)
+        unbound_reader_card(card)
         child.studies.create!(curriculum_unit: card.curriculum_unit, exercise: card, seen_ids: [card.id])
         [unit, practice_eleve_unit_path(card.curriculum_unit)]
       end
@@ -45,7 +50,7 @@ class EleveInstrumentsTest < ActiveSupport::TestCase
     with_local_text_tts(true) do
       output, error, result = Open3.capture3("node", Rails.root.join("test/system/eleve_instruments.cjs").to_s, stdin_data: input.to_json)
       assert result.success?, error.gsub(password, "[…]").first(2000)
-      assert_equal 37 + 2 * drawings.size + 1, JSON.parse(output).fetch("checked")
+      assert_equal (samples.size + 2) * browser_themes.size + 8, JSON.parse(output).fetch("checked")
     end
   end
 end

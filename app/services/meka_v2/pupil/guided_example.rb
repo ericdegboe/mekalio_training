@@ -75,48 +75,63 @@ module MekaV2
         table = view.fetch("support")
         result = demo.slice("steps", "answer").merge("scene" => view["scene"], "problem" => view["prompt"], "table" => table)
 
+        add_diagram(result, view, index) if DIAGRAMS.include?(@code)
+        add_material(result, view, index)
+        result
+      end
+
+      def add_diagram(result, view, index)
         if @code == "M-CM2-G16" && index == 1
-          result["net"] = prism_net(table.fetch("rows").first)
+          result["net"] = prism_net(view.fetch("support").fetch("rows").first)
           result["fallback"] = result["net"].present?
-        elsif DIAGRAMS.include?(@code)
-          # Example 2 can be level 3, even in the same edition. Compare
-          # the full public view, including object names and their order.
-          level = @native.fetch("levels").index { |candidate| candidate["view"] == view }
-          if level
-            result["board"] = ReaderBoard.example(@lesson, level, theme: @theme)
-            result["fallback"] = @code != "M-CM2-G16"
-          end
+          return
         end
 
+        # A lesson example can use any level. Match the full public view.
+        level = @native.fetch("levels").index { |item| item["view"] == view }
+        return unless level
+
+        result["board"] = ReaderBoard.example(@lesson, level, theme: @theme)
+        result["fallback"] = @code != "M-CM2-G16"
+      end
+
+      def add_material(result, view, index)
         case @code
         when "M-CP2-C09", "M-CP2-C10"
           result["rule"] = "Un tour complet, c’est un objet dans chaque panier."
         when "M-CE1-C02"
-          if (check = view["fields"].find { |field| field["id"] == "controle" })
-            result["rule"] = "La case □ représente le résultat que tu as trouvé."
-            result["tokens"] = check.fetch("options")
-          end
-        when "M-CE2-N08"
-          start, step, direction, _, left, right = table.fetch("rows").first
-          if step == "1/10" && direction == "droite" && start == left && (right - left).between?(1, 2)
-            result["tool"] = { kind: :steps, title: "Le premier trait correspond à zéro pas.",
-              start: left, tenths: (right - left) * 10 }
-            result["table_without_tool"] = result.delete("table")
-          end
-        when "M-CE2-P08"
-          rows = table["columns"].zip(table["rows"].first, table["units"]).map do |label, value, unit|
-            [label, "#{value.to_s.gsub(/(?<=\d)(?=(?:\d{3})+$)/, " ")} #{unit}"]
-          end
-          result["table"] = table.merge("columns" => ["Donnée", "Valeur"], "units" => [], "rows" => rows)
+          check = view["fields"].find { |field| field["id"] == "controle" }
+          add_choices(result, check, "rule", "La case □ représente le résultat que tu as trouvé.")
         when "M-CE2-N01"
-          if (field = view["fields"].find { |item| item["selection_count"] == 3 })
-            result["problem"] = "Choisis les trois étiquettes dans l’ordre."
-            result["tokens"] = field.fetch("options")
-          end
-        when "M-CM1-C01"
-          result["tool"] = LocalTool.calculator if index.zero?
+          order = view["fields"].find { |field| field["selection_count"] == 3 }
+          add_choices(result, order, "problem", "Choisis les trois étiquettes dans l’ordre.")
+        when "M-CE2-N08" then add_steps(result)
+        when "M-CE2-P08" then result["table"] = measures(result.fetch("table"))
+        when "M-CM1-C01" then result["tool"] = LocalTool.calculator if index.zero?
         end
-        result
+      end
+
+      def add_choices(result, field, key, title)
+        return unless field
+
+        result[key] = title
+        result["tokens"] = field.fetch("options")
+      end
+
+      def add_steps(result)
+        start, step, direction, _, left, right = result.fetch("table").fetch("rows").first
+        return unless step == "1/10" && direction == "droite" && start == left && (right - left).between?(1, 2)
+
+        result["tool"] = { kind: :steps, title: "Le premier trait correspond à zéro pas.",
+          start: left, tenths: (right - left) * 10 }
+        result["table_without_tool"] = result.delete("table")
+      end
+
+      def measures(table)
+        rows = table["columns"].zip(table["rows"].first, table["units"]).map do |label, value, unit|
+          [label, "#{value.to_s.gsub(/(?<=\d)(?=(?:\d{3})+$)/, " ")} #{unit}"]
+        end
+        table.merge("columns" => ["Donnée", "Valeur"], "units" => [], "rows" => rows)
       end
 
       def prism_net(row)
@@ -131,7 +146,7 @@ module MekaV2
 
       def dossier(example)
         board = example.fetch("board")
-        table = Evidence.arrange(@code, board.slice("title", "columns", "rows"))
+        table = Evidence.arrange(board.slice("title", "columns", "rows"))
         steps = example.fetch("steps").dup
         # The native demo also summarises answers to two questions which
         # are not being asked. Keep the reasoning and the requested answer.

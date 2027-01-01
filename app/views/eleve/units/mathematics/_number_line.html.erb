@@ -1,0 +1,50 @@
+<% if figure.comparison? %>
+  <%= render "eleve/units/mathematics/table", figure: figure, example: example, stage: stage, marks: marks, actions: actions %>
+<% elsif figure.show_data? && !figure.graduations? && (stage.positive? || (!figure.landmarks && figure.needs_data?)) %>
+  <%= render "eleve/units/mathematics/givens", figure: figure, example: example, stage: stage %>
+<% end %>
+<% ticks = figure.ticks_at(stage) %>
+<% worked = figure.explanation(stage, example) %>
+<% if (span = worked&.span) %>
+  <%= render "eleve/units/mathematics/number_span", span: span, stage: stage, limits: figure.estimate? %>
+<% elsif (centuries = worked&.centuries) %>
+  <% centuries.each do |period| %>
+    <%= render "eleve/units/mathematics/number_span", span: period, stage: stage, limits: true %>
+  <% end %>
+<% elsif (jump = worked&.jump) %>
+  <div class="math-leaps">
+    <b><%= jump.first %></b>
+    <% jump.each_cons(2).with_index do |(from, to), i| %>
+      <% if i < stage %>
+        <span><%= (to - from).positive? ? "+" : "−" %> <%= (to - from).abs %> →</span>
+        <b><%= stage == 2 && i == 1 ? "?" : to %></b>
+      <% end %>
+    <% end %>
+  </div>
+<% elsif worked&.comparison %>
+  <strong>Ligne <%= worked.comparison %></strong>
+<% elsif figure.landmarks %>
+  <div class="math-landmarks">
+    <% figure.landmarks.each_with_index do |(title, value), index| %>
+      <% if index.positive? %><span aria-hidden="true"><%= figure.adjustment? ? "→" : "<" %></span><% end %>
+      <%= notebook_target(marks, actions, index) do %>
+        <span><%= title %></span>
+        <b><%= value ? pupil_text(value) : "?" %></b>
+      <% end %>
+    <% end %>
+  </div>
+<% elsif figure.loop?(stage) %>
+  <div class="math-loop">
+    <% ticks.each_with_index do |tick, index| %>
+      <div style="--angle: <%= index * 360.0 / ticks.size %>deg">
+        <%= notebook_target(marks, actions, index) do %>
+          <span class="<%= "is-post" if tick.mark %>"><%= tick.mark || "•" %></span>
+        <% end %>
+      </div>
+    <% end %>
+  </div>
+<% elsif !figure.comparison? %>
+  <%= render "eleve/units/mathematics/axis", figure: figure, ticks: ticks, marks: marks,
+    actions: actions, stage: stage, example: example, offset: 0 %>
+  <% if figure.backwards? %><p class="math-direction">← Départ à droite</p><% end %>
+<% end %>

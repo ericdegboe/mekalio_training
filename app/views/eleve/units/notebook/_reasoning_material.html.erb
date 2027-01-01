@@ -1,0 +1,31 @@
+<% page.table.context.each do |text| %><p class="worksheet-context"><%= pupil_text(text) %></p><% end %>
+<% panels = marks ? marks.panels? : page.picture_rows?(mode) %>
+<% if mode == :table %>
+  <%= render "eleve/units/notebook/table", table: page.table, marks: marks, actions: actions,
+    example: example, stage: stage %>
+<% elsif panels && page.illustrated_panels %>
+  <%= render "eleve/units/notebook/illustrated_strip", page: page, marks: marks,
+    actions: actions, stage: stage, example: example %>
+<% elsif stage.zero? && panels %>
+  <%= render "eleve/units/notebook/scene", page: page, marks: marks, actions: actions %>
+<% elsif mode == :pattern && (sequences = page.pictures.sequences) %>
+  <%= render "eleve/units/notebook/pattern_rows", table: page.table, sequences: sequences,
+    marks: marks, actions: actions, stage: stage, example: example %>
+<% else %>
+  <% illustrated = page.illustrated?(mode) %>
+  <% native = page.native_scene if illustrated %>
+  <% if native %>
+    <div data-pupil-native-board>
+      <%= render "eleve/shared/material", material: native.merge("satin" => pupil_artwork(page.task.exercise)) %>
+    </div>
+  <% end %>
+  <%= render "eleve/units/notebook/observations", table: page.table, mode: mode, marks: marks,
+    pictures: (page.pictures if illustrated && !native), actions: actions, stage: stage, example: example %>
+<% end %>
+<% if marks&.paired? && marks.groups.present? %>
+  <ol class="worksheet-pairs">
+    <% marks.groups.each do |pair| %>
+      <li><%= pair.map { |i| page.table.rows.flatten.fetch(i) }.join(" ↔ ") %><%= " ↔ …" if pair.one? %></li>
+    <% end %>
+  </ol>
+<% end %>

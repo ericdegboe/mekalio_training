@@ -1,33 +1,42 @@
 <% submission = local_assigns[:submission] %>
 <% time_parts = task.fields.many? && task.fields.all? { |field| %w[h min s].include?(field["unit"]) } %>
-<%= form_with url: (@lab_path || answer_eleve_unit_path(unit)), class: class_names("pupil-form pupil-response", "pupil-time" => time_parts), data: { grading_form: true },
+<%= form_with url: (@lab_path || answer_eleve_unit_path(unit)), id: "exercise-response",
+  class: class_names("pupil-form pupil-response", "pupil-time" => time_parts, "notebook-answers" => pupil_notebook?),
+  data: { grading_form: true, missing_message: @support&.notebook_page&.missing_message },
   html: { aria: { label: "Réponse" } } do %>
   <%= @lab_path ? hidden_field_tag(:trace, @lab_trace) : hidden_field_tag(:turn, study.turn_token) %>
   <%= hidden_field_tag :gestures, "", data: { pupil_gestures: true } %>
-  <% if study.phase == "proof" %>
-    <fieldset class="pupil-fieldset">
-      <% young = %w[CI CP1 CP2 CE1].include?(unit.grade_level.code) %>
-      <% question = young ? "Qu’est-ce qui t’aide à trouver la réponse ?" : "Où vas-tu chercher ton indice ?" %>
-      <legend class="pupil-visually-hidden"><%= question %></legend>
-      <%= spoken_block question %>
-      <% choices = [["consigne", young ? "Les mots de la question" : "Dans ce que la consigne demande"],
-        ["support", young ? "Ce que je vois ou j’entends" : "Dans ce que je vois ou j’entends"]] %>
-      <% choices.each do |value, label| %>
-        <label class="pupil-option"><%= radio_button_tag :repere, value, submission&.repere == value, required: true %><span><%= label %></span></label>
-      <% end %>
-    </fieldset>
-  <% end %>
   <% if task.estimation&.measurement %>
     <%= spoken_group "Écouter mon estimation et la mesure", css_class: "pupil-measurement" do %>
       <% task.estimation.observations.each do |text| %><p data-speak-text><%= text %></p><% end %>
     <% end %>
   <% end %>
-  <% if (layout = task.phoneme_layout) %>
+  <% if @support&.kind == :bundles %>
+    <% field = @support.fields.fetch(0) %>
+    <% name = field.fetch("id") %>
+    <label class="calculation-answer">
+      <span><%= pupil_text(@support.notebook_page.question) %></span>
+      <span class="calculation-value">
+        <%= text_field_tag "answer[#{name}]", submission&.submitted_answer&.fetch(name, nil), required: true,
+          maxlength: 4, pattern: "[0-9]+", autocomplete: "off", inputmode: "numeric", placeholder: "?",
+          data: { number_entry: true, format_message: task.answer_instruction(field) }, aria: { label: field.fetch("label") } %> <%= @support.notebook_page.answer_unit %>
+      </span>
+    </label>
+    <%= render "eleve/units/adaptive/number_pad" %>
+  <% elsif @support&.printed_reading? && !task.listening %>
+    <%= render "eleve/units/adaptive/decoding_choices", page: @support.notebook_page, task: task, submission: submission %>
+  <% elsif (layout = task.phoneme_layout) %>
     <%= render "eleve/units/phoneme_fields", task: task, layout: layout, submission: submission %>
   <% else %>
-    <% task.fields.each_with_index do |field, index| %>
+    <% (@support&.fields || task.fields).each_with_index do |field, index| %>
       <%= render "eleve/units/field", field: field, index: index, task: task, submission: submission %>
     <% end %>
+  <% end %>
+  <% if @support&.mathematics? && (@support.draft || task.fields.any? { |f| %w[entier decimal fraction].include?(f["type"]) }) %>
+    <%= render "eleve/units/adaptive/number_pad" %>
+  <% end %>
+  <% if study.phase == "proof" %>
+    <%= render "eleve/units/evidence_source", grade: unit.grade_level.code, selected: submission&.repere %>
   <% end %>
   <%= submit_tag (task.estimation&.pending? ? "Voir la mesure" : "Vérifier"), class: "pupil-primary", name: nil %>
 <% end %>

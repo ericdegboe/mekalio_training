@@ -1,0 +1,40 @@
+<% a, b = support.numbers %>
+<% stage = frame ? [frame, 2].min : support.observations.size %>
+<% tens = a / 10 + b / 10 %>
+<% units = a % 10 + b % 10 %>
+<% packets = stage.zero? ? [a / 10, b / 10] : [tens + (stage == 2 ? 1 : 0)] %>
+<% singles = stage.zero? ? [a % 10, b % 10] : [units - 10] %>
+<div class="stick-groups" role="group" aria-label="Paquets et bâtonnets">
+  <b>Paquets de dix</b>
+  <b>Bâtonnets seuls</b>
+  <div class="stick-rows">
+    <% packets.each do |count| %>
+      <span class="adaptive-packs">
+        <% count.times do |i| %>
+          <% new_pack = stage == 2 && i == tens %>
+          <span class="<%= class_names("adaptive-pack", "is-new": new_pack) %>" role="img"
+                aria-label="<%= new_pack ? "Nouveau paquet de dix" : "Un paquet de dix" %>">
+            <% 10.times do %><i></i><% end %>
+          </span>
+        <% end %>
+      </span>
+    <% end %>
+  </div>
+  <div class="stick-rows">
+    <%= pupil_material_action(actions[:group], "stick-target") do %>
+      <% (stage == 1 ? [10] : singles).each do |count| %>
+        <span class="adaptive-loose">
+          <% count.times do %><i role="img" aria-label="Un bâtonnet"></i><% end %>
+        </span>
+      <% end %>
+    <% end %>
+    <% if stage == 1 && units > 10 %>
+      <span class="adaptive-loose">
+        <% (units - 10).times do %><i role="img" aria-label="Un bâtonnet"></i><% end %>
+      </span>
+    <% end %>
+  </div>
+</div>
+<% if frame == 3 %>
+  <div class="bundle-total"><%= a %> + <%= b %> = <strong class="adaptive-result"><%= a + b %> <%= support.notebook_page.answer_unit %></strong></div>
+<% end %>

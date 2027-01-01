@@ -1,0 +1,38 @@
+<% if figure.show_values? && (figure.needs_data? || stage.positive?) %>
+  <%= render "eleve/units/mathematics/givens", figure: figure, example: example, stage: stage %>
+<% end %>
+<% if figure.candidates.any? %>
+  <div class="math-strips">
+    <% figure.candidates.each do |strip| %>
+      <%= render "eleve/units/mathematics/strip", strip: strip, aligned: true %>
+    <% end %>
+  </div>
+<% end %>
+<% if marks.is_a?(MekaV2::Pupil::Mathematics::CuttingDesk) %>
+  <%= render "eleve/units/mathematics/cutting_desk", marks: marks, actions: actions %>
+<% else %>
+  <% aligned = marks&.aligned || stage > 1 %>
+  <div class="<%= class_names("math-strips", "is-aligned": aligned, "uses-squares": figure.area_model?,
+    "can-align": actions[marks&.index(0, :align)]) %>">
+    <% figure.strips.each_index do |i| %>
+      <% split = actions[marks&.index(i, :split)] %>
+      <% add = actions[marks&.index(i, :add)] %>
+      <% trace = actions[marks&.index(i, :trace)] %>
+      <% active = marks&.marked?(i) %>
+      <%= pupil_material_action(split || add || trace, class_names("math-band-set", "is-marked": active), pressed: trace && active) do %>
+        <% figure.drawing(i, marks, stage, example).each do |strip| %>
+          <%= render "eleve/units/mathematics/strip", strip: strip, aligned: aligned %>
+        <% end %>
+      <% end %>
+      <% if (ten = actions[marks&.index(i, :ten)]) %>
+        <%= pupil_material_action(ten, "message-switch") { "+ 10 parts" } %>
+      <% end %>
+    <% end %>
+    <% Array(figure.combined(stage, marks)).each do |strip| %>
+      <%= render "eleve/units/mathematics/strip", strip: strip, aligned: true %>
+    <% end %>
+    <% if (align = actions[marks&.index(0, :align)]) %>
+      <%= pupil_material_action(align, "message-switch align-ribbons") do %><%= lucide_icon("arrow-left-right") %><%= marks.alignment_label %><% end %>
+    <% end %>
+  </div>
+<% end %>

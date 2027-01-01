@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192">
+  <defs>
+    <linearGradient id="cord" x2="0" y2="1">
+      <stop stop-color="#20384b"/><stop offset=".5" stop-color="#547087"/><stop offset="1" stop-color="#1c3449"/>
+    </linearGradient>
+  </defs>
+  <path d="M42 122C50 175 143 175 151 122" stroke="#152c3e" fill="none" stroke-width="6" stroke-linecap="round"/>
+  <path d="M42 121C50 174 143 174 151 121" stroke="url(#cord)" fill="none" stroke-width="3"/>
+  <circle cx="96" cy="162" r="4" fill="#cd943d"/>
+</svg>

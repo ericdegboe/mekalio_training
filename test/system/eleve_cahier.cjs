@@ -234,7 +234,7 @@ async function main() {
     await page.getByRole("button", { name: "Camille · CI" }).click()
 
     let checked = 0
-    for (const theme of ["light", "dark"]) {
+    for (const theme of input.themes) {
       if (theme === "dark") await page.getByRole("button", { name: "Activer le thème sombre" }).click()
       for (const unit of input.units) {
         const response = await page.goto(`${origin}${unit.path}`)

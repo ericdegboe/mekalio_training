@@ -1,0 +1,13 @@
+<div class="math-bag">
+  <% figure.columns.zip(figure.values).each_with_index do |(name, count), i| %>
+    <% next unless name.match?(/billes|cauris|dans le sac/i) %>
+    <% focus = figure.inspect_colour?(i, stage) %>
+    <div class="<%= class_names("math-objects", "worksheet-clue": focus) %>" role="img" aria-label="<%= name %>">
+      <% if focus %><b><%= name %> · <%= count %></b><% end %>
+      <% count.times do %>
+        <span class="<%= class_names("math-bead", "is-shell": name.include?("Cauris")) %>" data-ink="<%= name.downcase %>"></span>
+      <% end %>
+    </div>
+  <% end %>
+</div>
+<%= render "eleve/units/mathematics/table", **local_assigns %>

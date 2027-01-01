@@ -1,0 +1,550 @@
+﻿Classe,Matière,Unité,Exercices,Versions,Écrans initiaux,Démos au seuil,Démos hors parcours,Alternatives prévues,Alternatives ouvertes,Brouillons prévus,Disponibilité,Seuils,Affichages initiaux,Autres affichages
+CI,Mathématiques,M-CI-C01,6,24,24,24,0,8,8,0,Ouvert en test,2,tokens.objects,picture.collection
+CI,Mathématiques,M-CI-C02,6,24,24,24,0,16,16,0,Ouvert en test,2,tokens.objects,bars.model · picture.collection
+CI,Mathématiques,M-CI-C03,6,24,24,24,0,16,16,0,Ouvert en test,2,tokens.objects,bars.model
+CI,Mathématiques,M-CI-C04,6,24,24,24,0,8,8,0,Ouvert en test,4,tokens.groups · tokens.objects,bars.model
+CI,Mathématiques,M-CI-C05,6,24,24,24,0,8,8,0,Ouvert en test,4,tokens.objects,bars.model
+CI,Mathématiques,M-CI-C06,6,24,24,24,0,24,24,0,Ouvert en test,4,tokens.objects,bars.model · picture.collection
+CI,Mathématiques,M-CI-C07,6,24,24,24,0,16,16,0,Ouvert en test,4,tokens.objects,picture.collection
+CI,Mathématiques,M-CI-G01,6,24,24,24,0,0,0,0,Ouvert en test,3,cards.sort,
+CI,Mathématiques,M-CI-G02,6,24,24,24,0,0,0,0,Ouvert en test,2 · 3,table.data,
+CI,Mathématiques,M-CI-G03,6,24,24,24,0,0,0,0,Ouvert en test,3,map.plan,
+CI,Mathématiques,M-CI-G04,6,24,24,24,0,0,0,0,Ouvert en test,2 · 3,map.plan,
+CI,Mathématiques,M-CI-G05,6,24,24,24,0,0,0,8,Ouvert en test,2 · 3,solid.diagram,
+CI,Mathématiques,M-CI-G06,6,24,24,24,0,0,0,0,Ouvert en test,3,map.plan,
+CI,Mathématiques,M-CI-G07,6,24,24,24,0,0,0,16,Ouvert en test,3,cards.pattern,
+CI,Mathématiques,M-CI-G08,6,24,24,24,0,0,0,0,Ouvert en test,2 · 3,chart.pictograms,
+CI,Mathématiques,M-CI-M01,6,24,24,24,0,24,24,0,Ouvert en test,2,ribbons.length,ribbons.units
+CI,Mathématiques,M-CI-M02,6,24,24,24,0,0,0,0,Ouvert en test,2 · 3,measure.balance,
+CI,Mathématiques,M-CI-M03,6,24,24,24,0,0,0,0,Ouvert en test,2 · 3,measure.liquid,
+CI,Mathématiques,M-CI-M04,6,24,24,24,0,0,0,0,Ouvert en test,2 · 3,cards.sequence,
+CI,Mathématiques,M-CI-M05,6,24,24,24,0,24,24,0,Ouvert en test,3,calendar.week,calendar.cycle
+CI,Mathématiques,M-CI-N01,6,24,24,24,0,16,16,0,Ouvert en test,2 · 3,tokens.objects,bars.model
+CI,Mathématiques,M-CI-N02,6,24,24,24,0,48,48,0,Ouvert en test,4,tokens.objects,bars.model · picture.collection
+CI,Mathématiques,M-CI-N03,6,24,24,24,0,4,4,0,Ouvert en test,2 · 4,direct.words · tokens.objects,bars.model
+CI,Mathématiques,M-CI-N04,6,24,24,24,0,0,0,0,Ouvert en test,4,cards.order,
+CI,Mathématiques,M-CI-N05,6,24,24,24,0,0,0,0,Ouvert en test,3 · 4,axis.number · cards.order · tokens.objects,
+CI,Mathématiques,M-CI-N06,6,24,24,24,0,8,8,0,Ouvert en test,4,tokens.bundles,bars.model
+CI,Mathématiques,M-CI-N07,6,24,24,24,0,28,28,0,Ouvert en test,4,place.digits · tokens.bundles,bars.model · tokens.bundles
+CI,Mathématiques,M-CI-N08,6,24,24,24,0,0,0,0,Ouvert en test,3 · 4,axis.number,
+CI,Mathématiques,M-CI-N09,6,24,24,24,0,0,0,0,Ouvert en test,4,axis.number,
+CI,Mathématiques,M-CI-P01,6,24,24,24,0,16,16,0,Ouvert en test,2,direct.story,bars.model
+CI,Mathématiques,M-CI-P02,6,24,24,24,0,0,0,8,Ouvert en test,3,cards.pattern,
+CI,Mathématiques,M-CI-P03,6,24,24,24,0,40,40,0,Ouvert en test,4,tokens.objects,bars.model · picture.collection
+CI,Mathématiques,M-CI-P04,6,24,24,24,0,32,32,0,Ouvert en test,4,tokens.objects,bars.model · picture.collection
+CI,Mathématiques,M-CI-P05,6,24,24,24,0,32,32,0,Ouvert en test,4,tokens.objects,bars.model · picture.collection
+CI,Lecture,R-CI-C01,6,24,24,24,0,0,0,16,Ouvert en test,3,sound.reference,
+CI,Lecture,R-CI-C02,6,24,24,24,0,0,0,28,Ouvert en test,2 · 3,sound.reference,
+CI,Lecture,R-CI-C03,6,24,24,24,0,0,0,24,Ouvert en test,3,sound.reference,
+CI,Lecture,R-CI-C04,6,24,24,24,0,0,0,28,Ouvert en test,3,document.links,
+CI,Lecture,R-CI-C05,6,24,24,24,0,0,0,16,Ouvert en test,3,document.text,
+CI,Lecture,R-CI-C06,6,24,24,24,0,24,24,0,Ouvert en test,3,document.text,cards.sequence · document.compare
+CI,Lecture,R-CI-C07,6,24,24,24,0,16,16,0,Ouvert en test,3,document.text,document.compare
+CI,Lecture,R-CI-D01,6,24,24,24,0,0,0,0,Ouvert en test,3,direct.letter,
+CI,Lecture,R-CI-D02,6,24,24,24,0,0,0,0,Ouvert en test,3,direct.letter,
+CI,Lecture,R-CI-D03,6,24,24,24,0,0,0,8,Ouvert en test,3,direct.decoding,
+CI,Lecture,R-CI-D04,6,24,0,0,24,0,0,0,Enregistrement attendu,3,sound.reference,
+CI,Lecture,R-CI-D05,6,24,0,0,24,0,0,0,Enregistrement attendu,3,sound.reference,
+CI,Lecture,R-CI-D06,6,24,24,24,0,0,0,0,Ouvert en test,3,direct.decoding,
+CI,Lecture,R-CI-D07,6,24,24,24,0,19,19,0,Ouvert en test,3,direct.decoding,cards.sequence
+CI,Lecture,R-CI-D08,6,24,24,24,0,12,12,0,Ouvert en test,3,direct.decoding,document.compare
+CI,Lecture,R-CI-D09,6,24,24,24,0,0,0,0,Ouvert en test,3,direct.decoding,
+CI,Lecture,R-CI-D10,6,24,24,24,0,0,0,16,Ouvert en test,3,direct.decoding,
+CI,Lecture,R-CI-D11,6,24,24,24,0,0,0,0,Ouvert en test,3,direct.decoding,
+CI,Lecture,R-CI-D12,6,24,24,24,0,20,20,0,Ouvert en test,3,direct.decoding,cards.sequence
+CI,Lecture,R-CI-D13,6,24,24,24,0,16,16,0,Ouvert en test,3,direct.decoding,document.compare
+CI,Lecture,R-CI-F01,6,24,24,24,0,0,0,8,Ouvert en test,3,document.phrasing,
+CI,Lecture,R-CI-F02,6,24,24,24,0,20,20,0,Ouvert en test,3,document.phrasing,document.compare
+CI,Lecture,R-CI-F03,6,24,24,24,0,16,16,0,Ouvert en test,3,document.phrasing,document.compare
+CI,Lecture,R-CI-L01,6,24,24,24,0,0,0,12,Ouvert en test,3,sound.reference,
+CI,Lecture,R-CI-L02,6,24,24,24,0,0,0,22,Ouvert en test,3,sound.reference,
+CI,Lecture,R-CI-L03,6,24,24,24,0,0,0,0,Ouvert en test,3,sound.reference,
+CI,Lecture,R-CI-L04,6,24,24,24,0,0,0,8,Ouvert en test,3,sound.reference,
+CI,Lecture,R-CI-P01,6,24,0,0,24,0,0,24,Enregistrement attendu,2 · 3,sound.reference,
+CI,Lecture,R-CI-P02,6,24,0,0,24,0,0,16,Enregistrement attendu,2 · 3,sound.reference,
+CI,Lecture,R-CI-P03,6,24,0,0,24,0,0,8,Enregistrement attendu,3,sound.reference,
+CI,Lecture,R-CI-P04,6,24,0,0,24,0,0,24,Enregistrement attendu,2 · 3,sound.reference,
+CI,Lecture,R-CI-P05,6,24,0,0,24,0,0,24,Enregistrement attendu,2 · 3,sound.reference,
+CI,Lecture,R-CI-P06,6,24,0,0,24,0,0,16,Enregistrement attendu,3,sound.reference,
+CI,Lecture,R-CI-P07,6,24,0,0,24,0,0,12,Enregistrement attendu,3,sound.reference,
+CI,Lecture,R-CI-P08,6,24,0,0,24,0,0,36,Enregistrement attendu,3,sound.reference,
+CI,Lecture,R-CI-P09,6,24,0,0,24,0,0,28,Enregistrement attendu,3,sound.reference,
+CI,Lecture,R-CI-P10,6,24,0,0,24,0,0,40,Enregistrement attendu,3,sound.reference,
+CI,Lecture,R-CI-T01,6,24,24,24,0,0,0,0,Ouvert en test,3,direct.print,
+CI,Lecture,R-CI-T02,6,24,24,24,0,0,0,20,Ouvert en test,3,picture.print,
+CI,Lecture,R-CI-T03,6,24,24,24,0,0,0,24,Ouvert en test,3,sound.reference,
+CI,Lecture,R-CI-T04,6,24,24,24,0,17,17,0,Ouvert en test,3,direct.print,document.compare
+CI,Lecture,R-CI-T05,6,24,24,24,0,0,0,20,Ouvert en test,3,sound.reference,
+CI,Pensée critique,CT-CI-A01,6,24,24,24,0,0,0,24,Ouvert en test,3,picture.scene,
+CI,Pensée critique,CT-CI-A02,6,24,24,24,0,0,0,24,Ouvert en test,3,picture.scene,
+CI,Pensée critique,CT-CI-C01,6,24,24,24,0,24,24,0,Ouvert en test,3,cards.sort,table.data
+CI,Pensée critique,CT-CI-C02,6,24,24,24,0,24,24,0,Ouvert en test,3,cards.sort,table.data
+CI,Pensée critique,CT-CI-I01,6,24,24,24,0,0,0,24,Ouvert en test,3,picture.scene,
+CI,Pensée critique,CT-CI-L01,6,24,24,24,0,0,0,24,Ouvert en test,3,cards.pattern,
+CI,Pensée critique,CT-CI-L02,6,24,24,24,0,0,0,24,Ouvert en test,3,picture.scene,
+CI,Pensée critique,CT-CI-O01,6,24,24,24,0,0,0,24,Ouvert en test,3,picture.scene,
+CI,Pensée critique,CT-CI-O02,6,24,24,24,0,0,0,24,Ouvert en test,3,picture.scene,
+CI,Pensée critique,CT-CI-O03,6,24,24,24,0,0,0,24,Ouvert en test,3,picture.scene,
+CP2,Mathématiques,M-CP2-C01,6,24,24,24,0,24,24,0,Ouvert en test,4,direct.data,tokens.bundles
+CP2,Mathématiques,M-CP2-C02,6,24,24,24,0,16,16,4,Ouvert en test,3 · 4,direct.data · tokens.bundles,tokens.bundles
+CP2,Mathématiques,M-CP2-C03,6,24,24,24,0,16,16,0,Ouvert en test,3 · 4,direct.data · tokens.bundles,tokens.bundles
+CP2,Mathématiques,M-CP2-C04,6,24,24,24,0,0,0,24,Ouvert en test,3 · 4,direct.expression,
+CP2,Mathématiques,M-CP2-C05,6,24,24,24,0,0,0,24,Ouvert en test,3 · 4,direct.expression,
+CP2,Mathématiques,M-CP2-C06,6,24,24,24,0,0,0,0,Ouvert en test,2 · 3,tokens.groups,
+CP2,Mathématiques,M-CP2-C07,6,24,24,24,0,8,8,0,Ouvert en test,4,direct.expression · picture.array · tokens.groups,tokens.groups
+CP2,Mathématiques,M-CP2-C08,6,24,24,24,0,0,0,21,Ouvert en test,4,direct.data · tokens.objects,
+CP2,Mathématiques,M-CP2-C09,6,24,24,24,0,0,0,6,Ouvert en test,3 · 4,direct.data · tokens.objects,
+CP2,Mathématiques,M-CP2-C10,6,24,24,24,0,0,0,2,Ouvert en test,4,direct.data · tokens.objects,
+CP2,Mathématiques,M-CP2-C11,6,24,24,24,0,0,0,24,Ouvert en test,3 · 4,table.input_output,
+CP2,Mathématiques,M-CP2-C12,6,24,24,24,0,0,0,0,Ouvert en test,4,axis.number · tokens.ten_frame,
+CP2,Mathématiques,M-CP2-G01,6,24,24,24,0,0,0,0,Ouvert en test,3,map.plan,
+CP2,Mathématiques,M-CP2-G02,6,24,24,24,0,0,0,16,Ouvert en test,3,geometry.plane,
+CP2,Mathématiques,M-CP2-G03,6,24,24,24,0,0,0,0,Ouvert en test,3 · 4,solid.diagram,
+CP2,Mathématiques,M-CP2-G04,6,24,24,24,0,0,0,0,Ouvert en test,4,map.plan,
+CP2,Mathématiques,M-CP2-G05,6,24,24,24,0,0,0,0,Ouvert en test,3,cards.pattern,
+CP2,Mathématiques,M-CP2-G06,6,24,24,24,0,0,0,0,Ouvert en test,4,chart.pictograms,
+CP2,Mathématiques,M-CP2-M01,6,24,24,24,0,0,0,0,Ouvert en test,3 · 4,geometry.lengths,
+CP2,Mathématiques,M-CP2-M02,6,24,24,24,0,0,0,0,Ouvert en test,4,geometry.lengths,
+CP2,Mathématiques,M-CP2-M03,6,24,24,24,0,0,0,0,Ouvert en test,3 · 4,measure.liquid,
+CP2,Mathématiques,M-CP2-M04,6,24,24,24,0,0,0,24,Ouvert en test,2 · 3,measure.balance,
+CP2,Mathématiques,M-CP2-M05,6,24,24,24,0,0,0,0,Ouvert en test,3 · 4,calendar.month_week,
+CP2,Mathématiques,M-CP2-M06,6,24,24,24,0,0,0,0,Ouvert en test,4,measure.clock,
+CP2,Mathématiques,M-CP2-M07,6,24,24,24,0,0,0,0,Ouvert en test,3 · 4,tokens.coins,
+CP2,Mathématiques,M-CP2-N01,6,24,24,24,0,0,0,0,Ouvert en test,4,tokens.bundles,
+CP2,Mathématiques,M-CP2-N02,6,24,24,24,0,16,16,0,Ouvert en test,3,axis.number · direct.data,place.digits
+CP2,Mathématiques,M-CP2-N03,6,24,24,24,0,0,0,0,Ouvert en test,4,axis.number,
+CP2,Mathématiques,M-CP2-N04,6,24,24,24,0,0,0,0,Ouvert en test,2 · 4,tokens.objects,
+CP2,Mathématiques,M-CP2-N05,6,24,24,24,0,0,0,24,Ouvert en test,2 · 3,ribbons.given,
+CP2,Mathématiques,M-CP2-P01,6,24,24,24,0,0,0,0,Ouvert en test,3,document.problem,
+CP2,Mathématiques,M-CP2-P02,6,24,24,24,0,24,24,0,Ouvert en test,4,direct.story,direct.data · tokens.objects
+CP2,Mathématiques,M-CP2-P03,6,24,24,24,0,24,24,0,Ouvert en test,4,direct.story,direct.data · tokens.objects
+CP2,Mathématiques,M-CP2-P04,6,24,24,24,0,0,0,3,Ouvert en test,4,direct.data · tokens.objects,
+CP2,Mathématiques,M-CP2-P05,6,24,24,24,0,0,0,0,Ouvert en test,2 · 3 · 4,document.problem,
+CP2,Mathématiques,M-CP2-P06,6,24,24,24,0,0,0,0,Ouvert en test,3,document.problem,
+CP2,Lecture,R-CP2-C01,6,24,24,24,0,0,0,48,Ouvert en test,3,sound.reference,
+CP2,Lecture,R-CP2-C02,6,24,24,24,0,0,0,24,Ouvert en test,3,document.steps,
+CP2,Lecture,R-CP2-C03,6,24,24,24,0,44,44,0,Ouvert en test,3,document.text,document.compare · table.data
+CP2,Lecture,R-CP2-C04,6,24,24,24,0,0,0,44,Ouvert en test,3,document.text,
+CP2,Lecture,R-CP2-C05,6,24,24,24,0,0,0,0,Ouvert en test,3,document.text,
+CP2,Lecture,R-CP2-C06,6,24,24,24,0,20,20,0,Ouvert en test,3,document.text,document.compare
+CP2,Lecture,R-CP2-D01,6,24,24,24,0,12,12,0,Ouvert en test,3,direct.decoding,document.compare
+CP2,Lecture,R-CP2-D02,6,24,24,24,0,16,16,0,Ouvert en test,3,direct.decoding,document.compare
+CP2,Lecture,R-CP2-D03,6,24,24,24,0,0,0,0,Ouvert en test,3,direct.decoding,
+CP2,Lecture,R-CP2-D04,6,24,24,24,0,0,0,0,Ouvert en test,3,direct.decoding,
+CP2,Lecture,R-CP2-D05,6,24,24,24,0,0,0,0,Ouvert en test,3,direct.decoding,
+CP2,Lecture,R-CP2-D06,6,24,24,24,0,0,0,0,Ouvert en test,3,direct.decoding,
+CP2,Lecture,R-CP2-D07,6,24,24,24,0,12,12,0,Ouvert en test,3,direct.decoding,document.compare
+CP2,Lecture,R-CP2-D08,6,24,24,24,0,12,12,0,Ouvert en test,3,direct.decoding,document.compare
+CP2,Lecture,R-CP2-D09,6,24,24,24,0,12,12,0,Ouvert en test,3,direct.decoding,document.compare
+CP2,Lecture,R-CP2-D10,6,24,24,24,0,4,4,0,Ouvert en test,3,direct.decoding,document.compare
+CP2,Lecture,R-CP2-D11,6,24,24,24,0,16,16,0,Ouvert en test,3,direct.decoding,document.compare
+CP2,Lecture,R-CP2-D12,6,24,24,24,0,15,15,0,Ouvert en test,3,direct.decoding,document.compare
+CP2,Lecture,R-CP2-D13,6,24,24,24,0,24,24,0,Ouvert en test,3,direct.decoding,document.compare
+CP2,Lecture,R-CP2-D14,6,24,24,24,0,23,23,0,Ouvert en test,3,direct.decoding,document.compare
+CP2,Lecture,R-CP2-D15,6,24,24,24,0,16,16,0,Ouvert en test,3,direct.decoding,document.compare
+CP2,Lecture,R-CP2-D16,6,24,24,24,0,20,20,0,Ouvert en test,3,direct.decoding,document.compare
+CP2,Lecture,R-CP2-D17,6,24,24,24,0,24,24,0,Ouvert en test,3,direct.decoding,document.compare
+CP2,Lecture,R-CP2-F01,6,24,24,24,0,24,24,0,Ouvert en test,3,document.phrasing,document.speech
+CP2,Lecture,R-CP2-F02,6,24,24,24,0,0,0,46,Ouvert en test,3,document.phrasing,
+CP2,Lecture,R-CP2-F03,6,24,24,24,0,24,24,24,Ouvert en test,3,document.phrasing,document.compare
+CP2,Lecture,R-CP2-F04,6,24,0,0,24,0,0,0,Réserve pédagogique,3,document.phrasing,
+CP2,Lecture,R-CP2-L01,6,24,24,24,0,0,0,8,Ouvert en test,3,document.links,
+CP2,Lecture,R-CP2-L02,6,24,24,24,0,0,0,16,Ouvert en test,3,document.links,
+CP2,Lecture,R-CP2-L03,6,24,24,24,0,20,20,8,Ouvert en test,3,document.links,document.speech
+CP2,Lecture,R-CP2-L04,6,24,24,24,0,20,20,0,Ouvert en test,3,document.words,document.compare
+CP2,Lecture,R-CP2-L05,6,24,24,24,0,0,0,0,Ouvert en test,3,document.words,
+CP2,Lecture,R-CP2-T01,6,24,24,24,0,24,24,0,Ouvert en test,3,document.text,cards.sequence
+CP2,Lecture,R-CP2-T02,6,24,24,24,0,48,48,0,Ouvert en test,3,document.steps,cards.sequence · document.compare
+CP2,Lecture,R-CP2-T03,6,24,24,24,0,0,0,0,Ouvert en test,3,picture.comic,
+CP2,Lecture,R-CP2-T04,6,24,24,24,0,0,0,24,Ouvert en test,3,document.index,
+CP2,Pensée critique,CT-CP2-A01,6,24,24,24,0,24,24,0,Ouvert en test,3,document.evidence,table.data
+CP2,Pensée critique,CT-CP2-A02,6,24,24,24,0,24,24,0,Ouvert en test,3,picture.scene,table.data
+CP2,Pensée critique,CT-CP2-A03,6,24,24,24,0,24,24,0,Ouvert en test,3,document.evidence,table.data
+CP2,Pensée critique,CT-CP2-C01,6,24,24,24,0,24,24,0,Ouvert en test,3,cards.sort,table.data
+CP2,Pensée critique,CT-CP2-C02,6,24,24,24,0,24,24,0,Ouvert en test,3,cards.sort,table.data
+CP2,Pensée critique,CT-CP2-I01,6,24,24,24,0,0,0,24,Ouvert en test,3,picture.scene,
+CP2,Pensée critique,CT-CP2-I02,6,24,24,24,0,48,48,0,Ouvert en test,3,document.compare,picture.scene · table.data
+CP2,Pensée critique,CT-CP2-L01,6,24,24,24,0,0,0,24,Ouvert en test,3,cards.pattern,
+CP2,Pensée critique,CT-CP2-L02,6,24,24,24,0,24,24,0,Ouvert en test,3,document.evidence,table.data
+CP2,Pensée critique,CT-CP2-O01,6,24,24,24,0,0,0,24,Ouvert en test,3,picture.scene,
+CP2,Pensée critique,CT-CP2-O02,6,24,24,24,0,0,0,24,Ouvert en test,3,picture.scene,
+CE1,Mathématiques,M-CE1-C01,6,24,24,24,0,0,0,0,Ouvert en test,4,direct.data,
+CE1,Mathématiques,M-CE1-C02,6,24,24,24,0,0,0,0,Ouvert en test,4,direct.data,
+CE1,Mathématiques,M-CE1-C03,6,24,24,24,0,0,0,24,Ouvert en test,4,direct.expression,
+CE1,Mathématiques,M-CE1-C04,6,24,24,24,0,0,0,0,Ouvert en test,4,picture.array · tokens.groups,
+CE1,Mathématiques,M-CE1-C05,6,24,24,24,0,0,0,24,Ouvert en test,4,place.digits,
+CE1,Mathématiques,M-CE1-C06,6,24,24,24,0,0,0,0,Ouvert en test,4,direct.data · picture.array · tokens.groups,
+CE1,Mathématiques,M-CE1-C07,6,24,24,24,0,0,0,0,Ouvert en test,4,direct.data,
+CE1,Mathématiques,M-CE1-C08,6,24,24,24,0,0,0,10,Ouvert en test,4,direct.data · tokens.objects,
+CE1,Mathématiques,M-CE1-C09,6,24,24,24,0,0,0,0,Ouvert en test,4,direct.data,
+CE1,Mathématiques,M-CE1-C10,6,24,24,24,0,0,0,24,Ouvert en test,4,direct.expression,
+CE1,Mathématiques,M-CE1-G01,6,24,24,24,0,0,0,0,Ouvert en test,2,geometry.plane,
+CE1,Mathématiques,M-CE1-G02,6,24,24,24,0,0,0,16,Ouvert en test,2,geometry.plane,
+CE1,Mathématiques,M-CE1-G03,6,24,24,24,0,0,0,8,Ouvert en test,2 · 4,geometry.plane,
+CE1,Mathématiques,M-CE1-G04,6,24,24,24,0,0,0,0,Ouvert en test,2 · 3 · 4,geometry.plane,
+CE1,Mathématiques,M-CE1-G05,6,24,24,24,0,0,0,0,Ouvert en test,2 · 4,solid.diagram,
+CE1,Mathématiques,M-CE1-G06,6,24,24,24,0,0,0,0,Ouvert en test,4,table.data,
+CE1,Mathématiques,M-CE1-G07,6,24,24,24,0,0,0,0,Ouvert en test,4,chart.bars,
+CE1,Mathématiques,M-CE1-M01,6,24,24,24,0,0,0,0,Ouvert en test,4,geometry.lengths · place.length,
+CE1,Mathématiques,M-CE1-M02,6,24,24,24,0,0,0,0,Ouvert en test,4,place.length,
+CE1,Mathématiques,M-CE1-M03,6,24,24,24,0,0,0,0,Ouvert en test,4,direct.data · measure.liquid,
+CE1,Mathématiques,M-CE1-M04,6,24,24,24,0,0,0,0,Ouvert en test,4,measure.balance,
+CE1,Mathématiques,M-CE1-M05,6,24,24,24,0,0,0,0,Ouvert en test,4,direct.estimate,
+CE1,Mathématiques,M-CE1-M06,6,24,24,24,0,4,4,0,Ouvert en test,4,calendar.month · calendar.months,axis.days
+CE1,Mathématiques,M-CE1-M07,6,24,24,24,0,0,0,0,Ouvert en test,4,measure.clock,
+CE1,Mathématiques,M-CE1-M08,6,24,24,24,0,0,0,0,Ouvert en test,4,tokens.coins,
+CE1,Mathématiques,M-CE1-M09,6,24,24,24,0,0,0,0,Ouvert en test,4,geometry.contour,
+CE1,Mathématiques,M-CE1-N01,6,24,24,24,0,0,0,0,Ouvert en test,3 · 4,place.digits · tokens.place_blocks,
+CE1,Mathématiques,M-CE1-N02,6,24,24,24,0,16,16,0,Ouvert en test,3 · 4,cards.order · direct.data,place.digits
+CE1,Mathématiques,M-CE1-N03,6,24,24,24,0,0,0,0,Ouvert en test,4,place.digits,
+CE1,Mathématiques,M-CE1-N04,6,24,24,24,0,0,0,0,Ouvert en test,4,axis.number,
+CE1,Mathématiques,M-CE1-N05,6,24,24,24,0,0,0,16,Ouvert en test,3 · 4,ribbons.given,
+CE1,Mathématiques,M-CE1-N06,6,24,24,24,0,0,0,0,Ouvert en test,3 · 4,axis.number,
+CE1,Mathématiques,M-CE1-P01,6,24,24,24,0,0,0,0,Ouvert en test,2 · 4,document.problem,
+CE1,Mathématiques,M-CE1-P02,6,24,24,24,0,0,0,12,Ouvert en test,4,direct.data · tokens.objects,
+CE1,Mathématiques,M-CE1-P03,6,24,24,24,0,0,0,0,Ouvert en test,4,document.problem,
+CE1,Mathématiques,M-CE1-P04,6,24,24,24,0,0,0,0,Ouvert en test,4,direct.data,
+CE1,Mathématiques,M-CE1-P05,6,24,24,24,0,0,0,0,Ouvert en test,4,direct.data · table.invoice,
+CE1,Mathématiques,M-CE1-P06,6,24,24,24,0,24,24,0,Ouvert en test,4,direct.story,bars.model
+CE1,Lecture,R-CE1-C01,6,24,24,24,0,8,8,0,Ouvert en test,3,document.text,document.compare
+CE1,Lecture,R-CE1-C02,6,24,24,24,0,8,8,0,Ouvert en test,3,document.steps,document.compare
+CE1,Lecture,R-CE1-C03,6,24,24,24,0,8,8,0,Ouvert en test,3,document.text,document.compare
+CE1,Lecture,R-CE1-C04,6,24,24,24,0,16,16,0,Ouvert en test,3,document.text,document.compare
+CE1,Lecture,R-CE1-C05,6,24,24,24,0,8,8,0,Ouvert en test,3,document.text,document.compare
+CE1,Lecture,R-CE1-C06,6,24,24,24,0,12,12,0,Ouvert en test,3,document.text,document.compare
+CE1,Lecture,R-CE1-C07,6,24,24,24,0,4,4,0,Ouvert en test,3,document.text,document.compare
+CE1,Lecture,R-CE1-C08,6,24,24,24,0,16,16,0,Ouvert en test,3,document.text,document.compare
+CE1,Lecture,R-CE1-C09,6,24,24,24,0,0,0,0,Ouvert en test,3,sound.reference,
+CE1,Lecture,R-CE1-C10,6,24,24,24,0,16,16,0,Ouvert en test,3,document.text,document.compare
+CE1,Lecture,R-CE1-D01,6,24,24,24,0,4,4,0,Ouvert en test,3,direct.decoding,document.compare
+CE1,Lecture,R-CE1-D02,6,24,24,24,0,12,12,0,Ouvert en test,3,direct.decoding,document.compare
+CE1,Lecture,R-CE1-D03,6,24,24,24,0,8,8,0,Ouvert en test,3,direct.decoding,document.compare
+CE1,Lecture,R-CE1-D04,6,24,24,24,0,8,8,0,Ouvert en test,3,direct.decoding,document.compare
+CE1,Lecture,R-CE1-F01,6,24,24,24,0,8,8,0,Ouvert en test,3,document.phrasing,document.compare
+CE1,Lecture,R-CE1-F02,6,24,24,24,0,8,8,0,Ouvert en test,3,document.phrasing,document.compare
+CE1,Lecture,R-CE1-F03,6,24,24,24,0,4,4,0,Ouvert en test,3,document.phrasing,document.compare
+CE1,Lecture,R-CE1-F04,6,24,24,24,0,4,4,0,Ouvert en test,3,document.phrasing,document.compare
+CE1,Lecture,R-CE1-L01,6,24,24,24,0,8,8,0,Ouvert en test,3,document.links,document.compare
+CE1,Lecture,R-CE1-L02,6,24,24,24,0,8,8,0,Ouvert en test,3,document.links,document.compare
+CE1,Lecture,R-CE1-L03,6,24,24,24,0,16,16,0,Ouvert en test,3,document.links,document.compare
+CE1,Lecture,R-CE1-L04,6,24,24,24,0,4,4,0,Ouvert en test,3,document.links,document.compare
+CE1,Lecture,R-CE1-L05,6,24,24,24,0,8,8,0,Ouvert en test,3,document.links,document.compare
+CE1,Lecture,R-CE1-L06,6,24,24,24,0,16,16,0,Ouvert en test,3,document.words,document.compare
+CE1,Lecture,R-CE1-T01,6,24,24,24,0,8,8,0,Ouvert en test,3,document.index,document.compare
+CE1,Lecture,R-CE1-T02,6,24,24,24,0,8,8,0,Ouvert en test,3,document.text,document.compare
+CE1,Lecture,R-CE1-T03,6,24,24,24,0,12,12,0,Ouvert en test,3,document.steps,document.compare
+CE1,Lecture,R-CE1-T04,6,24,24,24,0,0,0,0,Ouvert en test,3,picture.bowls,
+CE1,Lecture,R-CE1-T05,6,24,24,24,0,12,12,0,Ouvert en test,3,document.index,document.compare
+CE1,Pensée critique,CT-CE1-A01,6,24,24,24,0,24,24,0,Ouvert en test,3,document.compare,table.data
+CE1,Pensée critique,CT-CE1-A02,6,24,24,24,0,24,24,4,Ouvert en test,3,document.speech,table.data
+CE1,Pensée critique,CT-CE1-A03,6,24,24,24,0,24,24,0,Ouvert en test,3,document.evidence,table.data
+CE1,Pensée critique,CT-CE1-C01,6,24,24,24,0,24,24,0,Ouvert en test,3,cards.sort,table.data
+CE1,Pensée critique,CT-CE1-C02,6,24,24,24,0,24,24,0,Ouvert en test,3,cards.sort,table.data
+CE1,Pensée critique,CT-CE1-I01,6,24,24,24,0,48,48,0,Ouvert en test,3,document.compare,picture.scene · table.data
+CE1,Pensée critique,CT-CE1-I02,6,24,24,24,0,48,48,0,Ouvert en test,3,document.compare,picture.scene · table.data
+CE1,Pensée critique,CT-CE1-L01,6,24,24,24,0,0,0,0,Ouvert en test,3,cards.pattern,
+CE1,Pensée critique,CT-CE1-L02,6,24,24,24,0,24,24,0,Ouvert en test,3,document.links,table.data
+CE1,Pensée critique,CT-CE1-L03,6,24,24,24,0,24,24,0,Ouvert en test,3,document.evidence,table.data
+CE1,Pensée critique,CT-CE1-L04,6,24,24,24,0,24,24,0,Ouvert en test,3,document.evidence,table.data
+CE1,Pensée critique,CT-CE1-O01,6,24,24,24,0,0,0,0,Ouvert en test,3,table.data,
+CE1,Pensée critique,CT-CE1-O02,6,24,24,24,0,0,0,0,Ouvert en test,3,table.data,
+CE1,Pensée critique,CT-CE1-O03,6,24,24,24,0,24,24,0,Ouvert en test,3,document.compare,table.data
+CE2,Mathématiques,M-CE2-C01,6,24,24,24,0,0,0,0,Ouvert en test,4,direct.data,
+CE2,Mathématiques,M-CE2-C02,6,24,24,24,0,0,0,0,Ouvert en test,4,picture.array · tokens.groups,
+CE2,Mathématiques,M-CE2-C03,6,24,24,24,0,0,0,0,Ouvert en test,4,axis.number,
+CE2,Mathématiques,M-CE2-C04,6,24,24,24,0,0,0,24,Ouvert en test,4,direct.expression,
+CE2,Mathématiques,M-CE2-C05,6,24,24,24,0,0,0,0,Ouvert en test,4,direct.data,
+CE2,Mathématiques,M-CE2-C06,6,24,24,24,0,0,0,0,Ouvert en test,4,direct.data,
+CE2,Mathématiques,M-CE2-C07,6,24,24,24,0,0,0,0,Ouvert en test,4,direct.data,
+CE2,Mathématiques,M-CE2-C08,6,24,24,24,0,0,0,0,Ouvert en test,3 · 4,direct.data,
+CE2,Mathématiques,M-CE2-C09,6,24,24,24,0,0,0,24,Ouvert en test,4,direct.expression,
+CE2,Mathématiques,M-CE2-C10,6,24,24,24,0,0,0,24,Ouvert en test,4,direct.expression,
+CE2,Mathématiques,M-CE2-C11,6,24,24,24,0,0,0,24,Ouvert en test,4,direct.expression,
+CE2,Mathématiques,M-CE2-C12,6,24,24,24,0,0,0,24,Ouvert en test,4,direct.expression,
+CE2,Mathématiques,M-CE2-G01,6,24,24,24,0,0,0,0,Ouvert en test,4,map.plan,
+CE2,Mathématiques,M-CE2-G02,6,24,24,24,0,0,0,0,Ouvert en test,4,geometry.plane,
+CE2,Mathématiques,M-CE2-G03,6,24,24,24,0,0,0,16,Ouvert en test,3 · 4,geometry.plane,
+CE2,Mathématiques,M-CE2-G04,6,24,24,24,0,0,0,0,Ouvert en test,3 · 4,geometry.plane,
+CE2,Mathématiques,M-CE2-G05,6,24,24,24,0,0,0,0,Ouvert en test,3 · 4,geometry.plane,
+CE2,Mathématiques,M-CE2-G06,6,24,24,24,0,0,0,0,Ouvert en test,4,geometry.transform,
+CE2,Mathématiques,M-CE2-G07,6,24,24,24,0,0,0,0,Ouvert en test,3 · 4,solid.net,
+CE2,Mathématiques,M-CE2-G08,6,24,24,24,0,0,0,0,Ouvert en test,4,table.data,
+CE2,Mathématiques,M-CE2-G09,6,24,24,24,0,0,0,0,Ouvert en test,4,chart.points,
+CE2,Mathématiques,M-CE2-M01,6,24,24,24,0,0,0,0,Ouvert en test,3 · 4,place.units,
+CE2,Mathématiques,M-CE2-M02,6,24,24,24,0,0,0,0,Ouvert en test,4,place.units,
+CE2,Mathématiques,M-CE2-M03,6,24,24,24,0,0,0,0,Ouvert en test,4,place.units,
+CE2,Mathématiques,M-CE2-M04,6,24,24,24,0,0,0,0,Ouvert en test,4,direct.data,
+CE2,Mathématiques,M-CE2-M05,6,24,24,24,0,0,0,24,Ouvert en test,4,axis.duration,
+CE2,Mathématiques,M-CE2-M06,6,24,24,24,0,0,0,0,Ouvert en test,4,calendar.year,
+CE2,Mathématiques,M-CE2-M07,6,24,24,24,0,0,0,0,Ouvert en test,4,geometry.contour,
+CE2,Mathématiques,M-CE2-M08,6,24,24,24,0,0,0,0,Ouvert en test,4,geometry.grid · geometry.rectangle_grid,
+CE2,Mathématiques,M-CE2-M09,6,24,24,24,0,0,0,0,Ouvert en test,4,geometry.plane,
+CE2,Mathématiques,M-CE2-N01,6,24,24,24,0,0,0,0,Ouvert en test,3 · 4,place.digits,
+CE2,Mathématiques,M-CE2-N02,6,24,24,24,0,8,8,0,Ouvert en test,2 · 3 · 4,axis.number · cards.order · direct.data,place.digits
+CE2,Mathématiques,M-CE2-N03,6,24,24,24,0,0,0,0,Ouvert en test,4,axis.number,
+CE2,Mathématiques,M-CE2-N04,6,24,24,24,0,24,24,0,Ouvert en test,2,direct.data,place.digits
+CE2,Mathématiques,M-CE2-N05,6,24,24,24,0,24,24,0,Ouvert en test,4,direct.data,place.digits
+CE2,Mathématiques,M-CE2-N06,6,24,24,24,0,24,24,0,Ouvert en test,4,direct.data,place.digits
+CE2,Mathématiques,M-CE2-N07,6,24,24,24,0,0,0,0,Ouvert en test,2 · 4,ribbons.pieces · ribbons.whole,
+CE2,Mathématiques,M-CE2-N08,6,24,24,24,0,8,8,0,Ouvert en test,4,axis.number · direct.fraction,ribbons.whole
+CE2,Mathématiques,M-CE2-N09,6,24,24,24,0,0,0,0,Ouvert en test,2 · 4,ribbons.pieces,
+CE2,Mathématiques,M-CE2-P01,6,24,24,24,0,0,0,0,Ouvert en test,3 · 4,document.problem,
+CE2,Mathématiques,M-CE2-P02,6,24,24,24,0,0,0,0,Ouvert en test,4,document.problem,
+CE2,Mathématiques,M-CE2-P03,6,24,24,24,0,0,0,0,Ouvert en test,4,table.ratio,
+CE2,Mathématiques,M-CE2-P04,6,24,24,24,0,0,0,0,Ouvert en test,4,table.ratio,
+CE2,Mathématiques,M-CE2-P05,6,24,24,24,0,24,24,0,Ouvert en test,4,direct.story,bars.model
+CE2,Mathématiques,M-CE2-P06,6,24,24,24,0,0,0,0,Ouvert en test,4,direct.data,
+CE2,Mathématiques,M-CE2-P07,6,24,24,24,0,0,0,0,Ouvert en test,4,direct.data,
+CE2,Mathématiques,M-CE2-P08,6,24,24,24,0,0,0,0,Ouvert en test,4,direct.data · table.invoice,
+CE2,Mathématiques,M-CE2-P09,6,24,24,24,0,2,2,22,Ouvert en test,4,direct.data,tokens.objects
+CE2,Lecture,R-CE2-C01,6,24,24,24,0,4,4,0,Ouvert en test,3,document.text,document.compare
+CE2,Lecture,R-CE2-C02,6,24,24,24,0,8,8,0,Ouvert en test,3,document.text,document.compare
+CE2,Lecture,R-CE2-C03,6,24,24,24,0,8,8,0,Ouvert en test,3,document.text,document.compare
+CE2,Lecture,R-CE2-C04,6,24,24,24,0,12,12,0,Ouvert en test,3,document.speech,document.compare
+CE2,Lecture,R-CE2-C05,6,24,24,24,0,12,12,0,Ouvert en test,3,document.speech,document.compare
+CE2,Lecture,R-CE2-C06,6,24,24,24,0,12,12,0,Ouvert en test,3,document.text,document.compare
+CE2,Lecture,R-CE2-C07,6,24,24,24,0,0,0,0,Ouvert en test,3,sound.reference,
+CE2,Lecture,R-CE2-C08,6,24,24,24,0,4,4,0,Ouvert en test,3,document.text,document.compare
+CE2,Lecture,R-CE2-C09,6,24,24,24,0,12,12,0,Ouvert en test,3,document.text,document.compare
+CE2,Lecture,R-CE2-C10,6,24,24,24,0,8,8,0,Ouvert en test,3,document.speech,document.compare
+CE2,Lecture,R-CE2-D01,6,24,24,24,0,4,4,0,Ouvert en test,3,direct.decoding,document.compare
+CE2,Lecture,R-CE2-D02,6,24,24,24,0,12,12,0,Ouvert en test,3,direct.decoding,document.compare
+CE2,Lecture,R-CE2-D03,6,24,24,24,0,8,8,0,Ouvert en test,3,direct.decoding,document.compare
+CE2,Lecture,R-CE2-F01,6,24,24,24,0,12,12,0,Ouvert en test,3,document.phrasing,document.compare
+CE2,Lecture,R-CE2-F02,6,24,24,24,0,4,4,0,Ouvert en test,3,document.phrasing,document.compare
+CE2,Lecture,R-CE2-F03,6,24,24,24,0,8,8,0,Ouvert en test,3,document.phrasing,document.compare
+CE2,Lecture,R-CE2-F04,6,24,24,24,0,12,12,0,Ouvert en test,3,document.phrasing,document.compare
+CE2,Lecture,R-CE2-L01,6,24,24,24,0,8,8,0,Ouvert en test,3,document.links,document.compare
+CE2,Lecture,R-CE2-L02,6,24,24,24,0,4,4,0,Ouvert en test,3,document.links,document.compare
+CE2,Lecture,R-CE2-L03,6,24,24,24,0,12,12,0,Ouvert en test,3,document.links,document.compare
+CE2,Lecture,R-CE2-L04,6,24,24,24,0,8,8,0,Ouvert en test,3,document.links,document.compare
+CE2,Lecture,R-CE2-L05,6,24,24,24,0,8,8,0,Ouvert en test,3,document.words,document.compare
+CE2,Lecture,R-CE2-L06,6,24,24,24,0,12,12,0,Ouvert en test,3,document.words,document.compare
+CE2,Lecture,R-CE2-T01,6,24,24,24,0,8,8,0,Ouvert en test,3,document.letter,document.compare
+CE2,Lecture,R-CE2-T02,6,24,24,24,0,0,0,0,Ouvert en test,3,table.data,
+CE2,Lecture,R-CE2-T03,6,24,24,24,0,0,0,0,Ouvert en test,3,map.plan,
+CE2,Lecture,R-CE2-T04,6,24,24,24,0,8,8,0,Ouvert en test,3,document.index,document.compare
+CE2,Lecture,R-CE2-T05,6,24,24,24,0,4,4,0,Ouvert en test,3,document.index,document.compare
+CE2,Pensée critique,CT-CE2-A01,6,24,24,24,0,48,48,0,Ouvert en test,3,document.compare,picture.scene · table.data
+CE2,Pensée critique,CT-CE2-A02,6,24,24,24,0,24,24,0,Ouvert en test,3,document.evidence,table.data
+CE2,Pensée critique,CT-CE2-A03,6,24,24,24,0,24,24,0,Ouvert en test,3,document.evidence,table.data
+CE2,Pensée critique,CT-CE2-A04,6,24,24,24,0,48,48,0,Ouvert en test,3,document.evidence,picture.scene · table.data
+CE2,Pensée critique,CT-CE2-C01,6,24,24,24,0,24,24,0,Ouvert en test,3,cards.sort,table.data
+CE2,Pensée critique,CT-CE2-I01,6,24,24,24,0,48,48,0,Ouvert en test,3,document.compare,picture.scene · table.data
+CE2,Pensée critique,CT-CE2-I02,6,24,24,24,0,48,48,0,Ouvert en test,3,document.compare,picture.scene · table.data
+CE2,Pensée critique,CT-CE2-I03,6,24,24,24,0,24,24,0,Ouvert en test,3,document.links,table.data
+CE2,Pensée critique,CT-CE2-L01,6,24,24,24,0,0,0,0,Ouvert en test,3,cards.pattern,
+CE2,Pensée critique,CT-CE2-L02,6,24,24,24,0,24,24,0,Ouvert en test,3,document.links,table.data
+CE2,Pensée critique,CT-CE2-L03,6,24,24,24,0,48,48,0,Ouvert en test,3,document.links,picture.scene · table.data
+CE2,Pensée critique,CT-CE2-L04,6,24,24,24,0,48,48,0,Ouvert en test,3,document.links,picture.scene · table.data
+CE2,Pensée critique,CT-CE2-O01,6,24,24,24,0,24,24,0,Ouvert en test,3,map.plan,table.data
+CE2,Pensée critique,CT-CE2-O02,6,24,24,24,0,48,48,0,Ouvert en test,3,document.compare,picture.scene · table.data
+CM1,Mathématiques,M-CM1-C01,6,24,24,24,0,0,0,16,Ouvert en test,3 · 4,direct.expression,
+CM1,Mathématiques,M-CM1-C02,6,24,24,24,0,0,0,0,Ouvert en test,4,direct.data,
+CM1,Mathématiques,M-CM1-C03,6,24,24,24,0,0,0,24,Ouvert en test,4,direct.expression,
+CM1,Mathématiques,M-CM1-C04,6,24,24,24,0,0,0,24,Ouvert en test,4,direct.expression,
+CM1,Mathématiques,M-CM1-C05,6,24,24,24,0,0,0,0,Ouvert en test,4,direct.data,
+CM1,Mathématiques,M-CM1-C06,6,24,24,24,0,0,0,0,Ouvert en test,4,place.digits,
+CM1,Mathématiques,M-CM1-C07,6,24,24,24,0,0,0,0,Ouvert en test,4,direct.data,
+CM1,Mathématiques,M-CM1-C08,6,24,24,24,0,0,0,0,Ouvert en test,4,direct.data,
+CM1,Mathématiques,M-CM1-C09,6,24,24,24,0,0,0,0,Ouvert en test,4,direct.data,
+CM1,Mathématiques,M-CM1-C10,6,24,24,24,0,0,0,24,Ouvert en test,4,ribbons.reference,
+CM1,Mathématiques,M-CM1-C11,6,24,24,24,0,0,0,24,Ouvert en test,4,ribbons.reference,
+CM1,Mathématiques,M-CM1-C12,6,24,24,24,0,0,0,0,Ouvert en test,4,geometry.rectangle_grid,
+CM1,Mathématiques,M-CM1-C13,6,24,24,24,0,0,0,24,Ouvert en test,4,geometry.squares,
+CM1,Mathématiques,M-CM1-G01,6,24,24,24,0,0,0,0,Ouvert en test,3,geometry.plane,
+CM1,Mathématiques,M-CM1-G02,6,24,24,24,0,0,0,0,Ouvert en test,3 · 4,geometry.protractor,
+CM1,Mathématiques,M-CM1-G03,6,24,24,24,0,0,0,0,Ouvert en test,2 · 3 · 4,geometry.plane · geometry.segment,
+CM1,Mathématiques,M-CM1-G04,6,24,24,24,0,0,0,0,Ouvert en test,4,geometry.plane,
+CM1,Mathématiques,M-CM1-G05,6,24,24,24,0,0,0,0,Ouvert en test,4,geometry.transform,
+CM1,Mathématiques,M-CM1-G06,6,24,24,24,0,0,0,0,Ouvert en test,2 · 4,solid.net,
+CM1,Mathématiques,M-CM1-G07,6,24,24,24,0,0,0,0,Ouvert en test,4,chart.construct,
+CM1,Mathématiques,M-CM1-G08,6,24,24,24,0,0,0,0,Ouvert en test,4,table.data,
+CM1,Mathématiques,M-CM1-G09,6,24,24,24,0,0,0,0,Ouvert en test,4,geometry.schematic,
+CM1,Mathématiques,M-CM1-G11,6,24,24,24,0,0,0,0,Ouvert en test,4,map.plan,
+CM1,Mathématiques,M-CM1-M01,6,24,24,24,0,0,0,0,Ouvert en test,4,place.units,
+CM1,Mathématiques,M-CM1-M02,6,24,24,24,0,0,0,0,Ouvert en test,4,place.units,
+CM1,Mathématiques,M-CM1-M03,6,24,24,24,0,0,0,0,Ouvert en test,4,place.units,
+CM1,Mathématiques,M-CM1-M04,6,24,24,24,0,0,0,0,Ouvert en test,4,geometry.plane,
+CM1,Mathématiques,M-CM1-M05,6,24,24,24,0,0,0,0,Ouvert en test,4,geometry.plane,
+CM1,Mathématiques,M-CM1-M06,6,24,24,24,0,0,0,0,Ouvert en test,4,geometry.plane,
+CM1,Mathématiques,M-CM1-M07,6,24,24,24,0,0,0,0,Ouvert en test,4,geometry.circle,
+CM1,Mathématiques,M-CM1-M08,6,24,24,24,0,0,0,0,Ouvert en test,4,place.units · solid.layers,
+CM1,Mathématiques,M-CM1-M09,6,24,24,24,0,0,0,24,Ouvert en test,4,solid.diagram,
+CM1,Mathématiques,M-CM1-M10,6,24,24,24,0,0,0,0,Ouvert en test,4,place.capacity,
+CM1,Mathématiques,M-CM1-M11,6,24,24,24,0,0,0,24,Ouvert en test,4,axis.duration,
+CM1,Mathématiques,M-CM1-M12,6,24,24,24,0,0,0,0,Ouvert en test,4,axis.timeline,
+CM1,Mathématiques,M-CM1-N01,6,24,24,24,0,0,0,0,Ouvert en test,3 · 4,place.digits,
+CM1,Mathématiques,M-CM1-N02,6,24,24,24,0,0,0,0,Ouvert en test,3 · 4,direct.data,
+CM1,Mathématiques,M-CM1-N03,6,24,24,24,0,0,0,0,Ouvert en test,4,ribbons.whole,
+CM1,Mathématiques,M-CM1-N04,6,24,24,24,0,0,0,0,Ouvert en test,4,ribbons.whole,
+CM1,Mathématiques,M-CM1-N05,6,24,24,24,0,8,8,16,Ouvert en test,4,direct.fraction · ribbons.reference,ribbons.whole
+CM1,Mathématiques,M-CM1-N06,6,24,24,24,0,0,0,0,Ouvert en test,3 · 4,ribbons.given,
+CM1,Mathématiques,M-CM1-N07,6,24,24,24,0,0,0,0,Ouvert en test,2 · 4,place.digits,
+CM1,Mathématiques,M-CM1-N08,6,24,24,24,0,0,0,0,Ouvert en test,3 · 4,axis.number · cards.order,
+CM1,Mathématiques,M-CM1-N09,6,24,24,24,0,0,0,0,Ouvert en test,4,place.digits,
+CM1,Mathématiques,M-CM1-N11,6,24,24,24,0,0,0,0,Ouvert en test,4,direct.data,
+CM1,Mathématiques,M-CM1-N12,6,24,24,24,0,0,0,0,Ouvert en test,4,ribbons.pieces,
+CM1,Mathématiques,M-CM1-P01,6,24,24,24,0,24,24,0,Ouvert en test,4,direct.story,bars.model
+CM1,Mathématiques,M-CM1-P02,6,24,24,24,0,24,24,0,Ouvert en test,4,direct.story,bars.model
+CM1,Mathématiques,M-CM1-P03,6,24,24,24,0,0,0,0,Ouvert en test,4,table.ratio,
+CM1,Mathématiques,M-CM1-P04,6,24,24,24,0,0,0,0,Ouvert en test,4,direct.data,
+CM1,Mathématiques,M-CM1-P05,6,24,24,24,0,24,24,0,Ouvert en test,4,direct.story,bars.model
+CM1,Mathématiques,M-CM1-P06,6,24,24,24,0,0,0,0,Ouvert en test,4,table.invoice,
+CM1,Mathématiques,M-CM1-P07,6,24,24,24,0,0,0,0,Ouvert en test,3,document.problem,
+CM1,Mathématiques,M-CM1-P08,6,24,24,24,0,0,0,0,Ouvert en test,4,axis.number,
+CM1,Mathématiques,M-CM1-P09,6,24,24,24,0,0,0,0,Ouvert en test,4,table.ratio,
+CM1,Lecture,R-CM1-C01,6,24,24,24,0,16,16,0,Ouvert en test,3,document.text,document.compare
+CM1,Lecture,R-CM1-C02,6,24,24,24,0,12,12,0,Ouvert en test,3,document.text,document.compare
+CM1,Lecture,R-CM1-C03,6,24,24,24,0,8,8,0,Ouvert en test,3,document.steps,document.compare
+CM1,Lecture,R-CM1-C04,6,24,24,24,0,8,8,0,Ouvert en test,3,document.text,document.compare
+CM1,Lecture,R-CM1-C05,6,24,24,24,0,16,16,0,Ouvert en test,3,document.text,document.compare
+CM1,Lecture,R-CM1-C06,6,24,24,24,0,16,16,0,Ouvert en test,3,document.text,document.compare
+CM1,Lecture,R-CM1-C07,6,24,24,24,0,8,8,0,Ouvert en test,3,document.text,document.compare
+CM1,Lecture,R-CM1-C08,6,24,24,24,0,12,12,0,Ouvert en test,3,document.text,document.compare
+CM1,Lecture,R-CM1-C10,6,24,24,24,0,0,0,0,Ouvert en test,3,map.plan,
+CM1,Lecture,R-CM1-D01,6,24,24,24,0,8,8,0,Ouvert en test,3,direct.decoding,document.compare
+CM1,Lecture,R-CM1-D02,6,24,24,24,0,12,12,0,Ouvert en test,3,direct.decoding,document.compare
+CM1,Lecture,R-CM1-F01,6,24,24,24,0,12,12,0,Ouvert en test,3,document.phrasing,document.compare
+CM1,Lecture,R-CM1-F02,6,24,24,24,0,4,4,0,Ouvert en test,3,document.phrasing,document.compare
+CM1,Lecture,R-CM1-F03,6,24,24,24,0,12,12,0,Ouvert en test,3,document.phrasing,document.compare
+CM1,Lecture,R-CM1-L01,6,24,24,24,0,8,8,0,Ouvert en test,3,document.words,document.compare
+CM1,Lecture,R-CM1-L02,6,24,24,24,0,12,12,0,Ouvert en test,3,document.words,document.compare
+CM1,Lecture,R-CM1-L03,6,24,24,24,0,12,12,0,Ouvert en test,3,document.words,document.compare
+CM1,Lecture,R-CM1-L04,6,24,24,24,0,8,8,0,Ouvert en test,3,document.links,document.compare
+CM1,Lecture,R-CM1-L05,6,24,24,24,0,8,8,0,Ouvert en test,3,document.links,document.compare
+CM1,Lecture,R-CM1-L06,6,24,24,24,0,16,16,0,Ouvert en test,3,document.evidence,document.compare
+CM1,Lecture,R-CM1-T01,6,24,24,24,0,8,8,0,Ouvert en test,3,document.letter,document.compare
+CM1,Lecture,R-CM1-T02,6,24,24,24,0,12,12,0,Ouvert en test,3,document.index,document.compare
+CM1,Lecture,R-CM1-T03,6,24,24,24,0,0,0,0,Ouvert en test,3,table.data,
+CM1,Lecture,R-CM1-T04,6,24,24,24,0,8,8,0,Ouvert en test,3,map.diagram,document.compare
+CM1,Lecture,R-CM1-T05,6,24,24,24,0,0,0,0,Ouvert en test,3,picture.model,
+CM1,Lecture,R-CM1-T06,6,24,24,24,0,8,8,0,Ouvert en test,3,document.evidence,document.compare
+CM1,Lecture,R-CM1-T07,6,24,24,24,0,12,12,0,Ouvert en test,3,document.index,document.compare
+CM1,Lecture,R-CM1-T08,6,24,24,24,0,16,16,0,Ouvert en test,3,document.letter,document.compare
+CM1,Lecture,R-CM1-T09,6,24,24,24,0,0,0,0,Ouvert en test,3,picture.model,
+CM1,Lecture,R-CM1-T10,6,24,24,24,0,16,16,0,Ouvert en test,3,document.text,document.compare
+CM1,Pensée critique,CT-CM1-A01,6,24,24,24,0,48,48,0,Ouvert en test,3,document.evidence,picture.scene · table.data
+CM1,Pensée critique,CT-CM1-A02,6,24,24,24,0,24,24,0,Ouvert en test,3,document.evidence,table.data
+CM1,Pensée critique,CT-CM1-A03,6,24,24,24,0,48,48,0,Ouvert en test,3,document.compare,picture.scene · table.data
+CM1,Pensée critique,CT-CM1-A04,6,24,24,24,0,48,48,0,Ouvert en test,3,document.compare,picture.scene · table.data
+CM1,Pensée critique,CT-CM1-C01,6,24,24,24,0,24,24,0,Ouvert en test,3,document.links,table.data
+CM1,Pensée critique,CT-CM1-C02,6,24,24,24,0,24,24,0,Ouvert en test,3,document.links,table.data
+CM1,Pensée critique,CT-CM1-I01,6,24,24,24,0,48,48,0,Ouvert en test,3,document.compare,picture.scene · table.data
+CM1,Pensée critique,CT-CM1-I02,6,24,24,24,0,48,48,0,Ouvert en test,3,document.compare,picture.scene · table.data
+CM1,Pensée critique,CT-CM1-I03,6,24,24,24,0,48,48,0,Ouvert en test,3,document.compare,picture.scene · table.data
+CM1,Pensée critique,CT-CM1-L01,6,24,24,24,0,32,32,0,Ouvert en test,3,document.links,document.compare · document.evidence · table.data
+CM1,Pensée critique,CT-CM1-L02,6,24,24,24,0,24,24,0,Ouvert en test,3,document.evidence,table.data
+CM1,Pensée critique,CT-CM1-L03,6,24,24,24,0,24,24,0,Ouvert en test,3,document.evidence,table.data
+CM1,Pensée critique,CT-CM1-O01,6,24,24,24,0,24,24,0,Ouvert en test,3,picture.scene,table.data
+CM1,Pensée critique,CT-CM1-O02,6,24,24,24,0,0,0,0,Ouvert en test,3,chart.legend,
+CM1,Pensée critique,CT-CM1-O03,6,24,24,24,0,24,24,0,Ouvert en test,3,table.data,picture.scene
+CM2,Mathématiques,M-CM2-C01,6,24,24,24,0,0,0,0,Ouvert en test,4,direct.data,
+CM2,Mathématiques,M-CM2-C02,6,24,24,24,0,0,0,0,Ouvert en test,4,direct.data,
+CM2,Mathématiques,M-CM2-C03,6,24,24,24,0,0,0,0,Ouvert en test,4,direct.data,
+CM2,Mathématiques,M-CM2-C04,6,24,24,24,0,0,0,24,Ouvert en test,4,direct.expression,
+CM2,Mathématiques,M-CM2-C05,6,24,24,24,0,24,24,0,Ouvert en test,4,direct.fraction,ribbons.whole
+CM2,Mathématiques,M-CM2-C06,6,24,24,24,0,0,0,24,Ouvert en test,4,ribbons.model,
+CM2,Mathématiques,M-CM2-C07,6,24,24,24,0,0,0,24,Ouvert en test,4,direct.expression,
+CM2,Mathématiques,M-CM2-C08,6,24,24,24,0,0,0,24,Ouvert en test,2 · 4,direct.expression,
+CM2,Mathématiques,M-CM2-C09,6,24,24,24,0,0,0,24,Ouvert en test,4,direct.expression,
+CM2,Mathématiques,M-CM2-G01,6,24,24,24,0,0,0,0,Ouvert en test,4,geometry.plane,
+CM2,Mathématiques,M-CM2-G02,6,24,24,24,0,0,0,0,Ouvert en test,4,geometry.plane,
+CM2,Mathématiques,M-CM2-G03,6,24,24,24,0,0,0,0,Ouvert en test,3 · 4,geometry.plane,
+CM2,Mathématiques,M-CM2-G04,6,24,24,24,0,0,0,0,Ouvert en test,4,geometry.plane,
+CM2,Mathématiques,M-CM2-G05,6,24,24,24,0,0,0,0,Ouvert en test,4,geometry.transform,
+CM2,Mathématiques,M-CM2-G06,6,24,24,24,0,0,0,0,Ouvert en test,4,geometry.transform,
+CM2,Mathématiques,M-CM2-G07,6,24,24,24,0,0,0,0,Ouvert en test,4,solid.diagram,
+CM2,Mathématiques,M-CM2-G08,6,24,24,24,0,0,0,0,Ouvert en test,4,chart.timeline,
+CM2,Mathématiques,M-CM2-G09,6,24,24,24,0,0,0,0,Ouvert en test,4,chart.sectors,
+CM2,Mathématiques,M-CM2-G10,6,24,24,24,0,0,0,0,Ouvert en test,4,table.data,
+CM2,Mathématiques,M-CM2-G11,6,24,24,24,0,0,0,0,Ouvert en test,4,table.data,
+CM2,Mathématiques,M-CM2-G12,6,24,24,24,0,0,0,0,Ouvert en test,4,table.outcomes,
+CM2,Mathématiques,M-CM2-G13,6,24,24,24,0,0,0,0,Ouvert en test,2 · 3,chart.wheel · picture.bag,
+CM2,Mathématiques,M-CM2-G14,6,24,24,24,0,0,0,0,Ouvert en test,4,geometry.lengths,
+CM2,Mathématiques,M-CM2-G15,6,24,24,24,0,0,0,0,Ouvert en test,3 · 4,solid.net,
+CM2,Mathématiques,M-CM2-G16,6,24,24,24,0,0,0,0,Ouvert en test,4,solid.net,
+CM2,Mathématiques,M-CM2-G17,6,24,24,24,0,0,0,0,Ouvert en test,4,table.data,
+CM2,Mathématiques,M-CM2-M01,6,24,24,24,0,0,0,0,Ouvert en test,4,place.units,
+CM2,Mathématiques,M-CM2-M02,6,24,24,24,0,0,0,0,Ouvert en test,2 · 4,calendar.months,
+CM2,Mathématiques,M-CM2-M03,6,24,24,24,0,0,0,24,Ouvert en test,4,axis.duration,
+CM2,Mathématiques,M-CM2-M04,6,24,24,24,0,0,0,0,Ouvert en test,4,place.units,
+CM2,Mathématiques,M-CM2-M05,6,24,24,24,0,0,0,0,Ouvert en test,4,geometry.plane,
+CM2,Mathématiques,M-CM2-M06,6,24,24,24,0,0,0,0,Ouvert en test,4,geometry.plane,
+CM2,Mathématiques,M-CM2-M07,6,24,24,24,0,0,0,0,Ouvert en test,4,geometry.circle,
+CM2,Mathématiques,M-CM2-M08,6,24,24,24,0,0,0,0,Ouvert en test,4,geometry.plane,
+CM2,Mathématiques,M-CM2-M09,6,24,24,24,0,0,0,0,Ouvert en test,4,geometry.circle,
+CM2,Mathématiques,M-CM2-M10,6,24,24,24,0,0,0,0,Ouvert en test,4,geometry.plane,
+CM2,Mathématiques,M-CM2-M11,6,24,24,24,0,0,0,24,Ouvert en test,4,solid.diagram,
+CM2,Mathématiques,M-CM2-M12,6,24,24,24,0,0,0,24,Ouvert en test,4,solid.diagram,
+CM2,Mathématiques,M-CM2-M13,6,24,24,24,0,0,0,24,Ouvert en test,4,solid.diagram,
+CM2,Mathématiques,M-CM2-M14,6,24,24,24,0,0,0,0,Ouvert en test,4,solid.layers,
+CM2,Mathématiques,M-CM2-M15,6,24,24,24,0,0,0,24,Ouvert en test,4,solid.diagram,
+CM2,Mathématiques,M-CM2-M16,6,24,24,24,0,0,0,24,Ouvert en test,4,solid.diagram,
+CM2,Mathématiques,M-CM2-N01,6,24,24,24,0,0,0,0,Ouvert en test,3 · 4,place.digits,
+CM2,Mathématiques,M-CM2-N02,6,24,24,24,0,0,0,0,Ouvert en test,3 · 4,axis.number,
+CM2,Mathématiques,M-CM2-N03,6,24,24,24,0,0,0,0,Ouvert en test,4,geometry.circle · geometry.hundred · ribbons.whole,
+CM2,Mathématiques,M-CM2-N04,6,24,24,24,0,24,24,0,Ouvert en test,4,direct.data,place.digits
+CM2,Mathématiques,M-CM2-N05,6,24,24,24,0,0,0,0,Ouvert en test,3 · 4,direct.data,
+CM2,Mathématiques,M-CM2-N06,6,24,24,24,0,0,0,0,Ouvert en test,4,axis.number,
+CM2,Mathématiques,M-CM2-P01,6,24,24,24,0,0,0,0,Ouvert en test,4,table.ratio,
+CM2,Mathématiques,M-CM2-P02,6,24,24,24,0,24,24,0,Ouvert en test,4,direct.story,bars.model
+CM2,Mathématiques,M-CM2-P03,6,24,24,24,0,24,24,0,Ouvert en test,4,direct.data,geometry.hundred
+CM2,Mathématiques,M-CM2-P04,6,24,24,24,0,0,0,0,Ouvert en test,4,direct.data · table.invoice,
+CM2,Mathématiques,M-CM2-P05,6,24,24,24,0,0,0,0,Ouvert en test,3 · 4,direct.data,
+CM2,Mathématiques,M-CM2-P06,6,24,24,24,0,0,0,0,Ouvert en test,4,direct.data,
+CM2,Mathématiques,M-CM2-P07,6,24,24,24,0,0,0,0,Ouvert en test,4,table.invoice,
+CM2,Mathématiques,M-CM2-P08,6,24,24,24,0,0,0,0,Ouvert en test,4,map.scale,
+CM2,Mathématiques,M-CM2-P09,6,24,24,24,0,0,0,0,Ouvert en test,4,table.ratio,
+CM2,Mathématiques,M-CM2-P10,6,24,24,24,0,0,0,0,Ouvert en test,4,direct.data,
+CM2,Mathématiques,M-CM2-P11,6,24,24,24,0,0,0,0,Ouvert en test,4,direct.data,
+CM2,Mathématiques,M-CM2-P12,6,24,24,24,0,0,0,0,Ouvert en test,4,document.problem,
+CM2,Mathématiques,M-CM2-P13,6,24,24,24,0,0,0,0,Ouvert en test,4,table.ratio,
+CM2,Lecture,R-CM2-C01,6,24,24,24,0,8,8,0,Ouvert en test,3,document.text,document.compare
+CM2,Lecture,R-CM2-C02,6,24,24,24,0,16,16,0,Ouvert en test,3,document.speech,document.compare
+CM2,Lecture,R-CM2-C03,6,24,24,24,0,12,12,0,Ouvert en test,3,document.evidence,document.compare
+CM2,Lecture,R-CM2-C04,6,24,24,24,0,16,16,0,Ouvert en test,3,document.evidence,document.compare
+CM2,Lecture,R-CM2-C05,6,24,24,24,0,16,16,0,Ouvert en test,3,document.evidence,document.compare
+CM2,Lecture,R-CM2-C06,6,24,24,24,0,8,8,0,Ouvert en test,3,document.evidence,document.compare
+CM2,Lecture,R-CM2-C07,6,24,24,24,0,12,12,0,Ouvert en test,3,document.text,document.compare
+CM2,Lecture,R-CM2-C08,6,24,24,24,0,12,12,0,Ouvert en test,3,document.text,document.compare
+CM2,Lecture,R-CM2-C09,6,24,24,24,0,12,12,0,Ouvert en test,3,document.text,document.compare
+CM2,Lecture,R-CM2-C10,6,24,24,24,0,12,12,0,Ouvert en test,3,document.evidence,document.compare
+CM2,Lecture,R-CM2-C11,6,24,24,24,0,12,12,0,Ouvert en test,3,document.text,document.compare
+CM2,Lecture,R-CM2-D01,6,24,24,24,0,8,8,0,Ouvert en test,3,direct.decoding,document.compare
+CM2,Lecture,R-CM2-D02,6,24,24,24,0,8,8,0,Ouvert en test,3,direct.decoding,document.compare
+CM2,Lecture,R-CM2-F01,6,24,24,24,0,12,12,0,Ouvert en test,3,document.phrasing,document.compare
+CM2,Lecture,R-CM2-F02,6,24,24,24,0,12,12,0,Ouvert en test,3,document.phrasing,document.compare
+CM2,Lecture,R-CM2-F03,6,24,24,24,0,8,8,0,Ouvert en test,3,document.phrasing,document.compare
+CM2,Lecture,R-CM2-L01,6,24,24,24,0,12,12,0,Ouvert en test,3,document.words,document.compare
+CM2,Lecture,R-CM2-L02,6,24,24,24,0,12,12,0,Ouvert en test,3,document.words,document.compare
+CM2,Lecture,R-CM2-L03,6,24,24,24,0,12,12,0,Ouvert en test,3,document.links,document.compare
+CM2,Lecture,R-CM2-L04,6,24,24,24,0,16,16,0,Ouvert en test,3,document.steps,document.compare
+CM2,Lecture,R-CM2-L05,6,24,24,24,0,12,12,0,Ouvert en test,3,document.links,document.compare · document.portraits
+CM2,Lecture,R-CM2-L06,6,24,24,24,0,4,4,0,Ouvert en test,3,document.evidence,document.compare
+CM2,Lecture,R-CM2-T01,6,24,24,24,0,12,12,0,Ouvert en test,3,document.index,document.compare
+CM2,Lecture,R-CM2-T02,6,24,24,24,0,0,0,0,Ouvert en test,3,table.data,
+CM2,Lecture,R-CM2-T03,6,24,24,24,0,8,8,0,Ouvert en test,3,map.diagram,document.compare
+CM2,Lecture,R-CM2-T04,6,24,24,24,0,8,8,0,Ouvert en test,3,document.index,document.compare
+CM2,Lecture,R-CM2-T05,6,24,24,24,0,12,12,0,Ouvert en test,3,document.index,document.compare
+CM2,Lecture,R-CM2-T06,6,24,24,24,0,12,12,0,Ouvert en test,3,document.letter,document.compare
+CM2,Lecture,R-CM2-T07,6,24,24,24,0,8,8,0,Ouvert en test,3,document.index,document.compare
+CM2,Lecture,R-CM2-T08,6,24,24,24,0,12,12,0,Ouvert en test,3,document.index,document.compare
+CM2,Lecture,R-CM2-T09,6,24,24,24,0,8,8,0,Ouvert en test,3,document.index,document.compare
+CM2,Pensée critique,CT-CM2-A01,6,24,24,24,0,48,48,0,Ouvert en test,3,document.compare,picture.scene · table.data
+CM2,Pensée critique,CT-CM2-A02,6,24,24,24,0,24,24,0,Ouvert en test,3,document.evidence,table.data
+CM2,Pensée critique,CT-CM2-A03,6,24,24,24,0,24,24,0,Ouvert en test,3,document.evidence,table.data
+CM2,Pensée critique,CT-CM2-A04,6,24,24,24,0,48,48,0,Ouvert en test,3,document.evidence,picture.scene · table.data
+CM2,Pensée critique,CT-CM2-A05,6,24,24,24,0,48,48,0,Ouvert en test,3,document.evidence,picture.scene · table.data
+CM2,Pensée critique,CT-CM2-C01,6,24,24,24,0,24,24,0,Ouvert en test,3,document.links,table.data
+CM2,Pensée critique,CT-CM2-C02,6,24,24,24,0,24,24,0,Ouvert en test,3,document.links,table.data
+CM2,Pensée critique,CT-CM2-I01,6,24,24,24,0,48,48,0,Ouvert en test,3,document.compare,picture.scene · table.data
+CM2,Pensée critique,CT-CM2-I02,6,24,24,24,0,48,48,0,Ouvert en test,3,document.compare,picture.scene · table.data
+CM2,Pensée critique,CT-CM2-I03,6,24,24,24,0,48,48,0,Ouvert en test,3,document.links,picture.scene · table.data
+CM2,Pensée critique,CT-CM2-L01,6,24,24,24,0,48,48,0,Ouvert en test,3,document.links,picture.scene · table.data
+CM2,Pensée critique,CT-CM2-L02,6,24,24,24,0,24,24,0,Ouvert en test,3,document.links,table.data
+CM2,Pensée critique,CT-CM2-L03,6,24,24,24,0,24,24,0,Ouvert en test,3,document.evidence,table.data
+CM2,Pensée critique,CT-CM2-L04,6,24,24,24,0,24,24,0,Ouvert en test,3,document.evidence,table.data
+CM2,Pensée critique,CT-CM2-O01,6,24,24,24,0,48,48,0,Ouvert en test,3,document.compare,picture.scene · table.data
+CM2,Pensée critique,CT-CM2-O02,6,24,24,24,0,24,24,0,Ouvert en test,3,table.data,picture.scene
+CM2,Pensée critique,CT-CM2-O03,6,24,24,24,0,0,0,0,Ouvert en test,3,table.data,

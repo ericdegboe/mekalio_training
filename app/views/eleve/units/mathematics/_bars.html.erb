@@ -1,0 +1,41 @@
+<% if (source = figure.original) %>
+  <div data-bar-source="<%= source.display %>">
+    <%= render "eleve/units/mathematics/#{source.partial}", figure: source, stage: 0,
+      marks: source.marks([]), actions: {}, example: nil %>
+  </div>
+<% elsif figure.table && (stage.positive? || figure.needs_data?) %>
+  <%= render "eleve/units/mathematics/givens", figure: figure, stage: stage, example: example %>
+<% end %>
+<% if example && figure.template == "two_parts" %>
+  <%= render "eleve/units/mathematics/worked_parts", stage: stage,
+    material: MekaV2::Pupil::Mathematics::WorkedMaterial.new(figure, example.answers, stage) %>
+<% elsif example %>
+  <% diagram = MekaV2::Pupil::Mathematics::WorkedBands.new(figure, example, stage) %>
+  <div class="math-strips worked-bands" data-model="<%= diagram.model %>">
+    <% diagram.strips.each do |strip| %>
+      <%= render "eleve/units/mathematics/strip", strip: strip, aligned: true %>
+    <% end %>
+  </div>
+<% end %>
+<% if marks %>
+  <% labelled = figure.labels.any? %>
+  <% if labelled %>
+    <div class="math-tags" role="group" aria-label="Étiquettes du problème">
+      <% marks.tags.each do |index, value| %>
+        <%= pupil_material_action(actions[index], "math-tag", pressed: marks.picked == index) { value } %>
+      <% end %>
+    </div>
+  <% end %>
+  <% figure.names.each_with_index do |name, row| %>
+    <div class="math-bar">
+      <b><%= name %></b>
+      <% figure.class::TICKS.times do |col| %>
+        <% i = row * figure.class::TICKS + col %>
+        <%= pupil_material_action(actions[i], class_names("math-stroke", "is-marked": marks.marked?(i)), pressed: marks.marked?(i)) do %>
+          <% if labelled && (note = marks.notes[i]) %><b class="math-note"><%= note %></b><% end %>
+          <span aria-hidden="true"></span>
+        <% end %>
+      <% end %>
+    </div>
+  <% end %>
+<% end %>

@@ -1,0 +1,30 @@
+<div class="number-pad" data-number-pad <%= "data-compact" if @support.mathematics? %> role="group" aria-label="Pavé de calcul" hidden>
+  <div class="number-pad-digits">
+    <% [1, 2, 3, 4, 5, :delete, 6, 7, 8, 9, 0, :enter].each do |key| %>
+      <% if key == :delete %>
+        <button type="button" data-key="delete" aria-label="Effacer un caractère">
+          <svg width="24" height="24" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M8 5H20Q22 5 22 7V17Q22 19 20 19H8L2 12Z M12 9.5L17 14.5M12 14.5L17 9.5"/>
+          </svg>
+        </button>
+      <% elsif key == :enter %>
+        <button type="button" data-key="enter" aria-label="Ligne suivante">
+          <svg width="24" height="24" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 5v9H4m5-5-5 5 5 5"/>
+          </svg>
+          <%= lucide_icon("check", size: 24) %>
+        </button>
+      <% else %>
+        <button type="button" data-key="<%= key %>"><%= key %></button>
+      <% end %>
+    <% end %>
+  </div>
+  <div class="number-pad-operators">
+    <% if @support.mathematics? %>
+      <button type="button" data-key="," aria-label="Virgule">,</button>
+    <% end %>
+    <% { "+" => "Plus", "−" => "Moins", "×" => "Fois", "÷" => "Divisé par", "=" => "Égale" }.each do |key, label| %>
+      <button type="button" data-key="<%= key %>" aria-label="<%= label %>"><%= key %></button>
+    <% end %>
+  </div>
+</div>

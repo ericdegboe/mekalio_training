@@ -1,0 +1,26 @@
+<ol class="evidence-lines">
+  <% marks.sentences.each do |phrase| %><li><%= phrase %></li><% end %>
+</ol>
+<table class="evidence-grid">
+  <thead>
+    <tr>
+      <th scope="col">Phrase</th>
+      <% marks.sentences.each_index do |index| %><th scope="col"><%= index + 1 %></th><% end %>
+    </tr>
+  </thead>
+  <tbody>
+    <% marks.rows.each_with_index do |row, i| %>
+      <tr>
+        <th scope="row"><%= marks.headings.fetch(i) %></th>
+        <% row.each do |position, _| %>
+          <% selected = marks.marked?(position) %>
+          <td data-reading-position="<%= position %>">
+            <%= pupil_material_action(actions[position], "reading-token", pressed: selected) do %>
+              <%= lucide_icon("x") if selected %>
+            <% end %>
+          </td>
+        <% end %>
+      </tr>
+    <% end %>
+  </tbody>
+</table>

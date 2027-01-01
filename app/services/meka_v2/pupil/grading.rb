@@ -7,6 +7,7 @@ module MekaV2
       module_function
 
       def grade(payload, answer)
+        payload = AnswerUnits.for_grading(payload, answer)
         fields = payload.fetch("interaction").fetch("fields")
         normalised = answer.dup
         fields.each do |field|

@@ -1,0 +1,18 @@
+<div class="pattern-rows" style="--pattern-length: <%= table.columns.size - 1 %>">
+  <% table.rows.each_with_index do |row, line| %>
+    <div class="pattern-row">
+      <% row.each_index do |column| %>
+        <% index = line * table.columns.size + column %>
+        <% focus = example&.cell_clue?(table, line, column, stage) %>
+        <div class="<%= class_names("worksheet-cell", "worksheet-clue": focus) %>">
+          <%= notebook_target(marks, actions, index) do %>
+            <%= notebook_pattern_item(sequences, table, index) %>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+  <% end %>
+</div>
+<% if marks&.arrange? %>
+  <%= notebook_arrangement(marks) { |index| notebook_pattern_item(sequences, table, index) } %>
+<% end %>

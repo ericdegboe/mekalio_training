@@ -1,0 +1,6 @@
+<% if figure.show_data_on_stage?(stage) %>
+  <%= render "eleve/units/mathematics/givens", figure: figure, example: example, stage: stage %>
+<% end %>
+<% figure.sheets(stage, example, marks).each do |sketch| %>
+  <%= render "eleve/units/mathematics/sketch", sketch: sketch, actions: actions, description: figure.description %>
+<% end %>

@@ -1,0 +1,16 @@
+<% index = 0 %>
+<p class="math-legend"><%= figure.legend %></p>
+<% figure.lines.each do |line| %>
+  <div class="<%= class_names("math-set", "worksheet-clue": example && (example.clue?(line.name, stage) || example.clue?(line.count, stage))) %>">
+    <b><%= line.name %></b>
+    <div class="math-objects">
+      <% line.count.times do |j| %>
+        <%= notebook_target(marks, actions, index) do %>
+          <%= render "eleve/units/mathematics/counters", count: 1, image: line.image %>
+          <% if stage > 1 %><b><%= figure.grouped? ? figure.values[2] : j + 1 %></b><% end %>
+        <% end %>
+        <% index += 1 %>
+      <% end %>
+    </div>
+  </div>
+<% end %>

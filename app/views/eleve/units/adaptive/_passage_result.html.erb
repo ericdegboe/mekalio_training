@@ -1,0 +1,17 @@
+<% page.fields.each do |field| %>
+  <div class="passage-result" data-reading-result>
+    <% if page.pair? %><strong><%= pupil_text(page.field_label(field)) %></strong><% end %>
+    <% example.positions(field).each do |index| %>
+      <div>
+        <% if page.numbered? || (page.ink? && field["options"][index].start_with?("Carte ")) %>
+          <span class="reading-index"><%= field["options"].fetch(index) %></span>
+        <% end %>
+        <% if page.print_cards? %>
+          <%= render "eleve/units/adaptive/print_card", page: page, field: field, index: index %>
+        <% else %>
+          <%= pupil_text(field["options"].fetch(index)) %>
+        <% end %>
+      </div>
+    <% end %>
+  </div>
+<% end %>

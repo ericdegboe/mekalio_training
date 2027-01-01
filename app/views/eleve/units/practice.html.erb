@@ -1,6 +1,19 @@
-<%= render layout: "navigation", locals: { unit: @unit } do %>
-  <%= link_to eleve_unit_path(@unit), class: "pupil-icon-button", aria: { label: "Revoir la leçon" }, title: "Revoir la leçon" do %>
-    <%= lucide_icon("book-open", size: 20) %>
+<% if pupil_notebook? %>
+  <% content_for :title, @support.notebook_page.title %>
+  <% content_for :practice_bar do %>
+    <%= link_to pupil_category_path(@unit), class: "pupil-icon-button pupil-heading-back", aria: { label: "Retour aux exercices" } do %>
+      <%= lucide_icon("arrow-left", size: 21) %>
+    <% end %>
+    <h1><%= @unit.grade_level.code %> · <%= pupil_subjects.fetch(@unit.subject).first %></h1>
+    <%= link_to eleve_unit_path(@unit), class: "pupil-icon-button notebook-lesson", aria: { label: "Revoir la leçon" }, title: "Revoir la leçon" do %>
+      <%= lucide_icon("book-open", size: 20) %><span>Leçon</span>
+    <% end %>
+  <% end %>
+<% else %>
+  <%= render layout: "navigation", locals: { unit: @unit } do %>
+    <%= link_to eleve_unit_path(@unit), class: "pupil-icon-button", aria: { label: "Revoir la leçon" }, title: "Revoir la leçon" do %>
+      <%= lucide_icon("book-open", size: 20) %>
+    <% end %>
   <% end %>
 <% end %>
 <%= render "oral", unit: @unit %>
@@ -11,13 +24,13 @@
     <%= spoken_block "Tu peux continuer avec un autre exercice." %>
     <%= button_to "Continuer", advance_eleve_unit_path(@unit), params: { turn: @study.turn_token }, class: "pupil-primary" %>
   </section>
-<% elsif %w[exercise proof].include?(@study.phase) && @task.weighing? && @board["drawings"].empty? %>
+<% elsif @study.answering? && !@support&.mathematics? && @task.weighing? && @board["drawings"].empty? %>
   <section class="pupil-surface pupil-summary">
     <%= render "series", progress: @progress %>
     <h2>La balance ne s’affiche pas.</h2>
     <%= link_to "Réessayer", practice_eleve_unit_path(@unit), class: "pupil-secondary" %>
   </section>
-<% elsif %w[exercise proof].include?(@study.phase) %>
+<% elsif @study.answering? %>
   <article class="<%= class_names("pupil-surface pupil-exercise", "pupil-listening": @task.listening) %>">
     <%= render "series", progress: @progress %>
     <% if @support %>
@@ -56,6 +69,9 @@
     <% if @support && @study.phase == "demonstration" && @steps.present? %>
       <%= render "eleve/units/adaptive/demonstration", steps: @steps, automatic: profile.auto_read? %>
     <% else %>
+      <% if pupil_notebook? && @study.phase == "summary" && @submission %>
+        <%= render "eleve/units/adaptive/#{@support.kind}", support: @support %>
+      <% end %>
       <% @guidance.each_with_index do |sentence, i| %>
         <%= spoken_block sentence, automatic: profile.auto_read? && i.zero? %>
       <% end %>
@@ -69,4 +85,4 @@
     <% end %>
   </section>
 <% end %>
-<%= render "skip", unit: @unit, next_unit: @next_unit %>
+<%= render "skip", unit: @unit, next_unit: @next_unit unless @study.phase == "demonstration" %>

@@ -1,0 +1,20 @@
+<% page = support.notebook_page %>
+<% stage = support.study.phase == "summary" ? 3 : local_assigns.fetch(:frame, 0) %>
+<div class="decoding-material reading-page" data-decoding-stage="<%= stage %>">
+  <% if stage < 2 %>
+    <% if (context = stage.zero? ? page.context_line : page.scene.presence) %><p class="decoding-scene"><%= pupil_text(context) %></p><% end %>
+    <% marks = support.workspace if stage.zero? %>
+    <% unless marks&.shows_source? %>
+      <%= render "eleve/units/adaptive/reading_passage", passage: page.passage %>
+    <% end %>
+    <% if stage.zero? %>
+      <% actions = @decision ? {} : support.controls.map(&:first).zip(support.actions).to_h %>
+      <% if marks %>
+        <%= render "eleve/units/adaptive/reading_workspace", marks: marks, support: support, actions: actions %>
+      <% end %>
+      <%= render "eleve/units/adaptive/support_switches", support: support, actions: actions %>
+    <% end %>
+  <% else %>
+    <%= render "eleve/units/adaptive/reading_demonstration", page: page, example: support.worked_example, stage: stage %>
+  <% end %>
+</div>

@@ -1,8 +1,10 @@
 require "test_helper"
 require_relative "../support/pupil_voice_helpers"
+require_relative "../support/reader_fixture"
 
 class EleveAstraTest < ActionDispatch::IntegrationTest
   include PupilVoiceHelpers
+  include ReaderFixture
   PASSWORD = "Essai local des planches 2026"
 
   setup do
@@ -57,8 +59,8 @@ class EleveAstraTest < ActionDispatch::IntegrationTest
     assert_equal 2, study.errors_count
   end
 
-  test "a clock hides the numerical trial only while searching for a start or end time" do
-    study = open_sheet("M-CE2-M05", "M-CE2-M05-INSTANT1")
+  test "the original local clock hides the numerical trial only while searching for a start or end time" do
+    study = open_sheet("M-CE2-M05", "M-CE2-M05-INSTANT1", reader: true)
     tool = -> { JSON.parse(css_select("[data-local-tool]").sole["data-local-tool"]) }
     assert tool.call.fetch("dial_only")
     assert_equal %w[h min s], css_select(".pupil-answer-unit").map(&:text)
@@ -74,8 +76,8 @@ class EleveAstraTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "compass trials are bounded, have their own undo history and never submit an answer" do
-    study = open_sheet("M-CM2-G14", "M-CM2-G14-LIMITE1")
+  test "legacy reader compass trials are bounded, have their own undo history and never submit an answer" do
+    study = open_sheet("M-CM2-G14", "M-CM2-G14-LIMITE1", reader: true)
     path = gesture_eleve_unit_path(study.curriculum_unit)
     assert_select ".pupil-field-hint", text: "Écris ici la longueur que tu as trouvée."
     position = css_select(".pupil-gesture-point input[name=position]").sole["value"]
@@ -110,13 +112,14 @@ class EleveAstraTest < ActionDispatch::IntegrationTest
     assert_equal 1, study.turns.count
   end
 
-  test "volume conversions keep their paper guide without bringing back writable grids" do
+  test "volume conversions show the editable conversion grid, separate from the graded answer" do
     study = open_sheet("M-CM1-M08", "M-CM1-M08-MIL1")
     %w[MIL1 MIL2].each do |suffix|
       study.update!(exercise: study.curriculum_unit.exercises.find_by!(code: "M-CM1-M08-#{suffix}"))
       get practice_eleve_unit_path(study.curriculum_unit)
-      assert_select ".pupil-paper-note", text: /conversion.*cahier.*ardoise/
-      assert_select ".pupil-gestures, .pupil-drawing, [data-inline-board], .pupil-exercise table", count: 0
+      assert_select ".math-rack", text: /m³.*dm³.*cm³/m
+      assert_select ".math-rack input[name^=answer]", count: 0
+      assert_select ".pupil-gestures, .pupil-drawing, [data-inline-board], [data-grading-form] table", count: 0
       assert_select "form[data-grading-form] input[name='answer[mesure]']", count: 1
     end
   end
@@ -134,11 +137,14 @@ class EleveAstraTest < ActionDispatch::IntegrationTest
       assert_response :success
       assert_select ".pupil-exercise table, .pupil-exercise img.pupil-drawing", count: 0
       task = MekaV2::Pupil::Task.new(study.presented_exercise, study: study)
-      context = MekaV2::Pupil::TurnContext.new(study, task, theme: "dark")
+      support = MekaV2::Pupil::AdaptiveSupport.for(task, study)
+      context = MekaV2::Pupil::TurnContext.new(study, task, theme: "light", support: support)
         .call(answer: nil, result: {}, repere: nil, mode: nil, threshold: 4).fetch(:visible_context)
       if code.include?("C05")
-        assert_select ".pupil-paper-note", text: /5 dixièmes.*unité supérieure.*ardoise/
-        assert_includes context, task.paper_note
+        convention = task.support.fetch("rows").first.last
+        assert_match(/5 dixièmes/, convention)
+        assert_select ".math-givens", text: /#{Regexp.escape(convention)}/
+        assert_includes context, convention
       else
         assert_select "[data-local-tool]", count: 1
         %w[A B].zip(variant.dig("payload", "source", "support", "rows", 0).last(2)).each do |key, expression|
@@ -265,7 +271,7 @@ class EleveAstraTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "paper notes agree with the tutor and keep a single graded form across attempts" do
+  test "number line graduations agree with the tutor and keep a single graded form across attempts" do
     study = open_sheet("M-CM2-N06", "M-CM2-N06-DIX1")
     2.times do |attempt|
       if attempt.positive?
@@ -273,37 +279,40 @@ class EleveAstraTest < ActionDispatch::IntegrationTest
         follow_redirect!
       end
       task = MekaV2::Pupil::Task.new(study.presented_exercise)
-      assert_select ".pupil-paper-note [data-speak-text]", text: /deux valeurs voisines.*cahier.*ardoise/, count: 1
+      assert_select ".math-axis", count: 1
+      assert_select ".math-givens", text: /Pas de la graduation/
+      support = MekaV2::Pupil::AdaptiveSupport.for(task, study)
       assert_select "[data-scratchpad], .pupil-draft, [data-draft-clear]", count: 0
       assert_select "[data-grading-form]", count: 1 do
         assert_select "input[name='answer[mesure]']", count: 1
         assert_select "input[type=submit][value='Vérifier']", count: 1
       end
-      context = MekaV2::Pupil::TurnContext.new(study, task, theme: "light")
+      context = MekaV2::Pupil::TurnContext.new(study, task, theme: "light", support: support)
         .call(answer: nil, result: {}, repere: nil, mode: nil, threshold: 3)
-      assert_includes context[:visible_context], task.paper_note
+      assert_includes context[:visible_context], "Pas de la graduation"
+      assert_includes context[:visible_context], support.description
       refute_match(/brouillon/i, [context[:visible_context], context[:outils_disponibles]].join)
     end
     submit(study, answer_for(study.presented_exercise))
     assert_equal "summary", study.phase
   end
 
-  test "paper replaces empty working tables without losing givens or disturbing other subjects" do
+  test "calculation paper and conversion grids replace empty source cells without losing givens or disturbing other subjects" do
     open_sheet("M-CE2-M01", "M-CE2-M01-SYMBOLE1")
-    assert_select ".pupil-statement h2", text: /Quelle unité.*140 \?/
-    assert_select ".pupil-statement", text: /Vérifie dans le tableau/, count: 0
-    assert_select ".pupil-paper-note", text: /tableau de conversion.*cahier.*ardoise/
+    assert_select ".worksheet-question", text: /Quelle unité.*140 \?/
+    assert_select ".worksheet-scene", text: /Vérifie dans le tableau/, count: 0
+    assert_select ".math-rack", text: /km.*hm.*dam.*dm.*cm.*mm/m
     assert_select "[data-pupil-table], .pupil-board", count: 0
     open_sheet("M-CE1-C10", "M-CE1-C10-COMPARER1")
-    assert_equal ["(42 − 16) + 5", "42 − (16 + 5)"], css_select("[data-pupil-table] td").map(&:text)
+    assert_equal ["(42 − 16) + 5", "42 − (16 + 5)"], css_select(".math-givens dd").map { |cell| cell.text.squish }
     open_sheet("M-CM2-N01", "M-CM2-N01-BUDGET2")
-    assert_select "[data-pupil-table] td", count: 4
+    assert_select ".math-givens dd", count: 4
     [["M-CE2-C01", "M-CE2-C01-CONTROLE1"], ["M-CE2-C03", "M-CE2-C03-AJOUT1"],
       ["R-CE1-L02", "R-CE1-L02-E01"], ["CT-CE1-O02", "CE1-CT-CROSSINGA"]].each do |unit, ref|
       open_sheet(unit, ref)
       assert_select ".pupil-paper-note, [data-scratchpad]", count: 0
       assert_select "[data-grading-form]", count: 1
-      assert_select "[data-pupil-table]", text: /Vérification A/ if ref.include?("CONTROLE")
+      assert_select ".math-givens", text: /Vérification A/ if ref.include?("CONTROLE")
     end
   end
 
@@ -332,16 +341,16 @@ class EleveAstraTest < ActionDispatch::IntegrationTest
       end
       source = study.presented_exercise.payload.dig("source", "support", "text")
       assert_select ".pupil-reading", count: 0
-      assert_select ".pupil-table table", count: 1 do
+      assert_select "table.notebook-table", count: 1 do
         assert_select "th[scope=col]", count: 4
         assert_select "th[scope=row]", count: 3
-        rows = css_select("tr").map { |tr| tr.css("th,td").map(&:text).join(" · ") }
-        assert_equal source, [css_select("caption").sole.text, *rows].join("\n")
+        rows = css_select("tr").map { |tr| tr.css("th,td").map { |cell| cell.text.squish }.join(" · ") }
+        assert_equal source, [css_select("caption").sole.text.squish, *rows].join("\n")
       end
     end
   end
 
-  test "reading models preserve all positions for the pupil and tutor if the SVG cannot be loaded" do
+  test "the SVG reader fallback preserves all positions for the pupil and tutor if the SVG cannot be loaded" do
     {
       "R-CE1-T04" => "Bol B · graine · graine · graine",
       "R-CE2-T03" => "En haut, de gauche à droite · les tomates · les oignons",
@@ -351,7 +360,7 @@ class EleveAstraTest < ActionDispatch::IntegrationTest
       "R-CM1-T09" => "bateau · fleur",
       "R-CM2-T03" => "Cour vers Kiosque"
     }.each do |code, description|
-      study = open_sheet(code, "#{code}-E01")
+      study = open_sheet(code, "#{code}-E01", reader: true)
       assert_select ".pupil-board img", count: 1 do |images|
         assert_includes images.first["alt"], description, code
       end
@@ -359,7 +368,7 @@ class EleveAstraTest < ActionDispatch::IntegrationTest
       card = study.exercise.dup
       card.provenance = card.provenance.except("blind_id")
       task = MekaV2::Pupil::Task.new(card)
-      backup = task.board(theme: "dark")
+      backup = task.board(theme: "light")
       assert_empty backup.fetch("drawings")
       assert backup["reading_figure"], code
       assert_includes backup.fetch("reading_alts").sole, description
@@ -389,7 +398,8 @@ class EleveAstraTest < ActionDispatch::IntegrationTest
       follow_redirect!
       assert_response :success
       assert_select "form[data-grading-form]", count: 1
-      assert_select ".pupil-board img", minimum: 1 if unit.start_with?("M-")
+      assert_select ".notebook-material.worksheet", count: 1
+      assert_includes response.body, retry_card.payload.dig("steps", 0, "scene").split.first
       submit(study, answer_for(retry_card))
       assert_equal "summary", study.phase
       assert_equal [original.id, peer.id].sort, study.completed_ids.sort
@@ -454,9 +464,9 @@ class EleveAstraTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "the CI drawing paths remain available before the browser module loads" do
+  test "the legacy CI drawing paths remain available before the browser module loads" do
     %w[R-CI-T02 R-CI-D02].each do |unit|
-      open_sheet(unit, "#{unit}-E01")
+      open_sheet(unit, "#{unit}-E01", reader: true)
       tiles = css_select(".pupil-tile")
       assert tiles.any?
       tiles.each do |tile|
@@ -498,9 +508,10 @@ class EleveAstraTest < ActionDispatch::IntegrationTest
     CurriculumUnit.find_by!(code: code)
   end
 
-  def open_sheet(code, reference)
+  def open_sheet(code, reference, reader: false)
     unit = import(code)
     exercise = unit.exercises.find_by!(code: reference)
+    unbound_reader_card(exercise) if reader
     study = @child.studies.create!(exercise: exercise, curriculum_unit: unit, seen_ids: [exercise.id])
     get practice_eleve_unit_path(unit)
     assert_response :success

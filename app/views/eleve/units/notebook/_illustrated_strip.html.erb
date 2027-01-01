@@ -1,0 +1,28 @@
+<% panels = page.illustrated_panels %>
+<div class="illustrated-strip" data-layout="<%= page.template %>" style="--panel-count: <%= panels.size %>">
+  <% panels.each_with_index do |panel, index| %>
+    <% focus = example&.panel_focus(page.table, index, stage) %>
+    <div class="illustrated-slot">
+      <%= notebook_target(marks, actions, index) do %>
+        <span class="illustrated-panel">
+          <span class="<%= class_names("illustrated-image", "worksheet-cell": example, "worksheet-clue": focus == :image) %>">
+            <%= pupil_illustration(panel.picture) %>
+          </span>
+          <span class="<%= class_names("illustrated-caption", "worksheet-cell": example, "worksheet-clue": focus == :caption) %>">
+            <% if panel.portrait %>
+              <%= image_tag eleve_artwork_path(panel.portrait), alt: "", width: 42, height: 42 %>
+            <% end %>
+            <span aria-hidden="true"><%= pupil_text(panel.caption) %></span>
+          </span>
+          <span class="pupil-visually-hidden"><%= pupil_text(page.table.rows.fetch(index).join(" · ")) %></span>
+        </span>
+      <% end %>
+    </div>
+  <% end %>
+</div>
+<% if marks&.arrange? %>
+  <%= notebook_arrangement(marks) do |index| %>
+    <%= pupil_illustration(panels.fetch(index).picture) %>
+    <span class="pupil-visually-hidden"><%= pupil_text(page.table.rows.fetch(index).join(" · ")) %></span>
+  <% end %>
+<% end %>

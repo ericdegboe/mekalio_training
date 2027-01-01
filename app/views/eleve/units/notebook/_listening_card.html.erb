@@ -1,0 +1,5 @@
+<% material = task.tiles(field) %>
+<% if material && material.dig("tiles", index, "kind") != "audio" %>
+  <%= render "eleve/units/reading_tile", material: material, index: index %>
+<% end %>
+<span><%= pupil_text(task.option_label(field, index)) %></span>

@@ -33,18 +33,32 @@ async function checkCard(page, card, theme, totals) {
     nodes.map(node => Number(node.dataset.stimulus.match(/\/ecouter\/(\d+)\?tour=/)[1])).sort((a, b) => a - b))
   assert.deepEqual(slots, Array.from({ length: card.slots }, (_, i) => i), name)
   totals.slots += slots.length
-  const tiles = page.locator(".pupil-tile[data-kind]:not([data-kind=audio])")
-  assert.equal(await tiles.locator("svg:not(.reading-direction)").count(), 0, name)
-  const pictures = await tiles.evaluateAll(nodes => nodes.map(tile => ({
-    src: tile.querySelector("img.reading-satin")?.getAttribute("src"),
-    presentation: tile.querySelector("img.reading-satin")?.dataset.presentation,
-    direction: tile.querySelector(".reading-direction polygon") ? tile.dataset.direction : null
-  })))
+  // The notebook may offer a separate set of markable cards above the response.
+  const tiles = page.locator("#exercise-response .pupil-tile[data-kind]:not([data-kind=audio])")
+  const pictures = await tiles.evaluateAll(nodes => nodes.map(tile => {
+    const image = tile.querySelector("img.reading-satin")
+    if (image) return {
+      src: image.getAttribute("src"), presentation: image.dataset.presentation,
+      direction: tile.querySelector(".reading-direction polygon") ? tile.dataset.direction : null
+    }
+    const drawing = tile.querySelector("svg")
+    const host = tile.closest(".pupil-material")
+    const data = JSON.parse(host.querySelector("script[data-exercise-material-target=input]").textContent)
+    const index = [...host.querySelectorAll(".reading-tile")].indexOf(tile)
+    return { drawing: drawing?.children.length && drawing.getBoundingClientRect().width ? data.tiles[index] : null }
+  }))
   assert.deepEqual(pictures, card.pictures, name)
-  assert.equal(await tiles.locator("img.reading-satin:visible").count(), pictures.length, name)
+  assert.equal(await tiles.locator("img.reading-satin:visible, svg:visible:not(.reading-direction)").count(), pictures.length, name)
   totals.pictures += pictures.length
-  totals.arrows += await page.locator(".reading-direction polygon:visible").count()
-  for (const width of [390, 768, 1280]) {
+  totals.arrows += await tiles.locator(".reading-direction polygon:visible").count()
+  const copies = page.locator(".listening-draft .pupil-tile[data-kind]")
+  if (await copies.count()) {
+    assert.equal(await copies.count(), pictures.length, name)
+    assert.deepEqual(await copies.evaluateAll(cards => cards.map(c => c.dataset.direction || null)),
+      pictures.map(p => p.direction || null), name)
+    assert.equal(await copies.locator(".pupil-static-arrow:visible").count(), pictures.filter(p => p.direction).length, name)
+  }
+  for (const width of [360, 390, 768, 1280]) {
     await page.setViewportSize({ width, height: 900 })
     await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))))
     const issues = await page.evaluate(() => {
@@ -111,7 +125,7 @@ async function main() {
       await page.getByLabel("Mot de passe").fill(input.password)
       await page.getByRole("button", { name: "Se connecter" }).click()
       await page.getByRole("button", { name: name + " · CI" }).click()
-      for (const theme of ["light", "dark"]) {
+      for (const theme of input.themes) {
         if (theme === "dark") await page.getByRole("button", { name: "Activer le thème sombre" }).click()
         for (const unit of input.units) {
           const card = unit.cards[index]

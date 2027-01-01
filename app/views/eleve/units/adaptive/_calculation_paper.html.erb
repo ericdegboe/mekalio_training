@@ -1,0 +1,15 @@
+<div class="calculation-paper" role="group" aria-label="Feuille de calcul">
+  <% if local_assigns[:ranks] %>
+    <div class="calculation-ranks">
+      <span>Dizaines et unités</span>
+      <abbr title="Dizaines">D</abbr>
+      <abbr title="Unités">U</abbr>
+    </div>
+  <% end %>
+  <% draft.lines.each_with_index do |line, index| %>
+    <%= text_field_tag "draft[]", line, id: "draft-line-#{index + 1}", form: "exercise-response",
+      maxlength: draft.class::WIDTH, autocomplete: "off", spellcheck: false, readonly: !!@decision,
+      data: { draft_line: index }, aria: { label: "Ligne #{index + 1} du brouillon" } %>
+  <% end %>
+</div>
+<div data-pad-slot></div>

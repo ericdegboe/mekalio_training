@@ -1,10 +1,12 @@
 require "test_helper"
+require_relative "../support/pupil_browser"
 require "capybara"
 require "open3"
 require_relative "../support/pupil_voice_helpers"
 
 class EleveVoiceTest < ActiveSupport::TestCase
   include Rails.application.routes.url_helpers
+  include PupilBrowser
   include PupilVoiceHelpers
 
   test "French listening cards and their retries keep each satin picture, choice and audio control usable in Chrome" do
@@ -28,15 +30,20 @@ class EleveVoiceTest < ActiveSupport::TestCase
 
       Capybara.server = :puma, { Silent: true }
       server = Capybara::Server.new(Rails.application, host: "127.0.0.1").boot
-      input = { port: server.port, email: family.email, password: password, playback: playback,
+      input = { port: server.port, themes: browser_themes, email: family.email, password: password, playback: playback,
         profiles: profiles.map(&:nickname), units: units }
       output, error, status = Open3.capture3("node", Rails.root.join("test/system/eleve_voice.cjs").to_s, stdin_data: input.to_json)
       assert status.success?, error.gsub(password, "[…]").first(3000)
       checks = JSON.parse(output)
       # All 72 listening exercises now have a safe retry, including the
       # 14 non-CI references whose prescribed seed was absent.
-      assert_equal [(72 + 72) * 6, (168 + 168) * 2, (299 + 299) * 2, (6 + 12) * 2],
-        checks.values_at("views", "pictures", "slots", "arrows")
+      cards = units.flat_map { |unit| unit.fetch(:cards) }.compact
+      assert_equal 144, cards.size
+      pictures = cards.flat_map { |card| card.fetch(:pictures) }
+      assert_equal 336, pictures.size
+      assert_equal 598, cards.sum { |card| card.fetch(:slots) }
+      expected = [cards.size * 4, pictures.size, 598, pictures.count { |picture| picture[:direction] }]
+      assert_equal expected.map { |n| n * browser_themes.size }, checks.values_at("views", "pictures", "slots", "arrows")
     end
   end
 
@@ -50,11 +57,11 @@ class EleveVoiceTest < ActiveSupport::TestCase
       material = task.tiles(field)
       next [] unless material
 
-      material.fetch("tiles").filter_map do |tile|
-        next if tile.fetch("kind") == "audio"
+      tiles = material.fetch("tiles").reject { |tile| tile.fetch("kind") == "audio" }
+      pictures = tiles.map { |tile| MekaV2::SatinLibrary.open.reading_ci(material.fetch("bank"), tile) }
+      next tiles.map { |tile| { drawing: tile } } unless pictures.all?
 
-        art = MekaV2::SatinLibrary.open.reading_ci(material.fetch("bank"), tile)
-        assert art, "#{exercise.code} #{study.analogue? ? 'retry' : 'original'} — #{tile}"
+      tiles.zip(pictures).map do |tile, art|
         entry = art.fetch(:entry)
         if tile["action"] == "dort"
           expected = { "jardin" => "dort-jardin", "terrasse" => "dort-terrasse" }.fetch(tile["setting"], "dort-natte")

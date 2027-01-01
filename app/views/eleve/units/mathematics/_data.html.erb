@@ -1,0 +1,36 @@
+<% material = MekaV2::Pupil::Mathematics::WorkedMaterial.new(figure, example.answers, stage) if example %>
+<% if material && figure.template == "communs" %>
+  <%= render "eleve/units/mathematics/worked_factors", material: material, figure: figure, stage: stage %>
+<% elsif material && figure.template == "tenths" %>
+  <p class="math-operation"><%= figure.values.first %></p>
+  <% material.tenths.each do |strip| %>
+    <%= render "eleve/units/mathematics/strip", strip: strip, aligned: true %>
+  <% end %>
+<% elsif (division = example&.division) %>
+  <%= render "eleve/units/mathematics/long_division", stage: stage, division: division %>
+<% elsif example && figure.display == "direct.story" && stage < 3 %>
+  <p class="worksheet-scene"><%= pupil_text(stage == 1 ? figure.scene : figure.question) %></p>
+<% elsif figure.table && (stage.positive? || figure.needs_data?) %>
+  <%= render "eleve/units/mathematics/givens", figure: figure, example: example, stage: stage %>
+<% elsif figure.display == "direct.estimate" %>
+  <div class="math-estimate">
+    <% if (picture = MekaV2::Pupil::Mathematics::Objects.images(figure.scene).first) %>
+      <%= image_tag pupil_illustration_path(picture), alt: "", width: 90, height: 90 %>
+    <% end %>
+    <% if example %>
+      <div class="math-objects">
+        <% MekaV2::Pupil::Estimation::OPTIONS.each do |key| %>
+          <span class="<%= "worksheet-clue" if key == example.answers["idee"] %>"><%= @task.estimation.option(key) %></span>
+        <% end %>
+      </div>
+      <% if stage > 1 %><strong>Mesure obtenue · <%= @task.estimation.measurement %></strong><% end %>
+    <% end %>
+  </div>
+<% elsif figure.pencil == "paper.calculator" && stage.zero? %>
+  <% tool = @task.local_tool %>
+  <%= tag.section class: "pupil-tool", aria: { label: tool.fetch(:title) }, data: { local_tool: tool }, hidden: true do %>
+    <h3><%= tool.fetch(:title) %></h3>
+  <% end %>
+<% elsif stage.positive? %>
+  <p class="worksheet-scene"><%= pupil_text(figure.scene) %></p>
+<% end %>

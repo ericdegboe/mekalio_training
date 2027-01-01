@@ -1,0 +1,10 @@
+<% rows = material.factors %>
+<% common = rows.reduce(:&) %>
+<% rows.each_with_index do |group, index| %>
+  <p><%= stage == 1 ? "Diviseurs" : "Multiples" %> de <b><%= figure.values.fetch(index) %></b></p>
+  <ul class="math-series">
+    <% group.each do |number| %>
+      <li class="<%= "worksheet-clue" if common.include?(number) %>"><b><%= number %></b></li>
+    <% end %>
+  </ul>
+<% end %>

@@ -1,0 +1,56 @@
+<% if figure.table && figure.needs_data? %>
+  <%= render "eleve/units/mathematics/givens", figure: figure, example: example, stage: stage %>
+<% end %>
+<% frame = figure.frame(stage, example) %>
+<% tray = marks if marks&.mode == :tray %>
+<% index = 0 %>
+<div class="math-groups <%= "as-array" if figure.array? %>" data-arrangement="<%= figure.stock.kind %>" <%= "data-connect" if marks&.paired? %>>
+  <% frame.groups.each_with_index do |group, i| %>
+    <div class="<%= class_names("math-set", "worksheet-clue": frame.focus?(i),
+      "counting-bowl": figure.counting_bowl? && group.count.positive?) %>" data-set="<%= i %>">
+      <% if figure.empty_bowl? %>
+        <%= notebook_target(marks, actions, index) do %>
+          <%= image_tag eleve_artwork_path("bol-noix-vide"), class: "pupil-empty-bowl", alt: "Un bol vide", width: 110, height: 110 %>
+        <% end %>
+      <% elsif figure.array? %>
+        <%= notebook_target(marks, actions, i) do %>
+          <span class="math-objects" role="img" aria-label="<%= group.label %>">
+            <%= render "eleve/units/mathematics/counters", count: group.count, image: group.image %>
+          </span>
+        <% end %>
+      <% elsif figure.grid && group.count.positive? %>
+        <% unless figure.counting_bowl? %><b><%= group.label %></b><% end %>
+        <%= render "eleve/units/mathematics/scattered_set", group: group, group_index: i, index: index,
+          figure: figure, frame: frame, marks: marks, actions: actions %>
+        <% index += group.count %>
+      <% else %>
+        <b><%= group.label %></b>
+        <div class="math-objects">
+          <% [1, group.count].max.times do |j| %>
+            <% if tray&.movable?(index) %>
+              <%= render "eleve/units/mathematics/movable", marks: tray, actions: actions, index: index, image: group.image, placed: false %>
+            <% elsif group.count.zero? %>
+              <%= notebook_target(marks, actions, index) do %>
+                <span class="math-empty" role="img" aria-label="Vide"></span>
+              <% end %>
+            <% else %>
+              <%= notebook_target(marks, actions, index) do %>
+                <%= render "eleve/units/mathematics/counted", frame: frame, group: group, row: i, position: j %>
+              <% end %>
+            <% end %>
+            <% index += 1 %>
+          <% end %>
+        </div>
+      <% end %>
+      <% if (total = frame.running_total(i)) %><b class="math-running"><%= total %></b><% end %>
+    </div>
+    <% if tray && i == tray.last_row %>
+      <div class="math-tray math-objects" data-counter-tray>
+        <% if tray.objects.empty? %><span>De côté</span><% end %>
+        <% tray.objects.each do |original, image| %>
+          <%= render "eleve/units/mathematics/movable", marks: tray, actions: actions, index: original, image: image, placed: true %>
+        <% end %>
+      </div>
+    <% end %>
+  <% end %>
+</div>

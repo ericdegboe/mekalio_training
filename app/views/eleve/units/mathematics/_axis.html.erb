@@ -1,0 +1,15 @@
+<div class="math-scroll" data-axis-scroll dir="<%= figure.backwards? ? 'rtl' : 'ltr' %>" role="region" aria-label="Droite graduée" tabindex="0">
+  <div class="<%= class_names("math-axis", "is-compact": ticks.size > 7) %>" dir="ltr">
+    <% labels = figure.labels_for(ticks, stage, example) %>
+    <% ticks.each_with_index do |tick, i| %>
+      <% number = labels.fetch(i) %>
+      <div class="<%= class_names("math-tick", "worksheet-clue": example&.clue?(number, stage)) %>">
+        <%= notebook_target(marks, actions, offset + i) do %>
+          <span class="<%= tick.mark.is_a?(Integer) ? "math-post" : "math-pin" %>"><%= tick.mark %></span>
+          <span class="math-value"><%= number %></span>
+        <% end %>
+      </div>
+    <% end %>
+  </div>
+</div>
+<p class="axis-scroll-cue" hidden>↔ Fais glisser la droite pour voir la suite.</p>

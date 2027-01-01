@@ -1,0 +1,23 @@
+<p class="math-legend"><%= figure.quantity %></p>
+<div class="math-scroll" role="region" aria-label="Graphique" tabindex="0">
+  <div class="math-curve" style="--span: <%= figure.width %>px; --levels: <%= figure.count %>">
+    <div class="plot-axis">
+      <% (0..figure.count).each do |level| %>
+        <span style="bottom: <%= 100.0 * level / figure.count %>%"><%= level * figure.step %></span>
+      <% end %>
+    </div>
+    <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+      <polyline points="<%= figure.points.map { |point| "#{point.x},#{point.y}" }.join(" ") %>" fill="none" vector-effect="non-scaling-stroke" stroke="var(--pencil)" stroke-width="3"/>
+    </svg>
+    <% figure.points.each_with_index do |point, i| %>
+      <% active = marks&.marked?(i) || example&.clue?(point.label, stage) %>
+      <div class="<%= class_names("curve-marker", "is-marked": active) %>" style="left: <%= point.x %>%; top: <%= point.y %>%">
+        <%= pupil_material_action(actions[i], "curve-touch", pressed: !!active) do %>
+          <span></span>
+          <% if stage > 1 && active %><b><%= point.value %></b><% end %>
+        <% end %>
+      </div>
+      <div class="curve-tick" style="left: <%= point.x %>%"><%= point.label %></div>
+    <% end %>
+  </div>
+</div>

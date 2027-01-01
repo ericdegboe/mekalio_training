@@ -1,0 +1,20 @@
+<% page = support.notebook_page %>
+<% recap = support.study.phase == "summary" %>
+<% stage = recap ? 3 : local_assigns.fetch(:frame, 0) %>
+<div class="decoding-material grapheme-page" data-decoding-stage="<%= stage %>" data-reading-layout="<%= page.layout %>">
+  <% if stage.positive? %>
+    <%= render "eleve/units/adaptive/grapheme_example", page: page, stage: stage,
+      result: (recap ? @submission.submitted_answer : page.solution) %>
+  <% else %>
+    <% if (context = page.context_line) && !(page.gap? && support.workspace) %>
+      <p class="decoding-scene"><%= pupil_text(context) %></p>
+    <% end %>
+    <% if support.workspace %>
+      <%= render "eleve/units/adaptive/reading_marks", support: support, page: page %>
+    <% end %>
+    <% if page.gap? || (!page.pair? && !support.workspace) %>
+      <%= tag.div page.model, class: "grapheme-model", role: ("img" if page.gap?),
+        aria: { label: (page.word.sub("□", " case vide ") if page.gap?) } %>
+    <% end %>
+  <% end %>
+</div>

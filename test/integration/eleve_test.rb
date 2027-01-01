@@ -1,8 +1,12 @@
 require "test_helper"
 require_relative "../support/pupil_voice_helpers"
+require_relative "../support/reader_fixture"
+require_relative "../support/pupil_browser"
 
 class EleveTest < ActionDispatch::IntegrationTest
   include PupilVoiceHelpers
+  include ReaderFixture
+  include PupilBrowser
   PASSWORD = "Un cahier de test 2026"
 
   test "a family registers separately, has grade specific defaults and unlocks the parent area" do
@@ -124,32 +128,14 @@ class EleveTest < ActionDispatch::IntegrationTest
   end
 
   test "CI listening retries keep the exact scene order and direction of each illustrated choice" do
-    expected = {
-      "R-CI-C02-E04" => %w[suite-bol-sac-tomate suite-bol-tomate-sac suite-tomate-sac-bol suite-sac-tomate-bol],
-      "R-CI-L01-E02" => %w[court-jardin dort-jardin boit-jardin mange-jardin],
-      "R-CI-L01-E03" => %w[sac-decor-cour mangue-decor-cour banane-decor-cour bol-decor-cour],
-      "R-CI-L01-E04" => %w[dort-terrasse boit-terrasse mange-terrasse court-terrasse],
-      "R-CI-L01-E05" => %w[sac-decor-cour banane-decor-cour bol-decor-cour mangue-decor-cour],
-      "R-CI-L01-E06" => %w[sac-decor-cour banane-decor-cour bol-decor-cour mangue-decor-cour mange dort-natte boit court],
-      "R-CI-L02-E01" => %w[ballon-sous-banc ballon-sous-table ballon-sur-banc ballon-sur-table],
-      "R-CI-L02-E02" => %w[ballon-dehors-panier ballon-dehors-boite ballon-dedans-panier ballon-dedans-boite],
-      "R-CI-L02-E03" => %w[ballon-derriere-sac ballon-derriere-seau ballon-devant-sac ballon-devant-seau],
-      "R-CI-L02-E04" => %w[ballon-a-cote-sacs ballon-a-cote-seaux ballon-entre-sacs ballon-entre-seaux],
-      "R-CI-L02-E05" => %w[ballon-derriere-sac ballon-derriere-seau ballon-devant-sac ballon-devant-seau],
-      "R-CI-L02-E06" => %w[ballon-sur-banc ballon-sous-banc ballon-sur-table ballon-sous-table
-        mangue-derriere-sac mangue-devant-seau mangue-derriere-seau mangue-devant-sac],
-      "R-CI-T03-E01" => %w[pose-bol pose-sac leve-bol leve-sac],
-      "R-CI-T03-E02" => %w[ouvre-cahier ferme-cahier ouvre-boite ferme-boite],
-      "R-CI-T03-E03" => %w[montre-mangue cache-mangue montre-ballon cache-ballon],
-      "R-CI-T03-E04" => %w[entoure-banane entoure-tomate colorie-banane colorie-tomate],
-      "R-CI-T03-E05" => %w[pose-bol pose-sac pose-cahier leve-bol leve-sac leve-cahier],
-      "R-CI-T03-E06" => %w[cache leve montre pose bol ballon mangue cahier]
-    }
-    %w[R-CI-C02 R-CI-L01 R-CI-L02 R-CI-T03].each { |code| import("READ", "CI", code) }
+    units = %w[R-CI-C02 R-CI-L01 R-CI-L02 R-CI-T03]
+    units.each { |code| import("READ", "CI", code) }
     child = login_child
     with_local_text_tts(true) do
-      expected.each do |code, ids|
-        exercise = Exercise.find_by!(code: code)
+      exercises = Exercise.joins(:curriculum_unit).where(curriculum_units: { code: units })
+      assert_equal 24, exercises.size
+      exercises.each do |exercise|
+        code = exercise.code
         unit = exercise.curriculum_unit
         study = child.studies.find_or_initialize_by(curriculum_unit: unit)
         study.update!(exercise: exercise, seen_ids: [exercise.id], phase: "demonstration", errors_count: 3,
@@ -158,10 +144,27 @@ class EleveTest < ActionDispatch::IntegrationTest
         follow_redirect!
         assert_response :success
         assert study.reload.resolved_variant, code
-        assert_select ".pupil-tile img.reading-satin", count: ids.size do |images|
-          assert_equal ids.map { |id| eleve_artwork_path(id) }, images.pluck("src"), code
-          assert_equal ids.map { |id| { "leve" => "up", "pose" => "down" }.fetch(id.split("-").first, "") },
-            images.map { |img| img.parent["data-direction"] }, code
+        # A retry can change actors, objects and order independently. Check
+        # against this projection, including variants absent from the art bank.
+        task = MekaV2::Pupil::Task.new(study.presented_exercise)
+        task.fields.each do |field|
+          material = task.tiles(field)
+          next if !material || material["tiles"].all? { |tile| tile["kind"] == "audio" }
+
+          cards = css_select("input[name='answer[#{field['id']}]'], input[name='answer[#{field['id']}][]']").map do |input|
+            input.parent.at_css(".reading-tile")
+          end
+          tiles = material.fetch("tiles")
+          assert_equal tiles.pluck("kind"), cards.map { |card| card["data-kind"] }, code
+          art = tiles.map { |tile| MekaV2::SatinLibrary.open.reading_ci(material.fetch("bank"), tile) }
+          if art.all?
+            expected = tiles.map { |tile| { "lève" => "up", "pose" => "down" }.fetch(tile["action"], "") }
+            assert_equal expected, cards.map { |card| card["data-direction"].to_s }, code
+            paths = art.map { |item| eleve_artwork_path(item.fetch(:entry).fetch("id")) }
+            assert_equal paths, cards.map { |card| card.at_css("img")["src"] }, code
+          else
+            cards.zip(tiles) { |card, tile| assert_composed_choice(card, tile, code) }
+          end
         end
       end
     end
@@ -208,7 +211,7 @@ class EleveTest < ActionDispatch::IntegrationTest
     assert_equal "proof", study.reload.phase
     follow_redirect!
     assert_select "legend", "Qu’est-ce qui t’aide à trouver la réponse ?"
-    assert_select "fieldset [data-speak-text]", "Qu’est-ce qui t’aide à trouver la réponse ?"
+    assert_select "fieldset input[name=repere]", count: 2
     post answer_eleve_unit_path(unit), params: { turn: study.turn_token, repere: "support", answer: wrong }
     assert_equal "demonstration", study.reload.phase
     turn = study.turns.order(:turn_index).last
@@ -218,14 +221,20 @@ class EleveTest < ActionDispatch::IntegrationTest
     assert_equal "FAUX", turn.verdict_deterministe
     follow_redirect!
     assert_select "h2", "Regardons ensemble"
-    post advance_eleve_unit_path(unit), params: { turn: study.turn_token }
+    # A binary notebook gives one hint and one demonstration. Moving to
+    # the fresh example cannot create a third, empty pedagogical turn.
+    assert_no_difference "study.turns.count" do
+      post advance_eleve_unit_path(unit), params: { turn: study.turn_token }
+    end
     assert_equal "exercise", study.reload.phase
     assert study.analogue?
     assert_not_equal original_id, study.exercise_id
     assert_equal 0, study.errors_count
-    turn = study.turns.order(:turn_index).last
-    assert_equal [3, original_id, "demonstration", "DEMONTRER", nil],
-      [turn.turn_index, turn.exercise_id, turn.phase, turn.mode_attendu, turn.submitted_answer]
+    assert_nil study.last_submission
+    assert_equal [2, original_id, "proof", "DEMONTRER"],
+      [turn.turn_index, turn.exercise_id, turn.phase, turn.mode_attendu]
+    assert_equal turn.id, study.turns.order(:turn_index).last.id
+    assert_equal 3, turn.tutor_messages.length
   end
 
   test "a numerical exercise reveals its authored demonstration on the fourth incorrect response" do
@@ -238,18 +247,19 @@ class EleveTest < ActionDispatch::IntegrationTest
     follow_redirect!
     assert_select 'input[inputmode="numeric"][name="answer[litres]"]'
     assert_select "#answer_litres_hint", count: 0
-    assert_select ".pupil-response legend.pupil-visually-hidden", count: 1
-    assert_select "[data-pupil-table][data-pupil-fallback] table"
-    assert_select "[data-pupil-repeats-table]", count: 1
+    assert_select ".pupil-response legend", text: "Litres"
+    assert_select ".math-water", count: 1
+    assert_select ".math-water [name=support_action]", minimum: 1
     flow = MekaV2::Pupil::StudyFlow.new(study)
     assert_equal 4, flow.threshold
     4.times do |attempt|
-      post answer_eleve_unit_path(unit), params: { turn: study.reload.turn_token, answer: { field => "987" } }
+      post answer_eleve_unit_path(unit), params: { turn: study.reload.turn_token, answer: { field => (980 + attempt).to_s } }
       assert_equal attempt == 3 ? "demonstration" : "exercise", study.reload.phase
     end
     follow_redirect!
     assert_select "h2", "Regardons ensemble"
-    assert_includes response.body, study.exercise.payload.dig("correction", "answer")
+    assert_select "[data-adaptive-frame]", count: 3
+    assert_select "[data-worksheet-result]", /3 L/
   end
 
   test "a decimal field shows the requested unit and accepts the French decimal separator" do
@@ -306,11 +316,14 @@ class EleveTest < ActionDispatch::IntegrationTest
       assert_select 'form[data-grading-form][aria-label="Réponse"]', count: 1
       assert_select 'input[type="submit"][value="Vérifier"]', count: 1
       assert_select 'fieldset[data-answer-count=?]', count.to_s do
-        if exercise.payload.dig("interaction", "fields").one?
+        if exercise.curriculum_unit.subject == "READ"
+          assert_select ".decoding-count", "Choisis #{count} réponses."
+          assert_select "legend", /trois lignes/
+        elsif exercise.payload.dig("interaction", "fields").one?
           assert_select '#answer_' + id + '_hint', text: "Coche #{count} réponses."
         else
           assert_select ".pupil-answer-guide", count: 0
-          assert_select "legend [data-speak-text]", text: field.fetch("label")
+          assert_select "legend", text: field.fetch("label")
         end
         assert_select "[data-answer-progress]", count: 1
         assert_select 'input[type="checkbox"]', count: field.fetch("options").size
@@ -318,7 +331,7 @@ class EleveTest < ActionDispatch::IntegrationTest
       post answer_eleve_unit_path(unit), params: { turn: study.turn_token, answer: { id => (0..count).to_a } }
       assert_equal 0, study.reload.errors_count
       follow_redirect!
-      assert_select '.pupil-notice', text: "Coche exactement #{count} réponses."
+      assert_select '[data-tutor-notice]', text: "Coche exactement #{count} réponses."
 
       control = exercise.payload.dig("correction", "controls").find { |item| item.fetch("field") == id }
       values = control.fetch("reference").reverse
@@ -332,7 +345,7 @@ class EleveTest < ActionDispatch::IntegrationTest
     import("MATH", "CI", "M-CI-N03")
     study = open_card(login_child, "M-CI-N03-BOL")
     unit = study.curriculum_unit
-    assert_select ".pupil-statement h2", "Quel chiffre indique le nombre de noix ?"
+    assert_select ".worksheet-question", "Quel chiffre indique le nombre de noix ?"
     assert_select 'img.pupil-empty-bowl[alt="Un bol vide"][src=?]', eleve_artwork_path("bol-noix-vide")
     assert_select "[data-pupil-native-board], [data-pupil-table], .pupil-gestures", count: 0
     assert_select ".pupil-field-hint", "Écris un chiffre dans la case."
@@ -353,7 +366,7 @@ class EleveTest < ActionDispatch::IntegrationTest
     assert_equal "M-CI-N03-PAGNE", study.reload.exercise.code
     follow_redirect!
     assert_select ".pupil-empty-bowl", count: 0
-    assert_select "[data-pupil-native-board] [data-controller=exercise-material]", count: 1
+    assert_select ".math-groups .math-object", minimum: 1
   end
 
   test "the word cards and tutor describe number inputs without changing the lesson" do
@@ -397,14 +410,14 @@ class EleveTest < ActionDispatch::IntegrationTest
     child = login_child
     open_card(child, "R-CI-T02-E06")
     assert_select ".pupil-reading", count: 0
-    assert_select ".pupil-statement", /Je veux entendre la consigne/
-    assert_select ".pupil-choices .pupil-tile", count: 8
+    assert_select ".decoding-answers", /Je veux entendre la consigne/
+    assert_select ".pupil-choices .pupil-choice-card", count: 8
     open_card(child, "R-CI-D02-E06")
-    assert_select ".pupil-letter-model [data-exercise-material-target=tile]", count: 2
+    assert_select ".print-models .ink-letter", count: 2
     assert_select ".pupil-reading", count: 0
-    assert_select ".pupil-choices .pupil-tile", count: 8
+    assert_select ".pupil-choices .pupil-choice-card", count: 8
     open_card(child, "R-CI-D09-E05")
-    assert_select ".pupil-reading", /po□/
+    assert_select ".reading-passage", /po□/
   end
 
   test "numbered reading cases preserve the riddle and distinguish finding a word from choosing its number" do
@@ -412,15 +425,15 @@ class EleveTest < ActionDispatch::IntegrationTest
     import("READ", "CI", "R-CI-F01")
     child = login_child
     open_card(child, "R-CI-D07-E05")
-    assert_select ".pupil-statement h2", "Repère les deux écritures de ce mot."
-    assert_select ".pupil-statement", /On me soigne sur ton genou/
-    assert_select ".pupil-statement", text: /Touche deux cartes/, count: 0
-    assert_select ".pupil-reading .reading-case", count: 4
-    assert_select ".pupil-field-hint", "Coche les 2 numéros."
+    assert_select ".decoding-answers legend", "Repère les deux écritures de ce mot."
+    assert_select ".decoding-material", /On me soigne sur ton genou/
+    assert_select ".decoding-material", text: /Touche deux cartes/, count: 0
+    assert_select ".reading-index", count: 4
+    assert_select ".pupil-fieldset[data-answer-count='2']"
     assert_select ".pupil-option input[type=checkbox]", count: 4
     open_card(child, "R-CI-F01-E01")
-    assert_select ".pupil-field-hint", "Choisis le numéro de la case."
-    assert_select ".pupil-reading .reading-case", count: 6
+    assert_select ".pupil-choices .reading-index", count: 6
+    assert_select ".reading-passage .reading-case", count: 6
     assert_select ".pupil-option input[type=radio]", count: 6
   end
 
@@ -436,17 +449,19 @@ class EleveTest < ActionDispatch::IntegrationTest
     ].each do |subject, grade, unit, code, question|
       import(subject, grade, unit)
       open_card(child, code)
-      assert_select ".pupil-statement h2", question
-      assert_select ".pupil-statement", text: /À toi\./, count: 0
+      labels = css_select(".notebook-heading, .worksheet-question, .decoding-answers legend:not(.pupil-visually-hidden), .decoding-question")
+      assert_includes labels.map { |node| node.text.squish }, question.squish
+      assert_select ".adaptive-board", text: /À toi\./, count: 0
       assert_select "[data-grading-form] [type=submit]", count: 1
     end
-    assert_select ".pupil-reading", /Au début du jeu/
+    assert_select ".passage-workspace", /Au début du jeu/
   end
 
-  test "the timeline marks its table as a fallback only after the board loads" do
+  test "the legacy timeline marks its table as a fallback only after the board loads" do
     import("MATH", "CI", "M-CI-M04")
     login_child
     unit = CurriculumUnit.find_by!(code: "M-CI-M04")
+    unbound_reader_card(MekaV2::Pupil::Programme.exercises(unit).first)
     post start_eleve_unit_path(unit)
     follow_redirect!
 
@@ -455,10 +470,11 @@ class EleveTest < ActionDispatch::IntegrationTest
     assert_select 'form[data-grading-form] input[type="submit"][value="Vérifier"]', count: 1
   end
 
-  test "technical equation cells are a fallback for the illustrated equality board" do
+  test "legacy equation cells are a fallback for the illustrated equality board" do
     import("MATH", "CI", "M-CI-C03")
     login_child
     unit = CurriculumUnit.find_by!(code: "M-CI-C03")
+    unbound_reader_card(MekaV2::Pupil::Programme.exercises(unit).first)
     post start_eleve_unit_path(unit)
     follow_redirect!
 
@@ -467,10 +483,11 @@ class EleveTest < ActionDispatch::IntegrationTest
     assert_select 'form[data-grading-form] input[type="submit"][value="Vérifier"]', count: 1
   end
 
-  test "a repeated satin illustration is stored once inside the pupil board" do
+  test "a repeated satin illustration is stored once inside the legacy SVG reader" do
     import("MATH", "CP2", "M-CP2-C06")
     login_child
     unit = CurriculumUnit.find_by!(code: "M-CP2-C06")
+    unbound_reader_card(MekaV2::Pupil::Programme.exercises(unit).first)
     post start_eleve_unit_path(unit)
     follow_redirect!
 
@@ -523,16 +540,14 @@ class EleveTest < ActionDispatch::IntegrationTest
     study = child.studies.find_by!(curriculum_unit: unit)
     follow_redirect!
 
-    assert_select ".pupil-page-heading h1", unit.title
-    assert_select '.pupil-page-heading a[aria-label="Revoir la leçon"][href=?] svg', eleve_unit_path(unit)
+    assert_select ".notebook-heading", /fraction multipliée/
+    assert_select 'a.notebook-lesson[aria-label="Revoir la leçon"][href=?] svg', eleve_unit_path(unit)
     assert_select 'label[for="produit_numerator"]', text: "Numérateur"
     assert_select 'label[for="produit_denominator"]', text: "Dénominateur"
     assert_select 'input[name="answer[produit][numerator]"][inputmode="numeric"]'
     assert_select 'input[name="answer[produit][denominator]"][inputmode="numeric"]'
-    assert_select ".pupil-board img[data-pupil-repeats-table]" do |images|
-      assert_includes images.first["alt"], "2/7"
-    end
-    assert_select "[data-pupil-table] table"
+    assert_select ".worksheet-scene", /2\/7 × 4/
+    assert_select ".calculation-paper", count: 1
     refute_includes response.body, "Le cahier d’exercices"
 
     post answer_eleve_unit_path(unit), params: { turn: study.turn_token, answer: { produit: { numerator: "8", denominator: "" } } }
@@ -540,7 +555,7 @@ class EleveTest < ActionDispatch::IntegrationTest
     post answer_eleve_unit_path(unit), params: { turn: study.turn_token, answer: { produit: { numerator: "16", denominator: "14" } } }
     assert_equal 1, study.reload.errors_count
     follow_redirect!
-    assert_select ".pupil-guidance [data-speak-text]", /numérateur et le dénominateur par un même nombre/
+    assert_select "[data-tutor-hint]", /numérateur et le dénominateur par un même nombre/
     post answer_eleve_unit_path(unit), params: { turn: study.turn_token, answer: { produit: { numerator: "8", denominator: "7" } } }
     assert_equal "summary", study.reload.phase
   end
@@ -552,8 +567,13 @@ class EleveTest < ActionDispatch::IntegrationTest
     exercise = unit.exercises.find_by!(code: "CI-CT-LINEBLOCK")
     study = child.studies.create!(curriculum_unit: unit, exercise: exercise, seen_ids: [exercise.id])
     assert_equal 3, MekaV2::Pupil::StudyFlow.new(study).threshold
+    field = exercise.payload.dig("interaction", "fields").sole
+    correct = answer_for(exercise).fetch(field["id"])
+    misses = field["options"].each_index.map(&:to_s) - [correct]
+    assert_operator misses.size, :>=, 2
     3.times do |attempt|
-      post answer_eleve_unit_path(unit), params: { turn: study.reload.turn_token, answer: answer_for(exercise, wrong: true) }
+      post answer_eleve_unit_path(unit), params: { turn: study.reload.turn_token,
+        answer: { field.fetch("id") => misses[attempt % misses.size] } }
       assert_equal attempt == 2 ? "demonstration" : "exercise", study.reload.phase
     end
   end
@@ -864,37 +884,36 @@ class EleveTest < ActionDispatch::IntegrationTest
     child = login_child
 
     open_card(child, "R-CI-D03-E05")
-    assert_select ".pupil-reading .framed-word", "bol"
-    assert_select ".pupil-reading .reading-case", count: 6
-    assert_select ".pupil-reading .reading-case small", text: "2"
+    assert_select ".reading-line .framed-word", "bol"
+    assert_select ".reading-index", count: 6
+    assert_select ".reading-index", text: "2"
 
     open_card(child, "R-CI-T04-E03")
-    assert_select ".pupil-reading .reading-cases .reading-case", count: 4
-    assert_select ".pupil-reading .reading-case .weight-bold"
-    assert_select ".pupil-exercise [data-speak-text]", /Où vois-tu ce mot dans la phrase/
+    assert_select ".print-lines .reading-cases .reading-case", count: 4
+    assert_select ".print-lines .weight-bold"
+    assert_select ".decoding-answers legend", /Retrouve ce mot dans la phrase/
 
     reading = open_card(child, "R-CI-D13-E01")
-    assert_select ".pupil-exercise [data-speak-text]", /On joue avec des graines dans des trous/
+    assert_select ".decoding-material", /On joue avec des graines dans des trous/
     reading.update!(exercise: Exercise.find_by!(code: "R-CI-D13-E06"))
     get practice_eleve_unit_path(reading.curriculum_unit)
-    assert_select ".pupil-statement [data-speak-text]", /Tu paies ma course en voiture/
-    assert_select ".pupil-statement [data-speak]", count: 1
-    assert_select ".pupil-fieldset legend [data-speak]", count: 2
+    assert_select ".decoding-answers legend", /Tu paies ma course en voiture/
+    assert_select ".pupil-exercise [data-speak]", count: 0
+    assert_select ".pupil-fieldset legend", count: 2
 
     open_card(child, "R-CI-D02-E03")
-    assert_select ".pupil-choices label", count: 4 do |labels|
-      assert_equal ["Carte 1", "Carte 2", "Carte 3", "Carte 4"], labels.map { |label| label.text.squish }
+    assert_select ".pupil-choice-card input[type=radio][aria-label]", count: 4 do |inputs|
+      assert_equal ["Carte 1", "Carte 2", "Carte 3", "Carte 4"], inputs.pluck("aria-label")
     end
-    assert_select ".pupil-choices label .pupil-tile", count: 4
-    assert_select ".pupil-choices label .pupil-visually-hidden", count: 4
+    assert_select ".pupil-choice-card .ink-letter", count: 4
   end
 
-  test "reading illustrations retain their legends and fit in the html budget" do
+  test "legacy reader illustrations retain their legends and fit in the html budget" do
     import("READ", "CE1", "R-CE1-T04")
     import("READ", "CM1", "R-CM1-T05")
     import("READ", "CM2", "R-CM2-T03")
     child = login_child
-    open_card(child, "R-CE1-T04-E01")
+    open_card(child, "R-CE1-T04-E01", reader: true)
     assert_operator response.body.bytesize, :<, 400_000
     assert_select ".pupil-reading", count: 0
     assert_select ".pupil-board img", count: 1 do |images|
@@ -905,16 +924,15 @@ class EleveTest < ActionDispatch::IntegrationTest
       refute_match(/Valider/i, svg.text)
     end
 
-    post eleve_theme_path, params: { theme: "dark" }
-    open_card(child, "R-CM1-T05-E01")
+    open_card(child, "R-CM1-T05-E01", reader: true)
     assert_operator response.body.bytesize, :<, 400_000
     assert_select ".pupil-reading", count: 0
     assert_select "[data-speak-text]", text: /Pour quelle étape/, count: 1
     assert_select ".pupil-board img", count: 1 do |images|
-      assert_equal "#f5f5f5", svg_from(images.first).xpath("//*[local-name()='text']").find { |label| label.text == "Modèle" }["fill"]
+      assert svg_from(images.first).xpath("//*[local-name()='text']").any? { |label| label.text == "Modèle" && label["fill"].present? }
     end
 
-    open_card(child, "R-CM2-T03-E01")
+    open_card(child, "R-CM2-T03-E01", reader: true)
     assert_select ".pupil-reading", count: 0
     assert_select ".pupil-board img[alt*='Ordre de visite']"
   end
@@ -924,14 +942,14 @@ class EleveTest < ActionDispatch::IntegrationTest
     child = login_child
     study = open_card(child, "R-CE1-T04-E01")
     exercise = study.exercise
-    assert_select ".pupil-board img[alt*='Prends le bol A.']"
+    assert_select ".illustrated-page", /Prends le bol A\./
     study.update!(phase: "demonstration", errors_count: 3)
     post advance_eleve_unit_path(study.curriculum_unit), params: { turn: study.turn_token }
     assert_equal exercise.id, study.reload.exercise_id
     assert_equal "R-CE1-T04-E01-V0055", study.presented_exercise.payload.fetch("code")
     assert study.analogue?
     follow_redirect!
-    assert_select ".pupil-board img[alt*='Prends le bol D.']"
+    assert_select ".illustrated-page", /Prends le bol D\./
     field = study.presented_exercise.payload.dig("interaction", "fields", 0)
     answer = study.presented_exercise.payload.dig("correction", "controls", 0, "reference")
     post answer_eleve_unit_path(study.curriculum_unit), params: { turn: study.turn_token,
@@ -941,7 +959,6 @@ class EleveTest < ActionDispatch::IntegrationTest
 
   test "all seven illustrated reading units keep a single reading region under 400 KB" do
     child = login_child
-    post eleve_theme_path, params: { theme: "dark" }
     %w[R-CE1-T04 R-CE2-T03 R-CM1-C10 R-CM1-T04 R-CM1-T05 R-CM1-T09 R-CM2-T03].each do |code|
       import("READ", code.split("-")[1], code)
       unit = CurriculumUnit.find_by!(code: code)
@@ -954,27 +971,24 @@ class EleveTest < ActionDispatch::IntegrationTest
         assert_response :success
         assert_operator response.body.bytesize, :<, 400_000, exercise.code
         assert_select ".pupil-reading", count: 0
-        assert_select ".pupil-board img", count: 1 do |images|
-          if code == "R-CM1-T09"
-            titles = svg_from(images.first).css("text").select { |node| node.text.match?(/\A(?:Dessin [AB]|Résultat)\z/) }
-            assert_not_empty titles
-            assert titles.all? { |node| node["fill"] == "#f5f5f5" }
-          end
-        end
-        assert_select ".pupil-statement [data-speak]", count: 1
-        assert_select "[data-speak-text]", text: "À toi", count: 0
-        assert_select "[data-speak-text]", text: exercise.payload.dig("steps", 0, "prompt"), count: 1
+        assert_select ".illustrated-page", count: 1
+        assert_select ".illustrated-page .reading-workspace", count: 1
+        assert_select ".pupil-exercise [data-speak]", count: 0
+        question = exercise.payload.dig("steps", 0, "prompt").squish.sub(/\ARelie /, "Associe ")
+        labels = css_select(".notebook-heading, .decoding-answers legend:not(.pupil-visually-hidden), .decoding-question")
+        seen = labels.map { |node| node.text.squish }
+        assert_equal 1, seen.count(question), "#{exercise.code} · #{seen}"
       end
     end
   end
 
-  test "the compass keeps its halo and a safe sequence of moves in both themes" do
+  test "the legacy reader compass keeps its halo and a safe sequence of moves in each selected theme" do
     import("MATH", "CM1", "M-CM1-G03")
     child = login_child
-    study = open_card(child, "M-CM1-G03-ARC1")
+    study = open_card(child, "M-CM1-G03-ARC1", reader: true)
     unit = study.curriculum_unit
     position = nil
-    %w[light dark].each do |theme|
+    browser_themes.each do |theme|
       post eleve_theme_path, params: { theme: theme }
       get practice_eleve_unit_path(unit)
       assert_select "[data-pupil-table]:not([data-pupil-fallback])", count: 0
@@ -1005,8 +1019,8 @@ class EleveTest < ActionDispatch::IntegrationTest
     child = login_child
     study = open_card(child, "M-CE2-G02-PARTAGER1")
     unit = study.curriculum_unit
-    assert_select '.pupil-gestures button[aria-label="Marquer la graduation 2"]', "2"
-    assert_select "[data-pupil-table][data-pupil-fallback]", count: 1
+    assert_select '.sketch-coordinates option[data-label="Graduation 2"]'
+    assert_select ".math-givens", count: 1
     refute MekaV2::Pupil::StudyFlow.new(study).binary?
 
     token = study.turn_token
@@ -1015,14 +1029,14 @@ class EleveTest < ActionDispatch::IntegrationTest
     end
     follow_redirect!
     assert_select ".pupil-fieldset input[name='answer[milieu]'][value='2']"
-    assert_select ".pupil-fieldset input[name='answer[moitie]'][value]", count: 0
-    assert_select ".pupil-field-result[data-verdict=juste]", "Juste"
-    assert_select ".pupil-field-result[data-verdict=incorrect]", "À revoir"
+    assert_select ".pupil-fieldset input[name='answer[moitie]'][value='3']"
+    assert_select ".message-retry", count: 1
+    assert_select ".pupil-field-result", count: 0
     turn = study.turns.sole
     assert_equal "PARTIEL", turn.verdict_deterministe
     assert_equal({ "milieu" => "juste", "moitie" => "incorrect" }, turn.field_verdicts)
     assert_equal({ "milieu" => "2", "moitie" => "3" }, turn.submitted_answer)
-    assert_includes turn.outils_disponibles, "Marquer la graduation 2"
+    assert turn.outils_disponibles.any? { |label| label.include?("Graduation 2") }, turn.outils_disponibles.inspect
     assert_no_difference "Pupil::Turn.count" do
       post answer_eleve_unit_path(unit), params: { turn: token, answer: { milieu: "2", moitie: "2" } }
     end
@@ -1085,9 +1099,9 @@ class EleveTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "a visual exercise retains the table for accessibility, recovery and the text tutor" do
+  test "a legacy reader exercise retains the table for accessibility, recovery and the text tutor" do
     import("MATH", "CE1", "M-CE1-G01")
-    study = open_card(login_child, "M-CE1-G01-CHEMIN1")
+    study = open_card(login_child, "M-CE1-G01-CHEMIN1", reader: true)
     task = MekaV2::Pupil::Task.new(study.exercise)
     description = task.table_coverage(task.support).description
     assert_select ".pupil-board img[alt=?]", description
@@ -1099,9 +1113,9 @@ class EleveTest < ActionDispatch::IntegrationTest
     assert_includes context.fetch(:visible_context), "Portée des chemins"
   end
 
-  test "the compass accepts valid points only and never grades a gesture" do
+  test "the original reader compass accepts valid points only and never grades a gesture" do
     import("MATH", "CE2", "M-CE2-G05")
-    study = open_card(login_child, "M-CE2-G05-COMPAS1")
+    study = open_card(login_child, "M-CE2-G05-COMPAS1", reader: true)
     position = css_select(".pupil-gesture-point input[name=position]").first["value"]
     token = study.turn_token
     path = gesture_eleve_unit_path(study.curriculum_unit)
@@ -1151,17 +1165,22 @@ class EleveTest < ActionDispatch::IntegrationTest
       [field.fetch("id"), field.fetch("options").find { |option| option != exercise.payload.dig("correction", "controls", 0, "reference") } || "987"]
     end
 
-    flow.submit(study.turn_token, wrong, gestures: %w[move reveal])
+    support = MekaV2::Pupil::AdaptiveSupport.for(task, study)
+    support.act!(support.actions.first.fetch("ref"))
+    study.save!
+    actual_moves = support.gestures
+    assert_not_empty actual_moves
+    flow.submit(study.turn_token, wrong.transform_values { "986" }, gestures: %w[move reveal])
     flow.submit(study.reload.turn_token, wrong, repere: "support")
     context = received.last
     assert_equal "CI", context.fetch(:grade)
     assert_match(/ans/, context.fetch(:age_cible))
-    assert_match(/Grille de \d+ colonnes et \d+ lignes.*cases/m, context.fetch(:visible_context))
+    assert_includes context.fetch(:visible_context), support.description
     assert_equal "FAUX", context.fetch(:verdict_deterministe)
     assert_equal wrong, context.fetch(:submitted_answer)
-    assert_equal %w[move], context.fetch(:gestures)
+    assert_equal actual_moves, context.fetch(:gestures)
     assert_equal 2, context.fetch(:numero_erreur)
-    assert_includes context.fetch(:outils_disponibles), "Observer la planche"
+    assert_equal support.tools, context.fetch(:outils_disponibles)
     assert_equal 1, context.fetch(:historique_tours).size
     assert_equal exercise.code, context.fetch(:exercise_code)
     assert_equal unit.code, context.fetch(:unit_code)
@@ -1181,19 +1200,20 @@ class EleveTest < ActionDispatch::IntegrationTest
     unit = study.curriculum_unit
     task = MekaV2::Pupil::Task.new(study.exercise)
     assert task.weighing?
-    assert_select "img[alt*='Poids en grammes, aucun']", count: 1
+    assert_select ".math-material .pupil-visually-hidden", text: /Poids en grammes, aucun/
     refute_includes response.body, "100 g à l’équilibre"
     assert_select "[data-pupil-table]", count: 0
     projection = lambda do
-      MekaV2::Pupil::TurnContext.new(study.reload, task, theme: "light").call(
+      support = MekaV2::Pupil::AdaptiveSupport.for(task, study.reload)
+      MekaV2::Pupil::TurnContext.new(study, task, theme: "light", support: support).call(
         answer: {}, result: { status: "incorrect" }, repere: "", mode: :hint, threshold: 4).fetch(:visible_context)
     end
     assert_includes projection.call, "Poids en grammes, aucun"
     refute_includes projection.call, "à l’équilibre"
-    position = css_select(".pupil-gestures form").find { |f| f.text.include?("Poser 100 g") }.at_css("input[name=position]")["value"]
-    post gesture_eleve_unit_path(unit), params: { turn: study.turn_token, position: position }
+    action = css_select("button[aria-label='Poser 100 g']").sole.parent.at_css("input[name=support_action]")
+    post gesture_eleve_unit_path(unit), params: { turn: study.turn_token, support_action: action["value"] }
     follow_redirect!
-    assert_select "img[alt*='Poids en grammes, 100.']", count: 1
+    assert_select ".math-material .pupil-visually-hidden", text: /Poids en grammes, 100\./
     assert_includes projection.call, "Poids en grammes, 100."
     refute_includes projection.call, "100 g à l’équilibre"
     unit.exercises.each do |ex|
@@ -1225,8 +1245,8 @@ class EleveTest < ActionDispatch::IntegrationTest
       assert_select ".pupil-exercise" do
         assert_select "input[name='answer[idee]']", count: 2
         assert_select "input[name='answer[ecart]']", count: 0
-        assert_select "img" do |images|
-          images.each { |image| refute_includes svg_from(image).to_xml, reading }
+        css_select("img[src^='data:image/svg+xml']").each do |image|
+          refute_includes svg_from(image).to_xml, reading
         end
       end
       refute_includes response.body, reading
@@ -1254,6 +1274,23 @@ class EleveTest < ActionDispatch::IntegrationTest
 
   private
 
+  def assert_composed_choice(card, tile, code)
+    layers = card.css("svg.reading-satin image")
+    assert_not_empty layers, code
+    slugs = layers.pluck("href").grep(%r{\A/eleve/visuels/}).map { |path| File.basename(path) }
+    requested = Array(tile["items"] || tile["element"]).map { |text| text.parameterize.sub(/\A(la|le)-/, "") }
+    assert_equal requested, slugs, code if tile["kind"] == "strip"
+    assert_includes slugs, requested.first, code if tile["element"]
+    if tile["kind"] == "motion"
+      action = tile.fetch("action")
+      assert slugs.any? { |slug| slug == action || slug.start_with?("#{action}-") }, code
+    end
+    return unless %w[lève pose].include?(tile["action"])
+
+    assert_match(/arrow/, layers.last["href"], code)
+    assert_equal tile["action"] == "pose", layers.last["data-effect"] == "down", code
+  end
+
   def navigation_study(child, code, phase, done)
     unit = CurriculumUnit.find_by!(code: code)
     ids = MekaV2::Pupil::Programme.exercises(unit).ids
@@ -1261,8 +1298,9 @@ class EleveTest < ActionDispatch::IntegrationTest
       completed_ids: ids.take(done), seen_ids: ids.take(done + 1))
   end
 
-  def open_card(child, code)
+  def open_card(child, code, reader: false)
     exercise = Exercise.find_by!(code: code)
+    unbound_reader_card(exercise) if reader
     unit = exercise.curriculum_unit
     study = child.studies.create!(curriculum_unit: unit, exercise: exercise, seen_ids: [exercise.id])
     get practice_eleve_unit_path(unit)

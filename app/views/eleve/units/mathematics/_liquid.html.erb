@@ -1,0 +1,16 @@
+<% index = 0 %>
+<div class="<%= class_names("math-water", "is-transfer": figure.transfer?) %>">
+  <% figure.groups.each_with_index do |group, i| %>
+    <div class="<%= class_names("math-set", "worksheet-clue": example && (figure.transfer? ? i / 2 + 1 == stage : i + 1 == stage)) %>">
+      <b><%= group.label %></b>
+      <div class="math-objects">
+        <% group.size.times do %>
+          <%= notebook_target(marks, actions, index) do %>
+            <span class="math-cup" data-ink="<%= group.ink %>" style="--fill: <%= 100 * group.fill %>%"><%= group.unit %></span>
+          <% end %>
+          <% index += 1 %>
+        <% end %>
+      </div>
+    </div>
+  <% end %>
+</div>

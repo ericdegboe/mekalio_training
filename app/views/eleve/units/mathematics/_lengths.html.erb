@@ -1,0 +1,18 @@
+<% index = 0 %>
+<% figure.lines.each_with_index do |line, row| %>
+  <b><%= figure.headings[row] %></b>
+  <div class="math-length">
+    <% line.each_with_index do |piece, i| %>
+      <div class="<%= class_names("math-piece", "worksheet-clue": example && (example.clue?(piece.finish, stage) || stage == 2)) %>"
+        style="left: <%= 100.0 * piece.start / figure.maximum %>%; width: <%= 100.0 * (piece.finish - piece.start) / figure.maximum %>%">
+        <%= notebook_target(marks, actions, index) do %>
+          <b><%= figure.sticks? ? (i + 1 if stage > 1) : piece.label %></b>
+        <% end %>
+      </div>
+      <% index += 1 %>
+    <% end %>
+  </div>
+<% end %>
+<% if figure.circles? && stage.positive? %>
+  <%= render "eleve/units/mathematics/sketch", sketch: figure.construction(stage).illustration(stage), actions: {}, description: figure.description %>
+<% end %>

@@ -3,7 +3,7 @@
 <% value = field["indexing"] == "position_zero" ? index : field.fetch("options")[index] %>
 <% checked = Array(local_assigns[:previous]).include?(value) %>
 <% native_choice = { field: field.fetch("id"), option: field.fetch("options")[index] } unless task.reading? %>
-<% option = label_tag value_id, class: "pupil-option" do %>
+<% option = label_tag value_id, class: class_names("pupil-option", "pupil-choice-card": pupil_notebook?) do %>
   <% if multiple %>
     <%= check_box_tag "#{name}[]", index, checked, id: value_id, data: native_choice %>
   <% else %>

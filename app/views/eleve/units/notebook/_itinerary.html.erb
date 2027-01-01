@@ -1,0 +1,21 @@
+<% width, height = figure[:view_box].split.last(2).map(&:to_f) %>
+<div class="notebook-itinerary">
+  <svg viewBox="<%= figure[:view_box] %>" aria-label="<%= figure[:arrows].pluck(:label).join(". ") %>" role="img">
+    <% if figure[:tips] %>
+      <defs><marker id="notebook-tip" markerWidth="5" markerHeight="5" orient="auto" refX="4.5" refY="2.5">
+        <path d="M0 0 L5 2.5 L0 5Z" fill="currentColor" />
+      </marker></defs>
+    <% end %>
+    <% figure[:arrows].each do |arrow| %>
+      <path d="<%= arrow[:path] %>" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"
+        stroke-linecap="round" marker-end="<%= figure[:tips] ? 'url(#notebook-tip)' : 'none' %>" />
+    <% end %>
+  </svg>
+  <% figure[:nodes].each_with_index do |node, index| %>
+    <div class="notebook-node" style="left:<%= node[:x] * 100 / width %>%;top:<%= node[:y] * 100 / height %>%;width:<%= figure[:width] * 100 / width %>%">
+      <%= notebook_target(marks, actions, index) do %>
+        <strong><%= node[:title] %></strong><span><%= node[:label] %></span>
+      <% end %>
+    </div>
+  <% end %>
+</div>

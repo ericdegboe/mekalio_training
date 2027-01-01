@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="wood">
+      <stop stop-color="#bf701d"/><stop offset=".23" stop-color="#ffe297"/>
+      <stop offset=".56" stop-color="#ffc653"/><stop offset="1" stop-color="#dc8a24"/>
+    </linearGradient>
+    <linearGradient id="band" x2="0" y2="1">
+      <stop stop-color="#2862af"/><stop offset=".25" stop-color="#8bcaff"/>
+      <stop offset=".54" stop-color="#548fdd"/><stop offset="1" stop-color="#235097"/>
+    </linearGradient>
+    <g id="rod">
+      <rect width="4" height="49" rx="2" fill="url(#wood)" stroke="#a45a1d" stroke-width=".55"/>
+      <rect width="2.6" height="1.8" x=".7" y=".9" rx=".9" fill="#fff3bf"/>
+    </g>
+  </defs>
+  <ellipse cx="31" cy="57" rx="24" ry="3.3" fill="#b47423" opacity=".14"/>
+  <g transform="rotate(12 32 32)">
+    <use xlink:href="#rod" x="12" y="8"/><use xlink:href="#rod" x="16" y="6"/>
+    <use xlink:href="#rod" x="20" y="9"/><use xlink:href="#rod" x="24" y="5"/>
+    <use xlink:href="#rod" x="28" y="7"/><use xlink:href="#rod" x="32" y="5"/>
+    <use xlink:href="#rod" x="36" y="8"/><use xlink:href="#rod" x="40" y="6"/>
+    <use xlink:href="#rod" x="44" y="9"/><use xlink:href="#rod" x="48" y="7"/>
+    <rect x="10" y="28" width="44" height="10" rx="3" fill="url(#band)" stroke="#235391"/>
+    <path d="M13 30h37" fill="none" stroke="#d9f2ff" opacity=".75" stroke-linecap="round"/>
+  </g>
+</svg>

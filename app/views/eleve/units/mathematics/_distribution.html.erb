@@ -1,0 +1,24 @@
+<% stock = figure.stock %>
+<% image = figure.images.first %>
+<% total = stock.units %>
+<% piles = marks ? marks.amounts : figure.parts(stage) %>
+<% remainder = total - piles.sum %>
+<div class="math-objects math-reserve" aria-label="Réserve">
+  <%= render "eleve/units/mathematics/counters", count: remainder, image: image %>
+  <% if remainder.zero? %><span>Réserve vide</span><% end %>
+</div>
+<div class="math-piles">
+  <% piles.each_with_index do |amount, i| %>
+    <div class="math-pile">
+      <%= pupil_material_action(actions[2 * i], "math-deposit") do %>
+        <span>Lot <%= i + 1 %></span>
+        <%= lucide_icon("plus", size: 18) if actions[2 * i] %>
+      <% end %>
+      <% if amount.positive? %>
+        <%= pupil_material_action(actions[2 * i + 1], "math-objects") do %>
+          <%= render "eleve/units/mathematics/counters", count: amount, image: image %>
+        <% end %>
+      <% end %>
+    </div>
+  <% end %>
+</div>

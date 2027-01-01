@@ -1,0 +1,22 @@
+<% if page.gap? && stage == 1 %>
+  <p class="decoding-scene"><%= pupil_text(page.scene) %></p>
+<% end %>
+<% page.fields.each_with_index do |field, row| %>
+  <% model = page.gap? && stage > 1 ? page.restored_word : page.model(row) %>
+  <% highlight_model = stage > 1 && %w[unit peer gap].include?(page.layout) %>
+  <div class="grapheme-model"><%= pupil_underlined_text(model, (page.group(row) if highlight_model)) %></div>
+  <% show_result = page.pair? ? stage > row : stage == 3 %>
+  <% next unless show_result || (stage == 2 && (page.multiple? || page.layout == "word")) %>
+  <% selected = Array(result.fetch(field.fetch("id"))) %>
+  <div class="decoding-examples">
+    <% field.fetch("options").each_with_index do |value, index| %>
+      <% text = page.multiple? ? page.tiles.fetch(index) : value %>
+      <% found = show_result && selected.include?(value) %>
+      <% group = found ? page.group(row) : (page.group_in(text) unless show_result) %>
+      <span class="<%= class_names("decoding-tile", "decoding-focus": found) %>">
+        <span><%= pupil_underlined_text(text, group) %></span>
+        <% if found %><span class="pupil-visually-hidden"> — réponse juste</span><% end %>
+      </span>
+    <% end %>
+  </div>
+<% end %>

@@ -1,0 +1,36 @@
+<div class="math-deck" data-deck="<%= figure.display %>">
+  <% frame = figure.frame(stage, example) %>
+  <% frame.sets.each_with_index do |set, row| %>
+    <% if figure.pattern? && figure.sets.many? %>
+      <b><%= row.zero? ? "Modèle" : "Copie" %></b>
+    <% end %>
+    <div class="<%= class_names("math-hand", "math-scroll": figure.rank? || figure.pattern?, "math-periods": figure.timeline?) %>">
+      <% set.each_with_index do |card, col| %>
+        <div class="<%= class_names("math-card", "worksheet-clue": frame.selected?(row, col), "starts-block": frame.divider?(col)) %>">
+          <%= notebook_target(marks, actions, figure.offset(row) + col) do %>
+            <% if figure.timeline? %>
+              <% label, first, last = figure.rows.fetch(col) %>
+              <span><%= label.capitalize %></span>
+              <span class="math-period" style="--first: <%= 100.0 * first / figure.span %>%; --last: <%= 100.0 * last / figure.span %>%">
+                <span><%= first %> → <%= last %></span>
+              </span>
+            <% else %>
+              <% if card.name.present? %><b><%= card.name %></b><% end %>
+              <%= render "eleve/units/mathematics/card_face", card: card %>
+              <% if figure.rank? && stage > 1 %><span><%= col + 1 %></span><% end %>
+            <% end %>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+  <% end %>
+</div>
+
+<% if marks %>
+  <% cards = figure.sets.flatten %>
+  <%= notebook_arrangement(marks) do |index| %>
+    <% card = cards.fetch(index) %>
+    <% if card.name.present? %><b><%= card.name %></b><% end %>
+    <%= render "eleve/units/mathematics/card_face", card: card %>
+  <% end %>
+<% end %>

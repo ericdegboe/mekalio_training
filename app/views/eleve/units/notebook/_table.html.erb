@@ -1,0 +1,27 @@
+<% columns = table.columns.size %>
+<% visible = marks&.selected.to_a %>
+<% spotlight = local_assigns[:spotlight] %>
+<table class="notebook-table">
+  <% if table.title.present? %><caption><%= pupil_text(table.title) %></caption><% end %>
+  <thead>
+    <tr>
+      <% table.columns.each_with_index do |column, j| %>
+        <%= tag.th pupil_text(column), scope: "col", class: class_names("is-traced": visible.any? { |n| n % columns == j }, "reading-focus": spotlight&.columns&.include?(j)) %>
+      <% end %>
+    </tr>
+  </thead>
+  <tbody>
+    <% table.rows.each_with_index do |row, i| %>
+      <tr class="<%= class_names("is-traced": spotlight&.row == i || visible.any? { |n| n / columns == i }) %>">
+        <% row.each_with_index do |value, j| %>
+          <% focus = local_assigns[:example]&.cell_clue?(table, i, j, local_assigns[:stage]) %>
+          <%= content_tag(j.zero? ? :th : :td, scope: ("row" if j.zero?), class: class_names("is-traced": visible.any? { |n| n % columns == j }, "worksheet-clue": focus, "reading-focus": spotlight&.cell?(i, j))) do %>
+            <%= notebook_target(marks, actions, i * columns + j) do %>
+              <%= pupil_text(value) %>
+            <% end %>
+          <% end %>
+        <% end %>
+      </tr>
+    <% end %>
+  </tbody>
+</table>
