@@ -1,11 +1,11 @@
 # frozen_string_literal: true
 
-# Gestes du référentiel programme/lecture_ci/referentiel_outils_et_gabarit_lecture_ci.md.
-# Les ateliers ne connaissent ni le corrigé, ni le choix de l'enfant. Le contrôleur
-# d'aide décide séparément si une démonstration est autorisée.
-class Ci::LectureTools
-  # Découpages relus des étiquettes du corpus. Ne pas déduire les syllabes
-  # d'une expression régulière, notamment en présence d'une finale muette.
+# Gestures from programme/lecture_ci/referentiel_outils_et_gabarit_lecture_ci.md.
+# The tools know neither the solution nor the pupil's choice. The guidance
+# controller decides separately whether a demonstration is allowed.
+class Ci::ReadingTools
+  # Use reviewed syllable boundaries. A regular expression cannot reliably
+  # identify them, especially for words with silent endings.
   SYLLABLES = {
     "balai" => %w[ba lai], "ananas" => %w[a na nas], "domino" => %w[do mi no],
     "bâton" => %w[bâ ton], "papillon" => %w[pa pil lon], "bateau" => %w[ba teau],
@@ -32,8 +32,8 @@ class Ci::LectureTools
     @pictures = @scene[:pictures]
     @audio = item[:audio]
     @prompt = item.fetch(:prompt)
-    # Le catalogue de travail place parfois la cible en premier. L'ordre de
-    # l'atelier doit en être indépendant, même en cas de reprise.
+    # The source sometimes lists the target first. Keep the workshop order
+    # independent even when resuming a session.
     @choices = item.fetch(:options).sort
     @tools = []
   end
@@ -66,8 +66,8 @@ class Ci::LectureTools
       end
     end
 
-    # Pour une activité silencieuse, ne jamais injecter le texte de lecture
-    # dans le canal vocal, même lors d'une réécoute lente.
+    # Never speak the text to decode in a silent activity,
+    # even in slow playback mode.
     offer("ecoute_lente", "À ton rythme", "Écoute une fois lentement, puis à vitesse normale.",
           speech: @audio || @prompt)
     @tools
@@ -90,8 +90,8 @@ class Ci::LectureTools
   end
 
   def timeline
-    # Numéros uniquement à l'écran. Les textes découpés restent des extraits
-    # audio de l'énoncé, jamais des actions déjà associées aux bonnes images.
+    # Show only numbers. Use audio clips from the question without
+    # binding any action to the correct pictures.
     story = @audio.delete_suffix(@prompt).strip
     steps = story.split(/(?<=[.!?])\s+|,\s+(?=puis |ensuite |la pomme )|\s+(?=et (?:enlève|enfin) )/i)
     offer("frise_recit", "L’histoire par étapes", "Touche les numéros pour réécouter les moments du récit.",
@@ -117,8 +117,8 @@ class Ci::LectureTools
       offer("phrase_a_trous", "Mon brouillon", "Choisis les mots un par un et relis ta phrase.",
             mode: "phrase", parts: @choices.first.split.sort, speech: @audio)
     else
-      # Chaque choix constitue une permutation du même multiensemble. Conserver
-      # les doubles lettres sans transmettre aucune permutation complète.
+      # All choices are permutations of one multiset. Keep repeated letters
+      # without exposing a full permutation.
       letters = @choices.first.chars.sort
       offer("rail_fusion", "Le train des lettres", "Pose les lettres sur le rail. Essaie de les lire ensemble.",
             mode: "dictee", parts: letters, speech: @audio)

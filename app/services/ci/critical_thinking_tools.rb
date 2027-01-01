@@ -1,9 +1,9 @@
 # frozen_string_literal: true
 
-# Gestes du coach, d'après les contrats d'interaction de PC01 à PC12.
-# Seuls les supports déjà visibles peuvent être transmis. Les résultats des
-# manipulations restent dans l'exercice et les verdicts dans Ci::Answer.
-class Ci::PenseeTools
+# Guidance gestures for the PC01–PC12 interaction contracts.
+# Only send visible materials. Keep the results in the exercise
+# and leave grading to Ci::Answer.
+class Ci::CriticalThinkingTools
   def self.options(task)
     new(task).options
   end
@@ -28,7 +28,7 @@ class Ci::PenseeTools
       [tool(:afficher_cadre_comparaison, "Un détail à la fois", "Cache le dessin ou regarde sa taille.", data),
        tool(:basculer_camera_vue_entiere, "La bonne vue", "Passe du gros plan à la vue entière.", data)]
     when "align"
-      # Si les bouts sont cachés, la longueur réelle n'est jamais reconstituée.
+      # Never reconstruct actual lengths if the ends are hidden.
       data = @scene.slice(:lengths)
       [tool(:afficher_butee_alignement, "Le même départ", "Fais partir chaque bande du même trait.", data),
        tool(:basculer_camera_vue_entiere, "Les deux bouts", "Cherche les deux bouts de chaque bande.", data)]

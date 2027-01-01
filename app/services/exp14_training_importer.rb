@@ -352,7 +352,7 @@ class Exp14TrainingImporter
         payloads = sw ? { "A" => v13_pay, "B" => v14_pay } : { "A" => v14_pay, "B" => v13_pay }
         sealed = sw ? { "A" => mv_13.id, "B" => mv.id } : { "A" => mv.id, "B" => mv_13.id }
         u_txt = probe.dig("messages", 1, "content").to_s
-        consigne = u_txt[/CONSIGNE REÇUE PAR L’ENFANT\s*:\s*«\s*(.+?)\s*»/, 1] || unit
+        instruction = u_txt[/CONSIGNE REÇUE PAR L’ENFANT\s*:\s*«\s*(.+?)\s*»/, 1] || unit
         gesture = u_txt[/DERNIER GESTE ET ANALYSE FACTUELLE DE L’APPLICATION\s*:\s*(.+)/, 1]&.strip || "Geste (#{unit})"
 
         bdi = BlindDuelItem.find_or_initialize_by(blind_duel: duel_ci, case_code: "#{unit}-E01-A")
@@ -360,7 +360,7 @@ class Exp14TrainingImporter
           exercise: v2_exercises_by_code["CI-SYN-V2-#{probe['scene_id']}-INIT"],
           sub_notion: unit,
           scene_key: probe["scene_id"],
-          prompt_text: consigne,
+          prompt_text: instruction,
           child_gesture_summary: gesture,
           available_tools: probe["allowed_tools"] || [],
           candidate_payloads: payloads,

@@ -126,7 +126,7 @@ class Ci::GestureContextTest < ActiveSupport::TestCase
   end
 
   test "every bundled workshop can be introduced without a child's response" do
-    { "maths" => Ci::MathsTools, "lecture" => Ci::LectureTools, "pensee" => Ci::PenseeTools }.each do |subject, factory|
+    { "maths" => Ci::MathsTools, "lecture" => Ci::ReadingTools, "pensee" => Ci::CriticalThinkingTools }.each do |subject, factory|
       Ci::Catalog.units(subject).each do |unit|
         unit[:skills].each do |skill|
           skill[:items].each do |item|

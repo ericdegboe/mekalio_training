@@ -35,7 +35,7 @@ class Ci::WorkshopEvents
     "length" => "reglette", "weight" => "balance", "water" => "verres",
     "days" => "semaine", "money" => "monnaie", "trace" => "quadrillage", "stamp" => "empreintes"
   }.freeze
-  LECTURE = {
+  READING = {
     "ecoute_lente" => %w[reecouter],
     "livre_images" => %w[reecouter orienter_livre suivre_sens_ligne],
     "frise_recit" => %w[reecouter reecouter_etape toucher_phrase_preuve],
@@ -48,7 +48,7 @@ class Ci::WorkshopEvents
     "rail_fusion" => %w[reecouter poser_lettre retirer_carte choisir_syllabe fusionner],
     "phrase_a_trous" => %w[reecouter ordonner_etiquettes retirer_carte placer_etiquette]
   }.freeze
-  PENSEE = {
+  CRITICAL_THINKING = {
     "afficher_cadre_comparaison" => %w[agrandir_vue voir_instant choisir_vue],
     "permuter_vues" => %w[deplacer_signe],
     "basculer_camera_vue_entiere" => %w[aligner_bande choisir_vue],
@@ -91,13 +91,13 @@ class Ci::WorkshopEvents
       return false if %w[placer_mangue compter_mangue reponse_reste].include?(action) && mode != "bridge"
       action == "recommencer" || MATHS[name].include?(action)
     when "lecture"
-      return false unless LECTURE.key?(name)
-      (reveal && action == "suivre_modele") || LECTURE[name].include?(action)
+      return false unless READING.key?(name)
+      (reveal && action == "suivre_modele") || READING[name].include?(action)
     when "pensee"
-      return false unless PENSEE.key?(name)
+      return false unless CRITICAL_THINKING.key?(name)
       return true if action == "reecouter_consigne"
       return %w[revoir_solution expliquer_solution].include?(action) if reveal
-      PENSEE[name].include?(action)
+      CRITICAL_THINKING[name].include?(action)
     else
       false
     end

@@ -44,17 +44,17 @@
     </ol>
   <% end %>
 
-  <% if (outils = @checks["choix_outils"]).is_a?(Hash) %>
+  <% if (tools = @checks["choix_outils"]).is_a?(Hash) %>
     <p><strong>Quels moyens d’aide les lecteurs auraient-ils choisis ?</strong></p>
-    <% noms = { "aucun_outil" => "Parole seule", "relire_consigne_lentement" => "Relire la consigne", "reduire_les_choix" => "Réduire les choix" } %>
-    <% rangs = { "premier_choix" => "premier choix", "acceptable" => "acceptable", "deconseille" => "déconseillé", "incertain" => "incertain" } %>
-    <% outils.fetch("lecteurs").each do |key, avis| %>
+    <% names = { "aucun_outil" => "Parole seule", "relire_consigne_lentement" => "Relire la consigne", "reduire_les_choix" => "Réduire les choix" } %>
+    <% ranks = { "premier_choix" => "premier choix", "acceptable" => "acceptable", "deconseille" => "déconseillé", "incertain" => "incertain" } %>
+    <% tools.fetch("lecteurs").each do |key, review| %>
       <details>
-        <summary><%= key == "principal" ? "DeepSeek V4 Pro" : "Second lecteur IA" %> · <%= avis.fetch("options").filter_map { |outil, note| noms.fetch(outil, outil) if note["rang"] == "premier_choix" }.join(" / ").presence || "aucun premier choix" %></summary>
-        <ul><% avis.fetch("options").each do |outil, note| %>
-          <li><strong><%= noms.fetch(outil, outil) %> · <%= rangs.fetch(note["rang"], note["rang"]) %></strong><br><%= note["motif"] %></li>
+        <summary><%= key == "principal" ? "DeepSeek V4 Pro" : "Second lecteur IA" %> · <%= review.fetch("options").filter_map { |tool, note| names.fetch(tool, tool) if note["rang"] == "premier_choix" }.join(" / ").presence || "aucun premier choix" %></summary>
+        <ul><% review.fetch("options").each do |tool, note| %>
+          <li><strong><%= names.fetch(tool, tool) %> · <%= ranks.fetch(note["rang"], note["rang"]) %></strong><br><%= note["motif"] %></li>
         <% end %></ul>
-        <p><strong>Prochain appui proposé par ce lecteur</strong> · <%= avis["prochain_appui"] %></p>
+        <p><strong>Prochain appui proposé par ce lecteur</strong> · <%= review["prochain_appui"] %></p>
       </details>
     <% end %>
   <% end %>

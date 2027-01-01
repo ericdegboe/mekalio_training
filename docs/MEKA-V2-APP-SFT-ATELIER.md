@@ -27,15 +27,11 @@ Le formulaire et les supports sont communs à l’atelier et à l’espace enfan
 
 Dans l’atelier, l’adulte choisit le support et la séance est rejouée en mémoire. Dans l’espace enfant local, un tuteur de test choisit une aide sur les douze révisions pilotes. Les essais dans l’espace enfant ordinaire restent des séances enregistrées. Pour essayer librement sans toucher à un profil, utilise l’atelier.
 
-Le choix du vrai modèle et la qualité de ses explications restent à évaluer. L’atelier et le processus de rejeu acceptent uniquement les douze révisions pilotes autorisées. Les 48 autres exercices de la sélection restent hors de cet essai.
+## Raccord de l’atelier au moteur de rejeu
 
-## Message à transmettre à Gemini
+L’atelier et Python utilisent exclusivement le [contrat app_sft/2](../../docs/MEKA-V2-CONTRAT-APP-SFT-2.md). Après la migration, rouvrir une ancienne séance depuis le catalogue. Les gestes, les décisions et les réponses du tuteur passent par le même moteur. Les libellés et les consignes des modèles restent en français.
 
-> Les 12 prototypes Rails sont disponibles. Dans `sft_v2/` uniquement, finalise le raccord `app_sft/1` pour P03, P18, P22, P29, P35, P38, P57 et P60 en conservant P06, P11, P44 et P50. Utilise les options renvoyées par Rails et garde les protections A et B.
->
-> Dans le test d’intégration complet, exige `probe["all_12_ready"]` et les 16 parcours des huit nouvelles fiches en `app` et `app_memory`. Contrôle les deux choix parmi quatre de P18, les champs partiels, la preuve P35, le tableau P38 et les deux parcours P60. Rejoue les tests avec le vrai processus Rails et des acteurs fictifs.
->
-> Sans nouvelle couche ni changement de Rails, du contrat, des catalogues, de KoniBench ou des campagnes historiques. Aucun appel payant, aucune régénération, aucun entraînement, arrêt à 12. Rends un bilan court avec les écarts éventuels.
+Le tableau décrit les douze parcours de test. L’atelier filtre les révisions selon les autorisations en vigueur. Au 31 décembre 2026, P03, P18, P35, P38, P50 et P57 restent disponibles en développement. Les six autres parcours sont vérifiés en base de test isolée.
 
 ### Historique des premiers contrôles Python sur quatre fiches
 
@@ -54,7 +50,7 @@ Sur P18, `nombre_de_choix` vaut 4 et `nombre_attendu` vaut 2. Envoyer une liste 
 
 Sur P60, essayer deux parcours indépendants. Le carnet initial propose les cartes ou le tableau. Depuis les cartes, le tableau est accessible. Depuis le tableau, les trois questions de vérification sont accessibles. Le passage direct au tableau rend cette dernière transition testable sans repousser le seuil. Garder le support reste possible à chaque décision.
 
-Le [contrat gelé](../../docs/MEKA-V2-CONTRAT-APP-SFT.md) définit les événements et les cinq états. Le [processus Rails](../script/app_sft.rb) lit le catalogue de développement en lecture seule et utilise une étude fictive non enregistrée sur la base de test. Chaque requête contient le préfixe complet et se termine par une annulation de transaction. Il faut disposer des deux bases locales. La génération hors ligne ne nécessite ni serveur web ni navigateur.
+Le [contrat actif](../../docs/MEKA-V2-CONTRAT-APP-SFT-2.md) définit les événements et les cinq états. Le [processus Rails](../script/app_sft.rb) lit le catalogue de développement en lecture seule et utilise une étude fictive non enregistrée sur la base de test. Chaque requête contient le préfixe complet et se termine par une annulation de transaction. Il faut disposer des deux bases locales. La génération hors ligne ne nécessite ni serveur web ni navigateur.
 
 Les commandes suivantes s’exécutent depuis `meka_admin/`. La première lance le processus et attend une ligne JSON par requête. Fermer son entrée pour l’arrêter.
 

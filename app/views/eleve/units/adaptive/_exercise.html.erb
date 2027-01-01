@@ -6,13 +6,13 @@
 <% end %>
 <%= render "eleve/units/adaptive/board", support: @support %>
 <% if @decision %>
-  <p class="aide-waiting" role="status"><%= lucide_icon("lightbulb") %> La réponse est envoyée. Choisis le prochain support dans l’atelier.</p>
+  <p class="adaptive-waiting" role="status"><%= lucide_icon("lightbulb") %> La réponse est envoyée. Choisis le prochain support dans l’atelier.</p>
 <% else %>
   <% if @guidance.any? %>
     <% at_hint = @replay ? @replay.history.last["gestes_observes"] : @submission&.gestures %>
-    <aside data-aide-hint>
+    <aside data-adaptive-hint>
       <% if @support.gestures != Array(at_hint) %>
-        <details class="aide-previous">
+        <details class="adaptive-previous">
           <summary>Revoir l’indice précédent</summary>
           <% @guidance.each do |text| %><%= spoken_block text %><% end %>
         </details>

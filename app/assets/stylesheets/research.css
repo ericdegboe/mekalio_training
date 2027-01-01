@@ -1,4 +1,4 @@
-/* Expérimentations · common admin components */
+/* Research dashboard and shared controls. */
 .lab .lab-muted, .lab .lab-meta { font-size: 13px; color: var(--text-muted); }
 .lab .lab-meta, .lab .card.lab-filter { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
 .lab .lab-meta strong, .lab .card a, .lab .kb-pages a { color: var(--accent-soft); font-weight: 700; }

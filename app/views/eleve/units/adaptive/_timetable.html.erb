@@ -3,9 +3,9 @@
 <% columns = table.fetch("columns") %>
 <% rows = support.rows %>
 <% if !frame && support.view == :days %>
-  <div class="aide-notes" role="group" aria-label="<%= table.fetch("title") %>">
+  <div class="adaptive-notes" role="group" aria-label="<%= table.fetch("title") %>">
     <% columns.drop(1).each.with_index(1) do |day, n| %>
-      <section class="<%= class_names("aide-note-card", "is-marked": support.step == n) %>">
+      <section class="<%= class_names("adaptive-note-card", "is-marked": support.step == n) %>">
         <strong><%= day.capitalize %></strong>
         <% rows.each do |row| %><p><span><%= row.first.capitalize %></span><b><%= row.fetch(n) %></b></p><% end %>
       </section>
@@ -18,7 +18,7 @@
   <% else %>
     <% y, x = support.view == :cross ? support.cursor : [support.step, 0] %>
   <% end %>
-  <div class="pupil-table aide-data" tabindex="0" role="region" aria-label="<%= table.fetch("title") %>">
+  <div class="pupil-table adaptive-data" tabindex="0" role="region" aria-label="<%= table.fetch("title") %>">
     <table>
       <caption><%= table.fetch("title") %></caption>
       <thead>
@@ -36,5 +36,5 @@
       </tbody>
     </table>
   </div>
-  <% if frame == 3 %><strong class="aide-result"><%= rows.fetch(row).fetch(col) %></strong><% end %>
+  <% if frame == 3 %><strong class="adaptive-result"><%= rows.fetch(row).fetch(col) %></strong><% end %>
 <% end %>

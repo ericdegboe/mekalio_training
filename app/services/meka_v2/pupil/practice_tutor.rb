@@ -12,7 +12,7 @@ module MekaV2
       def choose(answer, result, previous)
         gained = result[:fields].any? { |id, value| value == "juste" && previous&.field_verdicts&.dig(id) != "juste" }
         moved = (@support.gestures - Array(previous&.gestures)).any?
-        return "garder" if gained || moved
+        return "keep" if gained || moved
 
         # Only suggest a different way to look. A distractor is not a diagnosis.
         desired = case @support.kind
@@ -26,7 +26,7 @@ module MekaV2
           left, right = @support.letters.map(&:downcase)
           picked = answer["join"].to_s
           before = previous&.submitted_answer&.fetch("join", nil).to_s
-          return "garder" if before.present? && !before.start_with?(left) && picked.start_with?(left)
+          return "keep" if before.present? && !before.start_with?(left) && picked.start_with?(left)
 
           if picked == right + left
             :slide
@@ -63,12 +63,12 @@ module MekaV2
           end
         end
         index = @support.alternatives.keys.index(desired)
-        index ? @support.options.fetch(index + 1).fetch("ref") : "garder"
+        index ? @support.options.fetch(index + 1).fetch("ref") : "keep"
       end
 
       def words(mode, fields = {})
-        return VisualDemonstration.new(@support).steps if mode == "DEMONTRER"
-        return [transmission] if mode == "TRANSMETTRE"
+        return VisualDemonstration.new(@support).steps if mode == "demonstrate"
+        return [transmission] if mode == "consolidate"
 
         text = case @support.kind
         when :places

@@ -3,14 +3,14 @@
 <% place, proposed, group, day, method, count = rows.map(&:last) %>
 <% focus = frame ? (frame == 1 ? [1] : [2, 3]) : [support.step] %>
 <% parts = [[4, 5], [2], [3]] %>
-<div class="aide-report">
-  <div class="aide-headline">
+<div class="adaptive-report">
+  <div class="adaptive-headline">
     <small><%= rows[1].first %></small>
     <strong><%= proposed %></strong>
     <span><%= place %></span>
   </div>
   <% if !frame && support.view == :structured %>
-    <div class="pupil-table aide-data" tabindex="0" role="region" aria-label="Indications du relevé">
+    <div class="pupil-table adaptive-data" tabindex="0" role="region" aria-label="Indications du relevé">
       <table>
         <thead><tr><% support.task.support.fetch("columns").each do |col| %><th scope="col"><%= col %></th><% end %></tr></thead>
         <tbody>
@@ -23,7 +23,7 @@
       </table>
     </div>
   <% elsif !frame && support.view == :base %>
-    <dl class="aide-record">
+    <dl class="adaptive-record">
       <% [2, 3, 4, 5].each do |i| %>
         <div class="<%= class_names("is-marked": support.step > 0 && parts.fetch(support.step - 1).include?(i)) %>">
           <dt><%= rows[i].first %></dt><dd><%= rows[i].last %></dd>
@@ -31,18 +31,18 @@
       <% end %>
     </dl>
   <% elsif frame == 3 %>
-    <div class="aide-headline is-marked">
+    <div class="adaptive-headline is-marked">
       <small>Titre fidèle au relevé</small>
       <strong><%= day %>, <%= group.sub(/\A./, &:downcase) %> ont fait environ <%= count.downcase %> passages à <%= place.downcase %>.</strong>
     </div>
   <% else %>
-    <div class="<%= class_names("aide-notes", "aide-checklist": support.view == :rule && !frame) %>">
+    <div class="<%= class_names("adaptive-notes", "adaptive-checklist": support.view == :rule && !frame) %>">
       <% parts.each.with_index(1) do |group_rows, i| %>
-        <section class="<%= class_names("aide-note-card", "is-marked": focus.include?(i)) %>">
+        <section class="<%= class_names("adaptive-note-card", "is-marked": focus.include?(i)) %>">
           <% if support.view == :rule && !frame %>
             <b><%= ["Que mesure-t-on et avec quelle précision ?", "Qui a été suivi ?", "Sur quelle durée ?"].fetch(i - 1) %></b>
           <% else %>
-            <svg class="aide-symbol" viewBox="0 0 40 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round">
+            <svg class="adaptive-symbol" viewBox="0 0 40 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round">
               <% if i == 1 %><path d="M7 4h24v24H7z M12 11h14 M12 16h14 M12 21h7"/>
               <% elsif i == 2 %><circle cx="15" cy="11" r="6"/><path d="M4 27c0-12 22-12 22 0 M26 6a5 5 0 0 1 0 10 M29 20q7 1 7 7"/>
               <% else %><rect x="6" y="6" width="28" height="23" rx="3"/><path d="M6 13h28 M13 3v6 M27 3v6 M13 20h3 M23 20h3"/>

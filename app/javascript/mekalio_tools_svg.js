@@ -1,5 +1,5 @@
-// Moteurs SVG paramétriques des 10 outils visuels officiels Mekalio (§ 0.6) — Mathématiques CI (M01–M22)
-// 100 % hors-ligne, zéro dépendance, palette accessible (contraste + formes), adapté aux non-lecteurs de 6 ans.
+// Offline SVG tools for Mekalio CI maths (M01–M22).
+// Use both contrast and shape cues for early readers.
 (function (global) {
   const W = 400;
   const H = 220;
@@ -93,9 +93,9 @@
   }
 
   // ---------------------------------------------------------------------------
-  // 1. batonnets_cailloux — Manipulation concrète (compter, réunir, retirer, cacher)
+  // 1. Sticks and pebbles — count, combine, remove and hide.
   // ---------------------------------------------------------------------------
-  function renderBatonnetsCailloux(state = {}) {
+  function renderSticksAndPebbles(state = {}) {
     const obj = state.object || "mangue";
     const total = Math.max(0, Number(state.count ?? state.total ?? 7));
     const crossed = Math.max(0, Number(state.crossed ?? 0));
@@ -106,12 +106,12 @@
     const highlightZone = state.highlight_zone || null;
     let g = "";
 
-    // Tapis de manipulation
+    // Counting mat
     g += `<rect x="20" y="34" width="360" height="162" rx="14" fill="#F8F3E6" stroke="#D9CEB4" stroke-width="1.5"/>`;
     if (state.title) g += badgeText(200, 22, state.title, { bg: "#EEF5F0", border: "#B7D8C4", color: "#1F5B42" });
 
     if (secondCount > 0 || hidden > 0) {
-      // Deux zones côte à côte (réunion ou partie visible + partie cachée sous tissu)
+      // Two adjacent groups or visible and hidden parts.
       const leftHighlight = highlightZone === "left" ? `stroke="#D97706" stroke-width="2.6" stroke-dasharray="6 4"` : `stroke="#D4C7A8" stroke-width="1.4"`;
       const rightHighlight = highlightZone === "right" ? `stroke="#D97706" stroke-width="2.6" stroke-dasharray="6 4"` : `stroke="#D4C7A8" stroke-width="1.4"`;
       g += `<rect x="34" y="50" width="156" height="128" rx="12" fill="#FFFDF7" ${leftHighlight}/>`;
@@ -126,7 +126,7 @@
         g += miniIcon(obj, ix, iy, { scale: 0.95, crossed: i >= visible - crossed });
       }
       if (hidden > 0) {
-        // Tissu / bol qui cache une partie
+        // Cover the hidden part.
         g += `<path d="M232,146 Q236,72 288,72 Q340,72 344,146 Z" fill="#6366F1" stroke="#3730A3" stroke-width="2"/>
               <path d="M236,136 Q288,128 340,136" fill="none" stroke="#A5B4FC" stroke-width="2" stroke-dasharray="5 4"/>
               <text x="288" y="118" text-anchor="middle" font-family="${FONT}" font-size="28" font-weight="800" fill="#FFFFFF">?</text>`;
@@ -159,9 +159,9 @@
   }
 
   // ---------------------------------------------------------------------------
-  // 2. collections_bulles — Tri, intrus, correspondance 1-pour-1 (M02, M03)
+  // 2. Grouping, odd one out and one-to-one pairing (M02, M03).
   // ---------------------------------------------------------------------------
-  function renderCollectionsBulles(state = {}) {
+  function renderBubbleSets(state = {}) {
     const mode = state.mode || "pairs"; // "pairs" | "sort" | "intrus"
     let g = "";
     if (state.title) g += badgeText(200, 18, state.title, { bg: "#EEF5F0", border: "#B7D8C4", color: "#1F5B42" });
@@ -189,7 +189,7 @@
         const x = bottom.count === 1 ? 200 : botStart + (i * botSpan) / (bottom.count - 1);
         botCoords.push([x, 163]);
       }
-      // Liens 1-pour-1
+      // One-to-one links
       const nLinks = Math.min(links, topCoords.length, botCoords.length);
       for (let i = 0; i < nLinks; i++) {
         g += `<line x1="${topCoords[i][0].toFixed(1)}" y1="84" x2="${botCoords[i][0].toFixed(1)}" y2="152" stroke="#16A34A" stroke-width="2.2" stroke-dasharray="5 3"/>`;
@@ -208,7 +208,7 @@
         g += ring + miniIcon(it.type, x, 118, { scale: 1.35, color: it.color });
       });
     } else {
-      // Tri en 2 bulles + réserve en bas
+      // Two groups with a reserve underneath
       const left = state.left || { label: "Famille 1", items: [{ type: "carre", color: "#2563EB" }, { type: "carre", color: "#2563EB" }] };
       const right = state.right || { label: "Famille 2", items: [{ type: "triangle", color: "#DC2626" }] };
       const reserve = state.reserve || [{ type: "carre", color: "#2563EB" }, { type: "triangle", color: "#DC2626" }];
@@ -223,7 +223,7 @@
   }
 
   // ---------------------------------------------------------------------------
-  // 3. feuille_a_points — Subitisation & constellations 1..10 (M04, M05)
+  // 3. Dot patterns and subitizing from 1 to 10 (M04, M05).
   // ---------------------------------------------------------------------------
   function constellationCoords(n) {
     const presets = {
@@ -242,7 +242,7 @@
     return presets[Math.max(0, Math.min(10, n))] || [];
   }
 
-  function renderFeuilleAPoints(state = {}) {
+  function renderDotSheet(state = {}) {
     const cards = Array.isArray(state.cards) ? state.cards : [{ count: Number(state.count ?? 7), split_5: Boolean(state.split_5 ?? true) }];
     let g = "";
     if (state.title) g += badgeText(200, 20, state.title, { bg: "#EEF5F0", border: "#B7D8C4", color: "#1F5B42" });
@@ -257,7 +257,7 @@
       const n = Number(card.count ?? 0);
       g += `<rect x="${(cx - cw / 2).toFixed(1)}" y="${(cy - ch / 2).toFixed(1)}" width="${cw}" height="${ch}" rx="14" fill="#FFFFFF" stroke="#475569" stroke-width="2"/>`;
       if (card.split_5 && n > 5) {
-        // Structure visuelle 5 + (n - 5) en 2 couleurs
+        // Use two colors to show 5 + (n - 5).
         const left5 = constellationCoords(5);
         const rightR = constellationCoords(n - 5);
         left5.forEach(([dx, dy]) => {
@@ -280,7 +280,7 @@
   }
 
   // ---------------------------------------------------------------------------
-  // 4. boite_de_5 & boite_de_10 (simple ou double boîte 20 cases — M04..M16)
+  // 4. Five and ten frames, including the double ten frame (M04–M16).
   // ---------------------------------------------------------------------------
   function drawTenFrame(ox, oy, cellW, cellH, { rows = 2, cols = 5, tokensA = 0, tokensB = 0, crossed = 0, colorA = "#D95D39", colorB = "#2563EB", highlightEmpty = false, highlightRow5 = false } = {}) {
     let g = "";
@@ -305,7 +305,7 @@
           const rad = Math.min(cellW, cellH) * 0.34;
           g += `<circle cx="${cx}" cy="${cy}" r="${rad.toFixed(1)}" fill="${isA ? colorA : colorB}" stroke="#1E293B" stroke-width="1.3"/>`;
           if (!isA) {
-            // Repère daltonisme : anneau interne clair sur les jetons B
+            // Use a light inner ring on B counters as a non-color cue.
             g += `<circle cx="${cx}" cy="${cy}" r="${(rad * 0.45).toFixed(1)}" fill="none" stroke="#FFFFFF" stroke-width="2"/>`;
           }
           if (isCrossed) {
@@ -321,7 +321,7 @@
     return g;
   }
 
-  function renderBoiteDe5(state = {}) {
+  function renderFiveFrame(state = {}) {
     let g = "";
     if (state.title) g += badgeText(200, 24, state.title, { bg: "#EEF5F0", border: "#B7D8C4", color: "#1F5B42" });
     g += drawTenFrame(50, 78, 60, 60, {
@@ -335,7 +335,7 @@
     return svgWrap(g, { label: state.title || "Boîte à 5" });
   }
 
-  function renderBoiteDe10(state = {}) {
+  function renderTenFrame(state = {}) {
     let g = "";
     if (state.title) g += badgeText(200, 20, state.title, { bg: "#EEF5F0", border: "#B7D8C4", color: "#1F5B42" });
     const isDouble = Boolean(state.double || state.second_box || Number(state.tokens_a ?? 0) + Number(state.tokens_b ?? 0) > 10);
@@ -374,9 +374,9 @@
   }
 
   // ---------------------------------------------------------------------------
-  // 5. liaison_numerique — Number Bond dans les 4 orientations (M07, M08, M09..M16)
+  // 5. Number bonds in four orientations (M07–M16).
   // ---------------------------------------------------------------------------
-  function renderLiaisonNumerique(state = {}) {
+  function renderNumberBond(state = {}) {
     const orient = state.orientation || "top"; // "top" | "bottom" | "left" | "right"
     const whole = state.whole ?? 10;
     const left = state.part_a ?? 7;
@@ -427,9 +427,9 @@
   }
 
   // ---------------------------------------------------------------------------
-  // 6. droite_numerique / bande_numerique (M02 rythmes, M05..M18 sauts & repères)
+  // 6. Number line and number strip (M02, M05–M18).
   // ---------------------------------------------------------------------------
-  function renderDroiteNumerique(state = {}) {
+  function renderNumberLine(state = {}) {
     let g = "";
     if (state.title) g += badgeText(200, 20, state.title, { bg: "#EEF5F0", border: "#B7D8C4", color: "#1F5B42" });
 
@@ -482,7 +482,7 @@
       }
     });
 
-    // Sauts (bonds +2, +3, -3, arrêt sur 10)
+    // Jumps of 2 or 3, backwards jumps and stopping at 10
     (state.jumps || []).forEach((jp) => {
       const sx = mapX(jp.from);
       const ex = mapX(jp.to);
@@ -505,9 +505,9 @@
   }
 
   // ---------------------------------------------------------------------------
-  // 7. grille_de_nombres — Convention officielle 0–99 (10×10) + case 100 (101 cases)
+  // 7. Number grid from 0 to 99 plus a separate cell for 100.
   // ---------------------------------------------------------------------------
-  function renderGrilleDeNombres(state = {}) {
+  function renderNumberGrid(state = {}) {
     const startRow = Math.max(0, Math.min(9, Number(state.start_row ?? 0)));
     const endRow = Math.max(startRow, Math.min(9, Number(state.end_row ?? 9)));
     const show100 = state.show_100 !== false && endRow === 9;
@@ -548,7 +548,7 @@
   }
 
   // ---------------------------------------------------------------------------
-  // 8. fagots_dizaines & tableau_d_u (M13, M14, M17, M18, M19)
+  // 8. Tens bundles and place value columns (M13, M14, M17–M19).
   // ---------------------------------------------------------------------------
   function drawFagot(x, y, { scale = 1 } = {}) {
     let f = `<g transform="translate(${x},${y}) scale(${scale})">`;
@@ -561,13 +561,13 @@
     return f;
   }
 
-  function renderFagotsDizaines(state = {}) {
+  function renderBundlesOfTen(state = {}) {
     const tens = Math.max(0, Math.min(9, Number(state.tens ?? 1)));
     const ones = Math.max(0, Math.min(9, Number(state.ones ?? 4)));
     let g = "";
     if (state.title) g += badgeText(200, 20, state.title, { bg: "#EEF5F0", border: "#B7D8C4", color: "#1F5B42" });
 
-    // Zone fagots (dizaines) à gauche, tiges libres (unités) à droite
+    // Bundles of ten on the left and loose sticks on the right
     g += `<rect x="20" y="40" width="212" height="156" rx="12" fill="#FEF9EE" stroke="#F59E0B" stroke-width="1.6"/>`;
     g += `<text x="126" y="58" text-anchor="middle" font-family="${FONT}" font-size="12" font-weight="800" fill="#92400E">Fagots de 10 (d)</text>`;
     g += `<rect x="244" y="40" width="136" height="156" rx="12" fill="#F0FDFA" stroke="#14B8A6" stroke-width="1.6"/>`;
@@ -591,7 +591,7 @@
     return svgWrap(g, { label: state.title || `${tens} dizaine(s) et ${ones} unité(s)` });
   }
 
-  function renderTableauDU(state = {}) {
+  function renderPlaceValueTable(state = {}) {
     const freeMode = Boolean(state.free_mode);
     const op = state.operator || null; // "+" | "−" | null
     const a = state.a !== undefined ? String(state.a) : "14";
@@ -619,7 +619,7 @@
     const rh = 38;
     const rows = op ? 3 : 1;
 
-    // Colonnes colorées
+    // Color-coded columns
     if (!freeMode) {
       g += `<rect x="${ox}" y="${oy}" width="${cw}" height="${rh}" fill="${hlCol === "d" ? "#FDE68A" : "#FEF3C7"}" stroke="#D97706" stroke-width="1.8"/>`;
       g += `<rect x="${ox + cw}" y="${oy}" width="${cw}" height="${rh}" fill="${hlCol === "u" ? "#99F6E4" : "#CCFBF1"}" stroke="#0D9488" stroke-width="1.8"/>`;
@@ -655,9 +655,9 @@
   }
 
   // ---------------------------------------------------------------------------
-  // 9. diagramme_barres — Modèle en barres Singapour (5 structures — M20)
+  // 9. Bar models — five layouts (M20).
   // ---------------------------------------------------------------------------
-  function renderDiagrammeBarres(state = {}) {
+  function renderBarModel(state = {}) {
     const structure = state.structure || "part_whole"; // "part_whole" | "compare"
     let g = "";
     if (state.title) g += badgeText(200, 19, state.title, { bg: "#EEF5F0", border: "#B7D8C4", color: "#1F5B42" });
@@ -670,17 +670,17 @@
       const botLen = state.bottom_longer ? 250 : 162;
       const realTopLen = state.bottom_longer ? 162 : topLen;
 
-      // Barre 1
+      // First bar
       g += `<text x="24" y="88" font-family="${FONT}" font-size="13" font-weight="800" fill="#1E293B">${esc(top.label)}</text>`;
       g += `<rect x="88" y="64" width="${realTopLen}" height="38" rx="6" fill="${top.color || "#DBEAFE"}" fill-opacity="0.22" stroke="${top.color || "#2563EB"}" stroke-width="2.2"/>`;
       g += `<text x="${88 + realTopLen / 2}" y="89" text-anchor="middle" font-family="${FONT}" font-size="19" font-weight="800" fill="#0F172A">${esc(top.value)}</text>`;
 
-      // Barre 2
+      // Second bar
       g += `<text x="24" y="150" font-family="${FONT}" font-size="13" font-weight="800" fill="#1E293B">${esc(bottom.label)}</text>`;
       g += `<rect x="88" y="126" width="${botLen}" height="38" rx="6" fill="${bottom.color || "#D1FAE5"}" fill-opacity="0.22" stroke="${bottom.color || "#059669"}" stroke-width="2.2"/>`;
       g += `<text x="${88 + botLen / 2}" y="151" text-anchor="middle" font-family="${FONT}" font-size="19" font-weight="800" fill="${bottom.value === "?" ? "#B45309" : "#0F172A"}">${esc(bottom.value)}</text>`;
 
-      // Zone d'écart (différence)
+      // Difference between the bars
       const diffX = 88 + Math.min(realTopLen, botLen);
       const diffW = Math.abs(realTopLen - botLen);
       const diffY = state.bottom_longer ? 64 : 126;
@@ -699,7 +699,7 @@
       const ox = 40;
       const oy = 94;
 
-      // Accolade du Tout au-dessus
+      // Bracket above the whole
       g += `<path d="M${ox},${oy - 10} Q${ox},${oy - 24} ${ox + 16},${oy - 24} L${200 - 12},${oy - 24} Q200,${oy - 24} 200,${oy - 36} Q200,${oy - 24} ${200 + 12},${oy - 24} L${ox + totalW - 16},${oy - 24} Q${ox + totalW},${oy - 24} ${ox + totalW},${oy - 10}" fill="none" stroke="#4338CA" stroke-width="2.2"/>`;
       g += badgeText(200, oy - 48, `Tout : ${whole}`, { bg: whole === "?" ? "#FEF3C7" : "#EEF2FF", border: whole === "?" ? "#F59E0B" : "#6366F1", color: whole === "?" ? "#92400E" : "#3730A3", size: 13 });
 
@@ -715,9 +715,9 @@
   }
 
   // ---------------------------------------------------------------------------
-  // 10. outils_specialises (8 sous-outils : M12, M21, M22)
+  // 10. Eight specialized tools (M12, M21, M22).
   // ---------------------------------------------------------------------------
-  function renderPartage2Paniers(state = {}) {
+  function renderTwoBasketSharing(state = {}) {
     const obj = state.object || "mangue";
     const leftCount = Number(state.left ?? 3);
     const rightCount = Number(state.right ?? 3);
@@ -725,7 +725,7 @@
     let g = "";
     if (state.title) g += badgeText(200, 19, state.title, { bg: "#EEF5F0", border: "#B7D8C4", color: "#1F5B42" });
 
-    // 2 paniers
+    // Two baskets
     [[110, leftCount, "#3B82F6"], [290, rightCount, "#10B981"]].forEach(([cx, cnt, col]) => {
       g += `<path d="M${cx - 64},122 L${cx - 50},176 Q${cx},186 ${cx + 50},176 L${cx + 64},122 Z" fill="#F3E5AB" stroke="#9A6B2F" stroke-width="2"/>`;
       g += `<ellipse cx="${cx}" cy="122" rx="64" ry="12" fill="#E6CC80" stroke="#9A6B2F" stroke-width="1.8"/>`;
@@ -746,7 +746,7 @@
     return svgWrap(g, { label: state.title || "Partage dans deux paniers" });
   }
 
-  function renderQuadrillage(state = {}) {
+  function renderGrid(state = {}) {
     const cols = Number(state.cols ?? 4);
     const rows = Number(state.rows ?? 4);
     const cw = Math.min(38, Math.floor(152 / rows));
@@ -755,7 +755,7 @@
     let g = "";
     if (state.title) g += badgeText(200, 19, state.title, { bg: "#EEF5F0", border: "#B7D8C4", color: "#1F5B42" });
 
-    // Grille vierge sans aucune coordonnée alphanumérique C2/B4 !
+    // Leave the grid blank, without coordinate hints.
     for (let r = 0; r < rows; r++) {
       for (let c = 0; c < cols; c++) {
         g += `<rect x="${ox + c * cw}" y="${oy + r * cw}" width="${cw}" height="${cw}" fill="#FFFFFF" stroke="#64748B" stroke-width="1.4"/>`;
@@ -767,7 +767,7 @@
     if (state.show_target !== false) {
       g += miniIcon(state.target_icon || "mangue", ox + (target[0] + 0.5) * cw, oy + (target[1] + 0.5) * cw, { scale: 0.9 });
     }
-    // Bande de flèches à droite
+    // Arrow strip on the right
     const arrows = state.arrows || ["→", "→", "↑", "↑"];
     g += `<rect x="228" y="64" width="148" height="96" rx="12" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/>`;
     g += `<text x="302" y="84" text-anchor="middle" font-family="${FONT}" font-size="11.5" font-weight="800" fill="#475569">Chemin fléché</text>`;
@@ -780,7 +780,7 @@
     return svgWrap(g, { label: state.title || "Quadrillage et déplacements fléchés" });
   }
 
-  function renderCartesFormesSolides(state = {}) {
+  function renderShapeCards(state = {}) {
     const items = state.items || ["carre_pivote", "pave_droit", "triangle", "boule"];
     let g = "";
     if (state.title) g += badgeText(200, 19, state.title, { bg: "#EEF5F0", border: "#B7D8C4", color: "#1F5B42" });
@@ -832,7 +832,7 @@
     return svgWrap(g, { label: state.title || "Formes planes et solides usuels" });
   }
 
-  function renderRegletteBandes(state = {}) {
+  function renderStripRuler(state = {}) {
     const bands = state.bands || [
       { color: "#3B82F6", length: 5, offset: 0 },
       { color: "#D97706", length: 7, offset: 0 },
@@ -861,7 +861,7 @@
     return svgWrap(g, { label: state.title || "Comparaison de longueurs" });
   }
 
-  function renderBalanceComparaison(state = {}) {
+  function renderBalanceScale(state = {}) {
     const tilt = Number(state.tilt ?? -1); // -1 = gauche plus lourd, 0 = équilibre, +1 = droite plus lourd
     const deg = tilt * -13;
     const leftObj = state.left_object || "caillou";
@@ -869,9 +869,9 @@
     let g = "";
     if (state.title) g += badgeText(200, 19, state.title, { bg: "#EEF5F0", border: "#B7D8C4", color: "#1F5B42" });
 
-    // Socle
+    // Base
     g += `<polygon points="172,196 228,196 206,120 194,120" fill="#64748B" stroke="#1E293B" stroke-width="1.8"/>`;
-    // Fléau incliné
+    // Tilted beam
     const rad = (deg * Math.PI) / 180;
     const lx = 200 - 102 * Math.cos(rad);
     const ly = 114 - 102 * Math.sin(rad);
@@ -880,7 +880,7 @@
     g += `<line x1="${lx.toFixed(1)}" y1="${ly.toFixed(1)}" x2="${rx.toFixed(1)}" y2="${ry.toFixed(1)}" stroke="#334155" stroke-width="5" stroke-linecap="round"/>`;
     g += `<circle cx="200" cy="114" r="7" fill="#F59E0B" stroke="#92400E" stroke-width="1.8"/>`;
 
-    // Plateaux
+    // Pans
     [[lx, ly, leftObj, state.left_scale || 1.2], [rx, ry, rightObj, state.right_scale || 1.2]].forEach(([px, py, obj, sc]) => {
       g += `<line x1="${px.toFixed(1)}" y1="${py.toFixed(1)}" x2="${(px - 26).toFixed(1)}" y2="${(py + 34).toFixed(1)}" stroke="#64748B" stroke-width="1.5"/>
             <line x1="${px.toFixed(1)}" y1="${py.toFixed(1)}" x2="${(px + 26).toFixed(1)}" y2="${(py + 34).toFixed(1)}" stroke="#64748B" stroke-width="1.5"/>
@@ -890,19 +890,19 @@
     return svgWrap(g, { label: state.title || "Balance de comparaison" });
   }
 
-  function renderRecipients(state = {}) {
+  function renderContainers(state = {}) {
     const cupsLeft = Number(state.cups_left ?? 3);
     const cupsRight = Number(state.cups_right ?? 3);
     let g = "";
     if (state.title) g += badgeText(200, 19, state.title, { bg: "#EEF5F0", border: "#B7D8C4", color: "#1F5B42" });
 
-    // Verre haut-étroit vs bol large-bas (piège perceptif)
+    // A tall glass and a wide bowl test perception of volume.
     g += `<rect x="78" y="54" width="44" height="114" rx="6" fill="#E0F2FE" stroke="#0284C7" stroke-width="2.2"/>`;
     g += `<rect x="80" y="96" width="40" height="70" rx="3" fill="#38BDF8" opacity="0.65"/>`;
     g += `<path d="M232,118 L242,168 L328,168 L338,118 Z" fill="#E0F2FE" stroke="#0284C7" stroke-width="2.2"/>`;
     g += `<path d="M238,136 L243,166 L327,166 L332,136 Z" fill="#38BDF8" opacity="0.65"/>`;
 
-    // Gobelets-étalons sous chaque récipient
+    // Measuring cups under each container
     for (let i = 0; i < cupsLeft; i++) g += miniIcon("gobelet", 76 + i * 24, 192, { scale: 0.72 });
     for (let i = 0; i < cupsRight; i++) g += miniIcon("gobelet", 260 + i * 24, 192, { scale: 0.72 });
     return svgWrap(g, { label: state.title || "Comparaison de contenances" });
@@ -933,14 +933,14 @@
       g += `<rect x="${x}" y="76" width="${cw}" height="82" rx="10" fill="${isToday ? "#FEF3C7" : isTarget ? "#EEF2FF" : "#FFFFFF"}" stroke="${isToday ? "#D97706" : d.col}" stroke-width="${isToday ? 2.8 : 1.8}"/>`;
       g += `<circle cx="${x + cw / 2}" cy="98" r="10" fill="${d.col}"/>`;
       g += `<text x="${x + cw / 2}" y="128" text-anchor="middle" font-family="${FONT}" font-size="12" font-weight="800" fill="#1E293B">${d.short}</text>`;
-      // Icône audio non-lecteur
+      // Audio cue for early readers
       g += `<text x="${x + cw / 2}" y="148" text-anchor="middle" font-family="${FONT}" font-size="11" fill="#64748B">🔊</text>`;
       if (isToday) g += badgeText(x + cw / 2, 58, "Aujourd’hui", { bg: "#FEF3C7", border: "#F59E0B", color: "#92400E", size: 10 });
     });
     return svgWrap(g, { label: state.title || "Calendrier audio de la semaine" });
   }
 
-  function renderMonnaieEnfants(state = {}) {
+  function renderPlayMoney(state = {}) {
     const coins = state.coins || [50, 25, 10, 5];
     const price = state.price ?? 85;
     const currency = state.currency || "FCFA";
@@ -948,12 +948,12 @@
     let g = "";
     if (state.title) g += badgeText(200, 19, state.title, { bg: "#EEF5F0", border: "#B7D8C4", color: "#1F5B42" });
 
-    // Objet et étiquette prix à gauche
+    // Item and price on the left
     g += `<rect x="24" y="54" width="128" height="128" rx="14" fill="#FFFBEB" stroke="#F59E0B" stroke-width="1.8"/>`;
     g += miniIcon(item, 88, 102, { scale: 2.1 });
     g += badgeText(88, 156, `${price} ${currency}`, { bg: "#FFFFFF", border: "#D97706", color: "#92400E", size: 13 });
 
-    // Pièces à droite
+    // Coins on the right
     g += `<rect x="168" y="54" width="208" height="128" rx="14" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/>`;
     coins.forEach((val, idx) => {
       const col = idx % 3;
@@ -970,23 +970,23 @@
     return svgWrap(g, { label: state.title || `Monnaie (${price} ${currency})` });
   }
 
-  function renderOutilSpecialise(state = {}) {
+  function renderSpecializedTool(state = {}) {
     switch (state.subtool) {
-      case "partage_2_paniers": return renderPartage2Paniers(state);
-      case "quadrillage": return renderQuadrillage(state);
-      case "cartes_formes_solides": return renderCartesFormesSolides(state);
-      case "reglette_bandes": return renderRegletteBandes(state);
-      case "balance_comparaison": return renderBalanceComparaison(state);
-      case "recipients": return renderRecipients(state);
+      case "partage_2_paniers": return renderTwoBasketSharing(state);
+      case "quadrillage": return renderGrid(state);
+      case "cartes_formes_solides": return renderShapeCards(state);
+      case "reglette_bandes": return renderStripRuler(state);
+      case "balance_comparaison": return renderBalanceScale(state);
+      case "recipients": return renderContainers(state);
       case "calendrier_semaine": return renderCalendrierSemaine(state);
-      case "monnaie_enfants": return renderMonnaieEnfants(state);
-      default: return renderPartage2Paniers(state);
+      case "monnaie_enfants": return renderPlayMoney(state);
+      default: return renderTwoBasketSharing(state);
     }
   }
 
   // ---------------------------------------------------------------------------
-  // 11. scene_spatiale — Moteur paramétrique d'espace M01 (sur/sous, dedans/dehors,
-  //     gauche/droite, entre, près/loin, file orientée, grille 3×3, étagère/pile)
+  // 11. Spatial relations (M01), including containment, direction,
+  // distance, position in a line, a 3×3 grid or a stack.
   // ---------------------------------------------------------------------------
   function spatialChip(x, y, label, { bg = "#FFFFFF", stroke = "#334155", color = "#0F172A", iconType = null, dashed = false, scale = 0.95 } = {}) {
     let out = "";
@@ -1003,13 +1003,13 @@
     return out;
   }
 
-  function renderSceneSpatiale(state = {}) {
+  function renderSpatialScene(state = {}) {
     const layout = state.layout || "surface"; // "surface" | "zone" | "row" | "distance" | "grid" | "vertical"
     let g = "";
     if (state.title) g += badgeText(200, 18, state.title, { bg: "#EEF5F0", border: "#B7D8C4", color: "#1F5B42", size: 11 });
 
     if (layout === "surface") {
-      // Support central (table, pont, lit, corde, passerelle, toit, colline, napperon, crochet)
+      // Central support for spatial comparisons
       const supLabel = state.support_label || "Table";
       const supStyle = state.support_style || "table"; // "table" | "rope" | "hill" | "bridge" | "mat" | "hook"
       g += `<line x1="20" y1="194" x2="380" y2="194" stroke="#D6CCB4" stroke-width="1.5"/>`;
@@ -1031,7 +1031,7 @@
         g += `<path d="M200,71 L200,82 Q200,90 192,90" fill="none" stroke="#1E293B" stroke-width="2.4"/>`;
         g += `<text x="234" y="69" font-family="${FONT}" font-size="11" font-weight="700" fill="#475569">${esc(supLabel)}</text>`;
       } else {
-        // Table / lit / toit
+        // Table, bed or roof
         g += `<rect x="86" y="114" width="228" height="14" rx="4" fill="#C68B59" stroke="#6E4726" stroke-width="1.8"/>`;
         g += `<rect x="100" y="128" width="12" height="66" fill="#A47148" stroke="#6E4726" stroke-width="1.4"/>`;
         g += `<rect x="288" y="128" width="12" height="66" fill="#A47148" stroke="#6E4726" stroke-width="1.4"/>`;
@@ -1052,7 +1052,7 @@
         });
       });
     } else if (layout === "zone") {
-      // Zones fermées (cercle, pré, mare, enclos haut/bas, drapeau carré, poche)
+      // Enclosed regions
       const zones = state.zones || [{ label: "Enclos", x: 200, y: 120, rx: 108, ry: 58, fill: "#ECFDF5", stroke: "#059669" }];
       zones.forEach((z) => {
         if (z.shape === "rect") {
@@ -1074,7 +1074,7 @@
         });
       });
     } else if (layout === "row") {
-      // File orientée ou rangée (gauche/droite, entre, devant/derrière, avant/après)
+      // Directional line or row
       const dir = state.direction || "right"; // "right" | "left" | "up" | "none"
       const items = state.items || [];
       if (dir === "right" || dir === "left") {
@@ -1107,7 +1107,7 @@
         }
       });
     } else if (layout === "distance") {
-      // Près de / loin de un repère unique
+      // Distance from a single landmark
       const ref = state.ref || { label: "Puits", x: 74, y: 124 };
       g += `<line x1="24" y1="176" x2="376" y2="176" stroke="#D6CCB4" stroke-width="1.6"/>`;
       g += spatialChip(ref.x, ref.y, ref.label, { bg: "#DBEAFE", stroke: "#1D4ED8", color: "#1E3A8A" });
@@ -1116,7 +1116,7 @@
         g += spatialChip(Number(it.x), Number(it.y ?? 124), it.label || "", { bg: it.bg || "#FFFFFF", stroke: it.stroke || "#334155", iconType: it.icon || null });
       });
     } else if (layout === "grid") {
-      // Grille 3×3 (colonne de droite, rangée du milieu, entre...)
+      // Positions in a 3×3 grid
       const cw = 76;
       const ch = 46;
       const ox = 200 - (cw * 3) / 2;
@@ -1133,7 +1133,7 @@
         g += spatialChip(cx, cy, cell.label || "", { bg: cell.ref ? "#FEF3C7" : "#EFF6FF", stroke: cell.ref ? "#D97706" : "#2563EB", color: "#0F172A" });
       });
     } else {
-      // Vertical : pile de caisses, toboggan, paniers haut/bas, camions montant vers pont
+      // Vertical positions and movement
       const items = state.items || [];
       if (state.slope) {
         g += `<line x1="74" y1="68" x2="326" y2="178" stroke="#D97706" stroke-width="5" stroke-linecap="round"/>`;
@@ -1154,7 +1154,7 @@
   }
 
   // ---------------------------------------------------------------------------
-  // 12–17. Outils visuels Lecture CI (L01–L12)
+  // 12–17. CI reading tools (L01–L12).
   // ---------------------------------------------------------------------------
   function epistemicPill(x, y, text, { bg = "#F8FAFC", border = "#CBD5E1", color = "#334155", active = false, w = 108 } = {}) {
     const sw = active ? 2.6 : 1.4;
@@ -1189,7 +1189,7 @@
     </g>`;
   }
 
-  function renderLivreImages(state = {}) {
+  function renderPictureBook(state = {}) {
     const mode = state.mode || "line";
     let g = "";
     if (state.title) g += badgeText(200, 18, state.title, { bg: "#EEF5F0", border: "#B7D8C4", color: "#1F5B42", size: 11 });
@@ -1228,7 +1228,7 @@
         if (c.icon) g += miniIcon(c.icon, cx + 28, 102, { scale: 0.9 });
       });
     } else {
-      // "line" ou "two_lines"
+      // One or two lines
       const lines = state.lines || ["●  ○  ○  ○  ○"];
       g += `<rect x="34" y="42" width="332" height="152" rx="12" fill="#FFFFFF" stroke="#B45309" stroke-width="2"/>`;
       g += `<rect x="34" y="42" width="14" height="152" rx="4" fill="#D97706"/>`;
@@ -1252,7 +1252,7 @@
     return svgWrap(g, { label: state.title || "Livre illustré et sens de lecture" });
   }
 
-  function renderFriseRecit(state = {}) {
+  function renderStorySequence(state = {}) {
     const frames = state.frames || [
       { step: 1, label: "Awa prend le chapeau", icon: "mangue" },
       { step: 2, label: "Awa sort dans la cour", icon: "etoile" },
@@ -1295,13 +1295,13 @@
     return svgWrap(g, { label: state.title || "Frise de récit" });
   }
 
-  function renderBandeSyllabes(state = {}) {
+  function renderSyllableStrip(state = {}) {
     const mode = state.mode || "syllables";
     let g = "";
     if (state.title) g += badgeText(200, 18, state.title, { bg: "#EEF5F0", border: "#B7D8C4", color: "#1F5B42", size: 11 });
 
     if (mode === "words") {
-      // Barrettes rectangulaires (visuellement distinctes des jetons ronds de syllabes)
+      // Rectangles distinguish these from round syllable counters.
       g += `<rect x="28" y="42" width="344" height="44" rx="11" fill="#EFF6FF" stroke="#3B82F6" stroke-width="1.6"/>`;
       g += `<text x="200" y="69" text-anchor="middle" font-family="${FONT}" font-size="14" font-weight="800" fill="#1E3A8A">🔊 « ${esc(state.sentence || "Sami lave le vélo")} »</text>`;
       const placed = Number(state.word_bars_placed ?? state.word_bars_expected ?? 4);
@@ -1337,7 +1337,7 @@
         g += `<text x="${(cx + cw / 2).toFixed(1)}" y="180" text-anchor="middle" font-family="${FONT}" font-size="11" font-weight="800" fill="#1E293B">🔊 ${esc(c.label)}</text>`;
       });
     } else {
-      // "syllables" — jetons RONDS
+      // Round syllable counters
       const sc = Number(state.image_scale ?? 1.25);
       g += `<rect x="128" y="36" width="144" height="68" rx="12" fill="#FFFBEB" stroke="#F59E0B" stroke-width="1.8"/>`;
       g += miniIcon(state.icon || "banane", 168, 70, { scale: sc });
@@ -1360,7 +1360,7 @@
     return svgWrap(g, { label: state.title || "Bande syllabes et mots" });
   }
 
-  function renderCartesLettresSons(state = {}) {
+  function renderLetterSoundCards(state = {}) {
     const mode = state.mode || "cards";
     let g = "";
     if (state.title) g += badgeText(200, 18, state.title, { bg: "#EEF5F0", border: "#B7D8C4", color: "#1F5B42", size: 11 });
@@ -1419,7 +1419,7 @@
         g += `<line x1="${startX.toFixed(1)}" y1="92" x2="${(startX + 2 * gap).toFixed(1)}" y2="132" stroke="#16A34A" stroke-width="2.4" stroke-dasharray="5 3"/>`;
       }
     } else {
-      // "cards" — 3 ou 4 cartes lettres / syllabes
+      // Three or four letter or syllable cards
       if (state.audio_prompt) g += badgeText(200, 46, `🔊 ${state.audio_prompt}`, { bg: "#EFF6FF", border: "#93C5FD", color: "#1E40AF", size: 11.5 });
       const cards = state.cards || [{ text: "la", highlight: true }, { text: "al" }, { text: "ta" }, { text: "lo" }];
       const n = cards.length;
@@ -1437,7 +1437,7 @@
     return svgWrap(g, { label: state.title || "Cartes lettres et sons" });
   }
 
-  function renderRailFusion(state = {}) {
+  function renderBlendingRail(state = {}) {
     const mode = state.mode || "merge";
     let g = "";
     if (state.title) g += badgeText(200, 18, state.title, { bg: "#EEF5F0", border: "#B7D8C4", color: "#1F5B42", size: 11 });
@@ -1482,7 +1482,7 @@
       });
       g += `<text x="200" y="180" text-anchor="middle" font-family="${FONT}" font-size="11" font-weight="700" fill="#475569">L’ordre gauche → droite change la syllabe</text>`;
     } else {
-      // "merge" — wagons sur rail (CV, VC, CVC)
+      // Join carriages along the rail (CV, VC, CVC).
       const wagons = state.wagons || ["l", "a"];
       const result = state.result || wagons.join("");
       const sep = state.separated ? 22 : 8;
@@ -1512,7 +1512,7 @@
     return svgWrap(g, { label: state.title || "Rail de fusion syllabique" });
   }
 
-  function renderPhraseATrous(state = {}) {
+  function renderGapSentence(state = {}) {
     const mode = state.mode || "fill_tool_word";
     let g = "";
     if (state.title) g += badgeText(200, 18, state.title, { bg: "#EEF5F0", border: "#B7D8C4", color: "#1F5B42", size: 11 });
@@ -1567,7 +1567,7 @@
         g += `<text x="${(x + tw / 2).toFixed(1)}" y="144" text-anchor="middle" font-family="${FONT}" font-size="13.5" font-weight="800" fill="#92400E">${esc(t)}</text>`;
       });
     } else {
-      // "fill_tool_word"
+      // Fill in the missing word.
       const phrase = `${state.sentence_before || ""} [ ${state.blank || "___"} ] ${state.sentence_after || "moto"}`.trim();
       g += `<rect x="28" y="42" width="344" height="52" rx="12" fill="#FFFFFF" stroke="#2563EB" stroke-width="2"/>`;
       g += `<text x="200" y="74" text-anchor="middle" font-family="${FONT}" font-size="17" font-weight="800" fill="#0F172A">${esc(phrase)}</text>`;
@@ -1586,9 +1586,9 @@
   }
 
   // ---------------------------------------------------------------------------
-  // 18–25. Outils visuels Pensée critique CI (PC01–PC12)
+  // 18–25. CI critical thinking tools (PC01–PC12).
   // ---------------------------------------------------------------------------
-  function renderPcDuoPreuve(state = {}) {
+  function renderEvidencePair(state = {}) {
     const mode = state.mode || "duo";
     let g = "";
     if (state.title) g += badgeText(200, 18, state.title, { bg: "#EEF5F0", border: "#B7D8C4", color: "#1F5B42", size: 11 });
@@ -1615,7 +1615,7 @@
       }
       g += renderEpistemicBar(194, state.verdict_highlight, state.verdicts || ["Pareil", "Différent", "On ne voit pas assez"]);
     } else {
-      // "duo" — deux vues côte à côte + loupe preuve
+      // Side-by-side views with an evidence magnifier
       const left = state.left_view || { label: "Vue A", icon: "mangue", detail: "Sans feuille" };
       const right = state.right_view || { label: "Vue B", icon: "mangue", detail: "Feuille qui dépasse", hotspot: true };
       [left, right].forEach((v, idx) => {
@@ -1633,7 +1633,7 @@
     return svgWrap(g, { label: state.title || "Deux vues et détail-preuve" });
   }
 
-  function renderPcTriMachine(state = {}) {
+  function renderSortingMachine(state = {}) {
     const mode = state.mode || "machine";
     let g = "";
     if (state.title) g += badgeText(200, 18, state.title, { bg: "#EEF5F0", border: "#B7D8C4", color: "#1F5B42", size: 11 });
@@ -1655,15 +1655,15 @@
       g += miniIcon(ni.icon || "bille", 174, 52, { scale: 0.95, color: ni.color });
       g += `<text x="218" y="56" text-anchor="middle" font-family="${FONT}" font-size="10.5" font-weight="800" fill="#166534">${esc(ni.label || "Où va-t-il ?")}</text>`;
     } else {
-      // "machine" — fente UNIQUE de carte secrète + 3 objets-tests
+      // A single secret card slot and three test objects
       g += `<rect x="26" y="38" width="176" height="94" rx="12" fill="#EEF2FF" stroke="#4F46E5" stroke-width="2"/>`;
       g += `<text x="114" y="56" text-anchor="middle" font-family="${FONT}" font-size="10.5" font-weight="800" fill="#312E81">Machine · 1 seule règle secrète</text>`;
-      // Fente unique + carte ?
+      // Secret card slot
       g += `<rect x="64" y="66" width="100" height="12" rx="4" fill="#1E1B4B"/>`;
       g += `<rect x="86" y="72" width="56" height="44" rx="7" fill="#FEF3C7" stroke="#D97706" stroke-width="2"/>`;
       g += `<text x="114" y="100" text-anchor="middle" font-family="${FONT}" font-size="20" font-weight="800" fill="#92400E">?</text>`;
 
-      // Panier accepté à droite
+      // Accepted items on the right
       g += `<rect x="216" y="38" width="158" height="94" rx="12" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.8"/>`;
       g += `<text x="295" y="56" text-anchor="middle" font-family="${FONT}" font-size="10.5" font-weight="800" fill="#166534">Déjà acceptés ✓</text>`;
       const exs = state.accepted_examples || [
@@ -1674,7 +1674,7 @@
         g += miniIcon(e.icon || "jeton", 256 + i * 40, 94, { scale: 1.15, color: e.color || "#DC2626" });
       });
 
-      // 3 objets-tests en bas (anti-biais de nouveauté !)
+      // Show all three test items together to avoid novelty bias.
       const tests = state.test_objects || [
         { label: "Rond rouge", icon: "jeton", color: "#DC2626" },
         { label: "Rond jaune", icon: "jeton", color: "#EAB308", highlight: true },
@@ -1693,7 +1693,7 @@
     return svgWrap(g, { label: state.title || "Tri et machine à règle secrète" });
   }
 
-  function renderPcFaitBulles(state = {}) {
+  function renderFactBubbles(state = {}) {
     const mode = state.mode || "photo_bubbles";
     let g = "";
     if (state.title) g += badgeText(200, 18, state.title, { bg: "#EEF5F0", border: "#B7D8C4", color: "#1F5B42", size: 11 });
@@ -1718,7 +1718,7 @@
         g += `<text x="${x + 52}" y="156" text-anchor="middle" font-family="${FONT}" font-size="10" font-weight="800" fill="#0F172A">${esc(f.caption)}</text>`;
       });
     } else {
-      // "photo_bubbles"
+      // Speech bubbles
       const photo = state.photo || { label: "Photo du réel", fact: "Sol mouillé", icon: "bille" };
       const bubbles = state.bubbles || [
         { label: "Il a plu", plausible: true },
@@ -1739,7 +1739,7 @@
     return svgWrap(g, { label: state.title || "Photo du réel et histoires possibles" });
   }
 
-  function renderPcCachettesVolets(state = {}) {
+  function renderHiddenObjects(state = {}) {
     const mode = state.mode || "two_spots";
     let g = "";
     if (state.title) g += badgeText(200, 18, state.title, { bg: "#EEF5F0", border: "#B7D8C4", color: "#1F5B42", size: 11 });
@@ -1766,7 +1766,7 @@
       }
       g += renderEpistemicBar(194, state.verdict_highlight);
     } else {
-      // "two_spots"
+      // Two locations
       if (state.single_object_badge !== false) {
         g += badgeText(200, 44, `1 seul objet (${state.object_name || "graine"}) · ne bouge pas`, { bg: "#FEF3C7", border: "#F59E0B", color: "#92400E", size: 10.5 });
       }
@@ -1795,7 +1795,7 @@
     return svgWrap(g, { label: state.title || "Cachettes et volets interactifs" });
   }
 
-  function renderPcTemoinAcces(state = {}) {
+  function renderWitnessView(state = {}) {
     const mode = state.mode || "timeline";
     let g = "";
     if (state.title) g += badgeText(200, 18, state.title, { bg: "#EEF5F0", border: "#B7D8C4", color: "#1F5B42", size: 11 });
@@ -1806,10 +1806,10 @@
         { name: "Kofi", side: "right", can_see: false, color: "#059669" },
       ];
       g += `<rect x="24" y="42" width="352" height="148" rx="14" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/>`;
-      // Objet au centre-gauche
+      // Object at center left
       g += `<rect x="148" y="88" width="54" height="54" rx="10" fill="#FEF3C7" stroke="#D97706" stroke-width="2"/>`;
       g += miniIcon(state.target_icon || "mangue", 175, 115, { scale: 1.35 });
-      // Mur opaque entre objet et témoin droit
+      // Opaque wall between the object and the witness on the right
       g += `<rect x="228" y="56" width="16" height="118" rx="4" fill="#475569" stroke="#0F172A" stroke-width="2"/>`;
       g += `<text x="236" y="185" text-anchor="middle" font-family="${FONT}" font-size="9.5" font-weight="800" fill="#334155">${esc(state.obstacle_label || "Mur opaque")}</text>`;
       g += childAvatar(76, 112, ws[0]?.name || "Sali", { color: ws[0]?.color || "#2563EB", active: Boolean(ws[0]?.can_see), scale: 1.1 });
@@ -1820,7 +1820,7 @@
         g += `<text x="256" y="102" font-family="${FONT}" font-size="13" font-weight="800" fill="#DC2626">✗</text>`;
       }
     } else {
-      // "timeline" — 2 vignettes (Boîte ouverte / Boîte fermée)
+      // Timeline with two views of the box
       const panels = state.panels || [
         { step: 1, caption: "Boîte ouverte", witness: "Sali", box_open: true },
         { step: 2, caption: "Boîte fermée", witness: "Kofi", box_open: false },
@@ -1830,7 +1830,7 @@
         g += `<rect x="${x}" y="44" width="164" height="148" rx="12" fill="#FFFFFF" stroke="${p.box_open ? "#16A34A" : "#94A3B8"}" stroke-width="${p.box_open ? 2.4 : 1.6}"/>`;
         g += badgeText(x + 82, 60, `${p.step || idx + 1} · ${p.caption}`, { bg: p.box_open ? "#DCFCE7" : "#F1F5F9", border: p.box_open ? "#16A34A" : "#94A3B8", color: "#1E293B", size: 10 });
         g += childAvatar(x + 48, 122, p.witness, { color: idx === 0 ? "#2563EB" : "#059669", active: Boolean(p.box_open) });
-        // Boîte ouverte ou fermée
+        // Open or closed box
         g += `<rect x="${x + 96}" y="114" width="48" height="36" rx="6" fill="#D97706" stroke="#78350F" stroke-width="1.8"/>`;
         if (p.box_open) {
           g += `<line x1="${x + 96}" y1="114" x2="${x + 84}" y2="92" stroke="#78350F" stroke-width="3"/>`;
@@ -1843,13 +1843,13 @@
     return svgWrap(g, { label: state.title || "Qui a pu voir ?" });
   }
 
-  function renderPcEssaiComparateur(state = {}) {
+  function renderTrialComparison(state = {}) {
     const mode = state.mode || "pairs";
     let g = "";
     if (state.title) g += badgeText(200, 18, state.title, { bg: "#EEF5F0", border: "#B7D8C4", color: "#1F5B42", size: 11 });
 
     if (mode === "predict") {
-      // Planche inclinée + fanion Mon idée verrouillé + constat réel
+      // Ramp, locked prediction and observed result
       g += `<line x1="36" y1="68" x2="146" y2="148" stroke="#B45309" stroke-width="5" stroke-linecap="round"/>`;
       g += `<line x1="146" y1="148" x2="366" y2="148" stroke="#64748B" stroke-width="4" stroke-linecap="round"/>`;
       g += `<circle cx="54" cy="68" r="10" fill="#2563EB" stroke="#1E3A8A" stroke-width="2"/>`;
@@ -1858,7 +1858,7 @@
       }
       const pX = 160 + (Math.max(0, Math.min(100, Number(state.prediction_pos ?? 80))) * 1.9);
       const aX = 160 + (Math.max(0, Math.min(100, Number(state.actual_pos ?? 35))) * 1.9);
-      // Fanion prévision verrouillé
+      // Locked prediction
       g += `<line x1="${pX.toFixed(1)}" y1="148" x2="${pX.toFixed(1)}" y2="96" stroke="#7C3AED" stroke-width="2.2"/>`;
       g += `<polygon points="${pX.toFixed(1)},96 ${(pX + 26).toFixed(1)},104 ${pX.toFixed(1)},112" fill="#7C3AED"/>`;
       g += badgeText(pX, 82, state.predictor || "Mon idée", { bg: "#F5F3FF", border: "#7C3AED", color: "#5B21B6", size: 10 });
@@ -1880,7 +1880,7 @@
         g += `<text x="292" y="${y + 29}" text-anchor="middle" font-family="${FONT}" font-size="12.5" font-weight="800" fill="#1E293B">${esc(o)}</text>`;
       });
     } else {
-      // "pairs" — 2 paires d'essais avec badges = / ≠
+      // Two pairs of trials with equality markers
       const pairs = state.pairs || [
         { label: "Paire A (1 seul changement)", fair: true, badges: [{ name: "Pente", same: true }, { name: "Eau", same: true }, { name: "Planche", same: false }] },
         { label: "Paire B (2 changements)", fair: false, badges: [{ name: "Pente", same: true }, { name: "Eau", same: false }, { name: "Planche", same: false }] },
@@ -1904,11 +1904,11 @@
     return svgWrap(g, { label: state.title || "Prévision et comparateur d’essais" });
   }
 
-  function renderPcGoutVsEssai(state = {}) {
+  function renderPreferenceOrTrial(state = {}) {
     let g = "";
     if (state.title) g += badgeText(200, 18, state.title, { bg: "#EEF5F0", border: "#B7D8C4", color: "#1F5B42", size: 11 });
 
-    // Zone gauche : Ce que chacun aime (visages neutres)
+    // Left side shows preferences with neutral faces.
     const hlTaste = state.highlight_zone === "taste";
     g += `<rect x="22" y="38" width="170" height="162" rx="13" fill="#F5F3FF" stroke="${hlTaste ? "#7C3AED" : "#C4B5FD"}" stroke-width="${hlTaste ? 2.8 : 1.8}"/>`;
     g += badgeText(107, 54, "Ce que chacun aime", { bg: "#7C3AED", border: "#5B21B6", color: "#FFFFFF", size: 10 });
@@ -1923,7 +1923,7 @@
       g += `<text x="131" y="${ky + 2}" text-anchor="middle" font-family="${FONT}" font-size="10" font-weight="700" fill="#5B21B6">♥ ${esc(k.prefers)}</text>`;
     });
 
-    // Zone droite : Ce que l'essai montre
+    // Right side shows the test result.
     const hlTest = state.highlight_zone === "test";
     g += `<rect x="208" y="38" width="170" height="162" rx="13" fill="#FFFBEB" stroke="${hlTest ? "#D97706" : "#FCD34D"}" stroke-width="${hlTest ? 2.8 : 1.8}"/>`;
     g += badgeText(293, 54, state.test_label || "Ce que l’essai montre", { bg: "#D97706", border: "#92400E", color: "#FFFFFF", size: 10 });
@@ -1943,7 +1943,7 @@
     return svgWrap(g, { label: state.title || "Goût personnel vs essai matériel" });
   }
 
-  function renderPcSolutionsContraintes(state = {}) {
+  function renderConstrainedSolutions(state = {}) {
     const mode = state.mode || "dual_board";
     let g = "";
     if (state.title) g += badgeText(200, 18, state.title, { bg: "#EEF5F0", border: "#B7D8C4", color: "#1F5B42", size: 11 });
@@ -1967,7 +1967,7 @@
         g += badgeText(x + cw / 2, 162, s.detail || "", { bg: "#FEF3C7", border: "#F59E0B", color: "#92400E", size: 9.5 });
       });
     } else {
-      // "dual_board" — 2 besoins indépendants ou enquête finale tambour / abris
+      // Two independent needs or the final drum and shelter investigation.
       const needs = state.needs || [
         { label: "Besoin 1 : Au sec", ok: true },
         { label: "Besoin 2 : Passage libre", ok: true },
@@ -2189,7 +2189,7 @@
         y=bottom+34;
       } else if ((m=scene.match(/^À gauche, deux sacs de (\d+) et (\d+) kg\. Un seul sac à droite\. La balance est en équilibre\./) ||
                   scene.match(/^Un sac de (\d+) kg équilibre deux sacs dont un de (\d+) kg\./))) {
-        // L'horizontalité n'est donnée que si elle est annoncée dans l'énoncé.
+        // Only show a horizontal guide when the prompt specifies one.
         const kg=n=>n+" kg";
         const pans=scene.startsWith("À gauche")?[[kg(m[1]),kg(m[2])],["?"]]:[[kg(m[1])],[kg(m[2]),"?"]];
         pans.forEach((blocks,i)=>{
@@ -2242,8 +2242,8 @@
         body += type(64,y+h+4,"0",12,ink);
         y += h+30;
       } else if (/^(Sur un quadrillage|Plan · colonne|Deux traits de \d+ et \d+ carreaux)/.test(scene)) {
-        // Les contours peuvent partir dans chacun des quatre sens.
-        // Laisser assez de cases sans révéler les dimensions par le cadre.
+        // Outlines may start in any of the four directions.
+        // Leave enough blank cells to avoid giving away dimensions.
         const plan = scene.startsWith("Plan");
         const side = plan ? 25 : 18, pitch = 10, len = pitch*side, x = 200-len/2;
         for (let j=0;j<=side;j++) {
@@ -2339,25 +2339,25 @@
     return svgWrap(body,{height:y,label:scene+" "+question});
   }
 
-  // Routeur unifié : Maths (M01–M22) + Lecture (L01–L12) + Pensée critique (PC01–PC12)
+  // Route stable tool identifiers to their renderers.
   function renderTool(toolId, state = {}) {
     switch (toolId) {
       case "support_primaire": return renderPrimary(state);
-      case "scene_spatiale": return renderSceneSpatiale(state);
-      case "batonnets_cailloux": return renderBatonnetsCailloux(state);
-      case "collections_bulles": return renderCollectionsBulles(state);
-      case "feuille_a_points": return renderFeuilleAPoints(state);
-      case "boite_de_5": return renderBoiteDe5(state);
-      case "boite_de_10": return renderBoiteDe10(state);
-      case "liaison_numerique": return renderLiaisonNumerique(state);
+      case "scene_spatiale": return renderSpatialScene(state);
+      case "batonnets_cailloux": return renderSticksAndPebbles(state);
+      case "collections_bulles": return renderBubbleSets(state);
+      case "feuille_a_points": return renderDotSheet(state);
+      case "boite_de_5": return renderFiveFrame(state);
+      case "boite_de_10": return renderTenFrame(state);
+      case "liaison_numerique": return renderNumberBond(state);
       case "droite_numerique":
-      case "bande_numerique": return renderDroiteNumerique(state);
-      case "grille_de_nombres": return renderGrilleDeNombres(state);
+      case "bande_numerique": return renderNumberLine(state);
+      case "grille_de_nombres": return renderNumberGrid(state);
       case "fagots_dizaines":
-      case "materiel_base_10": return renderFagotsDizaines(state);
-      case "tableau_d_u": return renderTableauDU(state);
-      case "diagramme_barres": return renderDiagrammeBarres(state);
-      case "outils_specialises": return renderOutilSpecialise(state);
+      case "materiel_base_10": return renderBundlesOfTen(state);
+      case "tableau_d_u": return renderPlaceValueTable(state);
+      case "diagramme_barres": return renderBarModel(state);
+      case "outils_specialises": return renderSpecializedTool(state);
       case "partage_2_paniers":
       case "quadrillage":
       case "cartes_formes_solides":
@@ -2366,29 +2366,29 @@
       case "recipients":
       case "calendrier_semaine":
       case "monnaie_enfants":
-        return renderOutilSpecialise(Object.assign({}, state, { subtool: toolId }));
-      // Lecture CI (6 outils)
-      case "livre_images": return renderLivreImages(state);
-      case "frise_recit": return renderFriseRecit(state);
-      case "bande_syllabes": return renderBandeSyllabes(state);
-      case "cartes_lettres_sons": return renderCartesLettresSons(state);
-      case "rail_fusion": return renderRailFusion(state);
-      case "phrase_a_trous": return renderPhraseATrous(state);
-      // Pensée critique CI (8 outils)
-      case "pc_duo_preuve": return renderPcDuoPreuve(state);
-      case "pc_tri_machine": return renderPcTriMachine(state);
-      case "pc_fait_bulles": return renderPcFaitBulles(state);
-      case "pc_cachettes_volets": return renderPcCachettesVolets(state);
-      case "pc_temoin_acces": return renderPcTemoinAcces(state);
-      case "pc_essai_comparateur": return renderPcEssaiComparateur(state);
-      case "pc_gout_vs_essai": return renderPcGoutVsEssai(state);
-      case "pc_solutions_contraintes": return renderPcSolutionsContraintes(state);
+        return renderSpecializedTool(Object.assign({}, state, { subtool: toolId }));
+      // Six reading tools
+      case "livre_images": return renderPictureBook(state);
+      case "frise_recit": return renderStorySequence(state);
+      case "bande_syllabes": return renderSyllableStrip(state);
+      case "cartes_lettres_sons": return renderLetterSoundCards(state);
+      case "rail_fusion": return renderBlendingRail(state);
+      case "phrase_a_trous": return renderGapSentence(state);
+      // Eight critical thinking tools
+      case "pc_duo_preuve": return renderEvidencePair(state);
+      case "pc_tri_machine": return renderSortingMachine(state);
+      case "pc_fait_bulles": return renderFactBubbles(state);
+      case "pc_cachettes_volets": return renderHiddenObjects(state);
+      case "pc_temoin_acces": return renderWitnessView(state);
+      case "pc_essai_comparateur": return renderTrialComparison(state);
+      case "pc_gout_vs_essai": return renderPreferenceOrTrial(state);
+      case "pc_solutions_contraintes": return renderConstrainedSolutions(state);
       default:
         return svgWrap(`<text x="200" y="114" text-anchor="middle" font-family="${FONT}" font-size="14" fill="#64748B">Outil inconnu : ${esc(toolId)}</text>`);
     }
   }
 
-  // Presets de démonstration couvrant M01 + les 10 outils § 0.6 (M02–M22) pour la bibliothèque Meka Lab
+  // Maths preview presets for the tool library (M01–M22).
   const PRESETS = {
     TOOL_M01_SPATIAL: {
       tool_id: "scene_spatiale",
@@ -2492,7 +2492,7 @@
       tool_id: "monnaie_enfants",
       state: { title: "M22 · Payer en petites monnaies (FCFA)", item: "mangue", price: 85, currency: "FCFA", coins: [50, 25, 10, 5] },
     },
-    // Presets Lecture CI (L01–L12)
+    // CI reading presets (L01–L12)
     TOOL_L01_LIVRE: {
       tool_id: "livre_images",
       state: { mode: "two_lines", title: "L01–L08 · Sens de lecture et retour à la ligne", lines: ["Lili a un fil.", "Toto a le bol."], show_return_arrow: true },
@@ -2517,7 +2517,7 @@
       tool_id: "phrase_a_trous",
       state: { mode: "pronoun_bridge", title: "L10 · Suivre un pronom (Il / Elle)", sentences: ["Fati a un vélo.", "Elle lave le vélo."], portraits: [{ name: "Fati", color: "#DB2777", active: true }, { name: "Ali", color: "#2563EB" }], show_bridge: true },
     },
-    // Presets Pensée critique CI (PC01–PC12)
+    // CI critical thinking presets (PC01–PC12)
     TOOL_PC01_DUO: {
       tool_id: "pc_duo_preuve",
       state: { mode: "align", title: "PC01–PC02 · Comparer sur butée commune", aligned: true, lengths: [160, 210], labels: ["Baguette A", "Baguette B"] },

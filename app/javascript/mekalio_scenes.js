@@ -1,4 +1,4 @@
-// Rendu SVG fidèle des scènes pédagogiques M01 + moteurs paramétriques § 0.6 (M02–M22) — Mekalio (100 % hors-ligne)
+// Offline illustrations for M01 and parametric tools for M02–M22.
 (function (global) {
   const W = 400;
   const H = 220;
@@ -10,7 +10,7 @@
     </svg>`;
   }
 
-  // Petites icônes vectorielles reconnaissables à 6 ans + étiquette discrète sous l'objet
+  // Use familiar icons with a small caption below each object.
   function icon(type, x, y, opts = {}) {
     const s = opts.scale || 1;
     const label = opts.label !== undefined ? opts.label : "";

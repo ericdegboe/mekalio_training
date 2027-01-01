@@ -1,15 +1,15 @@
 <% frame = local_assigns[:frame] %>
 <% marker = frame || (support.view == :slide && support.step) %>
-<div class="aide-letters" role="group" aria-label="Lettres à lire dans le sens de la flèche">
+<div class="adaptive-letters" role="group" aria-label="Lettres à lire dans le sens de la flèche">
   <% (frame ? support.letters : support.visible_letters).each_with_index do |letter, i| %>
     <% masked = letter == "□" %>
-    <% if i == 1 %><span class="aide-arrow" aria-label="vers la droite" role="img"><%= lucide_icon("arrow-right", size: 56) %></span><% end %>
-    <span class="<%= class_names("aide-letter", "is-masked": masked, "is-focused": marker == i + 1 || marker == 3) %>">
+    <% if i == 1 %><span class="adaptive-arrow" aria-label="vers la droite" role="img"><%= lucide_icon("arrow-right", size: 56) %></span><% end %>
+    <span class="<%= class_names("adaptive-letter", "is-masked": masked, "is-focused": marker == i + 1 || marker == 3) %>">
       <% if masked %><span class="pupil-visually-hidden">Lettre cachée</span><% else %><%= letter %><% end %>
-      <% if marker == i + 1 %><span class="aide-marker" role="img" aria-label="Repère"><%= lucide_icon("arrow-up", size: 28) %></span><% end %>
+      <% if marker == i + 1 %><span class="adaptive-marker" role="img" aria-label="Repère"><%= lucide_icon("arrow-up", size: 28) %></span><% end %>
     </span>
   <% end %>
   <% if frame == 3 %>
-    <strong class="aide-result"><%= support.letters.join.downcase %></strong>
+    <strong class="adaptive-result"><%= support.letters.join.downcase %></strong>
   <% end %>
 </div>

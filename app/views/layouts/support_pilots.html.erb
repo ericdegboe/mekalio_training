@@ -11,7 +11,7 @@
     <%= stylesheet_link_tag "eleve", "adaptive_supports" %>
     <%= javascript_importmap_tags "eleve" %>
   </head>
-  <body class="pupil-space aide-lab">
+  <body class="pupil-space adaptive-lab">
     <a class="pupil-skip" href="#contenu">Aller à l’exercice</a>
     <header class="pupil-header">
       <div class="pupil-header-inner">
@@ -19,7 +19,7 @@
           <%= lucide_icon("arrow-left") %>MEKA<span>.</span>
         <% end %>
         <nav aria-label="Options de l’atelier">
-          <span class="aide-offline">Simulation hors ligne</span>
+          <span class="adaptive-offline">Simulation hors ligne</span>
           <%= button_to admin_support_pilot_path(@pilot), class: "pupil-icon-button",
             params: { theme: @theme == "light" ? "dark" : "light", trace: @lab_trace, change_theme: "1" },
             aria: { label: @theme == "light" ? "Activer le thème sombre" : "Activer le thème clair" } do %>

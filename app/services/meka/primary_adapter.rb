@@ -4,13 +4,13 @@ module Meka
   class PrimaryAdapter
     MODALITIES = %w[saisie_clavier clic_choix ordre_cartes clic_zone_texte manipulation_widget].freeze
     APPROACH_KEYS = {
-      "classique"=>"standard", "visuelle_singapour"=>"singapore_visual", "rampe_kumon"=>"kumon_progression",
+      "classique"=>"standard",
       "concrete_cahier"=>"workbook", "nom"=>"name", "modalite_recommandee"=>"recommended_modality",
       "famille_support"=>"support_family", "geste_ecran"=>"screen_action", "etapes"=>"steps",
       "paliers"=>"levels", "palier"=>"level", "objectif"=>"objective", "micro_exercice"=>"short_exercise",
       "attendu"=>"expected", "option_cahier_disponible"=>"workbook_available",
       "description"=>"description", "invariant"=>"invariant", "usage"=>"usage"
-    }.freeze
+    }.merge(LegacyVocabulary::LEGACY_APPROACHES).freeze
     attr_reader :exercise
 
     # Use the very same version of the card for the controls and the verdict.

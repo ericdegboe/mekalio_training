@@ -224,7 +224,7 @@ class Ci::LanguageCheck
         next if ORDINARY.match?(part)
         term = part.gsub(/[-‐‑–]/, "")
         return "Découpage étranger aux mots de l’exercice" unless words.include?(term)
-        split = Ci::LectureTools::SYLLABLES[term]
+        split = Ci::ReadingTools::SYLLABLES[term]
         next unless split && item.dig(:scene, :counter) == "syllabe"
         return "Découpage différent de la fiche" if split != part.split(/[-‐‑–]/)
       end

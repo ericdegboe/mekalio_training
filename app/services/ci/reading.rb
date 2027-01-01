@@ -1,16 +1,16 @@
 # frozen_string_literal: true
 
 module Ci
-  # Adaptations mobiles des fiches meka_01/programme/lecture_ci/unites/L01…L12.
-  # Les formes A et B d'un même acquis sont deux scènes indépendantes.
-  # La parole du narrateur reste distincte du texte à déchiffrer (scene[:text]).
-  class Lecture
+  # Mobile reading activities adapted from meka_01/programme/lecture_ci/unites/L01…L12.
+  # A and B are independent scenes for the same skill.
+  # Keep the narration separate from the passage to decode (scene[:text]).
+  class Reading
     ROLES = %w[PRAC PRAC IND IND ASMT ASMT RET].freeze
 
     class << self
       def units
-        [rencontre, syllabes, histoire, recit, lettres, combiner,
-         formes, phrases, consonnes, personnages, liaisons, ecrire]
+        [introductions, syllables, story, narrative, letters, blending,
+         shapes, sentences, consonants, characters, connections, writing]
       end
 
       private
@@ -71,7 +71,7 @@ module Ci
         end
       end
 
-      def rencontre
+      def introductions
         unit("L01", "Bonjour, les amis !",
           who("Qui dit bonjour ?", [
             ["Jo attend sous l’arbre. Binta regarde le ciel. Aya arrive et dit bonjour à Jo.", "Qui a dit bonjour ?", "Aya Jo Binta", "CI-READ-01-PRAC-01"],
@@ -100,7 +100,7 @@ module Ci
           end)
       end
 
-      def syllabes
+      def syllables
         unit("L02", "Les sons des mots",
           beats([
             ["sac", 1], ["balai", 2], ["pain", 1], ["papillon", 3],
@@ -128,7 +128,7 @@ module Ci
           end)
       end
 
-      def histoire
+      def story
         unit("L03", "Deux moments d’une histoire",
           ordered("D’abord et après", [
             ["Nana range son chapeau. Après, elle ferme son sac.", "chapeau sac", "👒 🎒"],
@@ -157,7 +157,7 @@ module Ci
           ]))
       end
 
-      def recit
+      def narrative
         unit("L04", "Trois moments d’un récit",
           who("Qui fait l’action ?", [
             ["Dina saute. Roméo joue. Awa lance la balle.", "Qui lance la balle ?", "Awa Roméo Dina"],
@@ -189,8 +189,8 @@ module Ci
           ]))
       end
 
-      # Les syllabes isolées sont ancrées dans un mot connu. Les choix restent
-      # silencieux pour que le lecteur doive lui-même décoder les distracteurs.
+      # Anchor isolated syllables in familiar words. Keep the choices silent
+      # so the pupil has to decode the distractors.
       def sounds(title, rows, letter: false)
         prompt = letter ? "Trouve la lettre du son entendu." : "Trouve la syllabe entendue."
         method = letter ? "Redis le mot et écoute le son demandé." : "Redis la syllabe, puis lis chaque carte de gauche à droite."
@@ -228,7 +228,7 @@ module Ci
         end
       end
 
-      def lettres
+      def letters
         unit("L05", "Mes premières lettres",
           sounds("Les lettres a, l, t, o", [
             ["Le premier son du mot ananas", "a l o"],
@@ -255,7 +255,7 @@ module Ci
           ]))
       end
 
-      def combiner
+      def blending
         unit("L06", "Les sons de p, i, b et é",
           sounds("Entendre p ou b", [
             ["Pa, comme papa", "pa ba ap"], ["Bo, comme le début de bobo", "bo po ob"],
@@ -280,7 +280,7 @@ module Ci
           ]))
       end
 
-      def formes
+      def shapes
         unit("L07", "Petites et grandes lettres",
           skill("La majuscule et la minuscule", "Cherche la même lettre écrite dans l’autre forme.",
                 "Une lettre peut s’écrire en majuscule ou en minuscule.", [
@@ -308,7 +308,7 @@ module Ci
           end)
       end
 
-      def phrases
+      def sentences
         unit("L08", "De petits mots dans la phrase",
           sounds("Nouveaux sons et accent grave", [
             ["Na, comme le début de navire", "na ma an"], ["Sa, comme le début de savon", "sa fa as"],
@@ -336,7 +336,7 @@ module Ci
           ]))
       end
 
-      def consonnes
+      def consonants
         unit("L09", "Les lettres qu’on entend",
           sounds("Distinguer v, f, g et j", [
             ["Vi, comme le début de vide", "vi fi bi", "CI-READ-09-PRAC-01"],
@@ -361,7 +361,7 @@ module Ci
           ]))
       end
 
-      def personnages
+      def characters
         unit("L10", "Il ou elle ?",
           fill("Le petit e de la fin", "Regarde si tu lis un ou une avant le mot.",
                "Le e de amie se voit à l’écrit, même si tu ne l’entends pas.", [
@@ -398,7 +398,7 @@ module Ci
           ]))
       end
 
-      def liaisons
+      def connections
         unit("L11", "Des lettres et des liens",
           skill("Les lettres w, z, y et x", "Lis le mot tout bas et suis chaque lettre du doigt.",
                 "Dans boxe, une seule lettre, le x, fait entendre deux sons.", [
@@ -429,7 +429,7 @@ module Ci
           ]))
       end
 
-      def ecrire
+      def writing
         unit("L12", "Ma première histoire",
           skill("Deux lettres pour un son", "Redis le mot. Cherche les deux lettres qui vont ensemble.",
                 "Deux lettres peuvent former un seul son, comme ou dans roue.", [

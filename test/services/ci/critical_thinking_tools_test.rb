@@ -2,7 +2,7 @@
 
 require "test_helper"
 
-class Ci::PenseeToolsTest < ActiveSupport::TestCase
+class Ci::CriticalThinkingToolsTest < ActiveSupport::TestCase
   def tasks
     Ci::Catalog.units("pensee").flat_map do |unit|
       unit[:skills].flat_map do |skill|
@@ -17,7 +17,7 @@ class Ci::PenseeToolsTest < ActiveSupport::TestCase
     assert_equal 12, all.map { |task| task[:unit][:code] }.uniq.size
     names = Set.new
     all.each do |task|
-      list = Ci::PenseeTools.options(task)
+      list = Ci::CriticalThinkingTools.options(task)
       assert_operator list.size, :>=, 2
       assert_equal list.pluck(:name).uniq, list.pluck(:name)
       list.each do |entry|
@@ -32,7 +32,7 @@ class Ci::PenseeToolsTest < ActiveSupport::TestCase
       end
     end
     assert_empty %w[basculer_camera_vue_entiere afficher_butee_alignement surligner_badges_differences] - names.to_a
-    assert_empty Ci::PenseeTools.options(item: { ui: "lecture" })
+    assert_empty Ci::CriticalThinkingTools.options(item: { ui: "lecture" })
   end
 
   test "the workshops are independent of the answer, hidden observations and submission count" do
@@ -42,14 +42,14 @@ class Ci::PenseeToolsTest < ActiveSupport::TestCase
         options: item.fetch(:options).reverse, scene: item[:scene].except(:stop, :result, :results, :inside, :film))
       # Film presence selects an intervention, its contents never do.
       altered[:scene][:film] = "other" if item.dig(:scene, :film)
-      assert_equal Ci::PenseeTools.options(task), Ci::PenseeTools.options(task.merge(item: altered, number: 4))
+      assert_equal Ci::CriticalThinkingTools.options(task), Ci::CriticalThinkingTools.options(task.merge(item: altered, number: 4))
     end
   end
 
   test "truncated objects stay hidden and no workshop has an implicit completed record" do
     tasks.each do |task|
       scene = task.dig(:item, :scene)
-      options = Ci::PenseeTools.options(task)
+      options = Ci::CriticalThinkingTools.options(task)
       if scene[:type] == "align" && scene[:lengths].nil?
         options.each { |tool| assert_nil tool[:data].fetch(:lengths) }
       elsif scene[:type] == "tests"

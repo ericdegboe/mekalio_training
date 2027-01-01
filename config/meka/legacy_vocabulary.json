@@ -1,0 +1,17 @@
+{
+  "lesson": {
+    "singapore": "representations",
+    "kumon": "progressive_steps"
+  },
+  "card": {
+    "difficulte_kumon": "progression_level"
+  },
+  "approaches": {
+    "visuelle_singapour": "visual_approach",
+    "rampe_kumon": "progressive_practice"
+  },
+  "legacy_export": {
+    "visual_approach": "singapore_visual",
+    "progressive_practice": "kumon_progression"
+  }
+}

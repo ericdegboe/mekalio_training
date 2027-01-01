@@ -4,7 +4,7 @@ require "test_helper"
 
 class Ci::ReadingCheckTest < ActiveSupport::TestCase
   def setup
-    level = Ci::Lecture.units.find { |unit| unit[:code] == "L12" }
+    level = Ci::Reading.units.find { |unit| unit[:code] == "L12" }
     @items = level.fetch(:skills).first(2).flat_map { |skill| skill[:items] }.index_by do |item|
       item.dig(:scene, :text).sub("___", item[:answer])
     end

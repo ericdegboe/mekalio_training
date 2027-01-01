@@ -8,6 +8,19 @@ class AppSftContractTest < ActiveSupport::TestCase
   INVALID = [ADAPTER::Invalid, MekaV2::Pupil::StudyFlow::Stale].freeze
   WORDS = "Relis la consigne. Quel indice peux-tu utiliser ?"
 
+  test "voice keys and standalone commands stay out of spoken French" do
+    ADAPTER::VOICE_KEYS.each do |key|
+      assert_match ADAPTER::TECHNICAL, "Observe #{key}."
+      assert_match ADAPTER::TECHNICAL, "Observe #{key.upcase}."
+    end
+    ["[APP]", "{}", "Garder !", "Garder\u00a0!", "keep", "s1.", "a2-ab12", "app_sft/2"].each do |text|
+      assert_match ADAPTER::TECHNICAL, text
+    end
+    ["Tu peux garder ta réponse.", "Observe le tableau.", "La consigne donne un indice."].each do |text|
+      refute_match ADAPTER::TECHNICAL, text
+    end
+  end
+
   test "signed revisions, public fields, immediate successes and isolated memory" do
     correct = { "P03" => %w[c1o2 12], "P06" => %w[c1o2], "P11" => %w[64], "P18" => [%w[c1o1 c1o2]],
       "P22" => %w[6 8], "P29" => %w[c1o1 c2o2 c3o2], "P35" => %w[c1o1], "P38" => %w[c1o1],
@@ -21,45 +34,51 @@ class AppSftContractTest < ActiveSupport::TestCase
         cards.each do |id, ex|
           r = ADAPTER.request_for(ex)
           initial = ADAPTER.call(r)
-          assert_equal "eleve", initial["etat"]
-          refute_match(/correction|prive_|reference_id|exercise_code|approches_deja_essayees|memoire_enfant/, initial.to_json)
-          assert_blocked r.merge("version" => "app_sft/1-rc3")
+          assert_equal "app_sft/2", initial.fetch("version")
+          assert_equal "student", initial["state"]
+          assert_blocked r.merge("classe" => r.fetch("grade"))
+          assert_blocked r.merge("events" => [{ "type" => "soumission", "champs" => {} }])
+          assert_blocked r.merge("events" => [submission(*correct.fetch(id)).merge("champs" => {})])
+          refute_match(/correction|prive_|reference_id|exercise_code|previous_approaches|student_memory/, initial.to_json)
+          assert_blocked r.merge("version" => "app_sft/1")
           assert_blocked r.merge("revision" => "1" * 64)
           assert_blocked r.merge("exercise_code" => "R-CP2-F04")
-          assert_blocked r.merge("age_cible" => "6–7 ans")
-          assert_blocked r.merge("events" => [submission(*correct.fetch(id)).merge("verdict" => "JUSTE")])
-          assert_blocked r.merge("events" => [{ "type" => "geste", "action" => "absent", "valeurs" => [] }])
+          assert_blocked r.merge("target_age" => "6–7 ans")
+          assert_blocked r.merge("events" => [submission(*correct.fetch(id)).merge("verdict" => "correct")])
+          assert_blocked r.merge("events" => [{ "type" => "gesture", "action" => "absent", "values" => [] }])
           r["events"] << submission(*correct.fetch(id))
           state = ADAPTER.call(r)
-          assert_equal "tuteur", state["etat"]
-          assert_equal "TRANSMETTRE", state.dig("tour", "contexte_app", "mode_attendu")
-          assert_equal "JUSTE", state.dig("tour", "contexte_app", "verdict_deterministe")
-          assert_equal [], state.dig("tour", "historique_tours")
+          assert_equal "tutor", state["state"]
+          assert_equal "consolidate", state.dig("turn", "app_context", "expected_mode")
+          assert_equal "correct", state.dig("turn", "app_context", "deterministic_verdict")
+          assert_equal [], state.dig("turn", "turn_history")
           assert_closed state
           r["events"] << voice("Bravo, tu as trouvé !")
-          assert_equal "termine", ADAPTER.call(r)["etat"]
+          assert_equal "finished", ADAPTER.call(r)["state"]
           assert_equal initial, ADAPTER.call(ADAPTER.request_for(ex))
           assert_blocked r.merge("events" => r["events"] + [submission(*correct.fetch(id))])
         end
-        memory = { "situation_unite_courante" => { "progres_recent" => "A déjà trouvé un indice." } }
-        assert_blocked request.merge("memoire_enfant" => memory)
-        remembered = request.merge("mode" => "app_memory", "memoire_enfant" => memory)
+        memory = { "current_unit" => { "recent_progress" => "A déjà trouvé un indice." } }
+        assert_blocked request.merge("student_memory" => memory)
+        remembered = request.merge("mode" => "app_memory", "student_memory" => memory)
+        assert_blocked remembered.merge("student_memory" => { "current_unit" => { "autonomy_status" => "reussi_seul" } })
+        assert_blocked remembered.merge("student_memory" => { "observed_methods" => [{ "effect" => "efficace" }] })
         assert_equal ADAPTER.call(request), ADAPTER.call(remembered)
-        assert_equal memory, ADAPTER.call(remembered.merge("events" => [submission("c1o3")])).dig("tour", "memoire_enfant")
-        assert_blocked remembered.merge("memoire_enfant" => { "prenom" => "Nom" })
-        assert_blocked remembered.merge("memoire_enfant" => { "methodes_observees" => [] })
+        assert_equal memory, ADAPTER.call(remembered.merge("events" => [submission("c1o3")])).dig("turn", "student_memory")
+        assert_blocked remembered.merge("student_memory" => { "prenom" => "Nom" })
+        assert_blocked remembered.merge("student_memory" => { "observed_methods" => [] })
         exclusions = POLICY.exclusions.to_a + POLICY.proposal["memory_probe"].keys
         assert_equal 73, exclusions.uniq.size
         exclusions.each do |code|
-          assert_blocked remembered.merge("memoire_enfant" => { "situation_unite_courante" => { "progres_recent" => code } })
-          assert_blocked remembered.merge("memoire_enfant" => { "observations_anterieures" => [{ "notion" => "Revoir #{code.downcase}." }] })
+          assert_blocked remembered.merge("student_memory" => { "current_unit" => { "recent_progress" => code } })
+          assert_blocked remembered.merge("student_memory" => { "previous_observations" => [{ "concept" => "Revoir #{code.downcase}." }] })
         end
-        assert_blocked remembered.merge("memoire_enfant" => { "situation_unite_courante" => { "progres_recent" => "Revoir r-Cp2-f04." } })
-        path = { "classe_eleve" => "CM1", "niveau_activite" => "CI", "type_activite" => "revision_prerequis" }
-        moved = remembered.merge("classe" => "CM1", "age_cible" => "10-11 ans", "events" => [submission("c1o3")])
+        assert_blocked remembered.merge("student_memory" => { "current_unit" => { "recent_progress" => "Revoir r-Cp2-f04." } })
+        path = { "student_grade" => "CM1", "activity_grade" => "CI", "activity_type" => "prerequisite_review" }
+        moved = remembered.merge("grade" => "CM1", "target_age" => "10-11 ans", "events" => [submission("c1o3")])
         assert_blocked moved
-        moved["memoire_enfant"] = memory.merge("contexte_parcours_harness" => path)
-        assert_equal "CM1", ADAPTER.call(moved).dig("tour", "classe")
+        moved["student_memory"] = memory.merge("learning_path" => path)
+        assert_equal "CM1", ADAPTER.call(moved).dig("turn", "grade")
       end
     end
   end
@@ -71,39 +90,39 @@ class AppSftContractTest < ActiveSupport::TestCase
       r["events"] << submission("c1o4")
       decision = ADAPTER.call(r)
       assert_equal decision, ADAPTER.call(r.deep_dup)
-      assert_equal %w[garder s1 s2], decision["options"].pluck("ref")
-      assert_equal "li", decision.dig("tour", "reponse_eleve")
-      assert_empty decision.dig("tour", "contexte_app", "approches_deja_essayees")
+      assert_equal %w[keep s1 s2], decision["options"].pluck("ref")
+      assert_equal "li", decision.dig("turn", "student_answer")
+      assert_empty decision.dig("turn", "app_context", "previous_approaches")
       choose = choice(decision, "s2")
-      [voice, choose.merge("choix" => "inventé"), choose.merge("ref_decision" => "avant")].each do |bad|
+      [voice, choose.merge("choice" => "inventé"), choose.merge("decision_ref" => "avant")].each do |bad|
         assert_blocked r.merge("events" => r["events"] + [bad])
       end
       assert_blocked r.merge("events" => [submission("c1o3"), choose])
       r["events"] << choose
       spoken = ADAPTER.call(r)
-      assert_equal "tuteur", spoken["etat"]
-      assert_includes spoken["tour"]["enonce"], "□ → A"
-      assert spoken.dig("tour", "contexte_app", "support_precedent")
-      refute_match(/L → A|ref_decision|"options"|decision_support/, spoken.to_json)
-      [choose, submission("c1o3"), voice("support_actuel"), voice("s2")].each do |bad|
+      assert_equal "tutor", spoken["state"]
+      assert_includes spoken["turn"]["problem_statement"], "□ → A"
+      assert spoken.dig("turn", "app_context", "previous_support")
+      refute_match(/L → A|decision_ref|"options"|decision_support/, spoken.to_json)
+      [choose, submission("c1o3"), voice("current_support"), voice("s2")].each do |bad|
         assert_blocked r.merge("events" => r["events"] + [bad])
       end
       r["events"] << voice
       state = ADAPTER.call(r)
-      assert_equal "eleve", state["etat"]
+      assert_equal "student", state["state"]
       refute_includes state.to_json, "L → A"
-      action = state["ecran"]["actions"].sole
+      action = state["screen"]["actions"].sole
       r["events"] << gesture(action)
-      assert_includes ADAPTER.call(r).dig("ecran", "contenu"), "L → A"
+      assert_includes ADAPTER.call(r).dig("screen", "content"), "L → A"
       assert_blocked r.merge("events" => r["events"] + [gesture(action)])
       r["events"] << submission("c1o3")
       updated = ADAPTER.call(r)
-      assert_equal 2, updated.dig("tour", "contexte_app", "numero_erreur")
-      assert_equal [WORDS], updated.dig("tour", "contexte_app", "approches_deja_essayees")
-      assert_equal 1, updated.dig("tour", "historique_tours").size
+      assert_equal 2, updated.dig("turn", "app_context", "error_number")
+      assert_equal [WORDS], updated.dig("turn", "app_context", "previous_approaches")
+      assert_equal 1, updated.dig("turn", "turn_history").size
       assert_blocked r.merge("events" => r["events"] + [choose])
-      r["events"] << choice(updated, "garder")
-      assert_not ADAPTER.call(r).dig("tour", "contexte_app").key?("support_precedent")
+      r["events"] << choice(updated, "keep")
+      assert_not ADAPTER.call(r).dig("turn", "app_context").key?("previous_support")
       r["events"] << voice << submission("c1o3")
       check_demo ADAPTER.call(r), 3, "« la »"
       assert_blocked r.merge("events" => r["events"] + [voice("Une seule phrase.")])
@@ -112,7 +131,7 @@ class AppSftContractTest < ActiveSupport::TestCase
 
   test "P06 the cover hides either letter only during guidance, never in the final turn" do
     item = pilot_exercise("P06")
-    ["□ → A", "L → □"].product(%w[DEMONTRER TRANSMETTRE]).each do |masked, mode|
+    ["□ → A", "L → □"].product(%w[demonstrate consolidate]).each do |masked, mode|
       a = fresh(item)
       decision = a.advance(submission("c1o4"))
       a.advance(choice(decision, "s2"))
@@ -121,20 +140,20 @@ class AppSftContractTest < ActiveSupport::TestCase
         move(a, /Découvrir la première/)
         move(a, /Cacher la deuxième/)
       end
-      assert_includes a.response.dig("ecran", "contenu"), masked
+      assert_includes a.response.dig("screen", "content"), masked
       decision = a.advance(submission("c1o3"))
-      guided = a.advance(choice(decision, "garder")).fetch("tour")
-      assert_equal "GUIDER", guided.dig("contexte_app", "mode_attendu")
-      assert_includes guided["enonce"], masked
-      assert_includes guided.dig("contexte_app", "support_actuel"), "cachée"
+      guided = a.advance(choice(decision, "keep")).fetch("turn")
+      assert_equal "guide", guided.dig("app_context", "expected_mode")
+      assert_includes guided["problem_statement"], masked
+      assert_includes guided.dig("app_context", "current_support"), "cachée"
       a.advance(voice)
 
-      final = a.advance(submission(mode == "DEMONTRER" ? "c1o3" : "c1o2"))
-      assert_equal mode, final.dig("tour", "contexte_app", "mode_attendu")
-      assert_includes final.dig("tour", "enonce"), "L → A"
-      refute_includes final.dig("tour", "enonce"), "□"
-      refute_match(/cachée|masquée/, final.dig("tour", "contexte_app", "support_actuel"))
-      check_demo final, 3, "« la »" if mode == "DEMONTRER"
+      final = a.advance(submission(mode == "demonstrate" ? "c1o3" : "c1o2"))
+      assert_equal mode, final.dig("turn", "app_context", "expected_mode")
+      assert_includes final.dig("turn", "problem_statement"), "L → A"
+      refute_includes final.dig("turn", "problem_statement"), "□"
+      refute_match(/cachée|masquée/, final.dig("turn", "app_context", "current_support"))
+      check_demo final, 3, "« la »" if mode == "demonstrate"
     end
   end
 
@@ -142,12 +161,12 @@ class AppSftContractTest < ActiveSupport::TestCase
     a = fresh(pilot_exercise("P11"))
     ["soixante", "64.5", "64 bâtonnets"].each do |value|
       state = a.advance(submission(value))
-      assert_equal "eleve", state["etat"]
-      assert_equal "Écris le nombre en chiffres, sans virgule.", state["alerte"], value
+      assert_equal "student", state["state"]
+      assert_equal "Écris le nombre en chiffres, sans virgule.", state["alert"], value
     end
     assert_empty a.history
     assert_equal 0, a.support.study.errors_count
-    assert_equal "TRANSMETTRE", a.advance(submission("64")).dig("tour", "contexte_app", "mode_attendu")
+    assert_equal "consolidate", a.advance(submission("64")).dig("turn", "app_context", "expected_mode")
   end
 
   test "P11 progress and a blockage at 54 produce distinct choices at the same rank" do
@@ -166,77 +185,77 @@ class AppSftContractTest < ActiveSupport::TestCase
     move(built, /attache/)
     [plain, built].each do |a|
       d = a.advance(submission("54"))
-      assert_equal "decision_support", d["etat"]
-      assert_equal 1, d.dig("tour", "contexte_app", "numero_erreur")
+      assert_equal "decision_support", d["state"]
+      assert_equal 1, d.dig("turn", "app_context", "error_number")
       rule = MekaV2::Pupil::PracticeTutor.new(a.support)
       ref = rule.choose(a.submission.submitted_answer, { fields: a.submission.field_verdicts }, nil)
-      assert_equal a == plain ? "s1" : "garder", ref
+      assert_equal a == plain ? "s1" : "keep", ref
       next_turn = a.advance(choice(d, ref))
-      assert_equal 1, next_turn.dig("tour", "contexte_app", "numero_erreur")
-      assert_equal a == plain, next_turn.dig("tour", "contexte_app").key?("support_precedent")
-      assert_equal a == built, next_turn.dig("tour", "contexte_app").key?("gestes_observes")
+      assert_equal 1, next_turn.dig("turn", "app_context", "error_number")
+      assert_equal a == plain, next_turn.dig("turn", "app_context").key?("previous_support")
+      assert_equal a == built, next_turn.dig("turn", "app_context").key?("observed_actions")
     end
     built.advance(voice)
     d = built.advance(submission("54"))
     after = built.advance(choice(d, "s1"))
     assert_empty built.support.gestures
     assert_equal 2, built.support.observations.size
-    assert_includes after.dig("tour", "contexte_app", "support_actuel"), "nouveau paquet"
-    assert_equal 2, after.dig("tour", "historique_tours", 0, "gestes_observes").size
+    assert_includes after.dig("turn", "app_context", "current_support"), "nouveau paquet"
+    assert_equal 2, after.dig("turn", "turn_history", 0, "observed_actions").size
     built.advance(voice)
     move(built, /Annuler/)
     assert_empty built.support.gestures
     move(built, /attache/)
     assert_equal 1, built.support.gestures.size
     d = built.advance(submission("54"))
-    built.advance(choice(d, "garder"))
+    built.advance(choice(d, "keep"))
     built.advance(voice)
     check_demo built.advance(submission("54")), 4, "64 bâtonnets"
   end
 
   test "proof is a single submission with a repere and current vote on P44" do
     a = fresh(pilot_exercise("P44"))
-    assert_equal 13, a.response.dig("ecran", "actions").size
-    first = a.response.dig("ecran", "actions", 0)
+    assert_equal 13, a.response.dig("screen", "actions").size
+    first = a.response.dig("screen", "actions", 0)
     control_list = a.support.controls
     a.support.define_singleton_method(:controls) { control_list.reverse }
     assert_raises(*INVALID) { a.advance(gesture(first)) }
     a.support.singleton_class.remove_method(:controls)
-    assert_raises(*INVALID) { a.advance(gesture(first).merge("valeurs" => [4])) }
-    assert_raises(*INVALID) { a.advance(submission("c1o1").merge("repere" => "support")) }
+    assert_raises(*INVALID) { a.advance(gesture(first).merge("values" => [4])) }
+    assert_raises(*INVALID) { a.advance(submission("c1o1").merge("evidence_source" => "support")) }
     d = a.advance(submission("c1o1"))
-    assert_equal %w[consigne support], d.dig("tour", "contexte_app", "repere_requis")
+    assert_equal %w[instruction support], d.dig("turn", "app_context", "required_evidence_source")
     a.advance(choice(d, "s1"))
     screen = a.advance(voice)
-    assert_equal 2, screen.dig("ecran", "reperes").size
-    assert_equal "Choisis d’abord où chercher ton indice.", a.advance(submission("c1o1"))["alerte"]
+    assert_equal 2, screen.dig("screen", "evidence_sources").size
+    assert_equal "Choisis d’abord où chercher ton indice.", a.advance(submission("c1o1"))["alert"]
     assert_equal 1, a.history.size
     [/à 5 cm$/, /en A/, /à 4 cm$/, /en B/, /Relier/].each { |label| move(a, label) }
     assert_equal 1, a.support.study.errors_count
-    final = a.advance(submission("c1o1").merge("repere" => "support"))
+    final = a.advance(submission("c1o1").merge("evidence_source" => "support"))
     steps = check_demo final, 2, "pas isocèle"
     assert_match(/7 .*5 /, steps[0])
     assert_includes steps[1], "4 "
     refute_match(/\b[96]\b/, steps.join)
-    refute final.dig("tour", "contexte_app").key?("repere_requis")
+    refute final.dig("turn", "app_context").key?("required_evidence_source")
   end
 
   test "P50 two answers in one form, a partial result at the threshold cannot delay the demonstration" do
     a = fresh(pilot_exercise("P50"))
-    assert a.advance(submission("c1o2"))["alerte"]
+    assert a.advance(submission("c1o2"))["alert"]
     assert_equal 0, a.support.study.errors_count
     2.times do |i|
       d = a.advance(submission("c1o2", "c2o2"))
-      assert_equal "PARTIEL", d.dig("tour", "contexte_app", "verdict_deterministe")
-      assert_equal %w[juste incorrect], d.dig("tour", "contexte_app", "field_verdicts").values
-      refute_match(/broken_step|problem|prive_juge/, d.to_json)
-      a.advance(choice(d, i.zero? ? "garder" : "s2"))
+      assert_equal "partial", d.dig("turn", "app_context", "deterministic_verdict")
+      assert_equal %w[correct incorrect], d.dig("turn", "app_context", "field_verdicts").values
+      refute_match(/broken_step|\bproblem\b|prive_juge/, d.to_json)
+      a.advance(choice(d, i.zero? ? "keep" : "s2"))
       screen = a.advance(voice)
-      assert_equal "c1o2", screen.dig("ecran", "champs", 0, "selection")
-      assert_nil screen.dig("ecran", "champs", 1, "selection")
+      assert_equal "c1o2", screen.dig("screen", "fields", 0, "selection")
+      assert_nil screen.dig("screen", "fields", 1, "selection")
     end
     final = a.advance(submission("c1o2", "c2o2"))
-    assert_equal "champs_mixtes", final.dig("tour", "contexte_app", "type_partiel")
+    assert_equal "mixed_fields", final.dig("turn", "app_context", "partial_type")
     check_demo final, 3, "contredit le fait"
   end
 
@@ -259,48 +278,49 @@ class AppSftContractTest < ActiveSupport::TestCase
     c = fresh(item)
     c.support.define_singleton_method(:alternatives) { {} }
     state = c.advance(submission("c1o4"))
-    assert_equal "tuteur", state["etat"]
-    assert_equal [], state.dig("tour", "contexte_app", "outils_disponibles")
+    assert_equal "tutor", state["state"]
+    assert_equal [], state.dig("turn", "app_context", "available_tools")
   end
 
   test "P18 transmits both lines, accepts two distinct displayed choices and rejects invented references" do
     a = fresh(pilot_exercise("P18"))
-    counts = { "nombre_de_choix" => 4, "nombre_attendu" => 2 }
-    assert_equal counts, a.response.dig("ecran", "champs", 0).slice(*counts.keys)
-    assert_includes a.response.dig("ecran", "contenu"), "Ouvre le sac"
+    counts = { "choice_count" => 4, "expected_count" => 2 }
+    assert_equal counts, a.response.dig("screen", "fields", 0).slice(*counts.keys)
+    assert_includes a.response.dig("screen", "content"), "Ouvre le sac"
     ["c1o1", %w[c1o2 c1o2], %w[c1o1 c1o5], ["c1o1", 2], {"a" => "c1o2"}].each do |value|
       assert_raises(*INVALID) { a.advance(submission(value)) }
     end
     [[], %w[c1o1], %w[c1o1 c1o2 c1o3]].each do |values|
-      assert a.advance(submission(values))["alerte"]
+      assert a.advance(submission(values))["alert"]
     end
     assert_equal 0, a.support.study.errors_count
     assert_empty a.history
     assert_equal submission(%w[c1o3 c1o4]), a.screen.form_event({ "pick" => %w[2 3] }, nil)
     d = a.advance(submission(%w[c1o3 c1o4]))
-    assert_equal counts, d.dig("tour", "contexte_app", "reponses_autorisees", 0).slice(*counts.keys)
-    assert_includes d["tour"]["enonce"], "D’abord, montre"
-    assert_equal "ouvrir le sac → prendre le cahier · porter le seau → montrer la boîte", d["tour"]["reponse_eleve"]
+    assert_equal counts, d.dig("turn", "app_context", "allowed_answers", 0).slice(*counts.keys)
+    assert_includes d["turn"]["problem_statement"], "D’abord, montre"
+    assert_equal "ouvrir le sac → prendre le cahier · porter le seau → montrer la boîte", d["turn"]["student_answer"]
     a.advance(choice(d, "s2"))
-    %w[nombre_attendu nombre_de_choix selection_multiple date_calendaire texte_libre gestes_natifs_autorises].each do |token|
+    %w[expected_count choice_count multiple_selection calendar_date free_text allowed_native_gestures
+       selection_multiple nombre_attendu error_number demonstration_threshold ERROR_NUMBER app_sft/2].each do |token|
       assert_raises(ADAPTER::Invalid, token) { a.advance(voice("Observe le champ #{token}.")) }
     end
     a.advance(voice)
     move(a, /Ligne 2/)
-    assert_equal "TRANSMETTRE", a.advance(submission(%w[c1o2 c1o1])).dig("tour", "contexte_app", "mode_attendu")
+    assert_equal "consolidate", a.advance(submission(%w[c1o2 c1o1])).dig("turn", "app_context", "expected_mode")
   end
 
   test "P03 P22 P29 P60 retain the acquired field and do not switch on partial progress" do
     { "P03" => %w[c1o1 12], "P22" => %w[6 9], "P29" => %w[c1o1 c2o1 c3o1], "P60" => %w[c1o2 c2o1 c3o1] }.each do |id, values|
       a = fresh(pilot_exercise(id))
       d = a.advance(submission(*values))
-      assert_equal "PARTIEL", d.dig("tour", "contexte_app", "verdict_deterministe"), id
+      assert_equal "partial", d.dig("turn", "app_context", "deterministic_verdict"), id
       rule = MekaV2::Pupil::PracticeTutor.new(a.support)
-      assert_equal "garder", rule.choose(a.submission.submitted_answer, { fields: a.submission.field_verdicts }, nil)
-      a.advance(choice(d, "garder"))
-      fields = a.advance(voice).dig("ecran", "champs")
-      assert_equal values, fields.map.with_index { |f, i| f["retour"] == "Juste" ? f.fetch("selection") : values[i] }
-      assert fields.any? { |f| f["retour"] == "À revoir" && !f.key?("selection") }
+      assert_equal "keep", rule.choose(a.submission.submitted_answer, { fields: a.submission.field_verdicts }, nil)
+      a.advance(choice(d, "keep"))
+      fields = a.advance(voice).dig("screen", "fields")
+      assert_equal values, fields.map.with_index { |f, i| f["feedback"] == "Juste" ? f.fetch("selection") : values[i] }
+      assert fields.any? { |f| f["feedback"] == "À revoir" && !f.key?("selection") }
     end
   end
 
@@ -315,31 +335,31 @@ class AppSftContractTest < ActiveSupport::TestCase
     refute a.support.cut?("A")
     a.support.singleton_class.remove_method(:board)
     d = a.advance(submission("c1o2"))
-    assert_equal %w[consigne support], d.dig("tour", "contexte_app", "repere_requis")
+    assert_equal %w[instruction support], d.dig("turn", "app_context", "required_evidence_source")
     t = a.advance(choice(d, "s1"))
-    assert_includes t.dig("tour", "contexte_app", "support_actuel"), "sur B"
-    assert_nil t.dig("tour", "contexte_app", "gestes_observes")
-    screen = a.advance(voice).fetch("ecran")
-    refute_includes screen["outils_disponibles"], "Découper le ruban B"
+    assert_includes t.dig("turn", "app_context", "current_support"), "sur B"
+    assert_nil t.dig("turn", "app_context", "observed_actions")
+    screen = a.advance(voice).fetch("screen")
+    refute_includes screen["available_tools"], "Découper le ruban B"
     move(a, /Annuler/)
     refute a.support.cut?("B")
     move(a, /ruban A/)
     move(a, /ruban B/)
     assert_equal 2, a.support.gestures.size
-    assert a.advance(submission("c1o1"))["alerte"]
+    assert a.advance(submission("c1o1"))["alert"]
     assert_equal 1, a.support.study.errors_count
-    good = a.advance(submission("c1o1").merge("repere" => "support"))
-    assert_equal "TRANSMETTRE", good.dig("tour", "contexte_app", "mode_attendu")
+    good = a.advance(submission("c1o1").merge("evidence_source" => "support"))
+    assert_equal "consolidate", good.dig("turn", "app_context", "expected_mode")
   end
 
   test "P38 both marks are chosen by the child and can be erased without a submission" do
     a = fresh(pilot_exercise("P38"))
     d = a.advance(submission("c1o3"))
-    assert_equal "Amadou", d.dig("tour", "tableau_structure", "lignes", 1, 2)
+    assert_equal "Amadou", d.dig("turn", "structured_table", "rows", 1, 2)
     a.advance(choice(d, "s1"))
     a.advance(voice)
     assert_empty a.support.gestures
-    old = a.response.dig("ecran", "actions", 0)
+    old = a.response.dig("screen", "actions", 0)
     move(a, /Colonne mardi/)
     assert_raises(*INVALID) { a.advance(gesture(old)) }
     move(a, /Ligne lecture/)
@@ -384,26 +404,26 @@ class AppSftContractTest < ActiveSupport::TestCase
       item = pilot_exercise(id)
       [true, false].each do |progress|
         a = fresh(item)
-        a.advance(gesture(a.response.dig("ecran", "actions").first)) if progress
+        a.advance(gesture(a.response.dig("screen", "actions").first)) if progress
         d = a.advance(submission(*wrong))
         rule = MekaV2::Pupil::PracticeTutor.new(a.support)
         ref = rule.choose(a.submission.submitted_answer, { fields: a.submission.field_verdicts }, nil)
-        assert_equal progress, ref == "garder", id
+        assert_equal progress, ref == "keep", id
         t = a.advance(choice(d, ref))
-        assert_equal !progress, t.dig("tour", "contexte_app").key?("support_precedent"), id
-        assert_equal 1, t.dig("tour", "contexte_app", "numero_erreur")
-        assert_nil t.dig("tour", "contexte_app", "etapes_visuelles")
-        assert rule.words("GUIDER", a.submission.field_verdicts).first.present?
+        assert_equal !progress, t.dig("turn", "app_context").key?("previous_support"), id
+        assert_equal 1, t.dig("turn", "app_context", "error_number")
+        assert_nil t.dig("turn", "app_context", "visual_steps")
+        assert rule.words("guide", a.submission.field_verdicts).first.present?
         a.advance(voice)
         (limit - 2).times do
           d = a.advance(submission(*wrong))
-          a.advance(choice(d, "garder"))
+          a.advance(choice(d, "keep"))
           a.advance(voice)
         end
         final = submission(*wrong)
-        final["repere"] = "consigne" if limit == 2
+        final["evidence_source"] = "instruction" if limit == 2
         steps = check_demo a.advance(final), limit, result
-        assert_equal "termine", a.advance(voice(steps.join(" ")))["etat"]
+        assert_equal "finished", a.advance(voice(steps.join(" ")))["state"]
       end
     end
   end
@@ -411,40 +431,41 @@ class AppSftContractTest < ActiveSupport::TestCase
   private
 
   def fresh(ex) = ADAPTER.new(ex, ADAPTER.request_for(ex))
-  def choice(state, ref) = { "type" => "decision_support", "ref_decision" => state.fetch("ref_decision"), "choix" => ref }
-  def gesture(action) = { "type" => "geste", "action" => action.fetch("ref"), "valeurs" => [] }
-  def voice(text = WORDS) = { "type" => "tuteur", "texte" => text }
+  def choice(state, ref) = { "type" => "decision_support", "decision_ref" => state.fetch("decision_ref"), "choice" => ref }
+  def gesture(action) = { "type" => "gesture", "action" => action.fetch("ref"), "values" => [] }
+  def voice(text = WORDS) = { "type" => "tutor", "text" => text }
 
   def submission(*values)
-    { "type" => "soumission", "champs" => values.each_with_index.to_h { |v, i| ["c#{i + 1}", v] } }
+    { "type" => "submission", "fields" => values.each_with_index.to_h { |v, i| ["c#{i + 1}", v] } }
   end
 
   def move(adapter, name)
-    action = adapter.response.dig("ecran", "actions").find { |h| h["description"].match?(name) }
+    action = adapter.response.dig("screen", "actions").find { |h| h["description"].match?(name) }
     assert action, name.inspect
-    assert_equal "eleve", adapter.advance(gesture(action))["etat"]
+    assert_equal "student", adapter.advance(gesture(action))["state"]
   end
 
   def assert_blocked(request)
     state = ADAPTER.call(request)
-    assert_equal "bloque", state["etat"]
-    assert state["motif"].present?
+    assert_equal "app_sft/2", state.fetch("version")
+    assert_equal "blocked", state["state"]
+    assert state["reason"].present?
   end
 
   def assert_closed(state)
     refute state.key?("options")
-    assert_empty state.dig("tour", "contexte_app", "reponses_autorisees")
-    assert_empty state.dig("tour", "contexte_app", "outils_disponibles")
+    assert_empty state.dig("turn", "app_context", "allowed_answers")
+    assert_empty state.dig("turn", "app_context", "available_tools")
   end
 
   def check_demo(state, errors, expected)
-    assert_equal "tuteur", state["etat"]
+    assert_equal "tutor", state["state"]
     assert_closed state
-    ctx = state.dig("tour", "contexte_app")
-    assert_equal "DEMONTRER", ctx["mode_attendu"]
-    assert_equal errors, ctx["numero_erreur"]
-    assert_equal 3, ctx["etapes_visuelles"].size
-    assert_includes ctx["etapes_visuelles"].last, expected
-    ctx["etapes_visuelles"]
+    ctx = state.dig("turn", "app_context")
+    assert_equal "demonstrate", ctx["expected_mode"]
+    assert_equal errors, ctx["error_number"]
+    assert_equal 3, ctx["visual_steps"].size
+    assert_includes ctx["visual_steps"].last, expected
+    ctx["visual_steps"]
   end
 end

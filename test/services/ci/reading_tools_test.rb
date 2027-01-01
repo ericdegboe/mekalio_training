@@ -1,6 +1,6 @@
 require "test_helper"
 
-class Ci::LectureToolsTest < ActiveSupport::TestCase
+class Ci::ReadingToolsTest < ActiveSupport::TestCase
   def tasks
     Ci::Catalog.units("lecture").flat_map do |unit|
       unit[:skills].flat_map do |skill|
@@ -17,13 +17,13 @@ class Ci::LectureToolsTest < ActiveSupport::TestCase
     assert_equal 259, all.size
     all.each do |task|
       item = task.fetch(:item)
-      list = Ci::LectureTools.options(task)
+      list = Ci::ReadingTools.options(task)
       assert_operator list.length, :>=, 2, item[:code]
       assert_equal list.pluck(:name).uniq, list.pluck(:name)
       # The source catalog can place the right option first. This must not
       # change what appears in the workshop or disclose the correction.
       altered = item.except(:answer, :hint, :source).merge(options: item[:options].reverse)
-      assert_equal list, Ci::LectureTools.options(task.merge(item: altered, number: 4))
+      assert_equal list, Ci::ReadingTools.options(task.merge(item: altered, number: 4))
       list.each do |entry|
         names << entry[:name]
         assert_match(/\A[a-z]+(?:_[a-z]+)*\z/, entry[:name])
@@ -35,13 +35,13 @@ class Ci::LectureToolsTest < ActiveSupport::TestCase
       end
     end
     assert_empty %w[livre_images frise_recit bande_syllabes cartes_lettres_sons rail_fusion phrase_a_trous] - names.to_a
-    assert_empty Ci::LectureTools.options(item: { ui: "maths" })
+    assert_empty Ci::ReadingTools.options(item: { ui: "maths" })
   end
 
   test "listening may be slowed down but a printed passage is never read aloud" do
     tasks.each do |task|
       item = task.fetch(:item)
-      options = Ci::LectureTools.options(task)
+      options = Ci::ReadingTools.options(task)
       listen = options.find { |o| o[:name] == "ecoute_lente" }
       assert_equal item[:audio] || item[:prompt], listen.dig(:data, :speech)
       if item.dig(:scene, :text) && !item[:audio]
@@ -62,7 +62,7 @@ class Ci::LectureToolsTest < ActiveSupport::TestCase
       item = task.fetch(:item)
       separator = item.dig(:scene, :order)
       next if separator.nil?
-      tools = Ci::LectureTools.options(task)
+      tools = Ci::ReadingTools.options(task)
       board = tools.find { |t| %w[rail_fusion phrase_a_trous ordonner_images].include?(t[:name]) }.fetch(:data)
       parts = board[:parts] || board[:pictures].map(&:first)
       assert_equal item[:answer].split(separator).sort, parts
@@ -74,7 +74,7 @@ class Ci::LectureToolsTest < ActiveSupport::TestCase
   test "visual syllable groupings preserve the written word and rhythm marks distinguish words from syllables" do
     tasks.each do |task|
       scene = task[:item][:scene]
-      options = Ci::LectureTools.options(task)
+      options = Ci::ReadingTools.options(task)
       grouping = options.find { |entry| entry[:name] == "surligner_syllabes" }
       if grouping
         assert_equal scene[:text].split.last, grouping.dig(:data, :parts).join

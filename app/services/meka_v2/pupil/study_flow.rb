@@ -24,7 +24,7 @@ module MekaV2
           task = Task.new(study.presented_exercise, study: study)
           phase = study.phase
           study.consume!(token)
-          repere = valid_repere(repere)
+          repere = valid_evidence_source(repere)
           result = assess(task, answer, gestures: gestures, repere: repere)
           study.save!
           record(task, phase, answer: answer, result: result, repere: repere) unless result[:status] == "estime"
@@ -48,7 +48,7 @@ module MekaV2
         unless gestures.empty? || SealedReader.exercise_route(study.exercise) || AdaptiveSupport.for(task, study, theme: @theme)
           study.observations = (study.observations + gestures.select { |gesture| NATIVE_GESTURES.include?(gesture) }).last(24)
         end
-        result = if study.phase == "proof" && !valid_repere(repere)
+        result = if study.phase == "proof" && !valid_evidence_source(repere)
           { status: "a_preciser", message: "Choisis d’abord où chercher ton indice." }
         elsif (field = task.invalid_choice_count(answer))
           { status: "a_preciser", message: "Coche exactement #{task.selection_count(field)} réponses." }
@@ -115,7 +115,7 @@ module MekaV2
 
       attr_reader :study
 
-      def valid_repere(value)
+      def valid_evidence_source(value)
         value if study.phase == "proof" && %w[consigne support].include?(value)
       end
 
@@ -134,7 +134,7 @@ module MekaV2
             if %i[hint proof].include?(mode) && support.options.any?
               support.choose!(guide.choose(answer, result, study.last_submission))
             end
-            messages = guide.words(TurnContext::MODES.fetch(mode, "GUIDER"), result[:fields])
+            messages = guide.words(PublicScreen::MODES.fetch(TurnContext::MODES.fetch(mode, "GUIDER")), result[:fields])
             study.save! if study.changed?
           rescue AdaptiveSupport::Unavailable, Stale
             # A missing board must not cost the child a turn. Fall back to

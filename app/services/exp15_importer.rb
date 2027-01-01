@@ -57,7 +57,7 @@ class Exp15Importer
         first = turns.first
         notion = find_ci_notion!(first["unit"])
         u_txt = first.dig("messages", 1, "content").to_s
-        consigne = u_txt[/CONSIGNE REÇUE PAR L’ENFANT\s*:\s*«\s*(.+?)\s*»/, 1] || ""
+        instruction = u_txt[/CONSIGNE REÇUE PAR L’ENFANT\s*:\s*«\s*(.+?)\s*»/, 1] || ""
         turn_audits = turns.map { |t| audit_by_ex[t["exemple_id"]] || {} }
         kept_cnt = turn_audits.count { |a| a["accepted_strict"] }
         all_ok = (kept_cnt == turns.size)
@@ -97,7 +97,7 @@ class Exp15Importer
           pair_id: "#{first['scene_id']}-PAIR",
           pair_type: dlg_id.split("-").last,
           simulated_error_summary: "Classeur 808 dialogues · #{has_demo ? 'INDICE + DÉMO' : '2 INDICES'} · Opus 5.5 (#{kept_cnt}/3 ≥ 4/5)",
-          initial_prompt: consigne,
+          initial_prompt: instruction,
           available_tools: first["allowed_tools"] || [],
           generator_model: "classeur_externe_808_dialogues",
           child_model: "simulation_classeur_808",

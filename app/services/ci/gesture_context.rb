@@ -60,8 +60,8 @@ class Ci::GestureContext
     return "Geste non identifié." unless Ci::WorkshopEvents.allowed?(@subject, @tool, @action)
     detail = case @subject
     when "maths" then maths
-    when "lecture" then lecture
-    when "pensee" then pensee
+    when "lecture" then reading
+    when "pensee" then critical_thinking
     end
     "Dans « #{title} », #{detail || 'un geste a été signalé sans précision exploitable'}."
   end
@@ -428,7 +428,7 @@ class Ci::GestureContext
     end
   end
 
-  def lecture
+  def reading
     case @action
     when "reecouter"
       source = { "lent" => "la lecture lente", "normal" => "la lecture à vitesse normale",
@@ -473,7 +473,7 @@ class Ci::GestureContext
     @value.match(pattern)&.captures&.map(&:to_i) || []
   end
 
-  def pensee
+  def critical_thinking
     case @action
     when "reecouter_consigne" then "l’enfant a relancé la consigne de l’atelier"
     when "revoir_solution" then "l’enfant a demandé à réécouter un élément de la démonstration"

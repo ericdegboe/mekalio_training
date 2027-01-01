@@ -2,31 +2,31 @@
 <% tens, units = support.numbers %>
 <% loose = !frame && support.view == :untie && support.step == 1 %>
 <% focus = frame || (support.view == :untie ? 1 : support.step) %>
-<div class="aide-place-value" role="group" aria-label="<%= support.task.support.fetch("title") %>">
+<div class="adaptive-place-value" role="group" aria-label="<%= support.task.support.fetch("title") %>">
   <% support.task.support.fetch("columns").each_with_index do |column, i| %>
-    <div class="<%= class_names("aide-place", "is-marked": focus == i + 1) %>">
+    <div class="<%= class_names("adaptive-place", "is-marked": focus == i + 1) %>">
       <strong><%= column %></strong>
       <b><%= support.numbers[i] %></b>
       <% if frame || support.view != :base %>
         <% if !frame && support.view == :bars %>
-          <div class="aide-blocks">
+          <div class="adaptive-blocks">
             <% (i.zero? ? tens : units).times do %>
               <span><% (i.zero? ? 10 : 1).times do %><i></i><% end %></span>
             <% end %>
           </div>
         <% elsif i.zero? && !loose %>
-          <div class="aide-packs">
+          <div class="adaptive-packs">
             <% tens.times do %>
-              <span class="aide-pack" role="img" aria-label="Un paquet de dix"><% 10.times do %><i></i><% end %></span>
+              <span class="adaptive-pack" role="img" aria-label="Un paquet de dix"><% 10.times do %><i></i><% end %></span>
             <% end %>
           </div>
         <% else %>
-          <div class="aide-loose"><% (i.zero? ? tens * 10 : units).times do %><i role="img" aria-label="Un bâtonnet"></i><% end %></div>
+          <div class="adaptive-loose"><% (i.zero? ? tens * 10 : units).times do %><i role="img" aria-label="Un bâtonnet"></i><% end %></div>
         <% end %>
       <% end %>
     </div>
   <% end %>
   <% if frame %>
-    <div class="aide-result"><%= tens * 10 %><% if frame > 1 %> + <%= units %><% end %><% if frame == 3 %> = <%= tens * 10 + units %><% end %></div>
+    <div class="adaptive-result"><%= tens * 10 %><% if frame > 1 %> + <%= units %><% end %><% if frame == 3 %> = <%= tens * 10 + units %><% end %></div>
   <% end %>
 </div>

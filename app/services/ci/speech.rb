@@ -219,7 +219,7 @@ class Ci::Speech < Ci::Tutor
       end
       if @item.dig(:scene, :counter) == "syllabe"
         word = @item[:audio].scan(/\p{L}+/u).last.downcase
-        beats = Ci::LectureTools::SYLLABLES[word]
+        beats = Ci::ReadingTools::SYLLABLES[word]
         contract[:decoupage_verifie] = beats.join("-") if beats
       end
       contract[:solution] = @attempt.expected

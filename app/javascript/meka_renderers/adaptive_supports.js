@@ -1,11 +1,11 @@
 // One frame and one spoken sentence at a time. With JS off the illustrated
 // explanation remains readable in order. No remote speech provider.
 function mountDemo(demo, { localVoice, speak }) {
-  const frames = Array.from(demo.querySelectorAll("[data-aide-frame]"))
-  const player = demo.querySelector(".aide-player")
-  const prev = player.querySelector("[data-aide-prev]")
-  const next = player.querySelector("[data-aide-next]")
-  const dots = player.querySelectorAll(".aide-dots i")
+  const frames = Array.from(demo.querySelectorAll("[data-adaptive-frame]"))
+  const player = demo.querySelector(".adaptive-player")
+  const prev = player.querySelector("[data-adaptive-prev]")
+  const next = player.querySelector("[data-adaptive-next]")
+  const dots = player.querySelectorAll(".adaptive-dots i")
   const automatic = !!demo.querySelector("[data-automatic=true]")
   const onward = demo.parentNode.querySelector("form.button_to")
   let current = 0
@@ -37,8 +37,8 @@ function mountDemo(demo, { localVoice, speak }) {
 // answer (including a binary proof) while the pupil manipulates the board.
 async function move(event) {
   const form = event.target
-  if (!form.matches("form[data-aide-action]")) return
-  const board = form.closest("[data-aide-board]")
+  if (!form.matches("form[data-adaptive-action]")) return
+  const board = form.closest("[data-adaptive-board]")
   if (!board || typeof fetch !== "function") return
   event.preventDefault()
   if (board.hasAttribute("aria-busy")) return
@@ -50,26 +50,26 @@ async function move(event) {
   try {
     const result = await fetch(form.action, { method: "POST", body: payload, mode: "same-origin" })
     const doc = new DOMParser().parseFromString(await result.text(), "text/html")
-    const updated = doc.querySelector("[data-aide-board]")
+    const updated = doc.querySelector("[data-adaptive-board]")
     if (!result.ok || !updated || doc.querySelector("[role=alert], .pupil-notice")) throw new Error()
-    const panel = document.querySelector("[data-aide-panel]")
+    const panel = document.querySelector("[data-adaptive-panel]")
     for (const key of ["trace", "turn"]) {
       const replacement = doc.querySelector("form[data-grading-form] input[name=" + key + "]")
       if (replacement) {
         for (const element of document.querySelectorAll("input[name=" + key + "]")) element.value = replacement.value
       }
     }
-    const hint = document.querySelector("[data-aide-hint]")
-    if (hint && doc.querySelector("[data-aide-hint]")) {
+    const hint = document.querySelector("[data-adaptive-hint]")
+    if (hint && doc.querySelector("[data-adaptive-hint]")) {
       if (hint.querySelector("[aria-pressed=true]")) window.speechSynthesis?.cancel()
-      hint.replaceWith(doc.querySelector("[data-aide-hint]"))
+      hint.replaceWith(doc.querySelector("[data-adaptive-hint]"))
     }
     board.replaceWith(updated)
-    if (panel) panel.replaceWith(doc.querySelector("[data-aide-panel]"))
-    document.dispatchEvent(new Event("aide:updated"))
+    if (panel) panel.replaceWith(doc.querySelector("[data-adaptive-panel]"))
+    document.dispatchEvent(new Event("adaptive:updated"))
     const buttons = Array.from(updated.querySelectorAll("button"))
     const target = buttons.find(b => b.ariaLabel === button.ariaLabel) ||
-      buttons.find(b => !b.closest(".aide-ruler")) || buttons[0]
+      buttons.find(b => !b.closest(".adaptive-ruler")) || buttons[0]
     if (target) {
       target.focus({ preventScroll: true })
       if (target.getBoundingClientRect().bottom > window.innerHeight || target.getBoundingClientRect().top < 0) {
@@ -90,14 +90,14 @@ async function move(event) {
 }
 
 export function installAdaptiveSupport(options) {
-  const demo = document.querySelector("[data-aide-demo]")
-  const board = document.querySelector("[data-aide-board]")
-  if (!board && !demo && !document.querySelector(".aide-lab")) return
+  const demo = document.querySelector("[data-adaptive-demo]")
+  const board = document.querySelector("[data-adaptive-board]")
+  if (!board && !demo && !document.querySelector(".adaptive-lab")) return
 
   if (board) {
     document.addEventListener("submit", move)
     document.addEventListener("submit", event => {
-      if (document.querySelector("[data-aide-board][aria-busy]")) event.preventDefault()
+      if (document.querySelector("[data-adaptive-board][aria-busy]")) event.preventDefault()
     })
   }
   if (demo) mountDemo(demo, options)
@@ -106,6 +106,6 @@ export function installAdaptiveSupport(options) {
     for (const b of document.querySelectorAll("[data-speak]")) b.hidden = !enabled
   }
   refreshSpeakers()
-  document.addEventListener("aide:updated", refreshSpeakers)
+  document.addEventListener("adaptive:updated", refreshSpeakers)
   window.speechSynthesis?.addEventListener("voiceschanged", refreshSpeakers)
 }

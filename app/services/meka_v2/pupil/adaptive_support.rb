@@ -256,12 +256,12 @@ module MekaV2
       def options
         return [] if alternatives.empty?
 
-        [{ "ref" => "garder", "description" => "Conserver le support actuel" }] +
+        [{ "ref" => "keep", "description" => "Conserver le support actuel" }] +
           alternatives.values.map.with_index { |description, i| { "ref" => "s#{i + 1}", "description" => description } }
       end
 
       def choose!(reference)
-        return if reference == "garder"
+        return if reference == "keep"
         i = options.drop(1).index { |option| option["ref"] == reference }
         raise StudyFlow::Stale unless i
         board if physical?
@@ -314,7 +314,7 @@ module MekaV2
         available = controls
         stamp = Meka::Exercise.digest([task.exercise.revision, study.phase, study.errors_count, view.to_s, step, moves, available])[0, 12]
         available.map.with_index do |(_, label), i|
-          { "ref" => "a#{i + 1}-#{stamp}", "description" => label, "parametres" => [] }
+          { "ref" => "a#{i + 1}-#{stamp}", "description" => label, "parameters" => [] }
         end
       end
 

@@ -1,10 +1,10 @@
 <% frame = local_assigns[:frame] %>
 <% year, month, first, _, last = support.numbers %>
-<div class="aide-calendar" role="group" aria-label="Calendrier de <%= month %>">
+<div class="adaptive-calendar" role="group" aria-label="Calendrier de <%= month %>">
   <strong><%= month.capitalize %> <%= year %></strong>
   <% if !frame && support.view == :base %>
     <% start = Date.new(year, %w[janvier février mars avril mai juin juillet août septembre octobre novembre décembre].index(month) + 1) %>
-    <div class="aide-month">
+    <div class="adaptive-month">
       <% %w[Lun Mar Mer Jeu Ven Sam Dim].each do |day| %><b><%= day %></b><% end %>
       <% (start.cwday - 1).times do %><i></i><% end %>
       <% (1..start.end_of_month.day).each do |day| %>
@@ -13,7 +13,7 @@
       <% end %>
     </div>
   <% else %>
-    <div class="aide-date-strip">
+    <div class="adaptive-date-strip">
       <% (first..last).each do |day| %>
         <% current = frame ? (frame == 1 ? first : frame == 2 ? first + 1 : last) : first + support.step %>
         <div class="<%= class_names("is-pointed": current == day, "is-counted": day > first && day <= current) %>">
@@ -24,6 +24,6 @@
       <% end %>
     </div>
   <% end %>
-  <div class="aide-date-key"><span class="is-start">Départ · <%= first %></span><span class="is-end">Fête · <%= last %></span></div>
-  <% if frame == 3 %><strong class="aide-result"><%= last - first %> jours</strong><% end %>
+  <div class="adaptive-date-key"><span class="is-start">Départ · <%= first %></span><span class="is-end">Fête · <%= last %></span></div>
+  <% if frame == 3 %><strong class="adaptive-result"><%= last - first %> jours</strong><% end %>
 </div>

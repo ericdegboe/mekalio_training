@@ -28,10 +28,10 @@ STDIN.each_line do |line|
       end
     end
   rescue JSON::ParserError
-    response = { etat: "bloque", motif: "JSON invalide" }
+    response = { version: MekaV2::Pupil::ContractAdapter::VERSION, state: "blocked", reason: "JSON invalide" }
   rescue StandardError => error
     warn "Rejeu interrompu (#{error.class}) · #{error.backtrace.find { |path| path.include?(Rails.root.to_s) }}"
-    response = { etat: "bloque", motif: "Rejeu impossible" }
+    response = { version: MekaV2::Pupil::ContractAdapter::VERSION, state: "blocked", reason: "Rejeu impossible" }
   end
   output.puts(JSON.generate(response))
 end

@@ -1,12 +1,12 @@
 # frozen_string_literal: true
 
-# Adaptations tactiles du catalogue programme/pensee_critique_ci/unites.
-# Les gestes sans note (prévision, écoute, essais) restent distincts de la réponse.
-class Ci::Pensee
+# Touch activities based on programme/pensee_critique_ci/unites.
+# Predictions, listening and trials are independent of the final answer.
+class Ci::CriticalThinking
   ROLES = { "P" => "PRAC", "I" => "IND", "R" => "RET", "A" => "ASMT-A", "B" => "ASMT-B" }.freeze
-  DOUTE = "On ne sait pas encore"
-  VERDICTS = ["Oui", "Non", DOUTE].freeze
-  COMPARAISONS = ["Pareil", "Différent", "On ne voit pas assez"].freeze
+  UNCERTAIN = "On ne sait pas encore"
+  VERDICTS = ["Oui", "Non", UNCERTAIN].freeze
+  COMPARISONS = ["Pareil", "Différent", "On ne voit pas assez"].freeze
 
   def self.units
     new.units
@@ -32,8 +32,8 @@ class Ci::Pensee
       ui: "pensee", prompt: prompt, hint: hint, scene: scene, options: options, answer: answer }
   end
 
-  # Ordre stable même si l'enfant sélectionne dans l'autre sens et si Rails
-  # mélange les options. Le client ne reçoit que l'ensemble des choix possibles.
+  # Use stable ordering for reversed selections and shuffled options.
+  # Only send the set of possible choices to the client.
   def multi(ref, prompt, hint, labels, indices, **scene)
     options = (1..labels.size).flat_map { |n| labels.combination(n).map { |group| group.join(" + ") } }
     task(ref, prompt, hint, options, labels.values_at(*indices).join(" + "), labels: labels, multi: true, **scene)
@@ -68,14 +68,14 @@ class Ci::Pensee
   def compare(ref, objects, marks, widths, criterion)
     same = (criterion == "le dessin" ? marks : widths).uniq.size == 1
     task(ref, "Compare #{criterion} des deux #{objects}. Pareil ou différent ?",
-      "Regarde seulement #{criterion}, d’abord à gauche, puis à droite.", COMPARAISONS, COMPARAISONS[same ? 0 : 1],
+      "Regarde seulement #{criterion}, d’abord à gauche, puis à droite.", COMPARISONS, COMPARISONS[same ? 0 : 1],
       type: "compare", marks: marks, widths: widths)
   end
 
   def length(ref, objects, lengths)
     task(ref, "Ces deux #{objects} ont-ils la même longueur ?",
       "Il faut voir les deux bouts et partir du même trait pour comparer.",
-      COMPARAISONS, COMPARAISONS[lengths.nil? ? 2 : lengths.uniq.size - 1], type: "align", lengths: lengths)
+      COMPARISONS, COMPARISONS[lengths.nil? ? 2 : lengths.uniq.size - 1], type: "align", lengths: lengths)
   end
 
   def pc02
@@ -146,7 +146,7 @@ class Ci::Pensee
     cells = ["🔒", "🔒"]
     cells[open_at] = found ? icon : "∅" if open_at
     result = if open_at.nil?
-      DOUTE
+      UNCERTAIN
     else
       ((target == open_at) == found) ? "Oui" : "Non"
     end
@@ -206,9 +206,9 @@ class Ci::Pensee
 
   def race(ref, icon, markers, stop, flag = nil)
     question = flag ? "L’objet s’arrête-t-il au drapeau ?" : "Pose ton drapeau, puis lance. Où l’objet s’arrête-t-il ?"
-    choices = flag ? VERDICTS : markers + [DOUTE]
+    choices = flag ? VERDICTS : markers + [UNCERTAIN]
     answer = if stop.nil?
-      DOUTE
+      UNCERTAIN
     elsif flag
       stop == flag ? "Oui" : "Non"
     else

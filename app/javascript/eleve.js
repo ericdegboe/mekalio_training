@@ -25,7 +25,7 @@ function speak(button) {
     node => node.textContent.trim()).filter(Boolean)
   const text = lines.map((line, i) => i === lines.length - 1 || /[.!?…:;]$/.test(line) ? line : line + ".").join(" ")
   if (!text || !synthesis) return
-  if (document.querySelector("[data-aide-board], [data-aide-demo], .aide-lab") && !localVoice()) return
+  if (document.querySelector("[data-adaptive-board], [data-adaptive-demo], .adaptive-lab") && !localVoice()) return
   stopAudio()
   if (activeSpeech === button && synthesis.speaking) {
     if (synthesis.paused) {

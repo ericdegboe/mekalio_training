@@ -24,7 +24,7 @@ class Ci::Harness
       .where("id < ?", attempt.id).order(id: :desc).limit(attempt.number - 1).reverse
     @tried = @prior.filter_map { |a| a.intervention.dig("selected", "name") if a.observations.any? }
     candidates = if !attempt.correct && %w[FREE PRAC].include?(attempt.kind)
-      { "maths" => Ci::MathsTools, "lecture" => Ci::LectureTools, "pensee" => Ci::PenseeTools }
+      { "maths" => Ci::MathsTools, "lecture" => Ci::ReadingTools, "pensee" => Ci::CriticalThinkingTools }
         .fetch(attempt.subject).options(task)
     else
       []

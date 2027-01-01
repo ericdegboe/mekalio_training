@@ -16,20 +16,20 @@ class SupportPilotsTest < ActionDispatch::IntegrationTest
       trace = css_select("[data-grading-form] input[name=trace]").sole["value"]
       post path, params: { trace: trace, answer: { pick: ["1"] } }
       assert_response :success
-      assert_select ".aide-decisions", count: 0
-      assert_select ".aide-panel", text: /0 \/ 3 erreurs/
+      assert_select ".adaptive-decisions", count: 0
+      assert_select ".adaptive-panel", text: /0 \/ 3 erreurs/
       post path, params: { trace: trace, answer: { pick: %w[2 3] } }
       assert_response :success
-      assert_select ".aide-answer", text: /ouvrir le sac → prendre le cahier · porter le seau → montrer la boîte/
-      post path, params: { trace: css_select(".aide-decisions input[name=trace]").sole["value"],
-        ref_decision: css_select("input[name=ref_decision]").sole["value"], choix: "s1" }
+      assert_select ".adaptive-answer", text: /ouvrir le sac → prendre le cahier · porter le seau → montrer la boîte/
+      post path, params: { trace: css_select(".adaptive-decisions input[name=trace]").sole["value"],
+        decision_ref: css_select("input[name=decision_ref]").sole["value"], choice: "s1" }
       assert_response :success
-      assert_select ".aide-reading-line mark", count: 3
+      assert_select ".adaptive-reading-line mark", count: 3
       trace = css_select("[data-grading-form] input[name=trace]").sole["value"]
       post path, params: { trace: trace, answer: { pick: %w[1 0] } }
       assert_response :success
-      assert_select ".aide-panel h2", text: "Réussite"
-      assert_select "[data-grading-form], [data-aide-demo]", count: 0
+      assert_select ".adaptive-panel h2", text: "Réussite"
+      assert_select "[data-grading-form], [data-adaptive-demo]", count: 0
     end
   end
 
@@ -52,9 +52,9 @@ class SupportPilotsTest < ActionDispatch::IntegrationTest
         UNITS.each_key do |id|
           get admin_support_pilot_path(id)
           assert_response :success
-          assert_select "[data-aide-board]", count: 1
+          assert_select "[data-adaptive-board]", count: 1
           assert_select "[data-grading-form]", count: 1
-          assert_select ".aide-demo, .aide-decisions", count: 0
+          assert_select ".adaptive-demo, .adaptive-decisions", count: 0
         end
         path = admin_support_pilot_path("P06")
         get path
@@ -63,15 +63,15 @@ class SupportPilotsTest < ActionDispatch::IntegrationTest
         assert_response :unprocessable_entity
         post path, params: { trace: trace, answer: { join: "2" } }
         assert_response :success
-        assert_select ".aide-decisions button", count: 3
-        trace = css_select(".aide-decisions input[name=trace]").sole["value"]
-        ref = css_select("input[name=ref_decision]").sole["value"]
-        post path, params: { trace: trace, choix: "s2", ref_decision: "périmé" }
+        assert_select ".adaptive-decisions button", count: 3
+        trace = css_select(".adaptive-decisions input[name=trace]").sole["value"]
+        ref = css_select("input[name=decision_ref]").sole["value"]
+        post path, params: { trace: trace, choice: "s2", decision_ref: "périmé" }
         assert_response :unprocessable_entity
-        post path, params: { trace: trace, choix: "s2", ref_decision: ref }
+        post path, params: { trace: trace, choice: "s2", decision_ref: ref }
         assert_response :success
-        assert_select ".aide-letter.is-masked", count: 1
-        assert_select "[data-aide-board]", text: /L\s*→/, count: 0
+        assert_select ".adaptive-letter.is-masked", count: 1
+        assert_select "[data-adaptive-board]", text: /L\s*→/, count: 0
         assert_select "[data-grading-form] input[checked]", count: 0
       end
     end
@@ -86,11 +86,11 @@ class SupportPilotsTest < ActionDispatch::IntegrationTest
     unit = ex.curriculum_unit
     get practice_eleve_unit_path(unit)
     assert_response :success
-    assert_select "[data-aide-action]", count: 1
+    assert_select "[data-adaptive-action]", count: 1
     post answer_eleve_unit_path(unit), params: { turn: study.turn_token, answer: { total: "54" } }
     follow_redirect!
-    assert_select ".aide-pack", count: 5
-    assert_select ".aide-loose i", count: 14
+    assert_select ".adaptive-pack", count: 5
+    assert_select ".adaptive-loose i", count: 14
     ref = css_select("input[name=support_action]").first["value"]
     token = study.reload.turn_token
     assert_no_difference "Pupil::Turn.count" do
@@ -103,8 +103,8 @@ class SupportPilotsTest < ActionDispatch::IntegrationTest
       follow_redirect!
       assert_response :success
     end
-    assert_select "[data-aide-frame]", count: 3
-    assert_select ".aide-result", text: "64 bâtonnets"
+    assert_select "[data-adaptive-frame]", count: 3
+    assert_select ".adaptive-result", text: "64 bâtonnets"
     assert_select "[data-grading-form]", count: 0
     assert_equal 4, study.turns.count
     post advance_eleve_unit_path(unit), params: { turn: study.reload.turn_token }

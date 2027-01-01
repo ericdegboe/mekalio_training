@@ -1,6 +1,6 @@
 <% frame = local_assigns[:frame] %>
 <% title, text, note = support.lines %>
-<div class="aide-passage">
+<div class="adaptive-passage">
   <strong><%= title %></strong>
   <% if !frame && support.view == :base %>
     <p><% support.portraits.each_with_index do |sentence, i| %>
@@ -8,16 +8,16 @@
     <% end %></p>
   <% elsif !frame && support.view == :track %>
     <% support.portraits.each_with_index do |sentence, i| %>
-      <div class="<%= class_names("aide-reading-line", "is-marked": support.step == i + 1) %>">
-        <span class="aide-index"><%= i + 1 %></span><span><%= sentence %></span>
+      <div class="<%= class_names("adaptive-reading-line", "is-marked": support.step == i + 1) %>">
+        <span class="adaptive-index"><%= i + 1 %></span><span><%= sentence %></span>
       </div>
     <% end %>
   <% else %>
-    <div class="aide-notes">
+    <div class="adaptive-notes">
       <% support.portraits.each_with_index do |sentence, i| %>
         <% name, person, objects = sentence.split(", ", 3) %>
         <% focus = frame ? person == "une fille" && (frame < 3 || objects.include?("un timbre")) : support.step == i + 1 %>
-        <section class="<%= class_names("aide-note-card", "is-marked": focus) %>">
+        <section class="<%= class_names("adaptive-note-card", "is-marked": focus) %>">
           <strong><%= name %></strong>
           <span><%= frame == 1 ? highlight(person, "fille") : person %></span>
           <p><%= frame && frame >= 2 && focus ? highlight(objects, "un timbre") : objects %></p>
@@ -25,7 +25,7 @@
       <% end %>
     </div>
   <% end %>
-  <div class="aide-quote">
+  <div class="adaptive-quote">
     <%= lucide_icon("file-text", size: 22) %>
     <span><%= frame ? highlight(note, frame == 1 ? "Elle" : "un timbre") : note %></span>
   </div>

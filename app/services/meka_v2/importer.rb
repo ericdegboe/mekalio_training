@@ -327,6 +327,7 @@ module MekaV2
 
     def lesson_attributes(pedagogy, autonomy, native_course, version)
       course = pedagogy.fetch("lessons").sole
+      presentation = Meka::LegacyVocabulary.normalize("lesson", course)
       method = course.fetch("classroom_method")
       scripts = autonomy["scripts"] || autonomy.fetch("speech_passages")
       scripts = scripts.fetch("course") if scripts.is_a?(Hash)
@@ -335,7 +336,7 @@ module MekaV2
       contract = autonomy.merge(LOCKS)
       contract["native_course"] = native_course if native_course
       lesson = { code: course.fetch("id"), version_number: version, classroom_method: method.fetch("moves").join("\n"),
-        representations: course.fetch("singapore"), progressive_steps: course.fetch("kumon"),
+        representations: presentation.fetch("representations"), progressive_steps: presentation.fetch("progressive_steps"),
         worked_examples: course.fetch("worked_examples"), common_difficulties: course.fetch("common_difficulties"),
         notebook_photo: course["notebook_photo"], autonomy_contract: contract,
         speech_scripts: scripts.map { |s| s.merge("media_available" => false) },

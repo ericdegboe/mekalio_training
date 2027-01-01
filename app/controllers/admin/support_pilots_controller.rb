@@ -18,7 +18,7 @@ module Admin
       exercise = Adapter.authorized!(PILOTS.fetch(@pilot).first)
       @unit = exercise.curriculum_unit
       @lab_path = admin_support_pilot_path(@pilot, theme: @theme)
-      purpose = "atelier/#{current_user.id}/#{exercise.code}/#{exercise.revision}"
+      purpose = "atelier/#{Adapter::VERSION}/#{current_user.id}/#{exercise.code}/#{exercise.revision}"
       verifier = Rails.application.message_verifier(:support_pilot)
       @events = request.post? ? verifier.verified(params[:trace].to_s, purpose: purpose) : []
       raise Adapter::Invalid unless @events.is_a?(Array)
@@ -30,8 +30,8 @@ module Admin
       play if request.post? && !params[:change_theme]
       @board = @support.board
       @submission = @replay.submission
-      @decision = @replay.response if @replay.response["etat"] == "decision_support"
-      @guidance = [@replay.history.last&.fetch("message_tuteur")].compact
+      @decision = @replay.response if @replay.response["state"] == "decision_support"
+      @guidance = [@replay.history.last&.fetch("tutor_message")].compact
       @lab_trace = verifier.generate(@events, purpose: purpose, expires_in: 2.hours)
     rescue Adapter::Invalid, MekaV2::Pupil::StudyFlow::Stale, MekaV2::Pupil::AdaptiveSupport::Unavailable,
         MekaV2::ReviewEvidence::Invalid, MekaV2::Sources::Unavailable, KeyError
@@ -42,9 +42,9 @@ module Admin
 
     def play
       event = if params[:support_action].present?
-        { "type" => "geste", "action" => params[:support_action], "valeurs" => [] }
-      elsif params[:choix].present?
-        { "type" => "decision_support", "choix" => params[:choix], "ref_decision" => params[:ref_decision] }
+        { "type" => "gesture", "action" => params[:support_action], "values" => [] }
+      elsif params[:choice].present?
+        { "type" => "decision_support", "choice" => params[:choice], "decision_ref" => params[:decision_ref] }
       else
         answers = params[:answer]
         permitted = @task.fields.map { |field| @task.selection_count(field) ? { field.fetch("id") => [] } : field.fetch("id") }
@@ -52,16 +52,16 @@ module Admin
         @replay.screen.form_event(fields, params[:repere])
       end
       state = @replay.advance(event)
-      if state["alerte"]
-        flash.now[:alert] = state.fetch("alerte")
+      if state["alert"]
+        flash.now[:alert] = state.fetch("alert")
         return
       end
       @events << event
-      return unless state["etat"] == "tuteur"
+      return unless state["state"] == "tutor"
 
-      mode = state.dig("tour", "contexte_app", "mode_attendu")
+      mode = state.dig("turn", "app_context", "expected_mode")
       words = MekaV2::Pupil::PracticeTutor.new(@support).words(mode, @replay.submission.field_verdicts)
-      voice = { "type" => "tuteur", "texte" => words.join(" ") }
+      voice = { "type" => "tutor", "text" => words.join(" ") }
       @replay.advance(voice)
       @events << voice
     end

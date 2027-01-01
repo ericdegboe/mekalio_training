@@ -6,8 +6,17 @@ module MekaV2
     # teacher sees the same statement and options as the pupil, with no
     # reader coordinates, private ids or answer controls.
     class PublicScreen
-      PROOF = { "consigne" => "Dans ce que la consigne demande", "support" => "Dans ce que je vois ou j’entends" }.freeze
-      SUBJECTS = { "MATH" => "maths", "READ" => "lecture", "CT" => "critique" }.freeze
+      PROOF = { "instruction" => "Dans ce que la consigne demande", "support" => "Dans ce que je vois ou j’entends" }.freeze
+      SUBJECTS = { "MATH" => "math", "READ" => "reading", "CT" => "critical_thinking" }.freeze
+
+      MODES = { "GUIDER" => "guide", "DEMONTRER" => "demonstrate", "TRANSMETTRE" => "consolidate" }.freeze
+      VERDICTS = { "JUSTE" => "correct", "FAUX" => "incorrect", "PARTIEL" => "partial" }.freeze
+      FIELD_TYPES = {
+        "entier" => "integer", "decimal" => "decimal", "fraction" => "fraction", "date_calendaire" => "calendar_date",
+        "duree" => "duration", "choix" => "choice", "expression" => "expression", "texte_libre" => "free_text",
+        "trace" => "trace", "case_grille" => "grid_cell", "pliage_cube" => "cube_fold", "passage" => "passage",
+        "ordre" => "order", "selection_multiple" => "multiple_selection"
+      }.freeze
 
       def initialize(support)
         @support = support
@@ -16,26 +25,26 @@ module MekaV2
 
       def pupil(submission)
         fields = @task.fields.map.with_index do |field, i|
-          out = field_info(field).merge("ref" => ref(i), "obligatoire" => field["required"])
+          out = field_info(field).merge("ref" => ref(i), "required" => field["required"])
           verdict = submission&.field_verdicts&.dig(field["id"])
-          out["retour"] = { "juste" => "Juste", "incorrect" => "À revoir" }[verdict]
+          out["feedback"] = { "juste" => "Juste", "incorrect" => "À revoir" }[verdict]
           choices = options(field, i)
-          out["choix"] = choices if choices.any?
+          out["choices"] = choices if choices.any?
           if verdict == "juste"
             selected = submission.submitted_answer[field["id"]]
             out["selection"] = if choices.empty?
               selected.to_s
             else
-              refs = Array(selected).map { |v| choices.find { |o| o["libelle"] == v }&.fetch("ref") }
+              refs = Array(selected).map { |v| choices.find { |o| o["label"] == v }&.fetch("ref") }
               @task.selection_count(field) ? refs : refs.first
             end
           end
           out.compact
         end
-        { "contenu" => [statement, @support.description].join("\n"),
-          "champs" => fields, "actions" => @support.actions, "outils_disponibles" => @support.tools,
-          "reperes" => proof? ? PROOF.map { |key, label| { "ref" => key, "libelle" => label } } : [],
-          "tableau_structure" => table }.compact
+        { "content" => [statement, @support.description].join("\n"),
+          "fields" => fields, "actions" => @support.actions, "available_tools" => @support.tools,
+          "evidence_sources" => proof? ? PROOF.map { |key, label| { "ref" => key, "label" => label } } : [],
+          "structured_table" => table }.compact
       end
 
       # Convert only references offered by this screen to the indices used
@@ -50,48 +59,49 @@ module MekaV2
         @task.decode(raw)
       end
 
-      def form_event(values, repere)
+      def form_event(values, evidence_source)
         fields = @task.fields.each_with_index.to_h do |field, i|
           [ref(i), translate(field, i, values[field.fetch("id")], from_form: true)]
         end
-        { "type" => "soumission", "champs" => fields.compact, "repere" => repere.presence }.compact
+        { "type" => "submission", "fields" => fields.compact, "evidence_source" => (evidence_source == "consigne" ? "instruction" : evidence_source.presence) }.compact
       end
 
-      def tour(facts, request, history, previous: nil)
-        mode = facts.fetch(:mode_attendu)
-        guiding = mode == "GUIDER"
+      def tutor_turn(facts, request, history, previous: nil)
+        mode = MODES.fetch(facts.fetch(:mode_attendu))
+        guiding = mode == "guide"
         fields = @task.fields
         labels = fields.map { |f| f.fetch("label") }
         answers = fields.map { |f| Array(facts.fetch(:submitted_answer)[f.fetch("id")]).join(" · ") }
-        ctx = facts.slice(:verdict_deterministe, :mode_attendu, :numero_erreur, :seuil_demonstration).stringify_keys
-        ctx.merge!("approches_deja_essayees" => history.pluck("message_tuteur").uniq,
-          "outils_disponibles" => guiding ? @support.tools : [],
-          "reponses_autorisees" => guiding ? fields.map { |f| field_info(f) } : [],
-          "support_actuel" => @support.description)
-        ctx["support_precedent"] = previous if previous
-        ctx["gestes_observes"] = @support.gestures if @support.gestures.any?
-        ctx["repere_requis"] = PROOF.keys if guiding && proof?
-        ctx["type_partiel"] = "champs_mixtes" if ctx["verdict_deterministe"] == "PARTIEL"
+        ctx = { "deterministic_verdict" => VERDICTS.fetch(facts.fetch(:verdict_deterministe)), "expected_mode" => mode,
+          "error_number" => facts.fetch(:numero_erreur), "demonstration_threshold" => facts.fetch(:seuil_demonstration) }
+        ctx.merge!("previous_approaches" => history.pluck("tutor_message").uniq,
+          "available_tools" => guiding ? @support.tools : [],
+          "allowed_answers" => guiding ? fields.map { |f| field_info(f) } : [],
+          "current_support" => @support.description)
+        ctx["previous_support"] = previous if previous
+        ctx["observed_actions"] = @support.gestures if @support.gestures.any?
+        ctx["required_evidence_source"] = PROOF.keys if guiding && proof?
+        ctx["partial_type"] = "mixed_fields" if ctx["deterministic_verdict"] == "partial"
         if fields.many?
-          ctx["field_verdicts"] = fields.to_h { |f| [f.fetch("label"), facts[:field_verdicts].fetch(f.fetch("id"))] }
+          ctx["field_verdicts"] = fields.to_h { |f| [f.fetch("label"), facts[:field_verdicts].fetch(f.fetch("id")) == "juste" ? "correct" : "incorrect"] }
         end
-        if mode == "DEMONTRER"
-          ctx["etapes_visuelles"] = VisualDemonstration.new(@support).steps
-          ctx["support_actuel"] = "Démonstration de l’exercice, une étape à la fois."
+        if mode == "demonstrate"
+          ctx["visual_steps"] = VisualDemonstration.new(@support).steps
+          ctx["current_support"] = "Démonstration de l’exercice, une étape à la fois."
         end
 
         body = [statement]
         if fields.many?
           fields.each_with_index do |f, i|
-            body << ([labels[i]] + options(f, i).pluck("libelle")).join(" · ")
+            body << ([labels[i]] + options(f, i).pluck("label")).join(" · ")
           end
         end
-        choices = options(fields.first, 0).pluck("libelle") if fields.one?
-        request.slice("classe", "age_cible", "memoire_enfant").merge(
-          "matiere" => SUBJECTS.fetch(@task.exercise.curriculum_unit.subject),
-          "enonce" => body.join("\n"), "tableau_structure" => table, "choix_disponibles" => choices.presence,
-          "reponse_eleve" => fields.one? ? answers.first.to_s : labels.zip(answers).map { |k, v| "#{k} : #{v}" }.join(" ; "),
-          "historique_tours" => history.last(TurnContext::HISTORY), "contexte_app" => ctx).compact
+        choices = options(fields.first, 0).pluck("label") if fields.one?
+        request.slice("grade", "target_age", "student_memory").merge(
+          "subject" => SUBJECTS.fetch(@task.exercise.curriculum_unit.subject),
+          "problem_statement" => body.join("\n"), "structured_table" => table, "available_choices" => choices.presence,
+          "student_answer" => fields.one? ? answers.first.to_s : labels.zip(answers).map { |k, v| "#{k} : #{v}" }.join(" ; "),
+          "turn_history" => history.last(TurnContext::HISTORY), "app_context" => ctx).compact
       end
 
       private
@@ -128,21 +138,21 @@ module MekaV2
         data = @task.support
         return unless data["type"] == "tableau"
 
-        { "titre" => data.fetch("title"), "colonnes" => data.fetch("columns"),
-          "lignes" => data.fetch("rows").map { |row| row.map(&:to_s) } }
+        { "title" => data.fetch("title"), "columns" => data.fetch("columns"),
+          "rows" => data.fetch("rows").map { |row| row.map(&:to_s) } }
       end
 
       def field_info(field)
-        info = { "libelle" => field.fetch("label"), "type" => field.fetch("type"), "unite" => field["unit"] }.compact
+        info = { "label" => field.fetch("label"), "type" => FIELD_TYPES.fetch(field.fetch("type")), "unit" => field["unit"] }.compact
         if (count = @task.selection_count(field))
-          info.merge!("nombre_de_choix" => field.fetch("options").size, "nombre_attendu" => count)
+          info.merge!("choice_count" => field.fetch("options").size, "expected_count" => count)
         end
         info
       end
 
       def options(field, i)
         @task.option_indices(field).map.with_index do |original, j|
-          { "ref" => "#{ref(i)}o#{j + 1}", "libelle" => @task.option_label(field, original) }
+          { "ref" => "#{ref(i)}o#{j + 1}", "label" => @task.option_label(field, original) }
         end
       end
     end

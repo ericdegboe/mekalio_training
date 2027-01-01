@@ -186,9 +186,9 @@
 .pupil-example-panels > section:only-child { grid-column: 1 / -1; width: min(100%, 540px); justify-self: center; }
 .pupil-landmarks { gap: 4px; margin: 6px 0; }
 .pupil-landmarks > span { display: grid; min-height: 42px; place-items: center; padding: 5px; border-radius: 6px; background: var(--soft); overflow-wrap: anywhere; }
-.pupil-motifs[data-columns="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.pupil-motifs > span { min-height: 76px; }
-.pupil-motifs img { width: min(100%, 60px); object-fit: contain; }
+.pupil-patterns[data-columns="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.pupil-patterns > span { min-height: 76px; }
+.pupil-patterns img { width: min(100%, 60px); object-fit: contain; }
 .pupil-bowls { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .pupil-bowls svg { display: block; margin: 0 auto; width: min(100%, 150px); }
 .pupil-itinerary { display: block; width: min(100%, 500px); margin: 6px auto; color: var(--ink); }
@@ -374,13 +374,13 @@
   position: relative; grid-area: 1 / 1 / 2 / -1; width: min(100%, 188px); aspect-ratio: 6 / 5; justify-self: center;
 }
 .pupil-listening .pupil-tile :is(img, svg) { position: absolute; width: 100%; height: 100%; max-width: none; max-height: none; }
-/* Le cadre suit le ratio de la scène, sans les marges de la tuile. */
+/* Match the scene aspect ratio without the tile margins. */
 .pupil-listening .pupil-tile img.reading-satin[data-presentation="scene"] { height: auto; border-radius: 10px; }
 [data-pupil-theme=dark] .pupil-listening .reading-satin[data-presentation="scene"] { border: 1px solid var(--line); }
 .pupil-listening .pupil-tile:is([data-direction="up"], [data-direction="down"]) img { justify-self: start; width: 70%; }
 .pupil-tile .reading-direction { position: absolute; inset: 0; pointer-events: none; }
 .pupil-listening .pupil-tile svg.reading-direction { left: auto; width: 75%; height: 75%; margin-block: auto; }
-/* Les flèches du dessin 240 × 200 sont centrées à y = 72 et 118. */
+/* Center the arrows at y = 72 and 118 in the 240 × 200 drawing. */
 .pupil-listening [data-direction="up"] .reading-direction { transform: translateY(14%); }
 .pupil-listening [data-direction="down"] .reading-direction { transform: translateY(-9%); }
 .pupil-listening .reading-direction polygon { fill: currentColor; stroke: none; }
@@ -471,7 +471,7 @@
 }
 .pupil-field-result[data-verdict="incorrect"] { text-decoration: underline; }
 
-/* Manipulations locales, séparées du formulaire de réponse. */
+/* Local interactions are independent of the answer form. */
 .pupil-tool {
   --pencil: #285ea0; --second-hand: #ad421b;
   margin: 12px 0; padding: 14px; border: 1px solid var(--line); border-radius: 12px;
@@ -535,7 +535,7 @@
   .tool-split span { transition: width .16s ease-out; }
 }
 
-/* Les pistes et les réponses de chaque ligne forment un seul groupe. */
+/* Keep the audio clips and answers of each row together. */
 .pupil-fieldset.phoneme-panel { margin: 12px 0; border: 1px solid var(--line); border-radius: 14px; padding: 10px 18px 18px; }
 .phoneme-panel legend { font-size: 1.08em; font-weight: 800; padding: 0 8px; margin-left: -8px; }
 .phoneme-cue, .phoneme-panel .pupil-field-hint { margin: 0 0 12px; }

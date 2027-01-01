@@ -11,7 +11,7 @@ const finalText = { P03: /10 \+ 2 = 12/, P06: /« la »/, P11: /64 bâtonnets/, 
   P22: /8 jours/, P29: /L’avis de Moussa/, P35: /6 cm > 4 cm/, P38: /prénom Amadou/, P44: /n’est pas isocèle/,
   P50: /contredit le fait/, P57: /Seule Mariama/, P60: /les Aigles ont fait environ dix passages/ }
 const choices = { P03: ["s1", "s3"], P06: ["s2"], P11: ["s1"], P18: ["s2"], P22: ["s1"], P29: ["s1"],
-  P35: ["s1"], P38: ["s2"], P44: ["s1"], P50: ["garder", "s2"], P57: ["s2"], P60: ["s2", "s1"] }
+  P35: ["s1"], P38: ["s2"], P44: ["s1"], P50: ["keep", "s2"], P57: ["s2"], P60: ["s2", "s1"] }
 const errors = []
 let demonstrations = 0
 let stage
@@ -27,7 +27,7 @@ async function verify() {
       page.on("response", r => { if (r.status() >= 400) errors.push(r.url() + " " + r.status()) })
       const click = name => page.getByRole("button", { name, exact: true }).click()
       const form = page.locator("[data-grading-form]")
-      const board = page.locator("[data-aide-board]")
+      const board = page.locator("[data-adaptive-board]")
       const check = async (shot, small = false) => {
         stage = shot + " " + mode
         await page.waitForLoadState("load")
@@ -78,12 +78,12 @@ async function verify() {
           stage = name + " " + mode + " démarrage"
           assert.equal((await page.goto(path)).status(), 200)
           await board.waitFor()
-          assert.equal(await board.locator(".is-marked,.is-match,.aide-result").count(), 0, stage)
+          assert.equal(await board.locator(".is-marked,.is-match,.adaptive-result").count(), 0, stage)
           assert.equal(await form.locator("input:checked").count(), 0)
-          if (lab) assert.equal(await page.locator(".aide-tabs a").count(), 12)
+          if (lab) assert.equal(await page.locator(".adaptive-tabs a").count(), 12)
           await check(name + "-initial", true)
           if (capture && lab) {
-            const source = await page.locator('a[target="_blank"].aide-note').getAttribute("href")
+            const source = await page.locator('a[target="_blank"].adaptive-note').getAttribute("href")
             assert.ok(source.startsWith("/admin/"))
             assert.equal((await page.goto(source)).status(), 200)
             await page.waitForFunction(() => document.querySelector(".source-panel .pdf-frame img")?.naturalWidth >= 200)
@@ -99,15 +99,15 @@ async function verify() {
             await form.locator("#agrees_option_0").check()
             await form.locator("input[type=text]").fill("21")
             await click("Vérifier")
-            await page.locator('.aide-decisions button[value="s2"]').click()
-            assert.equal(await board.locator(".aide-blocks").first().locator("i").count(), 10)
-            assert.equal(await board.locator(".aide-blocks").last().locator("i").count(), 2)
+            await page.locator('.adaptive-decisions button[value="s2"]').click()
+            assert.equal(await board.locator(".adaptive-blocks").first().locator("i").count(), 10)
+            assert.equal(await board.locator(".adaptive-blocks").last().locator("i").count(), 2)
             await check(name + "-barres")
             assert.equal((await page.goto(path)).status(), 200)
           }
           for (let i = 1; i <= limits[id]; i++) {
             stage = [name, mode, i].join(" ")
-            assert.equal(await page.locator("[data-aide-demo]").count(), 0)
+            assert.equal(await page.locator("[data-adaptive-demo]").count(), 0)
             if (id === "P03") {
               await form.locator("#agrees_option_0").check()
               await form.locator("input[type=text]").fill("3")
@@ -151,30 +151,30 @@ async function verify() {
             await click("Vérifier")
             if (i === limits[id]) break
             if (lab) {
-              await page.locator(".aide-decisions").waitFor()
+              await page.locator(".adaptive-decisions").waitFor()
               if (i === 1) await check(name + "-decision", true)
-              const pick = choices[id][i - 1] || "garder"
-              await page.locator('.aide-decisions button[value="' + pick + '"]').click()
+              const pick = choices[id][i - 1] || "keep"
+              await page.locator('.adaptive-decisions button[value="' + pick + '"]').click()
             }
             await form.waitFor()
             if (i === 1 || choices[id][i - 1]) await check(name + "-aide" + i, true)
             if (id === "P03" && i === 2) {
               await gesture(/Délier/)
-              assert.equal(await board.locator(".aide-loose i").count(), 12)
+              assert.equal(await board.locator(".adaptive-loose i").count(), 12)
               await check(name + "-geste", true)
               await gesture(/Refaire le paquet/)
-              assert.equal(await board.locator(".aide-pack").count(), 1)
+              assert.equal(await board.locator(".adaptive-pack").count(), 1)
             }
             if (i === 1 && id === "P06") {
               if (lab) {
                 assert.equal(await board.locator(".is-masked").count(), 1)
-                assert.doesNotMatch(await board.locator(".aide-letters").innerText(), /\bL\b/)
+                assert.doesNotMatch(await board.locator(".adaptive-letters").innerText(), /\bL\b/)
                 await gesture(/Découvrir/)
                 assert.equal(await board.locator(".is-masked").count(), 0)
               } else {
                 await gesture(/Placer le repère/)
                 await gesture(/Suivre la flèche/)
-                assert.equal(await board.locator(".aide-letter.is-focused").innerText(), "A")
+                assert.equal(await board.locator(".adaptive-letter.is-focused").innerText(), "A")
               }
               await check(name + "-geste")
             }
@@ -183,9 +183,9 @@ async function verify() {
               await field.fill("5")
               for (const step of [/réunis/, /attache/, /Annuler/, /attache/]) await gesture(step)
               assert.equal(await field.inputValue(), "5")
-              assert.equal(await page.locator("details.aide-previous:not([open])").count(), 1)
-              assert.equal(await board.locator(".aide-pack").count(), 6)
-              assert.equal(await board.locator(".aide-loose i").count(), 4)
+              assert.equal(await page.locator("details.adaptive-previous:not([open])").count(), 1)
+              assert.equal(await board.locator(".adaptive-pack").count(), 6)
+              assert.equal(await board.locator(".adaptive-loose i").count(), 4)
               await check(name + "-geste", true)
             }
             if (i === 1 && id === "P18") {
@@ -209,8 +209,8 @@ async function verify() {
               await form.locator("input[name=repere][value=support]").check()
               await gesture(/ruban A/)
               await gesture(/ruban B/)
-              assert.equal(await board.locator(".aide-ribbon.is-cut").count(), 2)
-              assert.equal(await board.locator(".aide-band span").count(), 5)
+              assert.equal(await board.locator(".adaptive-ribbon.is-cut").count(), 2)
+              assert.equal(await board.locator(".adaptive-band span").count(), 5)
               await check(name + "-geste", true)
             }
             if (i === 1 && id === "P38") {
@@ -228,8 +228,8 @@ async function verify() {
               const proof = form.locator('input[name=repere][value=support]')
               await proof.check()
               await gesture(/à 5 cm$/)
-              assert.equal(await board.locator(".aide-opening").innerText(), "5")
-              assert.equal(await board.locator(".aide-ruler button").count(), 12)
+              assert.equal(await board.locator(".adaptive-opening").innerText(), "5")
+              assert.equal(await board.locator(".adaptive-ruler button").count(), 12)
               await check(name + "-ouverture", true)
               for (const step of [/Piquer en A/, /à 4 cm$/, /Piquer en B/, /Relier/]) await gesture(step)
               assert.ok(await proof.isChecked())
@@ -243,18 +243,18 @@ async function verify() {
             if (i === 1 && id === "P57") {
               await gesture(/Djeneba/)
               assert.match(await board.locator(".is-marked").innerText(), /enveloppe/)
-              assert.match(await board.locator(".aide-quote").innerText(), /Elle lève un timbre/)
+              assert.match(await board.locator(".adaptive-quote").innerText(), /Elle lève un timbre/)
               await check(name + "-geste", true)
             }
             if (i === 2 && id === "P60") {
-              if (lab) assert.equal(await board.locator(".aide-checklist").count(), 1)
+              if (lab) assert.equal(await board.locator(".adaptive-checklist").count(), 1)
               await gesture(/Groupe/)
               assert.match(await board.locator(".is-marked").innerText(), /Les Aigles/)
               await check(name + "-geste", true)
             }
           }
-          const frames = page.locator("[data-aide-frame]:visible")
-          await page.locator('.aide-player:not([hidden])').waitFor()
+          const frames = page.locator("[data-adaptive-frame]:visible")
+          await page.locator('.adaptive-player:not([hidden])').waitFor()
           await frames.first().waitFor()
           assert.equal(await form.count(), 0)
           for (let i = 1; i <= 3; i++) {

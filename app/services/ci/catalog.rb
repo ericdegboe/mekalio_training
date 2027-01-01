@@ -5,7 +5,7 @@ class Ci::Catalog
   def self.units(subject)
     @data ||= {}
     @data.fetch(subject) do
-      data = { "maths" => Ci::Maths, "lecture" => Ci::Lecture, "pensee" => Ci::Pensee }.fetch(subject).units
+      data = { "maths" => Ci::Maths, "lecture" => Ci::Reading, "pensee" => Ci::CriticalThinking }.fetch(subject).units
       data.each do |unit|
         unit[:skills].each_with_index do |skill, index|
           skill[:code] = "#{unit[:code]}.#{index + 1}"

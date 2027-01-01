@@ -30,7 +30,7 @@ module Expert::SpontaneousHelpHelper
   private
 
   def v2_spontaneous_situation(ctx, exercise)
-    ecran = ctx["ecran"].is_a?(Hash) ? ctx["ecran"] : {}
+    screen = ctx["ecran"].is_a?(Hash) ? ctx["ecran"] : {}
     dg = ctx["dernier_geste"].is_a?(Hash) ? ctx["dernier_geste"] : {}
     parts = []
     geste = dg["geste"].presence || dg["reponse_enfant"].presence
@@ -57,9 +57,9 @@ module Expert::SpontaneousHelpHelper
     {
       intervention: badge.presence,
       initial_instruction: false,
-      instruction: ecran["consigne"].presence || ctx["consigne"].presence || exercise["prompt_text"].presence,
+      instruction: screen["consigne"].presence || ctx["consigne"].presence || exercise["prompt_text"].presence,
       gesture: parts.join(" — ").presence,
-      scene: ecran["scene"].presence || ctx["scene"].presence || exercise.dig("scene", "scene_description").presence,
+      scene: screen["scene"].presence || ctx["scene"].presence || exercise.dig("scene", "scene_description").presence,
       narrative: nil
     }
   end
