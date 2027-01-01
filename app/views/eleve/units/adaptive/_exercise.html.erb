@@ -1,44 +1,20 @@
-<% if pupil_notebook? %>
-  <% page = @support.notebook_page %>
-  <% if (heading = page.heading.presence) %>
-    <h2 class="notebook-heading">
-      <%= page.illustration ? pupil_spot_art("pupil/#{page.illustration}", 46) : lucide_icon("message-square-more", size: 36) %>
-      <%= pupil_text(heading) %>
-    </h2>
-  <% end %>
-  <% if @support.kind == :bundles %><p class="calculation-story"><%= pupil_text(page.scene) %></p><% end %>
-<% else %>
-  <%= spoken_group "Écouter l’énoncé", automatic: automatic, css_class: "pupil-statement" do %>
-    <% @task.steps_for(@board).each do |step| %>
-      <% if step["scene"].present? %><p data-speak-text><%= pupil_text(step["scene"]) %></p><% end %>
-      <% if step["prompt"].present? %><h2 data-speak-text><%= pupil_text(step["prompt"]) %></h2><% end %>
-    <% end %>
-  <% end %>
+<% page = @support.notebook_page %>
+<% if (heading = page.heading.presence) %>
+  <h2 class="notebook-heading">
+    <%= page.illustration ? pupil_spot_art("pupil/#{page.illustration}", 46) : lucide_icon("message-square-more", size: 36) %>
+    <%= pupil_text(heading) %>
+  </h2>
 <% end %>
-<%= render "eleve/units/adaptive/board", support: @support %>
-<% if @decision %>
-  <p class="adaptive-waiting" role="status"><%= lucide_icon("lightbulb") %> La réponse est envoyée. Choisis le prochain support dans l’atelier.</p>
-<% else %>
-  <% at_hint = @replay ? @replay.history.last&.fetch("observed_actions", []) : @submission&.gestures %>
-  <% previous = @support.gestures != Array(at_hint) %>
-  <% if pupil_notebook? %>
-    <% content_for :tutor_bar do %>
-      <%= render "eleve/units/adaptive/tutor_bar", hint: @guidance.join(" "), notice: flash[:alert], previous: previous %>
-    <% end %>
-  <% elsif @guidance.any? %>
-    <aside data-adaptive-hint>
-      <% if previous %>
-        <details class="adaptive-previous">
-          <summary>Revoir l’indice précédent</summary>
-          <% @guidance.each do |text| %><%= spoken_block text %><% end %>
-        </details>
-      <% else %>
-        <div class="pupil-guidance">
-          <h2><%= @study.phase == "proof" ? "Vérifie ton idée" : "Un coup de pouce" %></h2>
-          <% @guidance.each do |text| %><%= spoken_block text %><% end %>
-        </div>
-      <% end %>
-    </aside>
+<% if @support.kind == :bundles %><p class="calculation-story"><%= pupil_text(page.scene) %></p><% end %>
+<section class="adaptive-board" aria-label="Support de l’exercice" data-adaptive-board>
+  <div aria-live="polite">
+    <%= render "eleve/units/adaptive/#{@support.kind}", support: @support %>
+  </div>
+</section>
+<% unless waiting %>
+  <% content_for :tutor_bar do %>
+    <%= render "eleve/units/adaptive/tutor_bar", hint: @guidance.join(" "), notice: flash[:alert],
+      previous: @support.gestures != Array(hint_actions) %>
   <% end %>
   <%= render "eleve/units/response_form", unit: @unit, study: @study, task: @task, submission: @submission %>
 <% end %>

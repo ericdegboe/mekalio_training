@@ -52,6 +52,7 @@ module MekaV2
       def parameters = task.data_parameters
       def stock = plan.stock
       def paper? = plan.paper?
+      def draft_class = (Mathematics::GridDraft if paper?)
       def alternate_views = plan.alternate_views
       def workspace(view, moves) = figure(view).marks(moves)
       def presentation(view) = plan[view].display

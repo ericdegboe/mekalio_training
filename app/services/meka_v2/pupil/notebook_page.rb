@@ -21,6 +21,7 @@ module MekaV2
       def alternatives(view, _study) = self.class::VIEWS.except(view)
       def controls(_support) = []
       def workspace(_view, _moves) = nil
+      def draft_class = nil
       def fields = @task.fields
 
       # The catalogue title still identifies the edition in navigation. On

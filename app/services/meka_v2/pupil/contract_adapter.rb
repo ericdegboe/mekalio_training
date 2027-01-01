@@ -23,7 +23,7 @@ module MekaV2
       attr_reader :support, :screen, :submission, :response, :history, :exercise
 
       def self.authorized!(code)
-        raise Invalid, "Exercice hors des pilotes actifs" unless AdaptiveSupport::PILOTS.values.any? { |item| item.first == code }
+        raise Invalid, "Exercice hors des pilotes actifs" unless Workshop::KINDS.key?(code)
 
         item = Exercise.includes(:lesson, curriculum_unit: :grade_level).find_by(code: code)
         unless item&.training_allowed? && !item.publication_allowed? && TrainingPolicy.authorized?(item) &&
@@ -58,7 +58,7 @@ module MekaV2
         @study = ::Pupil::Study.new(curriculum_unit: exercise.curriculum_unit, exercise: exercise, seen_ids: [exercise.id])
         @task = Task.new(exercise, study: @study)
         @flow = StudyFlow.new(@study, theme: theme)
-        @support = AdaptiveSupport.for(@task, @study, theme: theme)
+        @support = Workshop.support_for(@task, @study, theme: theme)
         raise Invalid, "Support indisponible" unless @support && !@task.audio_blocked?
         @screen = PublicScreen.new(@support)
         @prefix = request.except("events").merge("events" => [])
@@ -151,7 +151,7 @@ module MekaV2
         proof = submitted_evidence(event)
         answer = screen.decode(event.fetch("fields"))
         phase = @study.phase
-        result = @flow.assess(@task, answer, repere: proof, previous: @submission)
+        result = @flow.assess(@task, answer, repere: proof, previous: @submission, support: support)
         case result.fetch(:status)
         when "manquant", "a_preciser", "estime", "duplicate"
           return pupil_state(@task.submission_notice(result))

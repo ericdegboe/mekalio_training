@@ -588,7 +588,7 @@ class EleveTest < ActionDispatch::IntegrationTest
     assert_response :not_found
     post start_eleve_unit_path(hold)
     assert_response :not_found
-    get eleve_root_path(matiere: "READ", vue: "notion")
+    get eleve_root_path(matiere: "READ", classe: "tout")
     assert_response :success
     refute_includes response.body, eleve_unit_path(hold)
 
@@ -599,7 +599,7 @@ class EleveTest < ActionDispatch::IntegrationTest
     assert_select ".pupil-unit-title[href=?]", eleve_unit_path(optional), text: /☆ Facultatif/
   end
 
-  test "the active grade belongs to the home page and old notion links stay readable" do
+  test "only the current class and category filters override the active grade" do
     import("MATH", "CI", "M-CI-C01")
     import("MATH", "CM2", "M-CM2-C05")
     child = login_child
@@ -625,14 +625,19 @@ class EleveTest < ActionDispatch::IntegrationTest
       assert_select "strong", "Calcul et opérations"
     end
 
-    get eleve_root_path(matiere: "MATH", classe: "CM2", vue: "notion", notion: unit.domain)
+    get eleve_root_path(matiere: "MATH", classe: "CM2", categorie: unit.domain)
     assert_select "select, [name=categorie]", count: 0
     assert_select ".pupil-subject-back[href=?]", eleve_root_path(matiere: "MATH", classe: "CM2")
     assert_select ".pupil-unit-title[href=?]", eleve_unit_path(unit), text: /1 cours · 6 exercices/
     assert_select ".pupil-unit-title[href=?]", eleve_unit_path(other_grade), count: 0
     assert_select ".pupil-continuity", count: 0
 
-    get eleve_root_path(matiere: "MATH", notion: unit.domain)
+    get eleve_root_path(matiere: "MATH", vue: "notion", notion: unit.domain)
+    assert_select ".pupil-current", "CI (5–7 ans)"
+    assert_select ".pupil-unit-title", count: 0
+    assert_select ".pupil-category", count: 1
+
+    get eleve_root_path(matiere: "MATH", classe: "tout", categorie: unit.domain)
     assert_select "select", count: 0
     assert_select ".pupil-unit-title", count: 2
     assert_select ".pupil-continuity", count: 0

@@ -48,69 +48,14 @@ module MekaV2
       def support = material.visible
       def decode(values) = AnswerDecoder.new(self).decode(values)
       def weighing? = material.weighing?
-      def letter_cases? = %w[R-CI-D04 R-CI-D05].include?(payload["unit"])
+      def letter_cases? = reading? && exercise.curriculum_unit.channel_policy["mode"] == "letter_sound"
 
-      # Share the same support and description between the page and tutor.
-      # A missing preview must not leave a question about an invisible model.
-      def board(theme:, moves: [])
-        projected = ReaderBoard.new(exercise, theme: theme, moves: moves).call
-        return projected unless reading? && exercise.template_engine == "read_material"
-        return projected if projected["document"] || clips.any? || audio_blocked?
+      delegate :board, :drawing_note, to: :reader
 
-        if projected.fetch("drawings").empty? && (document = ReaderBoard.document(exercise))
-          return document
-        end
-        figure = ReadingFigure.build(exercise.curriculum_unit.code, reading_parameters)
-        return projected unless figure
-
-        description = ReadingFigure.transcript(figure)
-        if projected.fetch("drawings").empty?
-          projected.merge("reading_figure" => figure, "reading_alts" => [description])
-        elsif projected.fetch("drawings").one? && projected["includes_reading_text"]
-          projected.merge("reading_alts" => [[support&.dig("text"), description].compact_blank.join("\n")])
-        else
-          projected
-        end
-      end
-
-      # Use the same wording in the spoken statement and in TurnContext.
-      # When the drawing is missing the table can still be used on paper.
       def steps_for(board)
-        return steps if board.fetch("drawings").any?
+        return steps unless statement.math && board.fetch("drawings").empty?
 
-        case payload["unit"]
-        when "M-CM2-G01"
-          steps.map { |step| step.merge("prompt" => step["prompt"].sub("Sur le quadrillage à l’écran", "Sur du papier quadrillé")) }
-        when "M-CM2-G06"
-          steps.map { |step| step.merge("prompt" => step["prompt"].sub("sur le quadrillage", "sur du papier quadrillé")) }
-        else
-          steps
-        end
-      end
-
-      def drawing_note(board)
-        if board.fetch("drawings").any?
-          return "Colorie les bandes, puis réponds sous le dessin." if %w[M-CM1-N03 M-CM1-N04].include?(payload["unit"])
-          if payload["unit"] == "M-CM1-M11" && payload.dig("source", "support", "rows", 0, 0) == "Premier trajet"
-            return "Avant de grouper les secondes ou les minutes, vérifie que tu en as au moins 60."
-          end
-          return
-        end
-
-        case payload["unit"]
-        when "M-CM1-N03", "M-CM1-N04", "M-CM1-C10"
-          "Dessine les bandes sur papier pour faire tes essais."
-        when "M-CP2-C09", "M-CP2-C10"
-          "Dessine les paniers sur papier. Ajoute un objet dans chaque panier à chaque tour."
-        when "M-CM1-C06"
-          "Sur papier, trace un tableau de numération pour déplacer les chiffres."
-        when "M-CE1-G02", "M-CE2-G02", "M-CE2-G05", "M-CM1-G03"
-          "Fais le tracé sur papier avec tes instruments."
-        when "M-CE2-N08"
-          "Trace la droite graduée sur papier." unless local_tool
-        when "M-CM2-G08"
-          "Sur papier quadrillé, trace le graphique à partir du tableau."
-        end
+        statement.math.on_paper(steps)
       end
 
       # Some CI riddles are attached to individual fields. Keep them in
@@ -125,7 +70,7 @@ module MekaV2
         return [] unless reading?
         return [] if phoneme_layout
 
-        params = reading_parameters
+        params = data_parameters
         scripts = ["instruction_script", *fields.map { |field| "instruction_script_#{field.fetch('id')}" }]
         # For pictogram cards the request itself ("Je veux…") identifies
         # the button. The other scripts only repeat the task above the cards.
@@ -149,12 +94,14 @@ module MekaV2
 
       def answer_hint(field)
         # The base selector is for trials. The graded length goes here.
-        return "Écris ici la longueur que tu as trouvée." if payload["unit"] == "M-CM2-G14" && field["id"] == "limite"
+        if field["id"] == "limite" && exercise.template_payload&.dig("family") == "ecarter_le_cas_plat"
+          return "Écris ici la longueur que tu as trouvée."
+        end
 
         if numbered_reading?
           return field["type"] == "choix" ? "Choisis le numéro de la case." : "Coche les #{selection_count(field)} numéros."
         end
-        if payload["unit"] == "R-CE1-C09" && listening
+        if reader.listening_mode == :spoken_choices && listening
           return "Écoute chaque proposition, puis choisis ta réponse."
         end
 
@@ -209,9 +156,9 @@ module MekaV2
       end
 
       def letter_models
-        return unless reading? && reading_parameters["baseline"] && reading_parameters["view_box"]
+        return unless reading? && data_parameters["baseline"] && data_parameters["view_box"]
 
-        models = VisualMaterial.reading_paths(reading_parameters)
+        models = VisualMaterial.reading_paths(data_parameters)
         models if models["paths"].size == fields.size && models["paths"].all?(&:present?)
       rescue KeyError
         nil
@@ -220,7 +167,7 @@ module MekaV2
       def vector_material(field, index)
         return unless reading?
 
-        params = reading_parameters
+        params = data_parameters
         return unless params["view_box"] && (params.key?("path_1_1") || params.key?("baseline"))
 
         VisualMaterial.reading_paths(params, field: field, row: index + 1)
@@ -233,10 +180,10 @@ module MekaV2
       def option_indices(field)
         options = field.fetch("options")
         indices = options.each_index.to_a
-        if %w[R-CE1-L02 R-CE1-L05].include?(payload["unit"]) && options.all? { |v| v.match?(/\ALigne \d+\z/) }
+        if reading? && options.all? { |v| v.match?(/\ALigne \d+\z/) }
           return indices.sort_by { |i| options[i].split.last.to_i }
         end
-        if exercise.curriculum_unit.code == "CT-CE2-L03" && options.sort == CERTAINTY.sort
+        if exercise.curriculum_unit.subject == "CT" && options.sort == CERTAINTY.sort
           return indices.sort_by { |i| CERTAINTY.index(options[i]) }
         end
         indices
@@ -252,7 +199,7 @@ module MekaV2
           letters = payload.dig("source", "support", "text").split(/\s*·\s*/)
           return "#{value} · #{letters.fetch(index)}" if letters.size == field["options"].size
         end
-        if payload["unit"] == "R-CE2-C07"
+        if reader.listening_mode == :verse_pairs
           ranks = listening&.verse_ranks(field, index)
           return ranks if ranks
         end
@@ -313,7 +260,6 @@ module MekaV2
       def data_parameters
         @data_parameters ||= Array(payload.dig("steps", 0, "data", "parameters")).to_h { |entry| entry.values_at("id", "value") }
       end
-      alias reading_parameters data_parameters
 
       def numbered_reading?
         return false unless reading? && fields.one? && %w[choix selection_multiple].include?(fields.first["type"])
@@ -339,18 +285,19 @@ module MekaV2
       private
 
       def payload = exercise.payload
+      def reader = @reader ||= ReaderPresentation.new(self)
       def material = @material ||= PublicMaterial.new(self)
       def statement = @statement ||= TaskStatement.new(self, material)
 
       def display_field(field)
-        if payload["unit"] == "R-CP2-F03"
-          cue = reading_parameters["instruction_script_#{field['id']}"]
+        if reading? && payload.dig("interaction", "fields").pluck("id") == %w[words pause]
+          cue = data_parameters["instruction_script_#{field['id']}"]
           return field.merge("label" => PrintedDirections.choice(cue)) if cue.present?
         end
         display = AnswerUnits.display(payload["code"], field)
         label = PrintedDirections.choice(display["label"])
         return display.merge("label" => label) if label != display["label"]
-        return display unless payload["unit"] == "M-CM1-M11" && display["unit"]
+        return display unless display["unit"] && reader.duration_table?
 
         display.merge("label" => display["label"].delete_suffix(" (#{display['unit']})"))
       end

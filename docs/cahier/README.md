@@ -95,6 +95,18 @@ Le classement des [douze lots](../../test/support/math_examples.rb) utilise l’
 
 ## Fonctionnement du moteur
 
+### Où intervenir après le gel 2.2
+
+| Besoin | Point d’entrée |
+|---|---|
+| Afficher un exercice de l’élève | [AdaptiveSupport](../../app/services/meka_v2/pupil/adaptive_support.rb) ouvre une page du registre pour une séance enregistrée. Chaque famille indique le type de brouillon qu’elle accepte. |
+| Rejouer un pilote signé | [Workshop](../../app/services/meka_v2/pupil/workshop.rb) vérifie la révision pour une séance locale non enregistrée. [ContractAdapter](../../app/services/meka_v2/pupil/contract_adapter.rb) contrôle séparément les droits. Les panneaux propres à l’atelier résident dans [la vue administrateur](../../app/views/admin/support_pilots/panels). |
+| Faire évoluer une action commune | [SupportSession](../../app/services/meka_v2/pupil/support_session.rb) gère les références d’action, les observations et la reprise du brouillon. Le format des séances en cours et le contrat `app_sft/2` restent inchangés. |
+| Présenter un support sans modèle de cahier associé | [ReaderPresentation](../../app/services/meka_v2/pupil/reader_presentation.rb) lit les [capacités des lecteurs](../../config/meka/reader_supports.yml). [TableCoverage](../../app/services/meka_v2/pupil/table_coverage.rb) conserve les données utiles en comparant le tableau au dessin via [Projection](../../app/services/meka_v2/pupil/table_coverage/projection.rb). |
+| Adapter un rendu JavaScript | [material.js](../../app/javascript/meka_renderers/material.js) coordonne la page et les commandes. [material_projection.js](../../app/javascript/meka_renderers/material_projection.js) produit les représentations partagées par le navigateur et les scripts Node. |
+
+### Sélection et déroulement
+
 1. [NotebookRegistry](../../app/services/meka_v2/pupil/notebook_registry.rb) choisit une famille compatible avec l’édition. [FamilyIndex](../../app/services/meka_v2/pupil/family_index.rb) refuse les collisions de noms. Les anciennes références de l’atelier signé restent isolées des parcours élèves.
 2. [SealedVariant](../../app/services/meka_v2/pupil/sealed_variant.rb) assemble la variante en mémoire. En lecture, les erreurs possibles et les aides proviennent de la variante. Les indications par champ suivent sa clé `instruction_script_<id>`. Le [plan mathématique](../../app/services/meka_v2/pupil/mathematics/plan.rb) combine la famille, les données, la densité d’objets et les stratégies disponibles.
 3. [AdaptiveSupport](../../app/services/meka_v2/pupil/adaptive_support.rb) expose les gestes et les changements de support au cahier et à [PublicScreen](../../app/services/meka_v2/pupil/public_screen.rb). Écrire, déplacer, souligner ou changer d’affichage ne consomme aucun essai. La progression conserve le support et les réponses partielles. Après la première erreur sur un choix binaire, l’enfant peut justifier son choix et changer de représentation sans perdre ce qu’il a sélectionné.

@@ -39,7 +39,7 @@ module MekaV2
       # Keep gaps inside a word (po□) and numbered cases. Only a legend
       # made entirely of placeholders for existing vector cards is redundant.
       def card_legend?
-        return false unless @task.reading? && @task.reading_parameters["path_1_1"]
+        return false unless @task.reading? && @task.data_parameters["path_1_1"]
 
         lines = @source&.dig("text").to_s.lines
         lines.size == @task.fields.size && @task.fields.each_with_index.all? do |field, index|
@@ -53,7 +53,7 @@ module MekaV2
       def document
         text = @task.visible_text(@source["text"])
         if @unit.code == "R-CE2-T02"
-          grid = ReadingFigure.workshop_table(@task.reading_parameters)
+          grid = ReadingFigure.workshop_table(@task.data_parameters)
           lines = [grid["columns"], *grid["rows"]].map { |row| row.join(" · ") }
           return grid if [grid["title"], *lines].join("\n") == text
         end

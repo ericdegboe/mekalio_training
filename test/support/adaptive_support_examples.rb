@@ -19,7 +19,7 @@ module AdaptiveSupportExamples
   def pilot_exercise(id)
     pilot_admin
     unit = UNITS.fetch(id)
-    code = MekaV2::Pupil::AdaptiveSupport::PILOTS.fetch(id).first
+    code = MekaV2::Pupil::Workshop::PILOTS.fetch(id).first
     prefix, grade = unit.split("-")
     subject = { "M" => "MATH", "R" => "READ", "CT" => "CT" }.fetch(prefix)
     # These positive SFT examples refer to the exact signed release. A new

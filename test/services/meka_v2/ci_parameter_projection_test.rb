@@ -97,12 +97,12 @@ class CiParameterProjectionTest < ActiveSupport::TestCase
     assert kind, id
     study = Pupil::Study.new(exercise: current, curriculum_unit: current.curriculum_unit,
       observations: [], phase: "exercise", errors_count: 1)
-    desk = MekaV2::Pupil::AdaptiveSupport.new(task, study, nil, "light", kind: kind)
+    desk = MekaV2::Pupil::AdaptiveSupport.new(task, study, kind: kind)
     assert_kind_of Array, desk.actions, id
     assert_kind_of Array, desk.options, id
 
     study.phase = "demonstration"
-    board = MekaV2::Pupil::AdaptiveSupport.new(task, study, nil, "light", kind: kind)
+    board = MekaV2::Pupil::AdaptiveSupport.new(task, study, kind: kind)
     frames = MekaV2::Pupil::VisualDemonstration.new(board).steps
     assert frames.size.between?(2, 3) && frames.all?(&:present?), id
   end

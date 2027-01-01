@@ -4,7 +4,7 @@ import { execFileSync } from "node:child_process"
 import { existsSync, readFileSync } from "node:fs"
 import { createHash } from "node:crypto"
 import { mathEngine, collectionCard, collectionStage } from "../../app/javascript/meka_renderers/generated/math.js"
-import { mathSheet } from "../../app/javascript/meka_renderers/material.js"
+import { mathSheet } from "../../app/javascript/meka_renderers/material_projection.js"
 import { readingSvg } from "../../app/javascript/meka_renderers/reading_svg.js"
 
 const admin = new URL("../../", import.meta.url)

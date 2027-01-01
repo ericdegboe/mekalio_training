@@ -4,10 +4,6 @@ module MekaV2
   module Pupil
     class ReaderBoard
       MAX_MOVES = 64
-      # These boards have independent drawing controls. They can refresh
-      # without replacing the answer form or restarting automatic speech.
-      INLINE_UNITS = %w[M-CE1-P02 M-CE2-M08 M-CE2-P09 M-CM1-M05 M-CM1-M07 M-CM1-M08 M-CM1-M11
-        M-CM2-C03 M-CM2-G14 M-CM2-M05 M-CM2-M10 M-CM2-M11 M-CM2-M12 M-CM2-M13 M-CM2-M15 M-CM2-M16].freeze
       CACHE = ActiveSupport::Cache::MemoryStore.new(size: 24.megabytes)
       EMPTY = { "drawings" => [], "moves" => [], "visual_data" => [] }.freeze
       OUTSIDE_CAPTION = /\A(?:Modèle|Résultat|Dessin [AB]|Plan [A-D]|Entrée|En (?:haut|bas) · .+)\z/

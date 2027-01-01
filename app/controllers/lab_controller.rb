@@ -53,7 +53,7 @@ class LabController < ApplicationController
 
   def contact
     @message = ContactMessage.new
-    @message.subject = "KoniBench Primary v1.1" if %w[konibench mekabench].include?(params[:source])
+    @message.subject = "KoniBench Primary v1.1" if params[:source] == "konibench"
   end
 
   def create_contact_message

@@ -29,7 +29,7 @@ class AdaptiveScreensBrowserTest < ActiveSupport::TestCase
   end
 
   test "the twelve live pupil pages use the current catalogue from first attempt to the last visual step" do
-    codes = MekaV2::Pupil::AdaptiveSupport::PILOTS.values.map(&:first)
+    codes = MekaV2::Pupil::Workshop::PILOTS.values.map(&:first)
     rows = NotebookInventory::ROOT.join("CARTOGRAPHIE.jsonl").each_line.filter_map do |line|
       row = JSON.parse(line)
       row if row["kind"] == "reference" && codes.include?(row["exercise"])
@@ -48,7 +48,7 @@ class AdaptiveScreensBrowserTest < ActiveSupport::TestCase
 
   def current_attempts(study, row, subject)
     support = support_for(study)
-    assert_nil support.pilot
+    assert_instance_of MekaV2::Pupil::AdaptiveSupport, support
     task = support.task
     count = row.dig("demo", "threshold")
     wrong = subject == "MATH" ? attempts(task) : answer_options(task.exercise).last

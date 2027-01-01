@@ -14,7 +14,7 @@ module MekaV2
           source = ReaderBoard.document(task.exercise)&.fetch("document") || task.support
           @table = NotebookTable.new(source)
         elsif %i[plan diagram model bowls].include?(layout)
-          @figure = ReadingFigure.build(task.exercise.curriculum_unit.code, task.reading_parameters)
+          @figure = ReadingFigure.build(task.exercise.curriculum_unit.code, task.data_parameters)
         end
       end
 

@@ -31,7 +31,7 @@ module MekaV2
             support.write_draft!(draft)
           end
           repere = valid_evidence_source(repere)
-          result = assess(task, answer, gestures: gestures, repere: repere)
+          result = assess(task, answer, gestures: gestures, repere: repere, support: support)
           study.save!
           unless %w[estime duplicate].include?(result[:status])
             record(task, result[:supplement] ? "supplement" : phase, answer: answer, result: result, repere: repere)
@@ -42,12 +42,12 @@ module MekaV2
 
       # A submission has the same semantics for a real study and an unsaved
       # study replayed by the local adapter. Persistence belongs to submit.
-      def assess(task, answer, gestures: [], repere: nil, previous: nil)
+      def assess(task, answer, gestures: [], repere: nil, previous: nil, support: nil)
         raise Stale unless study.answering? && !task.audio_blocked?
         return estimate(answer) if task.estimation&.pending?
 
         keep_native_actions(task, gestures)
-        repeated = repeated_submission(task, answer, previous)
+        repeated = repeated_submission(task, answer, previous, support)
         return repeated if repeated
 
         result = grade_submission(task, answer, repere)
@@ -147,9 +147,9 @@ module MekaV2
 
       # A new token or view is not a new answer. A new mark is evidence
       # for guidance, never a new grade or a reason to change the view.
-      def repeated_submission(task, answer, previous)
+      def repeated_submission(task, answer, previous, support)
         return unless study.phase == "exercise" && study.errors_count.positive?
-        support = AdaptiveSupport.for(task, study, theme: @theme)
+        support ||= AdaptiveSupport.for(task, study, theme: @theme)
         return unless support&.notebook_page
 
         previous ||= study.last_submission if study.persisted?
@@ -204,8 +204,7 @@ module MekaV2
 
       def guide_locally(support, mode, answer, result)
         original = study.observations
-        support.board
-        guide = PracticeTutor.new(support)
+        guide = support.tutor
         if !result[:supplement] && %i[hint proof].include?(mode) && support.options.any?
           support.choose!(guide.choose(answer, result, study.last_submission))
         end

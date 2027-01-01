@@ -271,7 +271,7 @@ class EleveAstraTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "number line graduations agree with the tutor and keep a single graded form across attempts" do
+  test "rounding landmarks keep both bounds hidden and agree with the tutor across attempts" do
     study = open_sheet("M-CM2-N06", "M-CM2-N06-DIX1")
     2.times do |attempt|
       if attempt.positive?
@@ -279,8 +279,11 @@ class EleveAstraTest < ActionDispatch::IntegrationTest
         follow_redirect!
       end
       task = MekaV2::Pupil::Task.new(study.presented_exercise)
-      assert_select ".math-axis", count: 1
-      assert_select ".math-givens", text: /Pas de la graduation/
+      measurement = task.support.fetch("rows").first.first
+      assert_select ".math-landmarks", count: 1 do |landmarks|
+        assert_equal "Avant ? < Nombre #{measurement} < Après ?", landmarks.first.text.squish
+      end
+      assert_select ".math-axis, .math-givens", count: 0
       support = MekaV2::Pupil::AdaptiveSupport.for(task, study)
       assert_select "[data-scratchpad], .pupil-draft, [data-draft-clear]", count: 0
       assert_select "[data-grading-form]", count: 1 do
@@ -290,6 +293,7 @@ class EleveAstraTest < ActionDispatch::IntegrationTest
       context = MekaV2::Pupil::TurnContext.new(study, task, theme: "light", support: support)
         .call(answer: nil, result: {}, repere: nil, mode: nil, threshold: 3)
       assert_includes context[:visible_context], "Pas de la graduation"
+      assert_includes context[:visible_context], measurement
       assert_includes context[:visible_context], support.description
       refute_match(/brouillon/i, [context[:visible_context], context[:outils_disponibles]].join)
     end
@@ -496,6 +500,15 @@ class EleveAstraTest < ActionDispatch::IntegrationTest
             options["options"].each_index.map { |i| task.option_label(options, i) }
         end
       end
+    end
+  end
+
+  test "speech interprets land units only in the two area lessons" do
+    %w[M-CM1-M03 M-CM2-M04 M-CM1-M01].each do |code|
+      unit = import(code)
+      get eleve_unit_path(unit)
+      assert_response :success
+      assert_select "main[data-pupil-area]", count: code == "M-CM1-M01" ? 0 : 1
     end
   end
 

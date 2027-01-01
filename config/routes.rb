@@ -6,11 +6,7 @@ Rails.application.routes.draw do
   get "/blog", to: "lab#blog", as: :blog
   get "/blog/:slug", to: "lab#article", as: :article
   get "/meka-1", to: "lab#model", as: :meka_one
-  get "/meca-1", to: redirect("/meka-1")
-  get "/konibench/experience", to: redirect("/konibench"), as: :konibench_experience
   get "/konibench", to: "lab#konibench", as: :konibench
-  get "/mekabench", to: redirect("/konibench")
-  get "/lab/mekabench-primary-v1.json", to: redirect("/lab/konibench-primary-v1.json")
   get "/experts", to: "lab#experts", as: :experts
   get "/experts/:position", to: "lab#expert_position", as: :expert_position
   post "/candidatures", to: "lab#apply", as: :job_applications
@@ -76,7 +72,6 @@ Rails.application.routes.draw do
     end
     get "classes/:grade", to: "catalogue#classroom", as: :class
     get "graphe", to: "catalogue#knowledge", as: :knowledge
-    get "svg", to: "svg_library#index"
     get "catalogue/synthese", to: "catalogue#overview", as: :catalogue_overview
     get "catalogue/validations", to: "catalogue#validations", as: :catalogue_validations
     get "lecteurs/:id", to: "readers#show", as: :sealed_reader, format: false

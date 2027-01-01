@@ -61,7 +61,7 @@ module Eleve
         if params[:support_action].present?
           apply_support_action(support)
         else
-          raise MekaV2::Pupil::StudyFlow::Stale if support&.notebook_page
+          raise MekaV2::Pupil::StudyFlow::Stale if support
 
           apply_board_gesture(inline)
         end
@@ -130,7 +130,7 @@ module Eleve
     def flow = MekaV2::Pupil::StudyFlow.new(@study, theme: pupil_theme)
 
     def inline_board?
-      request.xhr? && MekaV2::Pupil::ReaderBoard::INLINE_UNITS.include?(@unit.code)
+      request.xhr? && MekaV2::Pupil::ReaderPresentation.inline?(@unit)
     end
 
     def apply_support_action(support)
@@ -175,9 +175,8 @@ module Eleve
       @next_unit = programme.next_unit(@unit)
       @support = MekaV2::Pupil::AdaptiveSupport.for(@task, @study, theme: pupil_theme)
       @board = MekaV2::Pupil::ReaderBoard::EMPTY
-      if !@support&.notebook_page && @study.answering? && !@task.audio_blocked? && @task.clips.empty?
+      if !@support && @study.answering? && !@task.audio_blocked? && @task.clips.empty?
         @board = @task.board(theme: pupil_theme, moves: @study.observations.grep(String))
-        @support = nil if @support&.physical? && @board.fetch("drawings").empty?
         prepare_coverage
       end
       @submission = @study.last_submission
@@ -186,7 +185,7 @@ module Eleve
     end
 
     def matching_visual_steps
-      steps = MekaV2::Pupil::VisualDemonstration.new(@support).steps
+      steps = @support.visual_steps
       steps if @guidance == steps
     rescue MekaV2::Pupil::AdaptiveSupport::Unavailable
       nil

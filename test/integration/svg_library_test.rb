@@ -2,6 +2,12 @@ require "test_helper"
 require "tmpdir"
 
 class SvgLibraryTest < ActionDispatch::IntegrationTest
+  test "the gallery has a single index URL" do
+    assert_routing({ method: :get, path: "/admin/bibliotheque-svg" },
+      { controller: "admin/svg_library", action: "index" })
+    assert_raises(ActionController::RoutingError) { Rails.application.routes.recognize_path("/admin/svg") }
+  end
+
   test "the final collection links sealed reading cards and pairs the capacity variants" do
     user = User.create!(name: "Relecture finale", email: "finition-satinee@example.test", password: "local-test-password")
     post login_path, params: { email: user.email, password: "local-test-password" }

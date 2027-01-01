@@ -1,4 +1,4 @@
-<% pilots = MekaV2::Pupil::AdaptiveSupport::PILOTS %>
+<% pilots = MekaV2::Pupil::Workshop::PILOTS %>
 <div class="adaptive-title">
   <h1>Atelier des aides</h1>
   <%= link_to @lab_path, class: "pupil-secondary" do %><%= lucide_icon("rotate-ccw", size: 16) %>Recommencer la séance<% end %>
@@ -18,13 +18,23 @@
     </div>
     <% if @study.phase == "demonstration" %>
       <h2>Regardons ensemble</h2>
-      <%= render "eleve/units/adaptive/demonstration", steps: MekaV2::Pupil::VisualDemonstration.new(@support).steps, automatic: false %>
+      <% panels = pupil_notebook? ? "eleve/units/adaptive" : "admin/support_pilots/panels" %>
+      <%= render "eleve/units/adaptive/demonstration", steps: @support.visual_steps, automatic: false,
+        panel: "#{panels}/#{@support.kind}" %>
     <% elsif @study.phase == "summary" %>
       <h2>Ce que tu peux retenir</h2>
       <%= render "eleve/units/adaptive/#{@support.kind}", support: @support if pupil_notebook? && @submission %>
       <% @guidance.each do |text| %><%= spoken_block text %><% end %>
     <% else %>
-      <%= render "eleve/units/adaptive/exercise", automatic: false %>
+      <% hint_actions = @replay.history.last&.fetch("observed_actions", []) %>
+      <% if pupil_notebook? %>
+        <%= render "eleve/units/adaptive/exercise", waiting: @decision, hint_actions: hint_actions %>
+      <% else %>
+        <%= render "exercise", hint_actions: hint_actions %>
+      <% end %>
+      <% if @decision %>
+        <p class="adaptive-waiting" role="status"><%= lucide_icon("lightbulb") %> La réponse est envoyée. Choisis le prochain support dans l’atelier.</p>
+      <% end %>
     <% end %>
   </article>
   <aside class="pupil-surface adaptive-panel" aria-label="Pilotage du tuteur" data-adaptive-panel>

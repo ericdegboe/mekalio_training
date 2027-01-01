@@ -31,7 +31,7 @@ class PupilHeldPagesTest < ActionDispatch::IntegrationTest
       resolved_variant: data, observations: [], phase: "demonstration")
     task = MekaV2::Pupil::Task.new(study.presented_exercise, study: study)
     kind = row["access"] == "audio_hold" ? :listening : :text_reading
-    MekaV2::Pupil::AdaptiveSupport.new(task, study, nil, "light", kind: kind)
+    MekaV2::Pupil::AdaptiveSupport.new(task, study, kind: kind)
   end
 
   def check_frame(support, stage, id)

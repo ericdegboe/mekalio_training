@@ -31,7 +31,7 @@
         <% end %>
       </div>
     </header>
-    <main id="contenu" class="pupil-main" tabindex="-1"<% if %w[M-CM1-M03 M-CM2-M04].include?(@unit&.code) %> data-pupil-area<% end %>>
+    <main id="contenu" class="pupil-main" tabindex="-1"<% if MekaV2::Pupil::ReaderPresentation.land_area?(@unit) %> data-pupil-area<% end %>>
       <% if flash[:alert] && !content_for?(:tutor_bar) %>
         <% access = controller_path == "eleve/access" %>
         <p class="<%= class_names("pupil-notice", "pupil-access-error" => access) %>" role="<%= access ? "alert" : "status" %>"><%= flash[:alert] %></p>

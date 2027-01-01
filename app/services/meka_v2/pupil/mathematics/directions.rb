@@ -38,6 +38,22 @@ module MekaV2
           calculation(text)
         end
 
+        def on_paper(steps)
+          if ALTITUDES.include?(@template)
+            from, to = "Sur le quadrillage à l’écran", "Sur du papier quadrillé"
+          elsif TRANSFORMS.include?(@template)
+            from, to = "sur le quadrillage", "sur du papier quadrillé"
+          else
+            return steps
+          end
+
+          steps.map do |step|
+            next step unless step["prompt"]
+
+            step.merge("prompt" => step["prompt"].sub(from, to))
+          end
+        end
+
         # The original letter is submitted, even if the two cards are reordered.
         def card_caption(field, value)
           return unless comparison? && field["id"] == "carte"
@@ -65,7 +81,7 @@ module MekaV2
           if @template == "ecriture"
             return text.sub("Place les parenthèses autour du groupe A ou B", "Choisis le groupe A ou B à mettre entre parenthèses")
           end
-          if %w[cross point].include?(@template) && @task.exercise.payload["unit"] == "M-CE2-N08"
+          if %w[cross point].include?(@template) && columns.first(2) == ["Départ", "Taille d’un petit pas"]
             return "#{text} Le premier trait compte pour zéro pas. Seul le nombre écrit est vérifié."
           end
 

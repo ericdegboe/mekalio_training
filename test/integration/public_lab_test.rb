@@ -151,15 +151,12 @@ class PublicLabTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "previous benchmark links still reach KoniBench" do
-    get konibench_experience_path
-    assert_redirected_to konibench_path
-    get "/mekabench"
-    assert_redirected_to konibench_path
-    get "/lab/mekabench-primary-v1.json"
-    assert_redirected_to "/lab/konibench-primary-v1.json"
+  test "retired public aliases no longer route or select a contact subject" do
+    %w[/meca-1 /konibench/experience /mekabench /lab/mekabench-primary-v1.json].each do |path|
+      assert_raises(ActionController::RoutingError, path) { Rails.application.routes.recognize_path(path) }
+    end
     get contact_path(source: "mekabench")
-    assert_select "#contact_message_subject[value=?]", "KoniBench Primary v1.1"
+    assert_select "#contact_message_subject[value=?]", "KoniBench Primary v1.1", count: 0
   end
 
   test "KoniBench opens the interactive session and compares the public cloud scores" do
@@ -282,10 +279,8 @@ class PublicLabTest < ActionDispatch::IntegrationTest
     assert_select "#contact_message_subject[value=?]", "KoniBench Primary v1.1"
   end
 
-  test "legacy model links lead to the editable announcement and beta signup" do
-    get "/meca-1"
-    assert_redirected_to meka_one_path
-    follow_redirect!
+  test "the model page leads to the editable announcement and beta signup" do
+    get meka_one_path
     assert_redirected_to @model_path
     follow_redirect!
     assert_response :success

@@ -125,7 +125,7 @@ class PupilDirectReadingTest < ActionDispatch::IntegrationTest
     task = MekaV2::Pupil::Task.new(card)
     support = MekaV2::Pupil::AdaptiveSupport.for(task, study)
     assert_equal :direct_reading, support.kind
-    assert_nil support.pilot
+    assert_instance_of MekaV2::Pupil::AdaptiveSupport, support
     assert_equal ["papaye"], support.notebook_page.passage.lines
     assert_equal({ field["id"] => "papaye" }, MekaV2::Pupil::PublicScreen.new(support).decode("c1" => "c1o3"))
     assert_raises(MekaV2::Pupil::StudyFlow::Stale) { support.worked_example }
@@ -239,13 +239,13 @@ class PupilDirectReadingTest < ActionDispatch::IntegrationTest
     cards = reading_cards(%w[R-CI-D03 R-CI-D07 R-CI-D08 R-CI-D12])
     page = MekaV2::Pupil::DirectReadingPage
     task = MekaV2::Pupil::Task.new(cards.fetch("R-CI-D07-E01"))
-    task.define_singleton_method(:reading_parameters) { {} }
+    task.define_singleton_method(:data_parameters) { {} }
     refute page.compatible?(task)
     task = MekaV2::Pupil::Task.new(cards.fetch("R-CI-D08-E05"))
     task.define_singleton_method(:support) { { "type" => "texte_partage", "text" => "Un mot." } }
     refute page.compatible?(task)
     task = MekaV2::Pupil::Task.new(cards.fetch("R-CI-D12-E02"))
-    task.define_singleton_method(:reading_parameters) { { "split_after_1" => 45, "instruction_script" => "Ma devinette." } }
+    task.define_singleton_method(:data_parameters) { { "split_after_1" => 45, "instruction_script" => "Ma devinette." } }
     refute page.compatible?(task)
     card = cards.fetch("R-CI-D03-E03")
     task = MekaV2::Pupil::Task.new(card)

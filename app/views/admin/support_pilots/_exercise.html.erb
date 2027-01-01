@@ -1,0 +1,20 @@
+<%= render "eleve/units/statement", automatic: false, notes: false %>
+<%= render "admin/support_pilots/board", support: @support %>
+<% unless @decision %>
+  <% if @guidance.any? %>
+    <aside data-adaptive-hint>
+      <% if @support.gestures != Array(hint_actions) %>
+        <details class="adaptive-previous">
+          <summary>Revoir l’indice précédent</summary>
+          <% @guidance.each do |text| %><%= spoken_block text %><% end %>
+        </details>
+      <% else %>
+        <div class="pupil-guidance">
+          <h2><%= @study.phase == "proof" ? "Vérifie ton idée" : "Un coup de pouce" %></h2>
+          <% @guidance.each do |text| %><%= spoken_block text %><% end %>
+        </div>
+      <% end %>
+    </aside>
+  <% end %>
+  <%= render "eleve/units/response_form", unit: @unit, study: @study, task: @task, submission: @submission %>
+<% end %>

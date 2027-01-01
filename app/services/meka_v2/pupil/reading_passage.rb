@@ -11,7 +11,7 @@ module MekaV2
         @task = task
         @text = text
         @lines = @text.lines.map(&:strip)
-        @parameters = task.reading_parameters
+        @parameters = task.data_parameters
       end
 
       def object_profiles?

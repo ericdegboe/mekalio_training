@@ -138,10 +138,19 @@ async function main() {
           const example = page.locator(".pupil-example")
           const tiles = example.locator(".pupil-tile")
           assert.equal(await tiles.count(), 4)
-          if (noScript) {
+          if (key === "R-CI-L01") {
+            const scenes = tiles.locator("svg.reading-satin")
+            assert.equal(await scenes.count(), 4)
+            await scenes.evaluateAll(nodes => Promise.all(nodes.map(svg => {
+              const picture = new Image()
+              picture.src = svg.querySelector("image").getAttribute("href")
+              return picture.decode()
+            })))
+            const player = noScript ? "audio[controls]" : "button[data-stimulus]"
+            assert.equal(await example.locator(player).count(), 1)
+          } else if (noScript) {
             await tiles.locator("img").evaluateAll(list => Promise.all(list.map(img => img.decode())))
             assert.equal(await tiles.locator("img").count(), 4)
-            if (key === "R-CI-L01") assert.equal(await example.locator("audio[controls]").count(), 1)
           } else {
             await tiles.first().locator("svg").waitFor()
             assert.equal(await tiles.locator("svg").count(), 4)

@@ -25,7 +25,7 @@ class AppSftContractTest < ActiveSupport::TestCase
     correct = { "P03" => %w[c1o2 12], "P06" => %w[c1o2], "P11" => %w[64], "P18" => [%w[c1o1 c1o2]],
       "P22" => %w[6 8], "P29" => %w[c1o1 c2o2 c3o2], "P35" => %w[c1o1], "P38" => %w[c1o1],
       "P44" => %w[c1o2], "P50" => %w[c1o2 c2o1], "P57" => %w[c1o3], "P60" => %w[c1o2 c2o2 c3o2] }
-    assert_equal UNITS.keys, MekaV2::Pupil::AdaptiveSupport::PILOTS.keys
+    assert_equal UNITS.keys, MekaV2::Pupil::Workshop::PILOTS.keys
     cards = UNITS.keys.to_h { |id| [id, pilot_exercise(id)] }
     request = ADAPTER.request_for(cards["P06"])
     assert_blocked request
@@ -188,7 +188,7 @@ class AppSftContractTest < ActiveSupport::TestCase
       d = a.advance(submission("54"))
       assert_equal "decision_support", d["state"]
       assert_equal 1, d.dig("turn", "app_context", "error_number")
-      rule = MekaV2::Pupil::PracticeTutor.new(a.support)
+      rule = a.support.tutor
       ref = rule.choose(a.submission.submitted_answer, { fields: a.submission.field_verdicts }, nil)
       assert_equal "keep", ref
       next_turn = a.advance(choice(d, ref))
@@ -376,7 +376,7 @@ class AppSftContractTest < ActiveSupport::TestCase
       a = fresh(pilot_exercise(id))
       d = a.advance(submission(*values))
       assert_equal "partial", d.dig("turn", "app_context", "deterministic_verdict"), id
-      rule = MekaV2::Pupil::PracticeTutor.new(a.support)
+      rule = a.support.tutor
       assert_equal "keep", rule.choose(a.submission.submitted_answer, { fields: a.submission.field_verdicts }, nil)
       a.advance(choice(d, "keep"))
       fields = a.advance(voice).dig("screen", "fields")
@@ -513,7 +513,7 @@ class AppSftContractTest < ActiveSupport::TestCase
         a = fresh(item)
         a.advance(gesture(a.response.dig("screen", "actions").first)) if progress
         d = a.advance(submission(*wrong))
-        rule = MekaV2::Pupil::PracticeTutor.new(a.support)
+        rule = a.support.tutor
         ref = rule.choose(a.submission.submitted_answer, { fields: a.submission.field_verdicts }, nil)
         assert_equal progress || id == "P29", ref == "keep", id
         t = a.advance(choice(d, ref))

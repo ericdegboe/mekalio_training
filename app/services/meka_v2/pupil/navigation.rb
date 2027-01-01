@@ -34,9 +34,8 @@ module MekaV2
         @subject = params[:matiere] if Programme::SUBJECTS.key?(params[:matiere])
         return unless subject
 
-        legacy = params[:vue] == "notion" || params[:notion].present?
-        @grade = params[:classe].presence_in(GRADE_CHOICES.keys) || (legacy ? "tout" : @grade)
-        domain = params[:categorie].presence || params[:notion]
+        @grade = params[:classe].presence_in(GRADE_CHOICES.keys) || @grade
+        domain = params[:categorie]
         @category = domain if ARTWORK.key?(domain) && available.any? { |unit| unit.domain == domain }
       end
 

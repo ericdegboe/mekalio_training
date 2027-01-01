@@ -2,8 +2,8 @@
   <div aria-live="polite">
     <% if support.kind == :reasoning && support.view == :base %>
       <div data-pupil-table><%= render "eleve/units/support_table", support: support.task.support %></div>
-    <% elsif support.notebook_page || !support.physical? || support.view == :aligned %>
-      <%= render "eleve/units/adaptive/#{support.kind}", support: support %>
+    <% elsif !support.physical? || support.view == :aligned %>
+      <%= render "admin/support_pilots/panels/#{support.kind}", support: support %>
     <% else %>
       <% if support.view == :compass %>
         <ol class="adaptive-steps" aria-label="Construire le triangle">
@@ -11,8 +11,6 @@
             <%= tag.li text, aria: { current: ("step" if active) } %>
           <% end %>
         </ol>
-      <% end %>
-      <% if support.view == :compass %>
         <div class="adaptive-compass">
           <div class="adaptive-construction">
             <%= image_tag support.board.fetch("drawings").first, alt: support.description %>
@@ -38,7 +36,7 @@
       <div class="pupil-visually-hidden" data-pupil-table><%= render "eleve/units/support_table", support: support.task.support %></div>
     <% end %>
   </div>
-  <% unless @decision || support.notebook_page %>
+  <% unless @decision %>
     <% grouped = support.action_groups %>
     <% if support.moves.size >= MekaV2::Pupil::ReaderBoard::MAX_MOVES %>
       <p role="status">Pour continuer à manipuler, annule un geste ou recommence.</p>

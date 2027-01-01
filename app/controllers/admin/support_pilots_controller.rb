@@ -6,7 +6,7 @@ module Admin
     layout "support_pilots"
     helper EleveHelper
     Adapter = MekaV2::Pupil::ContractAdapter
-    PILOTS = MekaV2::Pupil::AdaptiveSupport::PILOTS
+    PILOTS = MekaV2::Pupil::Workshop::PILOTS
 
     def show
       return head :forbidden unless current_user.admin?
@@ -64,7 +64,7 @@ module Admin
       return unless state["state"] == "tutor"
 
       mode = state.dig("turn", "app_context", "expected_mode")
-      words = MekaV2::Pupil::PracticeTutor.new(@support).words(mode, @replay.submission.field_verdicts,
+      words = @support.tutor.words(mode, @replay.submission.field_verdicts,
         answer: @replay.submission.submitted_answer)
       voice = { "type" => "tutor", "text" => words.join(" ") }
       @replay.advance(voice)

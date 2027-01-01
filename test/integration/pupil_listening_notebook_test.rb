@@ -70,7 +70,7 @@ class PupilListeningNotebookTest < ActionDispatch::IntegrationTest
       # Never enable a studio recording, even to test the paper projection.
       assert_nil support_for(study), id
       assert_raises(MekaV2::Pupil::StudyFlow::Stale) { flow.assess(task, right) }
-      support = MekaV2::Pupil::AdaptiveSupport.new(task, study, nil, "light", kind: :listening)
+      support = MekaV2::Pupil::AdaptiveSupport.new(task, study, kind: :listening)
       check_marks(support, row)
       study.phase = "demonstration"
       assert_equal right, support.worked_example.answers, id

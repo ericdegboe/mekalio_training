@@ -29,7 +29,7 @@ module MekaV2
         fields = @support.fields.map.with_index do |field, i|
           pupil_field(field, i, submission, linked)
         end
-        content = [statement, @support.description]
+        content = [@support.statement, @support.description]
         content.concat(@support.draft.observations) if @support.draft && @support.action_map.key?(:write)
         content << NotebookPage::RETRY if linked && submission && @support.study.phase == "exercise"
         { "content" => content.join("\n"),
@@ -68,7 +68,7 @@ module MekaV2
       end
 
       def problem_statement
-        body = [statement]
+        body = [@support.statement]
         if @support.fields.many?
           @support.fields.each_with_index do |field, i|
             body << ([field_label(field)] + options(field, i).pluck("label")).join(" · ")
@@ -80,7 +80,7 @@ module MekaV2
       # The online text tutor needs the same public choices and table as
       # a replay, including units printed beside (not inside) a field.
       def transcript
-        parts = [statement, @support.description]
+        parts = [@support.statement, @support.description]
         if (data = table)
           parts << NotebookTable.new(data).text
         end
@@ -125,7 +125,7 @@ module MekaV2
         ctx["partial_type"] = "mixed_fields" if ctx["deterministic_verdict"] == "partial"
         ctx["field_verdicts"] = public_verdicts(facts.fetch(:field_verdicts)) if fields.many?
         if mode == "demonstrate"
-          ctx["visual_steps"] = VisualDemonstration.new(@support).steps
+          ctx["visual_steps"] = @support.visual_steps
           ctx["current_support"] = "Démonstration de l’exercice, une étape à la fois."
         end
         ctx
@@ -183,28 +183,6 @@ module MekaV2
         mapping = mapping.invert if from_form
         translated = Array(value).map { |entry| mapping.fetch(entry) { raise StudyFlow::Stale } }
         multiple ? translated : translated.first
-      end
-
-      def statement
-        page = @support.notebook_page
-        return [page.statement, @support.mark_instruction].compact.join("\n") if @support.worksheet?
-        return [@decoding.statement, @support.mark_instruction].compact.join("\n") if @decoding
-        if @support.draft
-          text = [page.heading, page.context_line, page.question_line]
-          if @support.study.phase == "exercise" && @support.view == :split
-            text << page.instruction(@support.observations.size)
-          end
-          return text.compact.join("\n")
-        end
-        if page
-          return page.title unless @support.study.phase == "exercise"
-
-          return [page.title, page.instruction(@support.view, @support.step.positive?)].join("\n")
-        end
-        text = @task.steps_for(@support.board).flat_map { |s| s.values_at("scene", "prompt") }.compact_blank
-        text << @support.visible_letters.join(" → ") if @support.kind == :letters
-        text << @task.support.fetch("text") if %i[directions portraits].include?(@support.kind)
-        text.join("\n")
       end
 
       def table

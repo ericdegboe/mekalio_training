@@ -52,6 +52,8 @@ module MekaV2
           "Un nouveau paquet de dix est formé."].fetch(count)
       end
 
+      def draft_class = CalculationDraft
+
       def alternatives(view, study)
         available = VIEWS.except(view)
         available = available.except(:decompose) unless study.persisted? && study.errors_count.positive?

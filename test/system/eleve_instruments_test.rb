@@ -21,7 +21,7 @@ class EleveInstrumentsTest < ActiveSupport::TestCase
       M-CM1-M05-GLI1 M-CM1-M07-TOU2 M-CM1-M08-RAN1 M-CM1-M11-REI1
       M-CM2-C03-DIX1 M-CM2-G14-LIMITE1 M-CM2-M05-BASES1 M-CM2-M10-PAVAGE1 M-CM2-M11-CUBE1
       M-CM2-M12-ETAGES1 M-CM2-M13-BASE1 M-CM2-M15-BANDE1 M-CM2-M16-COUCHES1]
-    assert_equal MekaV2::Pupil::ReaderBoard::INLINE_UNITS.sort, drawings.map { |id| id.rpartition("-").first }.sort
+    assert_equal MekaV2::Pupil::ReaderPresentation::INLINE_UNITS.sort, drawings.map { |id| id.rpartition("-").first }.sort
     refs.concat(drawings)
     samples = refs.to_h { |code| [code.rpartition("-").first, code] }.merge("CT-CE1-O02" => "CE1-CT-CROSSINGA")
     (samples.keys + %w[R-CI-L01 R-CI-T02]).each do |unit|

@@ -4,7 +4,7 @@
       <section class="adaptive-frame" data-adaptive-frame>
         <p class="adaptive-counter">Étape <%= index + 1 %> sur <%= steps.size %></p>
         <div class="adaptive-illustration">
-          <%= render "eleve/units/adaptive/#{@support.kind}", support: @support, frame: index + 1, caption: sentence %>
+          <%= render panel, support: @support, frame: index + 1, caption: sentence %>
         </div>
         <%= spoken_block sentence, automatic: automatic && index.zero? %>
       </section>

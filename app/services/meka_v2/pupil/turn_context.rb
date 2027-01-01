@@ -41,7 +41,7 @@ module MekaV2
       end
 
       def visible_context(board)
-        return PublicScreen.new(@support).transcript if @support&.notebook_page
+        return PublicScreen.new(@support).transcript if @support
 
         reading = ReadingTranscript.new(@task) if @task.reading? && @task.exercise.curriculum_unit.grade_level.code == "CI"
         text = @task.steps_for(board).flat_map { |step| step.values }.compact_blank
@@ -58,7 +58,6 @@ module MekaV2
 
       def material_lines(board, reading)
         support = @task.support unless board["statement_only"]
-        return [@support.visible_letters.join(" → ")] if @support&.kind == :letters
 
         case support&.fetch("type")
         when "texte_partage"

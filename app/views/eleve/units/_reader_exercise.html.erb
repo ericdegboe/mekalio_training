@@ -1,0 +1,13 @@
+<%= render "eleve/units/statement", automatic: profile.auto_read?, notes: true %>
+<% if @board.fetch("moves").compact.any? && MekaV2::Pupil::ReaderPresentation.inline?(@unit) %>
+  <div data-inline-board><%= render "board" %></div>
+<% else %>
+  <%= render "board" %>
+<% end %>
+<% if @guidance.any? %>
+  <aside class="pupil-guidance" aria-label="Un coup de pouce">
+    <h2><%= @study.phase == "proof" ? "Vérifie ton idée" : "Un coup de pouce" %></h2>
+    <% @guidance.each do |text| %><%= spoken_block text %><% end %>
+  </aside>
+<% end %>
+<%= render "response_form", unit: @unit, study: @study, task: @task, submission: @submission %>

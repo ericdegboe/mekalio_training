@@ -44,7 +44,7 @@ class PrimaryCatalogueTest < ActiveSupport::TestCase
       "Pilote suspendu" => admin_record_path("exercises", Exercise.find_by!(code: "CE1-CT-OPINIONA"), validation: 1, anchor: "validation"),
       "Justificatif" => admin_record_path("exercises", Exercise.find_by!(code: "R-CM2-C07-E06"), validation: 1, anchor: "validation"),
       "Graphe 2D" => admin_knowledge_path(vue: "2d"), "Graphe 3D" => admin_knowledge_path(vue: "3d"),
-      "Bibliothèque SVG" => "/admin/svg" }
+      "Bibliothèque SVG" => admin_svg_library_path }
     MekaV2::Sources::GRADES.each do |grade|
       pages["Classe #{grade}"] = admin_class_path(grade)
       MekaV2::Sources::NAMES.each_key do |subject|

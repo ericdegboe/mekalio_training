@@ -1,0 +1,13 @@
+<%= spoken_group "Écouter l’énoncé", automatic: automatic, css_class: "pupil-statement" do %>
+  <% @task.steps_for(@board).each do |step| %>
+    <% if step["scene"].present? %><p data-speak-text><%= pupil_text(step["scene"]) %></p><% end %>
+    <% if step["prompt"].present? %><h2 data-speak-text><%= pupil_text(step["prompt"]) %></h2><% end %>
+  <% end %>
+  <% if notes %>
+    <% if (note = @task.drawing_note(@board)) %><p data-speak-text><%= note %></p><% end %>
+    <% if (note = @task.paper_note) %>
+      <p class="pupil-paper-note"><%= lucide_icon("pencil", size: 16) %><span data-speak-text><%= note %></span></p>
+    <% end %>
+    <% @task.reading_cues.each do |cue| %><p data-speak-text><%= pupil_text(cue) %></p><% end %>
+  <% end %>
+<% end %>

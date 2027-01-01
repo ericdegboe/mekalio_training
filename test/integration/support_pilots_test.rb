@@ -6,6 +6,19 @@ require_relative "../support/adaptive_support_examples"
 class SupportPilotsTest < ActionDispatch::IntegrationTest
   include AdaptiveSupportExamples
 
+  test "only an isolated replay may select a signed panel" do
+    exercise = pilot_exercise("P44")
+    study = Pupil::Study.new(curriculum_unit: exercise.curriculum_unit, exercise: exercise)
+    task = MekaV2::Pupil::Task.new(exercise, study: study)
+    assert_nil MekaV2::Pupil::AdaptiveSupport.for(task, study)
+
+    replay = MekaV2::Pupil::Workshop.support_for(task, study)
+    assert_instance_of MekaV2::Pupil::Workshop::Support, replay
+    assert_equal :triangle, replay.kind
+    exercise.revision = "0" * 64
+    assert_nil MekaV2::Pupil::Workshop.support_for(task, study)
+  end
+
   test "P18 workshop retains two checkbox values through the signed replay and the support choice" do
     ex = pilot_exercise("P18")
     post login_path, params: { email: pilot_admin.email, password: PASSWORD }
@@ -80,12 +93,15 @@ class SupportPilotsTest < ActionDispatch::IntegrationTest
   test "pupil can use a real alternative, a duplicate gesture is inert and only answers count" do
     pilot_admin
     MekaV2::Importer.new(subject: "MATH", grade: "CP2", lot: UNITS.fetch("P11")).run!
-    ex = Exercise.find_by!(code: MekaV2::Pupil::AdaptiveSupport::PILOTS.fetch("P11").first)
+    ex = Exercise.find_by!(code: MekaV2::Pupil::Workshop::PILOTS.fetch("P11").first)
     child = pilot_family("test", [ex])
     post eleve_connexion_path, params: { email: child.family.email, password: PASSWORD }
     post eleve_select_profile_path(child)
     study = child.studies.sole
     unit = ex.curriculum_unit
+    task = MekaV2::Pupil::Task.new(ex, study: study)
+    assert_nil MekaV2::Pupil::Workshop.support_for(task, study)
+    refute_respond_to MekaV2::Pupil::AdaptiveSupport.for(task, study), :compass_steps
     get practice_eleve_unit_path(unit)
     assert_response :success
     assert_select "[data-adaptive-action]", count: 1

@@ -5,14 +5,18 @@ module MekaV2
     # All three frames and their narration use the material of this exercise.
     # Do not read a worked example from the lesson.
     class VisualDemonstration
-      include PilotDemonstrations
-
       def initialize(support)
         @support = support
       end
 
       def steps
         raise StudyFlow::Stale unless @support.study.phase == "demonstration"
+        build_steps
+      end
+
+      private
+
+      def build_steps
         return @support.worked_example.steps if @support.interactive_page?
 
         case @support.kind
@@ -20,11 +24,9 @@ module MekaV2
         when :graphemes then grapheme_steps(@support.notebook_page)
         when :bundles then bundle_steps
         when :opinion then opinion_steps
-        else pilot_steps
+        else raise AdaptiveSupport::Unavailable
         end
       end
-
-      private
 
       def bundle_steps
         a, b = @support.numbers

@@ -181,7 +181,7 @@ module EleveHelper
 
       (board.dig("controls", position) || {}).merge("label" => label, "position" => position)
     end
-    if MekaV2::Pupil::ReaderBoard::INLINE_UNITS.include?(@unit.code)
+    if MekaV2::Pupil::ReaderPresentation.inline?(@unit)
       actions, history = controls.partition { |control| !control["history"] }
       controls = actions + history
     end

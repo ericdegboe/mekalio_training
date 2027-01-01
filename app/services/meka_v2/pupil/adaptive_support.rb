@@ -2,70 +2,50 @@
 
 module MekaV2
   module Pupil
-    # This is the inventory of *implemented* views. A catalogue suggestion
-    # alone never enables an action. Their names stay on the Rails side.
-    class AdaptiveSupport
-      include PilotInstruments
-      include PilotPanels
-
-      PILOTS = PilotPanels::PILOTS
-      VIEWS = PilotPanels::VIEWS.merge(NotebookRegistry::PAGES.transform_values { |page| page::VIEWS }).freeze
+    # Pupil sessions resolve solely from the active exercise and its template.
+    class AdaptiveSupport < SupportSession
       class Unavailable < StandardError; end
 
-      attr_reader :task, :study, :kind, :view, :step, :theme, :pilot, :notebook_page, :draft
-
       def self.for(task, study, theme: "light")
-        exercise = task.exercise
+        return unless study.persisted?
+
         kind = NotebookRegistry.resolve(task)
-        if study.persisted?
-          return unless kind && NotebookRegistry.renderable?(exercise)
+        return unless kind && NotebookRegistry.renderable?(task.exercise)
 
-          return new(task, study, nil, theme, kind: kind)
-        end
-
-        # Only the local lab can replay the historical, signed pilot. Its
-        # revision must match even when the live pupil edition has changed.
-        return unless Rails.env.local? && !study.resolved_variant
-
-        id = PILOT_IDS[exercise.code]
-        return unless id && TrainingPolicy.proposal["exercises"][exercise.code] == exercise.revision
-
-        archived = PILOTS.fetch(id).last
-        return if NotebookRegistry::PAGES.key?(archived) && kind != archived
-
-        archived = kind if kind == :decoding && NotebookRegistry.current?(exercise)
-        new(task, study, id, theme, kind: archived)
+        new(task, study, kind: kind, theme: theme)
       rescue ReviewEvidence::Invalid
         nil
       end
 
-      def initialize(task, study, pilot, theme, kind: PILOTS.fetch(pilot).last)
-        @task, @study, @theme, @pilot = task, study, theme, pilot
-        @kind = kind
-        @notebook_page = NotebookRegistry::PAGES[kind]&.new(task)
-        state = study.observations.grep(Hash).last || {}
-        if kind == :bundles || mathematics? && notebook_page.paper?
-          @draft = state.key?("paper") ? draft_class.new(state["paper"]) : draft_class.new
-        end
-        @view = VIEWS.fetch(kind).keys.find { |v| v.to_s == state["vue"] } || :base
-        # A saved pupil desk can predate the removal of irrelevant quantity bars.
-        @view = :base if mathematics? && view == :bar_model && !notebook_page.alternate_views.include?(view)
-        if interactive_page? && view != :base && !notebook_page.alternate_views.include?(view)
-          raise Unavailable
-        end
-        @step = state.fetch("pas", 0)
-        @retained_moves = state.fetch("conserves", 0)
+      def initialize(task, study, kind:, theme: "light")
+        page = NotebookRegistry::PAGES.fetch(kind)
+        super(task, study, kind: kind, theme: theme, views: page::VIEWS, page: page.new(task))
+        validate_view!
       end
 
-      def mathematics? = kind == :math_sheet
-      def draft_class = mathematics? ? Mathematics::GridDraft : CalculationDraft
-      def printed_reading? = notebook_page.is_a?(PrintedReadingPage)
-      def interactive_page? = notebook_page.is_a?(InteractivePage)
-      def worksheet? = notebook_page.is_a?(WorksheetPage)
+      def tutor = PracticeTutor.new(self)
+      def visual_steps = VisualDemonstration.new(self).steps
+      def fields = notebook_page.fields
+      def controls = study.answering? ? notebook_page.controls(self) : []
+      def alternatives = notebook_page.alternatives(view, study)
+
       def worked_example = @worked_example ||= notebook_page.demonstration(self)
 
       def workspace
-        @workspace ||= notebook_page&.workspace(view, moves)
+        @workspace ||= notebook_page.workspace(view, moves)
+      end
+
+      def statement
+        page = notebook_page
+        return [page.statement, mark_instruction].compact.join("\n") if worksheet? || printed_reading?
+        if draft
+          text = [page.heading, page.context_line, page.question_line]
+          text << page.instruction(observations.size) if study.phase == "exercise" && view == :split
+          return text.compact.join("\n")
+        end
+        return page.title unless study.phase == "exercise"
+
+        [page.title, page.instruction(view, step.positive?)].join("\n")
       end
 
       def mark_instruction
@@ -74,16 +54,6 @@ module MekaV2
 
         workspace.full? ? "Annule un geste ou efface les traits." : notebook_page.mark_instruction
       end
-
-      def fields = notebook_page ? notebook_page.fields : task.fields
-      def action_map
-        available = controls
-        available.map(&:first).zip(actions_for(available)).to_h
-      end
-
-      def moves = study.observations.grep(String)
-      def numbers = task.support.fetch("rows").first
-      def rows = task.support.fetch("rows")
 
       # These lookups are only for the solved frames. None depends
       # on the order of the options or the location of a cell in the grid.
@@ -101,42 +71,11 @@ module MekaV2
         words[/\b(?:Pour moi|Je trouve|J’ai adoré|J’aime|Je n’aime pas|ne me plaît pas)\b/i] || words.delete_suffix(".")
       end
 
-      def pointed
-        case view
-        when :cross
-          row, col = cursor
-          [("ligne #{rows[row - 1].first}" if row.positive?), ("colonne #{task.support["columns"][col]}" if col.positive?)].compact
-        when :strip then ["#{numbers[2] + step} #{numbers[1]}"]
-        when :untie then [step.zero? ? "Paquet attaché" : "Paquet délié"]
-        else step.positive? ? [targets.fetch(step - 1)] : []
-        end
-      end
-
       def observations
         return workspace.observations if workspace
         return notebook_page.stick_observations(moves) if kind == :bundles
-        return board.fetch("observed_moves", []) if physical?
-        return [] if step.zero?
 
-        case view
-        when :slide then [step == 1 ? "Repère placé à gauche" : "Repère déplacé vers la droite"]
-        when :cover then [step == 1 ? "Les deux lettres ont été découvertes" : "La lettre de droite a été masquée"]
-        when :untie then pointed
-        when :fact, :compare then ["Étape #{step} affichée pour la comparaison"]
-        else pointed.map { |label| "Repère · #{label}" }
-        end
-      end
-
-      # Keep the marks on the board across a switch. Only attribute actions
-      # carried out on this view to the pupil on this view.
-      def gestures
-        visible = observations.drop(@retained_moves)
-        draft ? draft.observations + visible : visible
-      end
-
-      def description
-        return "Bilan de l’exercice." if study.phase == "summary"
-        notebook_page ? notebook_page.screen_description(self) : pilot_description
+        super
       end
 
       def bundle_actions
@@ -147,136 +86,43 @@ module MekaV2
         end
       end
 
-      def alternatives
-        notebook_page ? notebook_page.alternatives(view, study) : pilot_choices(VIEWS.fetch(kind))
-      end
-
-      def options
-        choices = alternatives
-        return [] if choices.empty?
-
-        [{ "ref" => "keep", "description" => "Conserver le support actuel" }] +
-          choices.values.map.with_index { |description, i| { "ref" => "s#{i + 1}", "description" => description } }
-      end
-
-      def choose!(reference)
-        return if reference == "keep"
-        i = options.drop(1).index { |option| option["ref"] == reference }
-        raise StudyFlow::Stale unless i
-        board if physical?
-        @view = alternatives.keys.fetch(i)
-        @retained_moves = moves.size if physical? || kind == :bundles
-        # The same message stays marked when switching between bubbles and rows.
-        @step = 0 unless kind == :opinion
-        save_state
-      end
-
-      # Object returned to the pupil is derived from exactly the same
-      # enabled controls as the offline adapter, including undo / restart.
-      def controls
-        return physical? ? instrument_controls : pilot_controls unless notebook_page
-
-        study.answering? ? notebook_page.controls(self) : []
-      end
-
-      def point_controls
-        choices_with_reset(targets.map.with_index(1) { |label, n| [n, "Pointer · #{label}"] })
-      end
-
-      def tools
-        physical? ? instrument_tools : controls.map(&:last)
-      end
-
-      def actions = actions_for(controls)
-
-      # The pupil form and the signed workshop use the very same action
-      # as the JSONL replay. A view switch never submits a graded answer.
-      def draft_event(lines)
-        return if lines.nil?
-        action = action_map[:write]
-        raise StudyFlow::Stale unless draft && action
-        return if lines == draft.lines
-
-        { "type" => "gesture", "action" => action.fetch("ref"), "values" => lines }
-      end
-
-      def write_draft!(lines)
-        event = draft_event(lines)
-        act!(event["action"], values: event["values"]) if event
-      end
-
-      def act!(reference, values: [])
-        raise StudyFlow::Stale unless study.answering?
-
-        position = resolve_action(reference)
-        if position == :write
-          @draft = draft_class.new(values)
-          save_state
-        else
-          raise StudyFlow::Stale unless values == []
-
-          apply_control(position)
-        end
-      end
-
       private
 
-      def resolve_action(reference)
-        available = controls
-        index = actions_for(available).index { |action| action.fetch("ref") == reference }
-        raise StudyFlow::Stale unless index
+      def screen_description = notebook_page.screen_description(self)
+      def targets = rows.map(&:second)
 
-        available.fetch(index).first
+      def validate_view!
+        return unless interactive_page? && view != :base && !notebook_page.alternate_views.include?(view)
+
+        # A saved quantity bar may cease to apply when the quantities change.
+        raise Unavailable unless mathematics? && view == :bar_model
+
+        @view = :base
       end
 
-      def actions_for(available)
-        stamp = Meka::Exercise.digest([task.exercise.revision, study.phase, study.errors_count, view.to_s, step, moves, available])[0, 12]
-        available.map.with_index do |(position, label), i|
-          { "ref" => "a#{i + 1}-#{stamp}", "description" => label,
-            "parameters" => position == :write ? CalculationDraft::PARAMETERS : [] }
-        end
+      def switch_to(target)
+        @view = target
+        @retained_moves = moves.size if kind == :bundles
+        # The same message stays marked when switching between bubbles and rows.
+        @step = 0 unless kind == :opinion
       end
 
       def apply_control(position)
-        if notebook_page && alternatives.key?(position)
+        if alternatives.key?(position)
           @view = position
           save_state
         elsif kind == :bundles
           save_state(notebook_page.move_sticks(moves, position))
         elsif workspace
           save_state(workspace.apply(position))
-        elsif physical?
-          updated, @board, = BoardGesture.apply(task.exercise, theme: theme, moves: moves,
-            board: board, position: position, values: [])
-          save_state(updated)
         else
-          @step = position
-          save_state
+          super
         end
-      end
-
-      def targets = kind == :opinion ? rows.map(&:second) : pilot_targets
-
-      def marked(text)
-        pointed.empty? ? text : "#{text} Repère sur #{pointed.join(" et ")}."
-      end
-
-      def choices_with_reset(choices)
-        return [] if choices.empty?
-        choices << [0, "Effacer le repère"] if step.positive?
-        choices.reject { |n, _| n == step }
       end
 
       def save_state(positions = moves)
         @workspace = nil
-        # A view is not a gesture. Keep it out of the signed reader's move log.
-        @retained_moves = [@retained_moves, positions.size].min
-        state = {}
-        unless view == :base && step.zero? && @retained_moves.zero?
-          state.merge!("vue" => view.to_s, "pas" => step, "conserves" => @retained_moves)
-        end
-        state["paper"] = draft.lines if draft && !draft.empty?
-        study.observations = state.empty? ? positions : positions + [state]
+        super
       end
     end
   end

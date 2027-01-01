@@ -1,6 +1,30 @@
 require "test_helper"
 
 class PupilTaskTest < ActiveSupport::TestCase
+  test "the zero step belongs to a graduated axis, not to every cross template" do
+    unit = CurriculumUnit.new(subject: "MATH", code: "new-unit")
+    original = "Place le point."
+    axis = ["Départ", "Taille d’un petit pas", "Sens", "Nombre de petits pas", "Premier trait", "Dernier trait"]
+    { axis => "#{original} Le premier trait compte pour zéro pas. Seul le nombre écrit est vérifié.",
+      ["Suite", "Case 2"] => original }.each do |columns, expected|
+      exercise = Exercise.new(curriculum_unit: unit, template_payload: { "family" => "cross" },
+        payload: { "source" => { "support" => { "type" => "tableau", "columns" => columns } },
+          "interaction" => { "fields" => [{ "type" => "decimal", "label" => "Nombre" }] } })
+      task = MekaV2::Pupil::Task.new(exercise)
+      assert_equal expected, MekaV2::Pupil::Mathematics::Directions.new(task).prompt(original)
+    end
+  end
+
+  test "line and certainty cards retain their source indices on a new unit" do
+    { "READ" => ["Ligne 3", "Ligne 1", "Ligne 2"],
+      "CT" => ["C’est impossible.", "C’est certain.", "C’est possible sans être certain."] }.each do |subject, options|
+      unit = CurriculumUnit.new(subject: subject, code: "new-unit")
+      task = MekaV2::Pupil::Task.new(Exercise.new(curriculum_unit: unit))
+      assert_equal [1, 2, 0], task.option_indices("options" => options)
+      assert_equal [0, 1], task.option_indices("options" => ["Autre", "Choix"])
+    end
+  end
+
   test "the protected audio stimulus is masked only at whole word boundaries" do
     exercise = Struct.new(:curriculum_unit).new(Struct.new(:subject).new("READ"))
     task = MekaV2::Pupil::Task.new(exercise)

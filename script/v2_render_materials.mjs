@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs"
 import { mathEngine, collectionStage } from "../app/javascript/meka_renderers/generated/math.js"
 import { shownBoard, CiWave, CiStory } from "../app/javascript/meka_renderers/generated/thinking.js"
 import * as reading from "../app/javascript/meka_renderers/generated/reading.js"
-import { mathSheet, readingTiles } from "../app/javascript/meka_renderers/material.js"
+import { mathSheet, readingTiles } from "../app/javascript/meka_renderers/material_projection.js"
 import { readingSvg, readingPaths } from "../app/javascript/meka_renderers/reading_svg.js"
 
 const { materials, atlases } = JSON.parse(readFileSync(0, "utf8"))

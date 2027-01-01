@@ -4,7 +4,6 @@ module Admin
 
     def index
       @group = params[:group].presence_in(%w[student ai]) || "student"
-      return redirect_legacy_bilan if params[:split] == "bilan"
 
       @split = params[:split].presence_in(["train", *Exercise::AI_BENCHMARK_SPLITS])
       @group = @split == "train" ? "student" : "ai" if @split
@@ -56,19 +55,6 @@ module Admin
 
       @unit = units.find(params[:notion_id])
       load_evaluation_cases(@unit, split: @split, generation: params[:sit_gen].presence || "active")
-    end
-
-    def redirect_legacy_bilan
-      filters = params.permit(:grade_level_id, :subject_id).to_h.symbolize_keys
-      if filters[:grade_level_id].present? && filters[:subject_id].present?
-        notions = Notion.joins(:chapter, :curriculum_unit_versions, :exercises).where(chapters: filters)
-          .where(exercises: { split: "bilan" }).distinct.limit(2).pluck(:id)
-        if notions.one?
-          return redirect_to admin_notion_path(notions.first, from: "catalogue", tab: "unit", section: "evaluation")
-        end
-      end
-
-      redirect_to admin_catalogue_path(filters)
     end
 
     def student_index
